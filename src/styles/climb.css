@@ -1,0 +1,151 @@
+/* ═══ styles/climb.css: «Подъём» и мастерская ═══ */
+#climbScreen:not([hidden]) {
+  gap: 16px;
+}
+.climb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 18px;
+  width: min(100%, 1060px);
+  align-items: start;
+}
+.climb-side {
+  padding-bottom: 12px;
+}
+.climb-side p {
+  margin: 10px 14px 0;
+  font-size: 0.82rem;
+  color: var(--dim);
+}
+#climbHead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#climbHead .px {
+  width: 20px;
+  height: 20px;
+}
+#climbHead b {
+  color: var(--accent);
+  margin-right: 8px;
+}
+#climbSteps {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px 0;
+}
+.climb-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 10px;
+  background: var(--well);
+  text-align: left;
+}
+.climb-step > b {
+  width: 20px;
+  font: 600 1.05rem var(--display);
+  text-align: center;
+  color: var(--dim);
+}
+.climb-step .px {
+  width: 20px;
+  height: 20px;
+}
+.climb-step .info-row b {
+  font-size: 0.92rem;
+}
+.climb-step .info-row span {
+  font-size: 0.76rem;
+}
+.climb-step.active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--well));
+}
+.climb-step.active > b {
+  color: var(--accent);
+}
+.climb-step[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+}
+.climb-step:hover:not(:disabled) {
+  background: var(--line);
+}
+.climb-step:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#climbShop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 0;
+}
+.workshop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 70px;
+  padding: 6px 10px;
+  background: var(--well);
+  text-align: left;
+}
+.workshop-item .info-row {
+  min-width: 0;
+}
+.workshop-item .info-row .px {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.workshop-item .info-row span {
+  font-size: 0.76rem;
+}
+.workshop-side {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  flex: none;
+}
+.workshop-side .price {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  background: var(--panel);
+}
+.workshop-side .price .px {
+  width: 16px;
+  height: 16px;
+}
+.workshop-item:hover:not(:disabled) {
+  background: var(--line);
+}
+.workshop-item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.workshop-item.full {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 16%, var(--well));
+}
+.workshop-item.full .price {
+  font-size: 0.78rem;
+}
+#runShards:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 600 0.95rem/1 var(--display);
+  color: #7fe9e0;
+  padding-top: 4px;
+}
+#runShards .px {
+  width: 16px;
+  height: 16px;
+}

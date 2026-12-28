@@ -1,0 +1,288 @@
+/* ═══ styles/run.css: рогалик ═══ */
+#runPanel {
+  padding-bottom: 8px;
+  text-align: center;
+}
+#runLives {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  min-height: 22px;
+}
+#runLives .px {
+  width: 22px;
+  height: 22px;
+}
+#runGoalBox {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px 0;
+}
+#runGoalName {
+  font: 500 0.8rem/1.1 var(--display);
+  color: var(--dim);
+}
+#runGoalValue {
+  font: 600 1.15rem/1.1 var(--display);
+}
+.bar-line {
+  display: block;
+  height: 9px;
+  background: var(--well);
+  overflow: hidden;
+}
+.bar-line i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+#runCurse {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: #ff8a7d;
+  padding: 4px 6px 0;
+}
+#furyPanel:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 8px 7px;
+  text-align: center;
+}
+.fury-name {
+  font: 500 0.85rem/1 var(--display);
+  color: var(--dim);
+}
+#furyPanel .bar-line i {
+  background: #ff5a2e;
+}
+#furyText {
+  font: 600 0.9rem/1 var(--display);
+}
+#furyPanel.ready {
+  --edge: #ff7a3c;
+  background: #5a1a10;
+  animation: ready 0.5s steps(2) infinite alternate;
+}
+#furyPanel.ready .fury-name {
+  color: #ffd0b0;
+}
+body.run .hotbar {
+  gap: 12px;
+}
+body.run #tools {
+  gap: 9px;
+}
+body.run .tool-slot {
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+}
+body.run .tool-slot > .px {
+  width: 28px;
+  height: 28px;
+}
+body.run .tool-text {
+  justify-items: center;
+  gap: 1px;
+}
+body.run .tool-slot strong {
+  font-size: 0.82rem;
+}
+body.run .cost {
+  gap: 4px;
+}
+body.run .cost .px {
+  width: 12px;
+  height: 12px;
+}
+body.run .need {
+  gap: 2px;
+}
+body.run .need b {
+  font-size: 0.76rem;
+}
+.tool-slot.free {
+  --edge: #7dff8a;
+}
+.build {
+  display: grid;
+  gap: 6px;
+}
+.build-item {
+  gap: 8px;
+}
+.build-item .px {
+  width: 28px;
+  height: 28px;
+}
+.build-item b {
+  font-size: 0.88rem;
+}
+.build-item span {
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+.build-item.relic b {
+  color: #ffd23f;
+}
+.build-item.trophy b {
+  color: #ff9ad0;
+}
+.build-item i {
+  position: absolute;
+  left: 17px;
+  top: 14px;
+  min-width: 14px;
+  padding: 1px 3px;
+  background: var(--accent);
+  color: var(--ink);
+  font: normal 600 0.68rem/1 var(--display);
+  text-align: center;
+}
+#pauseBuild:not([hidden]) {
+  width: 100%;
+  max-width: 260px;
+}
+
+#choiceScreen:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--well) 80%, transparent);
+}
+#choiceText {
+  text-align: center;
+  max-width: 60ch;
+  text-shadow: 0 2px 0 #000a;
+}
+#choiceCards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+.card {
+  --edge: var(--line);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 214px;
+  padding: 20px 14px 40px;
+  background: var(--panel);
+  text-align: center;
+  box-shadow:
+    0 -4px 0 var(--edge),
+    0 4px 0 var(--edge),
+    -4px 0 0 var(--edge),
+    4px 0 0 var(--edge);
+  transition: transform 0.12s;
+}
+.card:hover {
+  --edge: var(--accent);
+  transform: translateY(-6px);
+}
+.card.rare {
+  --edge: #e0a92a;
+  background: color-mix(in srgb, #ffd23f 13%, var(--panel));
+}
+.card .px {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 4px;
+}
+.card strong {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.card-kind {
+  font: 500 0.8rem/1 var(--display);
+  color: var(--accent);
+}
+.card-text {
+  font: 400 0.92rem/1.35 var(--text);
+}
+.card-note {
+  font: 400 0.8rem/1.3 var(--text);
+  color: var(--dim);
+}
+.pips {
+  display: flex;
+  gap: 5px;
+}
+.pips i {
+  width: 13px;
+  height: 9px;
+  background: var(--well);
+}
+.pips i.on {
+  background: var(--accent);
+}
+.card:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  --edge: var(--line);
+}
+.price {
+  padding: 3px 9px;
+  background: var(--well);
+  color: var(--accent);
+  font: 600 0.95rem/1.2 var(--display);
+}
+.card kbd {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#choiceScreen .menu-actions {
+  position: static;
+  background: none;
+  width: auto;
+}
+#choiceBuild {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 760px;
+}
+#choiceBuild .build-item > div {
+  display: none;
+}
+#choiceBuild .px {
+  width: 32px;
+  height: 32px;
+}
+#choiceCards:is([data-count='5'], [data-count='6']) {
+  gap: 12px;
+}
+#choiceCards:is([data-count='5'], [data-count='6']) .card {
+  width: 150px;
+  padding: 12px 8px 34px;
+}
+#choiceCards:is([data-count='5'], [data-count='6']) .px {
+  width: 44px;
+  height: 44px;
+}
+#toast {
+  z-index: 2;
+}
+#bossSpeed {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  text-shadow: 0 2px 0 #000c;
+}

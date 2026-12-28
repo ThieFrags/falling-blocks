@@ -1,0 +1,90 @@
+/* ═══ styles/responsive.css: только компьютер, маленькие окна ═══ */
+@media (max-width: 860px) {
+  #bossbox:not([hidden]) {
+    width: 120px;
+  }
+  #bossName {
+    font-size: 0.95rem;
+  }
+  .boss-info {
+    min-width: 0;
+  }
+  .boss-info em {
+    display: block;
+    margin: 0;
+  }
+  .boss-info span {
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+}
+@media (max-width: 860px) {
+  .climb {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+@media (max-height: 780px) {
+  .climb-step {
+    padding: 2px 8px;
+  }
+  .climb-step .info-row span {
+    line-height: 1.15;
+  }
+  .workshop-item {
+    min-height: 58px;
+    padding: 3px 8px;
+  }
+}
+@media (max-height: 720px) {
+  body.run.boss .side {
+    gap: 8px;
+  }
+  body.run.boss #curseList {
+    min-height: 0;
+    padding: 2px;
+  }
+  body.run.boss #holdc {
+    padding: 2px 16px;
+  }
+}
+@media (max-height: 780px) {
+  .menu-actions {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    gap: 10px;
+    padding-block: 8px;
+    background: linear-gradient(transparent, var(--bg) 35%);
+  }
+}
+@media (max-height: 720px) {
+  .menu:not([hidden]) {
+    gap: 14px;
+    padding-bottom: 0;
+  }
+  .menu h1 {
+    font-size: 2.4rem;
+  }
+  #packs {
+    gap: 12px;
+  }
+  .pack-view {
+    height: 46px;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: bottom;
+    margin-bottom: 5px;
+  }
+  .menu-actions .big {
+    padding: 9px 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

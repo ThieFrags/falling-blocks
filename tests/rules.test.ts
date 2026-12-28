@@ -1,0 +1,117 @@
+// Правила, которые можно проверить без браузера. Если тест упал при переносе, поведение изменилось.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { COLORS } from '../src/config/rules';
+import { climb, game, landing, quiz, run } from '../src/core/state';
+import { clusters, junkRow, removeCells } from '../src/engine/board';
+import { lockDelay } from '../src/engine/landing';
+import { collides, createPiece, rotatePiece } from '../src/engine/pieces';
+import { climbRules } from '../src/features/climb';
+import { fallInterval, setSpeedBase, updateLevel } from '../src/features/difficulty';
+import { rollQuizLock } from '../src/features/quiz';
+import { shopPrice } from '../src/features/shop';
+
+beforeEach(() => {
+  Object.assign(game, {
+    state: 'play',
+    pack: 'classic',
+    lines: 0,
+    grid: Array.from({ length: 20 }, () => Array(10).fill(null)),
+  });
+  Object.assign(run, { active: false, climb: false, rules: null, floor: 1, cards: {}, relics: [], trophies: [], heartsBought: 0 });
+  Object.assign(climb, { levels: {} });
+});
+
+describe('скорость', () => {
+  it('в обычном паке растёт каждые 10 рядов', () => {
+    setSpeedBase(1);
+    const speeds = [0, 10, 20, 30].map(lines => {
+      game.lines = lines;
+      updateLevel();
+      return Math.round(fallInterval());
+    });
+    expect(speeds).toEqual([800, 680, 578, 491]);
+  });
+});
+
+describe('фиксация', () => {
+  it('ждёт полсекунды, а на вопросе пять', () => {
+    expect(lockDelay()).toBe(500);
+    game.state = 'quiz';
+    expect(lockDelay()).toBe(5000);
+  });
+  it('растёт от причмочки и мастерской', () => {
+    Object.assign(run, { active: true, climb: true, cards: { patience: 3 } });
+    Object.assign(climb, { levels: { grip: 2 } });
+    expect(lockDelay()).toBe(500 + 600 + 200);
+  });
+});
+
+describe('фигуры', () => {
+  it('четыре поворота возвращают фигуру на место', () => {
+    for (const t of [0, 2, 3, 4, 5, 6])
+      for (const dir of [1, -1]) {
+        Object.assign(game, { piece: { ...createPiece(t), y: 8 } });
+        Object.assign(landing, { piece: null });
+        const before = JSON.stringify(game.piece);
+        for (let i = 0; i < 4; i++) rotatePiece(dir);
+        expect(JSON.stringify(game.piece)).toBe(before);
+      }
+  });
+  it('упирается в стены, дно и блоки', () => {
+    const { m } = createPiece(1);
+    expect(collides(m, -1, 5)).toBe(true);
+    expect(collides(m, 9, 5)).toBe(true);
+    expect(collides(m, 4, 19)).toBe(true);
+    expect(collides(m, 4, 18)).toBe(false);
+  });
+});
+
+describe('поле', () => {
+  it('считает соседей по бокам, а не по диагонали', () => {
+    const grid = game.grid as (string | null)[][];
+    grid[19][0] = grid[19][1] = grid[18][2] = COLORS[0];
+    expect(clusters().map((g: unknown[]) => g.length).sort()).toEqual([1, 2]);
+  });
+  it('после взрыва столбец оседает', () => {
+    const grid = game.grid as (string | null)[][];
+    grid[17][3] = COLORS[1];
+    grid[19][3] = COLORS[0];
+    removeCells([[3, 19]]);
+    expect(grid[18][3]).toBe(COLORS[1]);
+    expect(grid[17][3]).toBe(null);
+  });
+  it('в мусорном ряду одна дырка, «Моль» добавляет ещё', () => {
+    expect(junkRow().filter((c: string | null) => !c)).toHaveLength(1);
+    Object.assign(run, { active: true, cards: { holey: 2 } });
+    expect(junkRow().filter((c: string | null) => !c)).toHaveLength(3);
+  });
+});
+
+describe('рогалик и «Подъём»', () => {
+  it('цены в лавке растут с этажом', () => {
+    Object.assign(run, { active: true });
+    expect(shopPrice('card')).toBe(8);
+    run.floor = 4;
+    expect(shopPrice('card')).toBe(32);
+    Object.assign(run, { cards: { discount: 2 } });
+    expect(shopPrice('card')).toBe(19);
+  });
+  it('усложнения ступеней складываются', () => {
+    const first = climbRules(1),
+      last = climbRules(10);
+    expect(first).toMatchObject({ startLevel: 1, prankPace: 1, shop: 1, rage: false });
+    expect(last).toMatchObject({ startLevel: 2, prankPace: 0.5, shop: 1.5, steal: true, cursed: true, rage: true });
+    expect(last.run.rising).toBe(20000);
+    expect(climbRules(1)).toEqual(first); // основа не портится
+  });
+});
+
+describe('вопросы', () => {
+  it('замок выпадает примерно на каждой четвёртой фигуре', () => {
+    quiz.dry = 0;
+    let locks = 0;
+    for (let i = 0; i < 40000; i++) if (rollQuizLock()) locks++;
+    expect(locks / 40000).toBeGreaterThan(0.23);
+    expect(locks / 40000).toBeLessThan(0.28);
+  });
+});

@@ -1,0 +1,106 @@
+/* ═══ styles/patch-notes.css ═══ */
+#patchOpen {
+  display: none;
+  font-size: 0.95rem;
+  padding: 6px 10px;
+  text-align: left;
+}
+body[data-screen='menu'] #packName {
+  display: none;
+}
+body[data-screen='menu'] #patchOpen {
+  display: block;
+  margin-left: var(--px);
+}
+.patch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.patch-head b,
+.patch summary b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.patch-head em {
+  padding: 1px 6px;
+  background: var(--accent);
+  color: var(--ink);
+  font-style: normal;
+  font-size: 0.8rem;
+}
+#patchOpen ul {
+  display: none;
+}
+#patchNotes ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+#patchNotes li {
+  margin-bottom: 4px;
+}
+.patch {
+  margin-bottom: 8px;
+  padding: 0 12px;
+  background: var(--well);
+}
+.patch summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  font: 600 1.1rem/1.2 var(--display);
+  cursor: pointer;
+  list-style: none;
+}
+.patch summary::-webkit-details-marker {
+  display: none;
+}
+.patch summary::after {
+  content: '+';
+  order: 9;
+  margin-left: auto;
+  color: var(--dim);
+}
+.patch[open] summary::after {
+  content: '−';
+}
+.patch time {
+  font: 400 0.82rem var(--text);
+  color: var(--dim);
+}
+.patch h3 {
+  margin: 0 0 4px;
+  font: 600 0.95rem var(--display);
+  color: var(--accent);
+}
+@media (min-width: 1720px) and (min-height: 760px) {
+  .topbar {
+    position: relative;
+  }
+  body[data-screen='menu'] #patchOpen {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 10px;
+    width: max-content;
+    min-width: 270px;
+    max-width: 340px;
+    padding: 12px 14px;
+  }
+  .patch-head {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .patch-head {
+    font-size: 1.15rem;
+  }
+  #patchOpen ul {
+    display: block;
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font: 400 0.88rem/1.45 var(--text);
+    color: var(--dim);
+  }
+}

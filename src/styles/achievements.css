@@ -1,0 +1,49 @@
+/* ═══ styles/achievements.css ═══ */
+#awards {
+  width: min(560px, calc(100% - 38px));
+}
+.award-row {
+  align-items: flex-start;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--well);
+}
+.award-row .px {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.award-row .award-opens {
+  margin-top: 4px;
+  color: var(--accent);
+}
+.award-row:not(.done) {
+  color: var(--dim);
+}
+.award-row:not(.done) .px {
+  opacity: 0.55;
+}
+.award-row.done {
+  outline: 2px solid var(--accent);
+}
+.award-row .award-count {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#awardToasts {
+  position: fixed;
+  top: 60px;
+  right: 18px;
+  z-index: 40;
+  display: grid;
+  gap: 12px;
+  pointer-events: none;
+}
+.award-toast {
+  padding: 10px 16px 10px 12px;
+  --edge: var(--accent);
+}
+.award-toast .px {
+  width: 44px;
+  height: 44px;
+}

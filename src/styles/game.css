@@ -1,0 +1,163 @@
+/* ═══ styles/game.css: колонки, поле и боковые панели ═══ */
+.game:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  padding: 5px 0 10px;
+}
+.stage {
+  display: grid;
+  grid-template-columns: var(--side) var(--bw) var(--side);
+  gap: var(--gap);
+  align-items: start;
+}
+.side {
+  display: grid;
+  gap: var(--gap);
+  container-type: inline-size;
+}
+.panel {
+  background: var(--panel);
+  min-width: 0;
+}
+.panel h2 {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--dim);
+  text-align: center;
+  padding: 4px 2px 2px;
+}
+.panel canvas {
+  width: 100%;
+  height: auto;
+  background: var(--well);
+}
+#holdc {
+  padding: 6px 10px;
+}
+#next {
+  padding: 8px 12px;
+  max-height: calc(var(--bw) * 0.98);
+  object-fit: contain;
+}
+.stat {
+  text-align: center;
+  padding-bottom: 8px;
+}
+#streak {
+  font: 600 1.7rem/1.2 var(--display);
+  white-space: nowrap;
+}
+#pips {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+#pips i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  background: var(--well);
+  font: normal 0.6rem/1 var(--text);
+}
+#pips i.on {
+  background: var(--accent);
+}
+#pips[hidden] {
+  display: none;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 4px;
+  padding: 8px 10px;
+}
+.stats .main {
+  grid-column: 1/-1;
+}
+.stats dt {
+  font-size: 0.8rem;
+  color: var(--dim);
+  line-height: 1.2;
+}
+.stats dd {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.stats .main dd {
+  --max: 1.2rem;
+  font-size: min(var(--max), calc(132cqi / var(--len, 1)));
+}
+.stats #score {
+  --max: 1.6rem;
+  color: var(--accent);
+}
+
+.well {
+  position: relative;
+  min-width: 0;
+}
+#board {
+  width: 100%;
+  aspect-ratio: 1/2;
+  background: var(--well);
+  touch-action: none;
+}
+#board.onbeat {
+  --edge: var(--accent);
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 12px;
+  padding: 12px;
+  overflow-y: auto;
+  text-align: center;
+  background: color-mix(in srgb, var(--well) 84%, transparent);
+}
+#msg {
+  font: 600 1.5rem/1.2 var(--display);
+}
+#over.won #msg {
+  color: var(--accent);
+}
+#over.dead {
+  background: #1c0309e8;
+}
+#over.dead #msg {
+  color: #ff8593;
+}
+#skull .px {
+  width: min(130px, 34vh);
+  height: auto;
+}
+#result {
+  display: grid;
+  gap: 2px;
+  min-width: 170px;
+}
+#result > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+#result dt {
+  color: #dba3a0;
+}
+#result dd {
+  font-weight: 600;
+}
+#result .record {
+  justify-content: center;
+  color: var(--accent);
+  font: 600 1.1rem var(--display);
+}

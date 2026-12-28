@@ -1,0 +1,88 @@
+/* ═══ styles/base.css ═══ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 1rem/1.45 var(--text);
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+h1,
+h2,
+h3,
+button,
+kbd,
+dt,
+dd,
+output {
+  font-family: var(--display);
+}
+canvas {
+  display: block;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.3em;
+  background: #0006;
+  color: var(--fg);
+  font-size: 0.85em;
+  line-height: 1;
+}
+.px {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  flex: none;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  image-rendering: pixelated;
+  transition: opacity 0.4s;
+}
+body[data-screen='game'] #scene {
+  opacity: 0.42;
+}
+.app {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* пиксельная рамка: четыре тени со ступенькой в углах */
+.panel,
+.btn,
+.icon-btn,
+.pack,
+.tool-slot,
+.stockbox,
+.well > #board,
+dialog,
+#beatbar,
+#toast,
+#pop {
+  --edge: var(--line);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--edge),
+    0 var(--px) 0 var(--edge),
+    calc(-1 * var(--px)) 0 0 var(--edge),
+    var(--px) 0 0 var(--edge);
+}

@@ -1,0 +1,166 @@
+/* ═══ styles/dialogs.css: обучение и настройки ═══ */
+dialog {
+  width: min(480px, calc(100% - 38px));
+  max-height: calc(100% - 38px);
+  overflow: auto;
+  background: var(--panel);
+  color: var(--fg);
+  border: 0;
+  padding: 18px;
+}
+dialog::backdrop {
+  background: #000b;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dialog-head h2 {
+  flex: 1;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.dialog-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+#close {
+  flex: 1;
+}
+#guideStep {
+  color: var(--dim);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+#guideBody .info-row,
+#guideBody .tool-help {
+  margin-top: 12px;
+}
+#guideBody .info-row > .px {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+#guideArt {
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  background: var(--well);
+}
+#guideBody ul {
+  margin: 0;
+  padding-left: 18px;
+}
+#guideBody li {
+  margin-bottom: 6px;
+}
+.tool-help {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+.tool-help > .px {
+  width: 44px;
+  height: 44px;
+}
+.tool-help b {
+  font-family: var(--display);
+  font-weight: 600;
+}
+.tool-help .cost {
+  flex-wrap: wrap;
+  color: var(--accent);
+  gap: 5px;
+}
+.tabs {
+  display: flex;
+  margin-bottom: 14px;
+  background: var(--well);
+}
+.tabs button {
+  flex: 1;
+  padding: 9px 2px;
+  color: var(--dim);
+}
+.tabs button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+#settings section {
+  min-height: 330px;
+}
+.note {
+  font-size: 0.88rem;
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+#binds {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+#binds button {
+  min-width: 128px;
+  padding: 6px 10px;
+  background: var(--well);
+}
+#binds button:hover {
+  background: var(--line);
+}
+#binds button.waiting {
+  background: var(--accent);
+  color: var(--ink);
+}
+.switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--well);
+  text-align: left;
+}
+.switch b {
+  min-width: 64px;
+  padding: 3px 8px;
+  text-align: center;
+  background: var(--line);
+  font-weight: 600;
+}
+.switch[aria-checked='true'] b {
+  background: var(--accent);
+  color: var(--ink);
+}
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin-top: 14px;
+}
+.slider span,
+.slider output {
+  font: 500 1rem var(--display);
+}
+.slider output {
+  color: var(--accent);
+}
+.slider input {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 6px 0;
+  accent-color: var(--accent);
+}
+.slider small {
+  grid-column: 1/-1;
+  font-size: 0.82rem;
+  color: var(--dim);
+}

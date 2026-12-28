@@ -1,0 +1,97 @@
+/* ═══ styles/menu.css ═══ */
+.menu:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  min-height: calc(100dvh - 48px - var(--safe));
+  padding-bottom: 28px;
+}
+.menu h1 {
+  font-size: clamp(2.3rem, 8vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 4px 0 #0009,
+    0 8px 0 #0004;
+}
+#packs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  max-width: 1060px;
+}
+.pack {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  width: 196px;
+  background: var(--panel);
+  color: var(--fg);
+  text-align: left;
+  padding-bottom: 8px;
+  transition: transform 0.12s;
+}
+.pack > :not(canvas) {
+  padding-inline: 10px;
+}
+.pack-view {
+  grid-column: 1/-1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 96/44;
+  image-rendering: pixelated;
+  margin-bottom: 8px;
+}
+.pack strong {
+  grid-column: 1/-1;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.pack-info,
+.pack-music {
+  font: 400 0.8rem/1.5 var(--text);
+  color: var(--dim);
+}
+.pack-info {
+  grid-column: 1/-1;
+}
+.pack .stars {
+  font: 400 0.8rem/1.5 var(--text);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.pack-music {
+  text-align: right;
+  white-space: nowrap;
+}
+.pack .stars {
+  padding-right: 0;
+}
+.pack-music {
+  padding-left: 0;
+}
+.pack:hover {
+  transform: translateY(-3px);
+}
+.pack[aria-pressed='true'] {
+  --edge: var(--accent);
+  transform: translateY(-5px);
+}
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+#menuBest {
+  font: 500 1rem var(--display);
+  text-shadow: 0 2px 0 #000a;
+  min-height: 1.45em;
+}

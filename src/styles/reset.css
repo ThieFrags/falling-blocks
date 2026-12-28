@@ -1,0 +1,14 @@
+/* На claude.ai эти правила давала сама площадка. Без [hidden] спрятанные панели видны. */
+:root {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  font: 14px system-ui, sans-serif;
+}
+img {
+  max-width: 100%;
+}
+[hidden] {
+  display: none !important;
+}

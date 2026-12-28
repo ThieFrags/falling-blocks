@@ -1,0 +1,181 @@
+/* ═══ styles/boss.css: бой ═══
+   узкое окно: босс в верхней полосе; широкое: большой босс слева от поля, список предметов справа */
+.game {
+  position: relative;
+}
+body.boss .game {
+  padding-top: calc(var(--boss) + 5px);
+}
+#bossbox:not([hidden]) {
+  position: absolute;
+  top: -44px;
+  left: 0;
+  width: 230px;
+  pointer-events: none;
+}
+/* --at от −1 до 1 приходит из boss.x */
+#bossSprite {
+  --bs: calc(48px + var(--boss));
+  position: absolute;
+  left: calc(50% - var(--bs) * 0.56 + var(--at, 0) * (var(--bw) * 0.5 - 12px));
+  top: calc(-1 * var(--bs) - 3px);
+  height: var(--bs);
+  width: calc(var(--bs) * 1.12);
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 3;
+}
+.boss-info {
+  display: grid;
+  gap: 5px;
+  min-width: 170px;
+  font-family: var(--display);
+}
+#bossName {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.05;
+  text-shadow: 0 2px 0 #000a;
+}
+.hp {
+  height: 16px;
+  background: var(--well);
+  box-shadow:
+    0 -3px 0 var(--line),
+    0 3px 0 var(--line),
+    -3px 0 0 var(--line),
+    3px 0 0 var(--line);
+  margin: 3px;
+  position: relative;
+}
+.hp i {
+  display: block;
+  height: 100%;
+  background: #ef4444;
+  box-shadow:
+    inset 0 4px 0 #ffffff50,
+    inset 0 -4px 0 #0004;
+  transition: width 0.25s steps(5);
+}
+.hp::before,
+.hp::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--well);
+}
+.hp::before {
+  left: 50%;
+}
+.hp::after {
+  left: 25%;
+}
+.boss-info span {
+  font-size: 0.85rem;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.boss-info b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.boss-info em {
+  font-style: normal;
+  margin-left: 8px;
+}
+#bossbox.rage #bossName {
+  color: #ff6a5c;
+}
+#bossKit,
+#runBuild {
+  display: none;
+}
+#curseList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 4px 8px;
+  min-height: 44px;
+}
+.curse {
+  display: grid;
+  justify-items: center;
+  font: 600 0.85rem/1 var(--display);
+}
+.panel .curse canvas {
+  width: 34px;
+  height: 34px;
+  background: none;
+  image-rendering: pixelated;
+}
+.info-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.info-row b {
+  display: block;
+  font: 600 0.95rem/1.2 var(--display);
+}
+.info-row span {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--dim);
+}
+.throwable canvas,
+.panel .throwable canvas {
+  width: 66px;
+  height: 66px;
+  flex: none;
+  background: none;
+  image-rendering: pixelated;
+}
+.throwable b {
+  font-size: 1.05rem;
+}
+@media (min-width: 1120px) {
+  body.boss .stage,
+  body.run .stage {
+    grid-template-columns: 224px var(--side) var(--bw) var(--side) 224px;
+  }
+  body.run:not(.boss) .stage::before {
+    content: '';
+  }
+  #bossbox:not([hidden]) {
+    position: static;
+    width: auto;
+  }
+  #bossName {
+    font-size: 1.5rem;
+  }
+  .hp {
+    height: 20px;
+  }
+  .boss-info em {
+    display: block;
+    margin: 2px 0 0;
+  }
+  body.boss #bossKit:not([hidden]) {
+    display: block;
+  }
+  #bossKitList {
+    display: grid;
+    gap: 10px;
+    padding: 8px 12px 12px 6px;
+  }
+  body.run:not(.boss) #runBuild:not([hidden]) {
+    display: block;
+    max-height: calc(var(--bw) * 2);
+    overflow-y: auto;
+  }
+  #runBuildList {
+    padding: 8px 10px 12px;
+    gap: 8px;
+  }
+}

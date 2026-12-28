@@ -1,0 +1,23 @@
+/* ═══ styles/topbar.css ═══ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+}
+.topbar nav {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  margin-right: var(--px);
+}
+#packName {
+  font: 500 1.1rem var(--display);
+  text-shadow: 0 2px 0 #0008;
+}
+body[data-screen='menu'] #packName,
+body[data-screen='boss'] #packName,
+body[data-screen='climb'] #packName,
+body.boss #packName {
+  visibility: hidden;
+}

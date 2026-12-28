@@ -1,0 +1,106 @@
+/* ═══ styles/hotbar.css: крафт ═══ */
+.hotbar {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: min(100%, max(700px, calc(var(--bw) + 2 * var(--side) + 2 * var(--gap) + 60px)));
+  height: calc(var(--hot) - 12px);
+}
+#res {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stock {
+  display: grid;
+  justify-items: center;
+  font: 600 1.1rem/1.1 var(--display);
+  text-shadow: 0 2px 0 #000a;
+}
+#tools {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+}
+.tool-slot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  background: var(--panel);
+  text-align: left;
+}
+.tool-slot > .px {
+  width: 40px;
+  height: 40px;
+}
+.tool-slot > kbd {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tool-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.tool-slot strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.cost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+.cost .px {
+  width: 16px;
+  height: 16px;
+}
+.need {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.need b {
+  font: 500 0.9rem var(--display);
+}
+.need.enough {
+  color: var(--accent);
+}
+.tool-slot:disabled {
+  cursor: default;
+}
+.tool-slot:disabled > .px {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+.tool-slot:disabled strong {
+  color: var(--dim);
+}
+.tool-slot:enabled {
+  --edge: var(--accent);
+  background: color-mix(in srgb, var(--accent) 24%, var(--panel));
+  animation: ready 0.9s steps(2) infinite alternate;
+}
+.tool-slot:enabled > .px {
+  animation: hop 0.9s steps(3) infinite alternate;
+}
+@keyframes ready {
+  to {
+    background: color-mix(in srgb, var(--accent) 38%, var(--panel));
+  }
+}
+@keyframes hop {
+  to {
+    transform: translateY(-4px);
+  }
+}
