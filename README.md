@@ -7,7 +7,7 @@
 Нужен Node 20.19+ или 22.12+.
 
 ```bash
-npm install -D vite typescript vitest playwright
+npm install
 npx playwright install chromium
 npm run dev
 ```
