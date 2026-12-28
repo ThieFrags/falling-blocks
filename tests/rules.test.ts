@@ -1,15 +1,15 @@
 // Правила, которые можно проверить без браузера. Если тест упал при переносе, поведение изменилось.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { COLORS } from '../src/config/rules';
-import { climb, game, landing, quiz, run } from '../src/core/state';
-import { climbRules } from '../src/rules/climb';
-import { fallInterval, setSpeedBase, updateLevel } from '../src/rules/difficulty';
-import { clusters, junkRow, removeCells } from '../src/engine/board';
-import { lockDelay } from '../src/engine/landing';
-import { rotatePiece } from '../src/engine/movement';
-import { collides, createPiece } from '../src/engine/pieces';
-import { rollQuizLock } from '../src/features/quiz';
-import { shopPrice } from '../src/features/shop';
+import { COLORS } from '../src/domain/config/rules';
+import { climb, game, landing, quiz, run } from '../src/domain/state/state';
+import { climbRules } from '../src/domain/rules/climb';
+import { fallInterval, setSpeedBase, updateLevel } from '../src/domain/rules/difficulty';
+import { clusters, junkRow, removeCells } from '../src/domain/engine/board';
+import { lockDelay } from '../src/domain/engine/landing';
+import { rotatePiece } from '../src/domain/engine/movement';
+import { collides, createPiece } from '../src/domain/engine/pieces';
+import { rollQuizLock } from '../src/domain/mechanics/quiz';
+import { shopPrice } from '../src/domain/mechanics/shop';
 
 beforeEach(() => {
   Object.assign(game, {

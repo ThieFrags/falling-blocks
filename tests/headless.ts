@@ -1,8 +1,8 @@
 // Правила без браузера: вместо сцены, звука, хранилища и часов заглушки, а события никто не слушает.
 import { vi } from 'vitest';
-import { connectPorts } from '../src/core/ports';
-import { setHooks } from '../src/engine/hooks';
-import { mechanics } from '../src/features/hooks';
+import { connectPorts } from '../src/domain/ports/ports';
+import { setHooks } from '../src/domain/engine/hooks';
+import { mechanics } from '../src/domain/mechanics/hooks';
 
 connectPorts({
   stage: { play: vi.fn(), isBlocking: vi.fn(() => false), clear: vi.fn() },

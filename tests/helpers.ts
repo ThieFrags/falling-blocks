@@ -1,10 +1,10 @@
 // Общая подготовка партии для тестов правил.
 import { vi } from 'vitest';
-import type { Cell, PackKey } from '../src/types';
-import { seededRandom, setRandomSource } from '../src/core/random';
-import { boss, game } from '../src/core/state';
-import { createPiece } from '../src/engine/pieces';
-import { resetGame } from '../src/features/match';
+import type { Cell, PackKey } from '../src/domain/types';
+import { seededRandom, setRandomSource } from '../src/domain/common/random';
+import { boss, game } from '../src/domain/state/state';
+import { createPiece } from '../src/domain/engine/pieces';
+import { resetGame } from '../src/domain/mechanics/match';
 
 export const I = 0,
   O = 1,

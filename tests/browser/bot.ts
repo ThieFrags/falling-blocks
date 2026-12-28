@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 
 declare global {
   interface Window {
-    // состояние игры пока без типов, они появятся вместе с переводом core/state на TypeScript
+    // без типов: проверки меняют состояние как угодно, в том числе так, как игра сама не может
     __game: any;
     __frame: () => number;
   }

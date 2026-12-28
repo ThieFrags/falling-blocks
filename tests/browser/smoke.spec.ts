@@ -1,6 +1,6 @@
 // Каждый пак запускается и играется в настоящем времени без ошибок в консоли.
 import { expect, test } from '@playwright/test';
-import { PACKS } from '../../src/data/packs';
+import { PACKS } from '../../src/domain/content/packs';
 
 const KEYS = ['ArrowLeft', 'ArrowUp', 'Space', 'KeyC', 'ArrowRight', 'Digit2', 'KeyZ', 'Space'];
 

@@ -1,0 +1,53 @@
+/** звук для окон и эффектов: что за каким именем */
+import { bossVoice, deflectSound, itemSound, winSound } from './boss-tracks';
+import { startCalibration } from './calibration';
+import {
+  bigBoom,
+  blast,
+  clickSound,
+  doomSound,
+  furySound,
+  magnetSound,
+  meow,
+  pickaxeHits,
+  prankSound,
+  thud,
+  waterRoar,
+} from './effects';
+import { setMusic, setMusicVolume, setSounds } from './player';
+import { cartSound, laserCharge, laserHit, rainbowSound, rewindSound } from './show-sounds';
+import { whySilent } from './song-player';
+
+const SOUNDS = {
+  thud,
+  boom: bigBoom,
+  doom: doomSound,
+  prank: prankSound,
+  deflect: deflectSound,
+  win: winSound,
+  magnet: magnetSound,
+  hiss: () => meow(true),
+  purr: () => meow(false),
+  click: () => clickSound(false),
+  pick: () => clickSound(true),
+  fury: furySound,
+  laserCharge,
+  laserHit,
+  rainbow: rainbowSound,
+  cart: cartSound,
+  rewind: rewindSound,
+};
+
+export const gameSpeaker = {
+  play: (name: keyof typeof SOUNDS) => SOUNDS[name](),
+  blast,
+  voice: bossVoice,
+  item: itemSound,
+  pickaxe: pickaxeHits,
+  water: waterRoar,
+  setMusic,
+  setSounds,
+  setMusicVolume,
+  whySilent,
+  calibrate: startCalibration,
+};

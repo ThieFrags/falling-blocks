@@ -26,8 +26,8 @@ test('каждый удар песни не дальше 5 мс от сетки'
   const { found, expected } = await page.evaluate(async bpm => {
     const rate = 44100;
     const { hitsBetween } = (await import(
-      /* @vite-ignore */ '/src/data/song.ts' as string
-    )) as typeof import('../../src/data/song');
+      /* @vite-ignore */ '/src/domain/content/song.ts' as string
+    )) as typeof import('../../src/domain/content/song');
     const sound: Float32Array = await window.__game.renderSong(50, bpm, 'click');
     const found: number[] = [];
     let quiet = rate;
@@ -77,8 +77,8 @@ test('подвисшие кадры не сбивают песню', async ({ pa
       starts: (window as unknown as { __starts: { at: number; asked: number }[] }).__starts,
     };
     const { songPosition } = (await import(
-      /* @vite-ignore */ '/src/audio/song-player.ts' as string
-    )) as typeof import('../../src/audio/song-player');
+      /* @vite-ignore */ '/src/infrastructure/audio/song-player.ts' as string
+    )) as typeof import('../../src/infrastructure/audio/song-player');
     const from = starts.length;
     const places: { pos: number; audio: number }[] = [];
     // восемь секунд с подвисанием на 80 мс каждые 200 мс
@@ -152,6 +152,8 @@ test('выключенную музыку видно на полосе, а кл�
   await expect(page.locator('#beatname')).toContainText('Музыка выключена');
   await page.keyboard.press('KeyM');
   await expect(page.locator('#beatname')).toContainText('♪');
+  // в отсчёте одни короткие щелчки, громкость меряем уже на песне
+  await expect.poll(() => place(page), { timeout: 8000 }).toBeGreaterThan(0);
   expect(await loudness(page)).toBeGreaterThan(0.2);
 });
 

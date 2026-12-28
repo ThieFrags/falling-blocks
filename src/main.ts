@@ -1,4 +1,4 @@
-import { boot } from './app/boot';
+import { createGame } from './app/composition/create-game';
 
-boot();
-if (import.meta.env.DEV) import('./app/dev-tools');
+createGame();
+if (import.meta.env.DEV) import('./app/composition/dev-tools');

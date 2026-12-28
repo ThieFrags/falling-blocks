@@ -1,14 +1,14 @@
 // Ритм-паки: какие нажатия попадают в такт и что бывает за промах.
 import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RhythmMode } from '../src/types';
-import { HIT_GOOD, HIT_PERFECT, RHYTHM_MODES } from '../src/config/rules';
-import { BARS, BEATS, SONG, hitsBetween } from '../src/data/song';
-import { sound } from '../src/core/ports';
-import { game, quiz, rhythm, settings } from '../src/core/state';
-import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/features/rhythm';
-import { delayOf } from '../src/audio/calibration';
-import { createSilentClock } from '../src/audio/song-clock';
+import type { RhythmMode } from '../src/domain/types';
+import { HIT_GOOD, HIT_PERFECT, RHYTHM_MODES } from '../src/domain/config/rules';
+import { BARS, BEATS, SONG, hitsBetween } from '../src/domain/content/song';
+import { sound } from '../src/domain/ports/ports';
+import { game, quiz, rhythm, settings } from '../src/domain/state/state';
+import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/domain/mechanics/rhythm';
+import { delayOf } from '../src/infrastructure/audio/calibration';
+import { createSilentClock } from '../src/infrastructure/audio/song-clock';
 import { T, piece, putPiece, startMatch } from './helpers';
 
 const LENGTH = SONG.length * BARS * BEATS; // долей в одном круге песни

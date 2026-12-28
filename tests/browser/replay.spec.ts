@@ -2,7 +2,7 @@
 // Снимок изменился, хотя правила не трогали: порядок вызовов в логике стал другим, это ошибка.
 // Правила изменили намеренно: npm run replay -- --update-snapshots
 import { expect, test } from '@playwright/test';
-import { PACKS } from '../../src/data/packs';
+import { PACKS } from '../../src/domain/content/packs';
 import { playMatch, prepareReplay } from './bot';
 
 const SECONDS = 120;
