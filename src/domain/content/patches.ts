@@ -1,10 +1,12 @@
 /** патчноут: что вышло в каждом обновлении */
+import type { Patch } from '../types';
+
 // Патчноут, свежий патч сверху. Чтобы выпустить новый, достаточно добавить запись:
 // номер в меню, метка «новое» и окно обновятся сами.
 // changes: ключи из PATCH_TAGS, любой можно пропустить.
 export const PATCH_TAGS = { added: 'Новое', changed: 'Изменено', fixed: 'Исправлено' };
 
-export const PATCHES = [
+export const PATCHES: Patch[] = [
   {
     version: '3.1',
     date: '28.12.2026',

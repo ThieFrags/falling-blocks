@@ -18,11 +18,10 @@ import { connectSpeaker } from '../common/speaker';
 import { icon } from '../canvas/icons';
 import { drawBackground } from '../canvas/scene';
 import { showStage } from '../effects/stage';
-import { initAchievements } from '../ui/achievements';
 import { buildBeatBar } from '../ui/beat-bar';
 import { initGuide, openGuide } from '../ui/guide';
 import { buildHotbar } from '../ui/hotbar';
-import { initPatchNotes } from '../ui/patch-notes';
+import { mountUi } from '../ui/mount';
 import { initScreens } from '../ui/screens';
 import { initSettings, loadSettings } from '../ui/settings';
 import { initKeyboard } from '../input/keyboard';
@@ -45,6 +44,7 @@ export function createGame() {
   loadProgress();
   loadClimb();
   game.best = loadNumber('best', 0);
+  mountUi();
   buildHotbar();
   buildBeatBar();
   for (const [id, name] of [
@@ -57,8 +57,6 @@ export function createGame() {
   initScreens();
   initSettings();
   initGuide();
-  initPatchNotes();
-  initAchievements();
   initKeyboard();
   initPointer();
 

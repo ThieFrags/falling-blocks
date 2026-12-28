@@ -17,7 +17,7 @@ import { pressAction, releaseAction } from './autoshift';
 
 export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code)?.[1] ?? 0);
 
-const isOpen = (id: string) => $<HTMLDialogElement>(id).open;
+const isOpen = (id: string) => document.querySelector(`#${id}[open]`) !== null;
 
 // клавиши работают по-разному в зависимости от того, что сейчас открыто
 export function onKeyDown(e: KeyboardEvent) {

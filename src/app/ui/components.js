@@ -1,16 +1,15 @@
 /** общие детали: картинка, строка, переключатели */
 import { el } from '../common/dom';
 import { icon } from '../canvas/icons';
-import { SPRITE_SIZE, spinFrames } from '../canvas/voxels';
+import { paintItem } from '../canvas/voxels';
 
-// Общие детали интерфейса: используются на разных экранах, чтобы вид и поведение менялись в одном месте.
+// Для экранов, которые ещё не на React. Те же детали компонентами лежат в ui/common, менять в обоих местах.
 
 // картинка карточки, предмета или реликвии: { icon } из content/icons или { spin } из canvas/models
 export function pictureOf({ icon: name, color = 'l', spin }) {
   if (name) return icon(name, color);
   const canvas = el('canvas', 'px');
-  canvas.width = canvas.height = SPRITE_SIZE;
-  canvas.getContext('2d').drawImage(spinFrames(spin)[1], 0, 0);
+  paintItem(canvas, spin);
   return canvas;
 }
 

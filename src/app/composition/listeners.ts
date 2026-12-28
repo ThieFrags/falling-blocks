@@ -5,7 +5,7 @@ import { speaker } from '../common/speaker';
 import { fx } from '../canvas/fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
 import { flashScreen, shakeScreen } from '../effects/shows';
-import { announceAchievement } from '../ui/achievements';
+import { announceAchievement } from '../ui/state';
 import { showJudge } from '../ui/beat-bar';
 import { bossPose, renderBossPanel, showBossNumber } from '../ui/boss-panel';
 import { hideChoice, renderChoice, showChoice } from '../ui/choice-screen';

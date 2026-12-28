@@ -21,6 +21,7 @@ import { tickShows } from '../effects/stage';
 import { renderBeatBar } from '../ui/beat-bar';
 import { tickBossUi } from '../ui/boss-frame';
 import { placeBoss } from '../ui/boss-panel';
+import { notifyUi } from '../ui/hooks/use-game-state';
 import { renderHud, renderStreak } from '../ui/hud';
 import { renderPrank } from '../ui/prank-badge';
 import { renderRunGoal } from '../ui/run-panel';
@@ -44,6 +45,7 @@ export function loop(time: number) {
   }
   if (fx.particles.length && game.state !== 'pause') tickParticles(dt);
   drawFrame(time, dt);
+  notifyUi();
   requestAnimationFrame(loop);
 }
 

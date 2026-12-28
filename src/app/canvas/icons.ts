@@ -5,12 +5,10 @@ import { ITEMS } from '../../domain/content/recipes';
 import { el } from '../common/dom';
 
 // пиксельная картинка из content/icons; color заменяет букву m (материал инструмента)
-export function icon(name: IconKey, color?: string) {
-  const rows = ICONS[name].split(' '),
-    c = el('canvas', 'px');
+export function paintIcon(c: HTMLCanvasElement, name: IconKey, color?: string) {
+  const rows = ICONS[name].split(' ');
   c.width = rows[0].length;
   c.height = rows.length;
-  c.setAttribute('aria-hidden', 'true');
   const g = c.getContext('2d')!;
   rows.forEach((row, y) =>
     [...row].forEach((ch, x) => {
@@ -19,6 +17,12 @@ export function icon(name: IconKey, color?: string) {
       g.fillRect(x, y, 1, 1);
     }),
   );
+}
+
+export function icon(name: IconKey, color?: string) {
+  const c = el('canvas', 'px');
+  c.setAttribute('aria-hidden', 'true');
+  paintIcon(c, name, color);
   return c;
 }
 

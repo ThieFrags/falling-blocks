@@ -15,7 +15,7 @@
       <header class="topbar" data-shake>
         <span id="packName"></span>
         <!-- ▼ PatchButton: только в меню -->
-        <button class="btn" id="patchOpen" type="button" title="Что нового"></button>
+        <div id="patchSlot" class="react-slot"></div>
         <nav>
           <button class="icon-btn" id="pause" type="button" aria-label="Пауза" title="Пауза"></button>
           <button class="icon-btn" id="help" type="button" aria-label="Обучение" title="Обучение"></button>
@@ -31,7 +31,7 @@
         <div class="menu-actions">
           <button class="btn primary big" id="play" type="button" data-start>Играть</button>
           <button class="btn" id="help2" type="button">Как играть и бонусы</button>
-          <button class="btn" id="awardsOpen" type="button">Достижения</button>
+          <div id="awardsSlot" class="react-slot"></div>
         </div>
         <p id="menuBest"></p>
       </section>
@@ -156,19 +156,8 @@
     <canvas id="throws" aria-hidden="true" hidden></canvas>
     <canvas id="epic" aria-hidden="true"></canvas>
 
-    <!-- ▼ AchievementsDialog и AchievementToasts -->
-    <dialog id="awards" aria-labelledby="awardsTitle">
-      <div class="dialog-head"><h2 id="awardsTitle">Достижения</h2><button class="btn small" id="awardsClose" type="button" aria-label="Закрыть достижения">✕</button></div>
-      <p class="note">Каждое открывает новую причмочку: она начнёт попадаться в рогалике и в «Подъёме».</p>
-      <div id="awardList"></div>
-    </dialog>
-    <div id="awardToasts" role="status"></div>
-
-    <!-- ▼ PatchNotesDialog -->
-    <dialog id="patchNotes" aria-labelledby="patchTitle">
-      <div class="dialog-head"><h2 id="patchTitle">Что нового</h2><button class="btn small" id="patchClose" type="button" aria-label="Закрыть патчноут">✕</button></div>
-      <div id="patchList"></div>
-    </dialog>
+    <!-- ▼ Интерфейс на React: окна патчноута и достижений, см. app/ui/app -->
+    <div id="root"></div>
 
     <!-- ▼ GuideDialog -->
     <dialog id="guide" aria-labelledby="guideTitle">

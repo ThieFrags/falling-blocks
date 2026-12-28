@@ -13,12 +13,12 @@ export default defineConfig({
   // снимки одинаковы на всех системах: внутри текст, а не картинки
   snapshotPathTemplate: 'tests/browser/snapshots/{arg}{ext}',
   use: { baseURL: url, viewport: { width: 1300, height: 800 } },
-  // ритм проверяем и в Firefox: Web Audio там другой, песня уже ломалась только в нём
+  // ритм и окна проверяем и в Firefox: Web Audio там другой, песня уже ломалась только в нём
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     {
       name: 'firefox',
-      testMatch: 'rhythm.spec.ts',
+      testMatch: /(rhythm|windows)\.spec\.ts/,
       use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
     },
   ],

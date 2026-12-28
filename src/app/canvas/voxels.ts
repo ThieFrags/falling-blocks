@@ -131,6 +131,12 @@ export function spinFrames(kind: ThrowKind) {
   })());
 }
 
+// неподвижная картинка предмета
+export function paintItem(canvas: HTMLCanvasElement, kind: ThrowKind) {
+  canvas.width = canvas.height = SPRITE_SIZE;
+  canvas.getContext('2d')!.drawImage(spinFrames(kind)[1], 0, 0);
+}
+
 // turn: сколько оборотов сделал предмет
 export function drawSpin(
   c: CanvasRenderingContext2D,

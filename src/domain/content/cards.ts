@@ -1,5 +1,17 @@
 /** карточки, реликвии, трофеи и комнаты рогалика */
-import type { BossKey, Good, PackKey, Relic, Room, ThemeKey, TrackKey, Trophy, Upgrade } from '../types';
+import type {
+  BossKey,
+  Good,
+  PackKey,
+  Relic,
+  RelicId,
+  Room,
+  ThemeKey,
+  TrackKey,
+  Trophy,
+  Upgrade,
+  UpgradeId,
+} from '../types';
 import { plural, resources, seconds } from '../common/utils';
 import { FURY } from '../config/rules';
 
@@ -257,6 +269,10 @@ const relics = {
   },
 } satisfies Record<string, Relic>;
 export const RELICS: Record<keyof typeof relics, Relic> = relics;
+
+// карточка по названию: обычная причмочка или реликвия
+export const cardOf = (id: UpgradeId | RelicId): Upgrade | Relic =>
+  id in UPGRADES ? UPGRADES[id as UpgradeId] : RELICS[id as RelicId];
 
 // трофеи боссов: действуют до конца забега
 export const TROPHIES: Record<BossKey, Trophy> = {

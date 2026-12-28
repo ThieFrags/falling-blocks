@@ -10,6 +10,7 @@ import type { BLUEPRINTS, DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } 
 import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
 import type { PACKS } from './content/packs';
+import type { PATCH_TAGS } from './content/patches';
 import type { PRANKS } from './content/pranks';
 import type { ITEMS } from './content/recipes';
 import type { SHOP_GOODS } from './content/shop';
@@ -21,6 +22,7 @@ export type RhythmMode = keyof typeof RHYTHM_MODES;
 export type ToolKey = keyof typeof TOOLS;
 export type ThemeKey =
   'circus' | 'city' | 'jungle' | 'island' | 'tower' | 'ocean' | 'cave' | 'castle' | 'club' | 'arena' | 'peak'; // цвета в app/canvas/themes
+export type PatchTag = keyof typeof PATCH_TAGS;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 export type BossKey = keyof typeof BOSSES;
 export type ThrowKind = keyof typeof THROWABLES;
@@ -141,6 +143,14 @@ export interface Achievement {
   need: number;
   scope: AchievementScope;
   opens: UpgradeId | RelicId;
+}
+
+export interface Patch {
+  version: string;
+  date?: string;
+  title: string;
+  short?: string[]; // пункты на кнопке в меню
+  changes: Partial<Record<PatchTag, string[]>>;
 }
 
 export interface Upgrade {

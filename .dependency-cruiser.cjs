@@ -34,11 +34,19 @@ module.exports = {
       from: { path: '^src/', pathNot: ['^src/infrastructure/', '^src/app/composition/'] },
       to: { path: root('infrastructure') },
     },
+    {
+      name: 'react-only-in-ui',
+      comment: 'Поле, эффекты, ввод и цикл обходятся без React: он не должен работать на каждом кадре.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: root('app/ui') },
+      to: { path: 'node_modules/(@types/)?react' },
+    },
     ...downward('domain', DOMAIN),
     ...downward('app', APP),
     {
       name: 'no-circular',
-      comment: 'Круг из одних типов не мешает: types.ts выводит ключи из таблиц, а таблицы берут из него типы.',
+      comment:
+        'Круг из одних типов не мешает: types.ts выводит ключи из таблиц, а таблицы берут из него типы.',
       severity: 'error',
       from: {},
       to: { circular: true, viaOnly: { dependencyTypesNot: ['type-only'] } },

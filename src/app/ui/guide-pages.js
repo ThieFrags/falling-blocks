@@ -13,6 +13,7 @@ import {
   ROOMS,
   RUN_FLOORS,
   UPGRADES,
+  cardOf,
 } from '../../domain/content/cards';
 import { CLIMB_STEPS } from '../../domain/content/climb';
 import { PRANKS } from '../../domain/content/pranks';
@@ -24,7 +25,6 @@ import { drawBossSprite } from '../canvas/boss-sprites';
 import { icon } from '../canvas/icons';
 import { drawParryMark } from '../canvas/throws';
 import { drawSpin } from '../canvas/voxels';
-import { cardOf } from './achievements';
 import { infoRow, pictureOf } from './components';
 import { keysOf } from './key-names';
 import { toolHelp } from './tool-help';
