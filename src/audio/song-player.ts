@@ -33,7 +33,7 @@ export async function startSong(bar: number, bpm: number) {
   try {
     const { createSong } = await loadSong();
     if (id !== launch) return;
-    song ??= createSong(audio.ctx, audio.musicBus!);
+    song ??= createSong(audio.ctx, audio.musicBus);
     resetClock();
     song.start(bar, bpm);
     playing = 'song';
@@ -74,14 +74,14 @@ export function songPosition(ms: number): number | null {
 }
 
 export function beatMs(): number {
-  if (playing === 'song') return 60000 / song!.bpmAt((audio.ctx as unknown as AudioContext).currentTime);
+  if (playing === 'song') return 60000 / song!.bpmAt(audio.ctx!.currentTime);
   return silent.beatMs();
 }
 
 // ближайшая восьмая и бас, который звучит: чтобы взрыв рядов попадал в песню
 export function nextEighth() {
   if (playing !== 'song') return null;
-  const now = (audio.ctx as unknown as AudioContext).currentTime;
+  const now = audio.ctx!.currentTime;
   const place = song!.position(now);
   if (place < 0) return null;
   const eighth = Math.ceil(place * 2) / 2;

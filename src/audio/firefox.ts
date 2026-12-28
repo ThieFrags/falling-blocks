@@ -1,7 +1,17 @@
 /** чего Tone.js не хватает в Firefox */
 // Tone.js рассчитывает на полный Web Audio, а в Firefox нет двух вещей, и без них песня не запускается.
 // Добавляем только недостающее, в остальных браузерах эта функция ничего не делает.
-const LISTENER = ['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ'];
+const LISTENER = [
+  'positionX',
+  'positionY',
+  'positionZ',
+  'forwardX',
+  'forwardY',
+  'forwardZ',
+  'upX',
+  'upY',
+  'upZ',
+];
 
 export function fillAudioGaps(ctx: AudioContext) {
   // положение слушателя: объёмного звука в игре нет, но Tone.js требует эти параметры при запуске

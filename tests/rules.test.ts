@@ -17,7 +17,16 @@ beforeEach(() => {
     lines: 0,
     grid: Array.from({ length: 20 }, () => Array(10).fill(null)),
   });
-  Object.assign(run, { active: false, climb: false, rules: null, floor: 1, cards: {}, relics: [], trophies: [], heartsBought: 0 });
+  Object.assign(run, {
+    active: false,
+    climb: false,
+    rules: null,
+    floor: 1,
+    cards: {},
+    relics: [],
+    trophies: [],
+    heartsBought: 0,
+  });
   Object.assign(climb, { levels: {} });
 });
 
@@ -70,7 +79,11 @@ describe('поле', () => {
   it('считает соседей по бокам, а не по диагонали', () => {
     const grid = game.grid as (string | null)[][];
     grid[19][0] = grid[19][1] = grid[18][2] = COLORS[0];
-    expect(clusters().map((g: unknown[]) => g.length).sort()).toEqual([1, 2]);
+    expect(
+      clusters()
+        .map((g: unknown[]) => g.length)
+        .sort(),
+    ).toEqual([1, 2]);
   });
   it('после взрыва столбец оседает', () => {
     const grid = game.grid as (string | null)[][];
@@ -100,7 +113,14 @@ describe('рогалик и «Подъём»', () => {
     const first = climbRules(1),
       last = climbRules(10);
     expect(first).toMatchObject({ startLevel: 1, prankPace: 1, shop: 1, rage: false });
-    expect(last).toMatchObject({ startLevel: 2, prankPace: 0.5, shop: 1.5, steal: true, cursed: true, rage: true });
+    expect(last).toMatchObject({
+      startLevel: 2,
+      prankPace: 0.5,
+      shop: 1.5,
+      steal: true,
+      cursed: true,
+      rage: true,
+    });
     expect(last.run.rising).toBe(20000);
     expect(climbRules(1)).toEqual(first); // основа не портится
   });

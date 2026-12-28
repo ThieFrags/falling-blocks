@@ -25,7 +25,9 @@ test('каждый удар песни не дальше 5 мс от сетки'
   const BPM = 120;
   const { found, expected } = await page.evaluate(async bpm => {
     const rate = 44100;
-    const { hitsBetween } = (await import(/* @vite-ignore */ '/src/data/song.ts' as string)) as typeof import('../../src/data/song');
+    const { hitsBetween } = (await import(
+      /* @vite-ignore */ '/src/data/song.ts' as string
+    )) as typeof import('../../src/data/song');
     const sound: Float32Array = await window.__game.renderSong(50, bpm, 'click');
     const found: number[] = [];
     let quiet = rate;
@@ -71,10 +73,14 @@ test('подвисшие кадры не сбивают песню', async ({ pa
   await page.click('#play');
   await expect.poll(() => place(page), { timeout: 8000 }).toBeGreaterThan(-3);
   const result = await page.evaluate(async () => {
-    const { starts } = { starts: (window as unknown as { __starts: { at: number; asked: number }[] }).__starts };
-    const { rhythm } = window.__game.state;
+    const { starts } = {
+      starts: (window as unknown as { __starts: { at: number; asked: number }[] }).__starts,
+    };
+    const { songPosition } = (await import(
+      /* @vite-ignore */ '/src/audio/song-player.ts' as string
+    )) as typeof import('../../src/audio/song-player');
     const from = starts.length;
-    const places: { ms: number; pos: number }[] = [];
+    const places: { pos: number; audio: number }[] = [];
     // восемь секунд с подвисанием на 80 мс каждые 200 мс
     const end = performance.now() + 8000;
     while (performance.now() < end) {
@@ -82,7 +88,8 @@ test('подвисшие кадры не сбивают песню', async ({ pa
       while (performance.now() < until);
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
-      if (rhythm.pos !== null) places.push({ ms: performance.now(), pos: rhythm.pos });
+      const pos = songPosition(performance.now());
+      if (pos !== null) places.push({ pos, audio: window.__game.state.audio.ctx.currentTime * 1000 });
       await new Promise(done => setTimeout(done, 100));
     }
     const late = starts.slice(from).filter(s => s.at && s.at < s.asked);
@@ -90,10 +97,12 @@ test('подвисшие кадры не сбивают песню', async ({ pa
   });
   expect(result.total).toBeGreaterThan(50);
   expect(result.late).toBe(0);
-  // место в песне идёт ровно: 96 ударов в минуту
-  const [a] = result.places;
-  const drift = result.places.map(p => (p.pos - a.pos) * 625 - (p.ms - a.ms));
-  expect(Math.max(...drift.map(Math.abs))).toBeLessThan(40);
+  // Место в песне не уползает от часов звука: сравниваем начало и конец, 96 ударов в минуту.
+  // Часы страницы не годятся: если под нагрузкой запнётся весь звук, песня должна запнуться вместе с ним.
+  const gaps = result.places.map(p => p.pos * 625 - p.audio);
+  const middle = (list: number[]) => [...list].sort((x, y) => x - y)[list.length >> 1];
+  const third = Math.floor(gaps.length / 3);
+  expect(Math.abs(middle(gaps.slice(-third)) - middle(gaps.slice(0, third)))).toBeLessThan(15);
 });
 
 // самое громкое место песни за секунду, на выходе в колонки
@@ -177,7 +186,8 @@ test('нажатия в такт дают комбо, режим запомин�
     for (let n = 0; n < 6; n++) {
       while (rhythm.pos < n) await new Promise(requestAnimationFrame);
       const code = n % 2 ? 'ArrowLeft' : 'ArrowRight';
-      for (const type of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
+      for (const type of ['keydown', 'keyup'])
+        dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
     }
     return rhythm.combo;
   });
@@ -208,7 +218,8 @@ test('настройка на слух: сначала объяснение, п�
     for (let n = 0; n < 20; n++) {
       while (heard() < first + n * 0.5 + 0.07) await new Promise(done => setTimeout(done, 2));
       dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', cancelable: true }));
-      if (n === 2) early = { ...early, lit: lit(), title: document.getElementById('tuneTitle')!.textContent! };
+      if (n === 2)
+        early = { ...early, lit: lit(), title: document.getElementById('tuneTitle')!.textContent! };
     }
     return early;
   });

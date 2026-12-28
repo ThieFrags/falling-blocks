@@ -3,40 +3,38 @@
 import { CLICKS, LISTEN, startCalibration, type Calibration } from '../audio/calibration';
 import { $, el } from '../core/utils';
 
-const byId = (id: string) => $(id) as HTMLElement;
-
 let current: Calibration | null = null;
 let taps = 0;
 
 // кнопка неактивна, пока щелчки надо только слушать
 function setButton(text: string, ready = true) {
-  const button = byId('tuneGo') as HTMLButtonElement;
+  const button = $<HTMLButtonElement>('tuneGo');
   button.textContent = text;
   button.disabled = !ready;
 }
 
 function say(title: string, text: string) {
-  byId('tuneTitle').textContent = title;
-  byId('tuneText').textContent = text;
+  $('tuneTitle').textContent = title;
+  $('tuneText').textContent = text;
 }
 
 // объяснение: пока не нажали «Начать», ничего не звучит
 function openIntro() {
-  byId('tuneRow').hidden = true;
-  byId('tunePanel').hidden = false;
-  byId('tuneDots').hidden = true;
+  $('tuneRow').hidden = true;
+  $('tunePanel').hidden = false;
+  $('tuneDots').hidden = true;
   setButton('Начать');
   say(
     'Как это работает',
     `Сначала прозвучат ${LISTEN} щелчка: просто слушай и лови ритм. Потом ещё ${CLICKS}: на каждый жми пробел или кнопку ниже. Смотреть никуда не надо, только слушать.`,
   );
-  byId('tuneGo').focus();
+  $('tuneGo').focus();
 }
 
 function closePanel(note: string) {
-  byId('tunePanel').hidden = true;
-  byId('tuneRow').hidden = false;
-  byId('tuneNote').textContent = note;
+  $('tunePanel').hidden = true;
+  $('tuneRow').hidden = false;
+  $('tuneNote').textContent = note;
 }
 
 function finish() {
@@ -47,7 +45,7 @@ function finish() {
 function tap(at: number) {
   if (!current?.tap(at)) return;
   // точка загорается от нажатия, а не от щелчка: иначе жали бы по картинке, а не на слух
-  byId('tuneDots').children[Math.min(taps++, CLICKS - 1)].classList.add('on');
+  $('tuneDots').children[Math.min(taps++, CLICKS - 1)].classList.add('on');
 }
 
 // пока идёт настройка, любая клавиша это нажатие в такт, а Esc отменяет
@@ -76,7 +74,10 @@ function start(apply: (delay: number) => void) {
         closePanel(`Готово: ${delay} мс`);
         return;
       }
-      say('Не получилось', 'Нажатий мало или они вразнобой. Попробуй ещё раз: лови ритм на слух и не торопись');
+      say(
+        'Не получилось',
+        'Нажатий мало или они вразнобой. Попробуй ещё раз: лови ритм на слух и не торопись',
+      );
       setButton('Ещё раз');
     },
   );
@@ -85,8 +86,8 @@ function start(apply: (delay: number) => void) {
     return;
   }
   addEventListener('keydown', onKey, true);
-  byId('tuneDots').hidden = false;
-  byId('tuneDots').replaceChildren(...Array.from({ length: CLICKS }, () => el('i')));
+  $('tuneDots').hidden = false;
+  $('tuneDots').replaceChildren(...Array.from({ length: CLICKS }, () => el('i')));
   setButton('Пока слушай', false);
   say('Приготовься', 'Сейчас начнутся щелчки');
 }
@@ -96,17 +97,17 @@ export function cancelCalibration() {
     current.cancel();
     finish();
   }
-  if (!byId('tunePanel').hidden) closePanel('Настройка отменена');
+  if (!$('tunePanel').hidden) closePanel('Настройка отменена');
 }
 
 // apply: применить и сохранить найденную задержку
 export function initCalibration(apply: (delay: number) => void) {
-  byId('tuneOpen').onclick = openIntro;
-  byId('tuneCancel').onclick = cancelCalibration;
-  byId('tuneGo').onpointerdown = e => {
+  $('tuneOpen').onclick = openIntro;
+  $('tuneCancel').onclick = cancelCalibration;
+  $('tuneGo').onpointerdown = e => {
     if (current) tap(e.timeStamp);
   };
-  byId('tuneGo').onclick = () => {
+  $('tuneGo').onclick = () => {
     if (!current) start(apply);
   };
 }

@@ -40,11 +40,15 @@ function createBand(output: AudioNode, only?: 'click') {
 
   // бас и подклад приседают на каждом ударе, поэтому бочку всегда слышно
   const duck = new Gain(1).connect(master);
-  const echo = new FeedbackDelay({ delayTime: 0.3, feedback: 0.32, wet: 1 }).connect(new Gain(0.22).connect(master));
+  const echo = new FeedbackDelay({ delayTime: 0.3, feedback: 0.32, wet: 1 }).connect(
+    new Gain(0.22).connect(master),
+  );
   const drum = (decay: number, volume: number, type: 'highpass' | 'bandpass', frequency: number) =>
-    new NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay, sustain: 0, release: 0.02 }, volume }).connect(
-      new Filter({ type, frequency, Q: type === 'bandpass' ? 0.8 : 0.5 }).connect(master),
-    );
+    new NoiseSynth({
+      noise: { type: 'white' },
+      envelope: { attack: 0.001, decay, sustain: 0, release: 0.02 },
+      volume,
+    }).connect(new Filter({ type, frequency, Q: type === 'bandpass' ? 0.8 : 0.5 }).connect(master));
 
   const kick = new MembraneSynth({
     pitchDecay: 0.035,
@@ -64,7 +68,14 @@ function createBand(output: AudioNode, only?: 'click') {
     oscillator: { type: 'sawtooth' },
     filter: { Q: 2, type: 'lowpass' },
     envelope: { attack: 0.004, decay: 0.2, sustain: 0.45, release: 0.06 },
-    filterEnvelope: { attack: 0.004, decay: 0.16, sustain: 0.25, release: 0.1, baseFrequency: 110, octaves: 3 },
+    filterEnvelope: {
+      attack: 0.004,
+      decay: 0.16,
+      sustain: 0.25,
+      release: 0.1,
+      baseFrequency: 110,
+      octaves: 3,
+    },
     volume: -9,
   }).connect(duck);
   const pad = new PolySynth(Synth, {
@@ -80,7 +91,11 @@ function createBand(output: AudioNode, only?: 'click') {
     });
     return synth.connect(master).connect(echo);
   };
-  const leads = { square: voice('square', -17), triangle: voice('triangle', -9), sawtooth: voice('sawtooth', -18) };
+  const leads = {
+    square: voice('square', -17),
+    triangle: voice('triangle', -9),
+    sawtooth: voice('sawtooth', -18),
+  };
   const sparkle = new Synth({
     oscillator: { type: 'triangle' },
     envelope: { attack: 0.002, decay: 0.12, sustain: 0, release: 0.08 },
@@ -145,7 +160,13 @@ function createBand(output: AudioNode, only?: 'click') {
         const notes = chord.map(n => hz(root + 24 + n));
         pad.triggerAttackRelease(notes, quarter * 3.6, t, layers > 0 ? 1 : 0.6);
       }
-      if (layers > 1) sparkle.triggerAttackRelease(hz(root + 36 + chord[(cell * 3) % 4] + (cell % 8 > 3 ? 12 : 0)), len, t, 0.5);
+      if (layers > 1)
+        sparkle.triggerAttackRelease(
+          hz(root + 36 + chord[(cell * 3) % 4] + (cell % 8 > 3 ? 12 : 0)),
+          len,
+          t,
+          0.5,
+        );
     },
   };
 }
@@ -179,7 +200,8 @@ function schedule(band: ReturnType<typeof createBand>) {
     },
     setTempo: (bpm: number) => void (tempo = bpm),
     setLayers: (n: number) => void (layers = n),
-    position: (time: number) => transport.getTicksAtTime(Math.max(0, time)) / transport.PPQ - COUNT_IN + firstBar * BEATS,
+    position: (time: number) =>
+      transport.getTicksAtTime(Math.max(0, time)) / transport.PPQ - COUNT_IN + firstBar * BEATS,
     bpmAt: (time: number) => transport.bpm.getValueAtTime(time),
     stop: (time: number) => void transport.stop(time),
   };

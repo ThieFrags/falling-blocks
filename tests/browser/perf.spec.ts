@@ -38,7 +38,8 @@ for (const [name, { pack, tool }] of Object.entries(SCENES))
       const { work, gaps } = (window as unknown as { __frames: { work: number[]; gaps: number[] } }).__frames;
       work.length = gaps.length = 0;
       const press = (code: string) => {
-        for (const type of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
+        for (const type of ['keydown', 'keyup'])
+          dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
       };
       const end = performance.now() + 6000;
       while (performance.now() < end) {
@@ -53,8 +54,10 @@ for (const [name, { pack, tool }] of Object.entries(SCENES))
         press(settings.binds.drop[0]);
         await new Promise(done => setTimeout(done, 300));
       }
-      const at = (list: number[], part: number) => [...list].sort((a, b) => a - b)[Math.floor(list.length * part)];
-      const show = (list: number[]) => `половина до ${at(list, 0.5).toFixed(1)} мс, 95% до ${at(list, 0.95).toFixed(1)} мс`;
+      const at = (list: number[], part: number) =>
+        [...list].sort((a, b) => a - b)[Math.floor(list.length * part)];
+      const show = (list: number[]) =>
+        `половина до ${at(list, 0.5).toFixed(1)} мс, 95% до ${at(list, 0.95).toFixed(1)} мс`;
       return `кадров ${work.length}; код: ${show(work)}; между кадрами: ${show(gaps)}; состояние ${game.state}`;
     }, tool);
     console.log(`${name}: ${result}`);

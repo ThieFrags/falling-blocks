@@ -5,7 +5,8 @@ import { COLORS } from '../src/config/rules';
 import { game } from '../src/core/state';
 import { clearRows, removeCells } from '../src/engine/board';
 import { collides, movePiece, rotate180, rotatePiece } from '../src/engine/pieces';
-import { type Cell, field, filledCells, piece, putPiece, startMatch } from './helpers';
+import { field, piece, putPiece, startMatch, filledCells } from './helpers';
+import type { Cell } from '../src/types';
 
 beforeEach(() => startMatch());
 
@@ -32,7 +33,9 @@ describe('фигура', () => {
         fc.array(fc.constantFrom(...(Object.keys(moves) as (keyof typeof moves)[])), { maxLength: 30 }),
         (cells, t, x, y, keys) => {
           // вокруг фигуры свободно, дальше что угодно
-          const around = cells.map((r, j) => r.map((c, i) => (Math.hypot(i - x - 1, j - y - 1) < 3 ? null : c)));
+          const around = cells.map((r, j) =>
+            r.map((c, i) => (Math.hypot(i - x - 1, j - y - 1) < 3 ? null : c)),
+          );
           Object.assign(game, { grid: around });
           putPiece(t, x, y);
           fc.pre(!collides(piece().m, x, y));
@@ -51,31 +54,41 @@ describe('фигура', () => {
 describe('поле', () => {
   it('после удаления клеток столбцы оседают, а остальное не теряется', async () => {
     await fc.assert(
-      fc.property(grid, fc.uniqueArray(fc.integer({ min: 0, max: 199 }), { maxLength: 60 }), (cells, picks) => {
-        Object.assign(game, { grid: structuredClone(cells) });
-        removeCells(picks.map(n => [n % 10, Math.floor(n / 10)]));
-        expect(isWhole()).toBe(true);
-        for (let x = 0; x < 10; x++) {
-          const kept = cells.map((r, y) => ({ c: r[x], gone: picks.includes(y * 10 + x) })).filter(o => !o.gone);
-          const column = field().map(r => r[x]);
-          expect(column.slice(20 - kept.length)).toEqual(kept.map(o => o.c));
-          expect(column.slice(0, 20 - kept.length).every(c => c === null)).toBe(true);
-        }
-      }),
+      fc.property(
+        grid,
+        fc.uniqueArray(fc.integer({ min: 0, max: 199 }), { maxLength: 60 }),
+        (cells, picks) => {
+          Object.assign(game, { grid: structuredClone(cells) });
+          removeCells(picks.map(n => [n % 10, Math.floor(n / 10)]));
+          expect(isWhole()).toBe(true);
+          for (let x = 0; x < 10; x++) {
+            const kept = cells
+              .map((r, y) => ({ c: r[x], gone: picks.includes(y * 10 + x) }))
+              .filter(o => !o.gone);
+            const column = field().map(r => r[x]);
+            expect(column.slice(20 - kept.length)).toEqual(kept.map(o => o.c));
+            expect(column.slice(0, 20 - kept.length).every(c => c === null)).toBe(true);
+          }
+        },
+      ),
     );
   });
 
   it('собранные ряды исчезают, размер поля прежний', async () => {
     await fc.assert(
-      fc.property(grid, fc.uniqueArray(fc.integer({ min: 0, max: 19 }), { minLength: 1, maxLength: 4 }), (cells, rows) => {
-        const full = cells.map((r, y) => (rows.includes(y) ? r.map(c => c ?? 'junk') : r));
-        Object.assign(game, { grid: structuredClone(full), lines: 0 });
-        const before = filledCells();
-        clearRows(rows.sort((a, b) => a - b));
-        expect(isWhole()).toBe(true);
-        expect(filledCells()).toBe(before - rows.length * 10);
-        expect(game.lines).toBe(rows.length);
-      }),
+      fc.property(
+        grid,
+        fc.uniqueArray(fc.integer({ min: 0, max: 19 }), { minLength: 1, maxLength: 4 }),
+        (cells, rows) => {
+          const full = cells.map((r, y) => (rows.includes(y) ? r.map(c => c ?? 'junk') : r));
+          Object.assign(game, { grid: structuredClone(full), lines: 0 });
+          const before = filledCells();
+          clearRows(rows.sort((a, b) => a - b));
+          expect(isWhole()).toBe(true);
+          expect(filledCells()).toBe(before - rows.length * 10);
+          expect(game.lines).toBe(rows.length);
+        },
+      ),
     );
   });
 });

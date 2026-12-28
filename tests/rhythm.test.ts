@@ -7,7 +7,8 @@ import { beatMs, songPosition } from '../src/audio/song-player';
 import { HIT_GOOD, HIT_PERFECT, RHYTHM_MODES } from '../src/config/rules';
 import { game, quiz, rhythm, settings } from '../src/core/state';
 import { BARS, BEATS, SONG, hitsBetween } from '../src/data/song';
-import { type RhythmMode, judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/features/rhythm';
+import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/features/rhythm';
+import type { RhythmMode } from '../src/types';
 import { T, piece, putPiece, startMatch } from './helpers';
 
 const LENGTH = SONG.length * BARS * BEATS; // долей в одном круге песни
@@ -38,7 +39,8 @@ describe('песня', () => {
   it('удары не теряются и не повторяются на стыке кадров', () => {
     const all = hitsBetween(-1, LENGTH);
     const byFrames: number[] = [];
-    for (let at = -1; at < LENGTH; at += 0.037) byFrames.push(...hitsBetween(at, Math.min(LENGTH, at + 0.037)));
+    for (let at = -1; at < LENGTH; at += 0.037)
+      byFrames.push(...hitsBetween(at, Math.min(LENGTH, at + 0.037)));
     expect(byFrames).toEqual(all);
     expect(all[0]).toBe(0);
   });
@@ -136,15 +138,18 @@ describe('хардкор', () => {
 });
 
 describe('оба режима', () => {
-  it.each(Object.keys(RHYTHM_MODES) as RhythmMode[])('комбо растёт один раз за метку, а действовать можно ещё, %s', mode => {
-    play(mode);
-    setSong(8);
-    expect([onBeat(), onBeat(), onBeat()]).toEqual([true, true, true]);
-    expect(rhythm.combo).toBe(1);
-    setSong(9);
-    onBeat();
-    expect(rhythm.combo).toBe(2);
-  });
+  it.each(Object.keys(RHYTHM_MODES) as RhythmMode[])(
+    'комбо растёт один раз за метку, а действовать можно ещё, %s',
+    mode => {
+      play(mode);
+      setSong(8);
+      expect([onBeat(), onBeat(), onBeat()]).toEqual([true, true, true]);
+      expect(rhythm.combo).toBe(1);
+      setSong(9);
+      onBeat();
+      expect(rhythm.combo).toBe(2);
+    },
+  );
 
   it.each(Object.keys(RHYTHM_MODES) as RhythmMode[])('на замке промах не роняет фигуру, %s', mode => {
     play(mode);

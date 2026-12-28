@@ -14,7 +14,8 @@ let offset: number | null = null;
 function measure(ctx: AudioContext) {
   const delay = ctx.outputLatency || ctx.baseLatency || 0;
   const stamp = ctx.getOutputTimestamp?.();
-  if (!stamp?.contextTime || !stamp.performanceTime) return ctx.currentTime - delay - performance.now() / 1000;
+  if (!stamp?.contextTime || !stamp.performanceTime)
+    return ctx.currentTime - delay - performance.now() / 1000;
   const played = stamp.contextTime - stamp.performanceTime / 1000;
   // Firefox отдаёт здесь время, которое ещё только считается, а не то, что уже слышно: задержку вычитаем сами
   const isAhead = ctx.currentTime - performance.now() / 1000 - played < delay / 2;
@@ -23,7 +24,7 @@ function measure(ctx: AudioContext) {
 
 // вызывать каждый кадр, пока идёт песня
 export function sampleClock() {
-  const ctx = audio.ctx as AudioContext | null;
+  const ctx = audio.ctx;
   if (!ctx || ctx.state !== 'running') return;
   samples.push(measure(ctx));
   const isFresh = samples.length < SAMPLES;

@@ -23,7 +23,16 @@ export async function prepareReplay(page: Page) {
     Object.assign(window, { AudioContext: undefined, webkitAudioContext: undefined });
     // ходу партии пиксели не нужны, а без них прогон в разы быстрее; рисование проверяет smoke
     const canvas = CanvasRenderingContext2D.prototype;
-    for (const name of ['fillRect', 'clearRect', 'strokeRect', 'drawImage', 'fill', 'stroke', 'fillText', 'strokeText'] as const)
+    for (const name of [
+      'fillRect',
+      'clearRect',
+      'strokeRect',
+      'drawImage',
+      'fill',
+      'stroke',
+      'fillText',
+      'strokeText',
+    ] as const)
       canvas[name] = () => {};
     window.__frame = () => {
       now += 16;
@@ -73,7 +82,9 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
 
   // ---------- куда поставить фигуру ----------
   const hits = (m: Matrix, x: number, y: number) =>
-    m.some((r, j) => r.some((v, i) => v && (x + i < 0 || x + i > 9 || y + j > 19 || game.grid[y + j]?.[x + i])));
+    m.some((r, j) =>
+      r.some((v, i) => v && (x + i < 0 || x + i > 9 || y + j > 19 || game.grid[y + j]?.[x + i])),
+    );
   const turn = (m: Matrix) => m.map((r, y) => r.map((_, x) => m[m.length - 1 - x][y]));
 
   function rate(m: Matrix, x: number, y: number) {
@@ -173,7 +184,16 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
   // ---------- запись партии ----------
   const COLORS = ['#38c6ea', '#f8c734', '#a874f2', '#5ccb55', '#f0545c', '#4a78ee', '#f58d33'];
   const LETTERS: Record<string, string> = {
-    water: 'w', junk: 'x', hard: 'h', crack: 'c', bomb: 'b', cream: 'm', stone: 's', ice: 'i', sand: 'n', lava: 'v',
+    water: 'w',
+    junk: 'x',
+    hard: 'h',
+    crack: 'c',
+    bomb: 'b',
+    cream: 'm',
+    stone: 's',
+    ice: 'i',
+    sand: 'n',
+    lava: 'v',
   };
   const letter = (c: string | null) =>
     !c ? '.' : c.startsWith('rb') ? '*' : ('IOTSZJL'[COLORS.indexOf(c)] ?? LETTERS[c] ?? '?');
@@ -190,7 +210,8 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
       `фигура ${p.t}${p.prank ? ' ' + p.prank : ''}${p.el ? ' ' + p.el : ''}${p.tnt ? ' tnt' : ''} x${p.x} y${p.y} s${p.s}, дальше ${game.queue.map((q: { t: number }) => q.t).join('')}, hold ${game.held?.t ?? '-'}`,
       `ресурсы ${list(tools.stock)}, серия ${quiz.streak}, замок ${quiz.locked}`,
     ];
-    if (rhythm.pos !== null) lines.push(`ритм: место ${rhythm.pos.toFixed(1)}, комбо ${rhythm.combo}, промахов ${rhythm.misses}`);
+    if (rhythm.pos !== null)
+      lines.push(`ритм: место ${rhythm.pos.toFixed(1)}, комбо ${rhythm.combo}, промахов ${rhythm.misses}`);
     if (boss.key)
       lines.push(
         `босс ${boss.key} ${boss.hp}/${boss.maxHp}, место ${boss.lane}, летит ${boss.items.map((o: { kind: string; col: number; phase: string }) => `${o.kind}@${o.col} ${o.phase}`).join(', ') || '-'}`,

@@ -59,7 +59,13 @@ test('старые сохранения читаются', async ({ page }) => {
   await page.waitForFunction(() => window.__game);
   const { game, settings, boss, progress, climb } = await page.evaluate(() => {
     const s = window.__game.state;
-    return structuredClone({ game: s.game, settings: s.settings, boss: s.boss, progress: s.progress, climb: s.climb });
+    return structuredClone({
+      game: s.game,
+      settings: s.settings,
+      boss: s.boss,
+      progress: s.progress,
+      climb: s.climb,
+    });
   });
   expect(game).toMatchObject({ best: 12345, pack: 'craft' });
   expect(settings).toMatchObject({

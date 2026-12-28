@@ -10,8 +10,10 @@ import { tone } from '../audio/synth';
 
 // Выбор карточки, реликвии или двери поверх игры.
 // options: { icon | spin, name, kind, text, note, level, max, rare, pick }
+/** @type {import('../types').Choice | null} */
 export let choice = null;
 
+/** @param {import('../types').Choice} next */
 export function openChoice(next) {
   choice = next;
   game.state = 'choice';

@@ -1,0 +1,117 @@
+/** клавиатура */
+import type { Action, Point } from '../types';
+import { $ } from '../core/utils';
+import { game, input, quiz } from '../core/state';
+import { turnGuide } from '../ui/guide';
+import { assignKey, actionOf, toggleMusic } from '../ui/settings';
+import { cancelQuiz, reply } from '../features/quiz';
+import { pickCraftItem } from '../ui/quiz-panel';
+import { submitCraft } from '../features/craft';
+import { moveAim, confirmAim, cancelAim, useTool } from '../features/tools';
+import { pickChoice, rerollChoice } from '../ui/choice-screen';
+import { togglePause } from '../engine/game';
+import { isToolKey } from '../config/rules';
+import { feedCat } from '../features/cat';
+import { useFury } from '../features/fury';
+import { pressAction, releaseAction } from './autoshift';
+
+export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code)?.[1] ?? 0);
+
+const isOpen = (id: string) => $<HTMLDialogElement>(id).open;
+
+// клавиши работают по-разному в зависимости от того, что сейчас открыто
+export function onKeyDown(e: KeyboardEvent) {
+  if (isOpen('patchNotes') || isOpen('awards')) return; // окно само закрывается по Esc
+  if (isOpen('guide')) guideKey(e);
+  else if (isOpen('settings')) settingsKey(e);
+  else if (game.state === 'quiz') quizKey(e);
+  else if (game.state === 'aim') aimKey(e);
+  else if (game.state === 'choice') choiceKey(e);
+  else gameKey(e);
+}
+
+export function guideKey(e: KeyboardEvent) {
+  if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
+  e.preventDefault();
+  turnGuide(e.code === 'ArrowLeft' ? -1 : 1);
+}
+
+export function settingsKey(e: KeyboardEvent) {
+  if (!input.waitingFor || e.code === 'Tab') return;
+  e.preventDefault();
+  assignKey(e.code);
+}
+
+// тест: цифры 1–4 отвечают; крафт: цифры выбирают предмет, Enter крафтит
+export function quizKey(e: KeyboardEvent) {
+  const n = digitOf(e.code),
+    enter = e.code === 'Enter' || e.code === 'NumpadEnter',
+    choosing = quiz.options.length > 0;
+  if (e.code === 'Escape') {
+    cancelQuiz();
+  } else if (choosing && n >= 1 && n <= 4) {
+    if (!e.repeat && !($('choices').children[n - 1] as HTMLButtonElement | undefined)?.disabled)
+      reply(quiz.options[n - 1]);
+  } else if (!choosing && n) pickCraftItem(n - 1);
+  else if (!choosing && enter) {
+    if (!e.repeat) submitCraft();
+  } else if (e.code !== 'Space') return;
+  e.preventDefault();
+}
+
+// прицел кирки: стрелки работают всегда, даже если движение назначено на другие клавиши
+const AIM_ARROWS: Record<string, Point> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+const AIM_ACTIONS: Partial<Record<Action, Point>> = { left: [-1, 0], right: [1, 0], down: [0, 1] };
+
+// выбор блока киркой
+export function aimKey(e: KeyboardEvent) {
+  const a = actionOf(e.code);
+  const step = AIM_ARROWS[e.code] ?? (a && AIM_ACTIONS[a]);
+  if (step) moveAim(...step);
+  else if (e.code === 'Enter' || e.code === 'Space' || a === 'drop') {
+    if (!e.repeat) confirmAim();
+  } else if (e.code === 'Escape' || a === 'pick') cancelAim();
+  else return;
+  e.preventDefault();
+}
+
+// карточки: цифра выбирает, R меняет набор
+export function choiceKey(e: KeyboardEvent) {
+  const n = digitOf(e.code);
+  if (e.repeat) return;
+  if (n) pickChoice(n - 1);
+  else if (e.code === 'KeyR') rerollChoice();
+  else return;
+  e.preventDefault();
+}
+
+export function gameKey(e: KeyboardEvent) {
+  const a = actionOf(e.code);
+  if (!a || !(['play', 'pause'].includes(game.state) || a === 'music')) return;
+  if (a === 'music') {
+    if (!e.repeat) toggleMusic();
+    return;
+  }
+  if (game.state === 'pause' && a !== 'pause') return;
+  e.preventDefault();
+  if (e.repeat) return; // повтор делаем сами, см. autoshift
+  if (a === 'pause') togglePause();
+  else if (isToolKey(a)) useTool(a, false, e.timeStamp);
+  else if (a === 'fish') feedCat();
+  else if (a === 'fury') useFury();
+  else pressAction(a, e.timeStamp);
+}
+
+export function initKeyboard() {
+  addEventListener('keydown', onKeyDown);
+  addEventListener('keyup', e => releaseAction(actionOf(e.code)));
+  addEventListener('blur', () => {
+    input.dirs = [];
+    input.soft = false;
+  });
+}

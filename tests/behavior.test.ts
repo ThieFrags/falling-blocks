@@ -16,6 +16,7 @@ import { answerWrong, openQuiz } from '../src/features/quiz';
 import { finishRunBoss, secondDoor } from '../src/features/run';
 import { bossDeathShow } from '../src/fx/show-boss';
 import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
+import type { BossItem } from '../src/types';
 
 beforeEach(() => startMatch());
 
@@ -135,7 +136,18 @@ describe('отбивание', () => {
   function parry(bossAt: number, col: number, y = 10) {
     putPiece(O, 4, y);
     Object.assign(boss, { x: bossAt });
-    const item = { kind: 'coconut', wide: 1, col, y, phase: 'fall', t: 0, turn: 0, from: 0, caught: false, hits: false };
+    const item: BossItem = {
+      kind: 'coconut',
+      wide: 1,
+      col,
+      y,
+      phase: 'fall',
+      t: 0,
+      turn: 0,
+      from: 0,
+      caught: false,
+      hits: false,
+    };
     Object.assign(boss, { items: [item] });
     moveItem(item, 0);
     return item;
@@ -188,13 +200,16 @@ describe('вопросы', () => {
     Object.assign(tools, { stock: { S: 0, I: 0, Y: 3 } });
   });
 
-  it.each(['rot', 'ccw', 'half', 'drop', 'down', 'hold', 'tnt'])('замок не обойти действием %s', action => {
-    const before = JSON.stringify(piece());
-    performAction(action);
-    expect(game.state).toBe('quiz');
-    expect(quiz.pending).toBe(action);
-    expect(JSON.stringify(piece())).toBe(before);
-  });
+  it.each(['rot', 'ccw', 'half', 'drop', 'down', 'hold', 'tnt'] as const)(
+    'замок не обойти действием %s',
+    action => {
+      const before = JSON.stringify(piece());
+      performAction(action);
+      expect(game.state).toBe('quiz');
+      expect(quiz.pending).toBe(action);
+      expect(JSON.stringify(piece())).toBe(before);
+    },
+  );
 
   it('двигать фигуру с замком можно', () => {
     performAction('left');
@@ -281,7 +296,11 @@ describe('рогалик', () => {
     setField('###.......', '..........', '..........');
     putPiece(I, 0, 15, { prank: 'jelly' }); // лежит на ряду 17, под ним пусто
     lockPiece();
-    expect(field()[19].map(c => !!c).slice(0, 4)).toEqual([true, true, true, true]);
+    expect(
+      field()[19]
+        .map(c => !!c)
+        .slice(0, 4),
+    ).toEqual([true, true, true, true]);
     expect(field()[16].some(Boolean)).toBe(false);
   });
 

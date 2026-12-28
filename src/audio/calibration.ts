@@ -29,9 +29,12 @@ export function delayOf(late: number[]) {
 }
 
 // onListen: сколько щелчков осталось просто слушать, 0 значит «жми»; onDone: задержка в мс или null, если не получилось
-export function startCalibration(onListen: (left: number) => void, onDone: (delay: number | null) => void): Calibration | null {
+export function startCalibration(
+  onListen: (left: number) => void,
+  onDone: (delay: number | null) => void,
+): Calibration | null {
   initAudio();
-  const ctx = audio.ctx as AudioContext | null;
+  const ctx = audio.ctx;
   if (!ctx) return null;
   resetClock();
   // щелчки слышно, даже если звуки выключены
@@ -40,7 +43,8 @@ export function startCalibration(onListen: (left: number) => void, onDone: (dela
   out.connect(ctx.destination);
 
   const first = ctx.currentTime + LEAD;
-  for (let n = 0; n < LISTEN + CLICKS; n++) tone(first + n * GAP, n % 4 ? 1100 : 1600, 'triangle', 0.9, 0.05, 0, out);
+  for (let n = 0; n < LISTEN + CLICKS; n++)
+    tone(first + n * GAP, n % 4 ? 1100 : 1600, 'triangle', 0.9, 0.05, 0, out);
 
   const late: number[] = [];
   let shown = LISTEN + 1;
@@ -63,7 +67,7 @@ export function startCalibration(onListen: (left: number) => void, onDone: (dela
   tick();
 
   return {
-    tap(ms) {
+    tap(ms: number) {
       const heard = heardAt(ms);
       if (heard === null) return false;
       const place = (heard - first) / GAP;

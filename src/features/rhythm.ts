@@ -1,4 +1,5 @@
 /** ритм-паки: оценка нажатий и падение под музыку */
+import type { RhythmMode } from '../types';
 import { game, quiz, rhythm, settings } from '../core/state';
 import { COMBO_LAYERS, HIT_GOOD, HIT_PERFECT, HIT_SHARE, RHYTHM_MODES } from '../config/rules';
 import { PACKS } from '../data/packs';
@@ -11,11 +12,10 @@ import { drawGame } from '../render/board';
 import { flashScreen, isFrozen } from '../fx/shows';
 import { isLocked } from './quiz';
 
-export type RhythmMode = keyof typeof RHYTHM_MODES;
 export type Grade = 'perfect' | 'good' | 'miss';
 
-export const isRhythm = () => !!(PACKS as Record<string, { rhythm?: boolean }>)[game.pack].rhythm;
-export const rhythmMode = () => settings.rhythmMode as RhythmMode;
+export const isRhythm = () => !!PACKS[game.pack].rhythm;
+export const rhythmMode = () => settings.rhythmMode;
 
 // темп растёт с уровнем
 export const tempo = () => Math.min(140, 96 + (game.level - 1) * 4);
@@ -40,7 +40,8 @@ export function judge(pos: number, beat: number, mode: RhythmMode): { grade: Gra
   const mark = marks.reduce((a, b) => (Math.abs(b - pos) < Math.abs(a - pos) ? b : a));
   const neighbour = marks[marks.indexOf(mark) + (pos < mark ? -1 : 1)];
   const away = Math.abs(pos - mark) * beat;
-  if (away > goodWindow(neighbour === undefined ? BEATS : Math.abs(neighbour - mark), beat)) return { grade: 'miss', mark };
+  if (away > goodWindow(neighbour === undefined ? BEATS : Math.abs(neighbour - mark), beat))
+    return { grade: 'miss', mark };
   return { grade: away <= HIT_PERFECT ? 'perfect' : 'good', mark };
 }
 
@@ -95,7 +96,15 @@ export function rhythmLoad() {
 export function rhythmStart() {
   if (!isRhythm()) return;
   const start = rhythm.bar * BEATS;
-  Object.assign(rhythm, { pos: null, scored: null, seen: start - 0.01, lastFall: start - 1, lockAt: null, mute: start - BEATS, rest: 0 });
+  Object.assign(rhythm, {
+    pos: null,
+    scored: null,
+    seen: start - 0.01,
+    lastFall: start - 1,
+    lockAt: null,
+    mute: start - BEATS,
+    rest: 0,
+  });
   startSong(rhythm.bar, tempo());
 }
 
@@ -106,7 +115,7 @@ export function rhythmStop() {
 }
 
 const isLanded = () => {
-  const piece = game.piece as unknown as { m: number[][]; x: number; y: number };
+  const { piece } = game;
   return collides(piece.m, piece.x, piece.y + 1);
 };
 
