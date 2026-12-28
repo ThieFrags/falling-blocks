@@ -14,9 +14,10 @@ export function cutDas() {
   if (input.dirs.length && input.dasTime >= settings.das) input.dasPause = settings.dcd;
 }
 
-export function pressAction(a) {
+// at: когда нажали клавишу, для оценки в ритме
+export function pressAction(a, at) {
   if (game.state !== 'play' || isFrozen()) return;
-  if (isRhythm() && !onBeat()) return; // попал в бит: дальше удержание работает как обычно
+  if (isRhythm() && !onBeat(at)) return; // попал в бит: дальше удержание работает как обычно
   if (a === 'left' || a === 'right') {
     input.dirs = input.dirs.filter(d => d !== a);
     input.dirs.push(a);

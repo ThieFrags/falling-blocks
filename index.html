@@ -27,6 +27,7 @@
       <section class="menu" id="menuScreen" data-shake>
         <h1>Падающие блоки</h1>
         <div id="packs" role="group" aria-label="Пак вопросов"></div>
+        <fieldset class="chips" id="rhythmMode" hidden><legend>Режим ритма</legend><div id="rhythmModeList"></div><p id="rhythmModeText"></p></fieldset>
         <div class="menu-actions">
           <button class="btn primary big" id="play" type="button" data-start>Играть</button>
           <button class="btn" id="help2" type="button">Как играть и бонусы</button>
@@ -133,7 +134,7 @@
         </div>
 
         <!-- ▼ BeatBar: только в ритм-паках -->
-        <div id="beatbox" hidden><div id="beatbar"><i id="zone"></i><i id="mid"></i></div><div id="beatname"></div></div>
+        <div id="beatbox" hidden><div id="beatbar"><i id="zone"></i><i id="mid"></i></div><div id="beatfoot"><div id="beatname"></div><div id="beatmiss" title="Промахи подряд" aria-hidden="true"></div></div></div>
 
         <!-- ▼ Hotbar: ресурсы и крафт -->
         <div class="hotbar" role="group" aria-label="Крафт"><div id="res"></div><div id="tools"></div></div>
@@ -196,6 +197,13 @@
         <button class="switch" id="sfx" type="button" role="switch"><span>Звуки ударов и взрывов</span><b></b></button>
         <label class="slider"><span>Громкость музыки</span><output id="volOut"></output><input id="vol" type="range" min="0" max="100" step="5"></label>
         <label class="slider"><span>Задержка звука в ритм-режиме</span><output id="latOut"></output><input id="lat" type="range" min="-100" max="250" step="10"><small>Звук отстаёт от меток, как бывает с беспроводными наушниками: двигайте вправо.</small></label>
+        <div class="tune" id="tuneRow"><button class="btn small" id="tuneOpen" type="button">Настроить на слух</button><small id="tuneNote" role="status">Подберёт задержку сама, 12 секунд</small></div>
+        <div id="tunePanel" hidden>
+          <b id="tuneTitle" role="status"></b>
+          <p id="tuneText"></p>
+          <div id="tuneDots" aria-hidden="true" hidden></div>
+          <div class="tune"><button class="btn primary small" id="tuneGo" type="button">Начать</button><button class="btn small" id="tuneCancel" type="button">Отмена</button></div>
+        </div>
       </section>
       <section id="tab-tuning" role="tabpanel">
         <label class="slider"><span>DAS</span><output id="dasOut"></output><input id="das" type="range" min="50" max="300" step="10"><small>Сколько держать стрелку до автоповтора</small></label>

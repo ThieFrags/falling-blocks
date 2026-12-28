@@ -5,9 +5,11 @@ import { setThemeColors } from './theme';
 import { drawScene } from '../render/scene';
 import { selectPack, startGame, openMenu, togglePause } from '../engine/game';
 import { drawBossSprite } from '../render/boss-sprites';
-import { game, climb, run, boss } from '../core/state';
+import { game, climb, run, boss, settings } from '../core/state';
 import { isRhythm } from '../features/rhythm';
-import { loadNumber } from '../core/storage';
+import { loadNumber, save } from '../core/storage';
+import { RHYTHM_MODES } from '../config/rules';
+import { chipRow } from './components';
 import { RUN_FLOORS } from '../data/cards';
 import { clearMessages } from './messages';
 import { buildIcons } from './run-panel';
@@ -61,7 +63,20 @@ export function renderSelectedPack() {
   $('packName').textContent = PACKS[game.pack].name;
   document.body.classList.toggle('rhythm', isRhythm());
   $('beatbox').hidden = !isRhythm();
+  $('rhythmMode').hidden = !isRhythm();
   $('board').classList.remove('onbeat');
+}
+
+// мягкий ритм или хардкор: выбор под паками, виден только у ритм-паков
+export function buildRhythmModes() {
+  const about = () => ($('rhythmModeText').textContent = RHYTHM_MODES[settings.rhythmMode].text);
+  const options = Object.entries(RHYTHM_MODES).map(([key, mode]) => [key, mode.name]);
+  chipRow($('rhythmModeList'), 'rhythm-mode', options, settings.rhythmMode, key => {
+    settings.rhythmMode = key;
+    save('rhythm-mode', key);
+    about();
+  });
+  about();
 }
 
 // лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
@@ -146,6 +161,7 @@ export function renderResult(rows, record) {
 
 export function initScreens() {
   buildMenu();
+  buildRhythmModes();
   $('skull').append(icon('skull'));
   buildBossScreen();
   initClimbScreen();

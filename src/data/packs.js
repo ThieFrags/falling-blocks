@@ -55,8 +55,8 @@ export const PACKS = {
     title: 'Хардкор',
   },
   rhythm: {
-    name: 'Ритм-хардкор',
-    info: 'только в бит',
+    name: 'Ритм',
+    info: 'всё в такт музыке',
     stars: 6,
     theme: 'club',
     track: 'rhythm',
@@ -65,7 +65,7 @@ export const PACKS = {
   },
   rhythmq: {
     name: 'Ритм + вопросы',
-    info: 'в бит и с вопросами',
+    info: 'в такт и с вопросами',
     stars: 6,
     theme: 'arena',
     track: 'rhythm',

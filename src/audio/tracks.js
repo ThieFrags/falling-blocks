@@ -127,7 +127,7 @@ export function fury(t, i, dur) {
   if (i % 128 >= 96 && b % 2 === 0) tone(t, noteToHz(76 + [0, 1, 5, 7][(b >> 1) % 4]), 'square', 0.06, dur);
 }
 
-// темп (уд/мин) и функция; у ритм-пака своя музыка, см. features/rhythm
+// темп (уд/мин) и функция; у ритм-паков своя музыка, см. audio/song-player
 export const TRACKS = {
   retro: [124, retro],
   jungle: [108, jungle],
@@ -135,22 +135,3 @@ export const TRACKS = {
   mine: [72, mine],
   boss: [150, fury],
 };
-
-// звук одного удара: всё громкое попадает ровно в кружок, между ударами только тихие тарелки
-export function playHit(t, q, info) {
-  const { sec, j, bar, m, pos, dur, cycle } = info,
-    up = [0, 2, -2, 3][cycle % 4],
-    root = sec.root[bar] + up,
-    len = dur * q;
-  tone(t, 190, 'sine', 1.3, 0.17, 45); // бочка
-  tone(t, 1100, 'triangle', 0.35, 0.035, 240); // щелчок, чтобы удар было слышно и на телефоне
-  if (pos === 1 || pos === 3) hiss(t, 1600, 0.55, 0.13); // хлопок
-  if (m === 0) hiss(t, 5200, 0.4, 0.6); // тарелка: началась новая часть
-  tone(t, noteToHz(root + 12), 'sawtooth', 0.14, Math.min(len, q) * 0.8);
-  if (dur >= 1) hiss(t + len / 2, 8000, 0.07, 0.03);
-  if (sec.lead) {
-    const note = sec.lead[(bar * sec.pat.length + j) % sec.lead.length] + up;
-    tone(t, noteToHz(note), sec.wave, sec.wave === 'triangle' ? 0.2 : 0.08, len * 0.75);
-    if (cycle) tone(t, noteToHz(note + 12), 'square', 0.035, len * 0.4);
-  }
-}

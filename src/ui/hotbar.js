@@ -35,7 +35,7 @@ export function buildHotbar() {
     // судим по нажатию, а не по отпусканию: в ритме это важно
     b.onpointerdown = e => {
       e.preventDefault();
-      useTool(k);
+      useTool(k, false, e.timeStamp);
     };
     b.onclick = e => {
       if (e.detail === 0) useTool(k);

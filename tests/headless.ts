@@ -25,5 +25,6 @@ vi.mock('../src/fx/show-run');
 vi.mock('../src/fx/show-tsunami');
 vi.mock('../src/audio/boss-tracks');
 vi.mock('../src/audio/effects');
+vi.mock('../src/audio/song-player');
 vi.mock('../src/audio/synth');
 vi.mock('../src/audio/tracks');

@@ -12,7 +12,7 @@ import { makePiece, collides, movePiece, rotatePiece, rotate180, holdPiece } fro
 import { spawnPiece, stepDown, slamPiece } from './board';
 import { initAudio } from '../audio/synth';
 import { showGameScreen, showGameOver, showPause, showMenu, renderSelectedPack } from '../ui/screens';
-import { rhythmStart, isRhythm } from '../features/rhythm';
+import { rhythmLoad, rhythmStart, rhythmStop, isRhythm } from '../features/rhythm';
 import { drawGame } from '../render/board';
 import { bossVoice } from '../audio/boss-tracks';
 import { doomSound } from '../audio/effects';
@@ -50,7 +50,7 @@ export function resetGame() {
   });
   Object.assign(quiz, { streak: 0, slowLeft: 0, dry: 0 });
   Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, bag: [] });
-  Object.assign(rhythm, { combo: 0, beat: null, songBeat: 0 });
+  Object.assign(rhythm, { combo: 0, misses: 0, bar: 0, pos: null });
   fx.particles = [];
   boss.numbers = [];
   renderInventory();
@@ -90,6 +90,7 @@ export function gameOver() {
     return;
   }
   game.state = 'over';
+  rhythmStop();
   doomSound();
   hideQuizPanel();
   boss.items = [];
@@ -108,6 +109,7 @@ export function saveRecord() {
 export function togglePause() {
   if (game.state === 'play') {
     game.state = 'pause';
+    rhythmStop();
     showPause();
   } else if (game.state === 'pause') startGame();
 }
@@ -122,6 +124,7 @@ export function suspendGame() {
 }
 
 export function openMenu() {
+  rhythmStop();
   clearShows();
   game.state = 'idle';
   leaveBoss();
@@ -142,6 +145,7 @@ export function selectPack(key) {
   quiz.deck = [];
   audio.track = pack.track;
   audio.step = 0;
+  if (pack.rhythm) rhythmLoad();
   save('pack', key);
   applyTheme(pack.theme);
   renderSelectedPack();

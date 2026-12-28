@@ -13,5 +13,14 @@ export default defineConfig({
   // снимки одинаковы на всех системах: внутри текст, а не картинки
   snapshotPathTemplate: 'tests/browser/snapshots/{arg}{ext}',
   use: { baseURL: url, viewport: { width: 1300, height: 800 } },
+  // ритм проверяем и в Firefox: Web Audio там другой, песня уже ломалась только в нём
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    {
+      name: 'firefox',
+      testMatch: 'rhythm.spec.ts',
+      use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
+    },
+  ],
   webServer: external ? undefined : { command: 'npx vite --port 5199 --strictPort --bypass-lock', url, reuseExistingServer: true },
 });

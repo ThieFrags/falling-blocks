@@ -39,7 +39,11 @@ export async function playMatch(page: Page, pack: string, seed: number, seconds:
   await page.goto('/');
   await page.waitForFunction(() => window.__game);
   await page.click(`[data-pack=${pack}]`);
-  await page.evaluate(n => window.__game.seed(n), seed);
+  await page.evaluate(n => {
+    window.__game.seed(n);
+    // у ритм-паков одно зерно проверяет мягкий режим, другое хардкор
+    window.__game.state.settings.rhythmMode = n === 7 ? 'soft' : 'hard';
+  }, seed);
   await page.click('#play');
   for (const start of ['#bossPlay', '#climbPlay']) if (await page.isVisible(start)) await page.click(start);
   return page.evaluate(runBot, { seed, seconds });
@@ -55,8 +59,12 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
   const chance = (p: number) => (dice = (dice * 16807) % 2147483647) / 2147483647 < p;
   const pickOf = (n: number) => (dice = (dice * 16807) % 2147483647) % n;
 
-  const key = (code: string, type = 'keydown') =>
-    dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+  const key = (code: string, type = 'keydown') => {
+    const event = new KeyboardEvent(type, { code, bubbles: true, cancelable: true });
+    // настоящее время нажатия с нашими часами не совпадает
+    Object.defineProperty(event, 'timeStamp', { value: performance.now() });
+    dispatchEvent(event);
+  };
   const press = (code: string) => {
     key(code);
     key(code, 'keyup');
@@ -115,9 +123,8 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
 
   function movePiece() {
     // в ритме жмём около удара, иногда нарочно мимо
-    if (rhythm.beat && !chance(0.02)) {
-      const now = performance.now();
-      if (Math.min(Math.abs(now - rhythm.beat.prev), Math.abs(rhythm.beat.next - now)) > 40) return;
+    if (rhythm.pos !== null && !chance(0.02)) {
+      if (!window.__game.onMark()) return;
     }
     plan();
     if (++tries === 1) {
@@ -183,7 +190,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
       `фигура ${p.t}${p.prank ? ' ' + p.prank : ''}${p.el ? ' ' + p.el : ''}${p.tnt ? ' tnt' : ''} x${p.x} y${p.y} s${p.s}, дальше ${game.queue.map((q: { t: number }) => q.t).join('')}, hold ${game.held?.t ?? '-'}`,
       `ресурсы ${list(tools.stock)}, серия ${quiz.streak}, замок ${quiz.locked}`,
     ];
-    if (rhythm.beat) lines.push(`ритм: удар ${rhythm.beat.n}, комбо ${rhythm.combo}`);
+    if (rhythm.pos !== null) lines.push(`ритм: место ${rhythm.pos.toFixed(1)}, комбо ${rhythm.combo}, промахов ${rhythm.misses}`);
     if (boss.key)
       lines.push(
         `босс ${boss.key} ${boss.hp}/${boss.maxHp}, место ${boss.lane}, летит ${boss.items.map((o: { kind: string; col: number; phase: string }) => `${o.kind}@${o.col} ${o.phase}`).join(', ') || '-'}`,

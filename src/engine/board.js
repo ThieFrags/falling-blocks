@@ -237,7 +237,7 @@ export function spawnPiece() {
     // в ритме удержание на новую фигуру не переходит
     input.dirs = [];
     input.soft = false;
-    if (rhythm.beat) rhythm.beat.lockAt = 0;
+    rhythm.lockAt = null;
   }
   game.piece = game.queue.shift();
   while (game.queue.length < 5) game.queue.push(makePiece());

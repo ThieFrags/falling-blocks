@@ -90,10 +90,10 @@ export function gameKey(e) {
   e.preventDefault();
   if (e.repeat) return; // повтор делаем сами, см. autoshift
   if (a === 'pause') togglePause();
-  else if (TOOLS[a]) useTool(a);
+  else if (TOOLS[a]) useTool(a, false, e.timeStamp);
   else if (a === 'fish') feedCat();
   else if (a === 'fury') useFury();
-  else pressAction(a);
+  else pressAction(a, e.timeStamp);
 }
 
 export function initKeyboard() {

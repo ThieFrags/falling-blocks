@@ -49,8 +49,22 @@ export const quiz = {
 // инвентарь крафтера
 export const tools = { stock: { S: 0, I: 0, Y: 0 }, bag: [], aim: null };
 
-// ритм-режим; beat: { prev, next, n, free, mute, rest, lastFall, lockAt }
-export const rhythm = { beat: null, combo: 0, songBeat: 0, clockOffset: null };
+// ритм-режим; все места в песне считаются в долях от её начала
+export const rhythm = {
+  /** @type {number | null} что сейчас слышно; null, пока песня не идёт */
+  pos: null,
+  bar: 0, // с какого такта продолжить
+  combo: 0,
+  misses: 0, // промахов подряд
+  /** @type {number | null} метка, за которую комбо уже выросло */
+  scored: null,
+  seen: 0, // до какого места удары уже обработаны
+  lastFall: 0,
+  /** @type {number | null} когда закрепить лежащую фигуру */
+  lockAt: null,
+  mute: 0, // до какого места нажатия не считаются
+  rest: 0, // сколько мс фигура лежит на вопросе
+};
 
 // битва с боссом; key: кто сейчас дерётся (null вне боя), mode: 'campaign' или ключ босса
 export const boss = {
@@ -163,6 +177,7 @@ export const settings = {
   sounds: true,
   musicVolume: 0.5,
   audioShift: 0,
+  rhythmMode: 'soft', // ключ RHYTHM_MODES
   das: 150,
   arr: 30,
   sdf: 20,

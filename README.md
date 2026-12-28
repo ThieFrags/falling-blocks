@@ -8,7 +8,7 @@
 
 ```bash
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox
 npm run dev
 ```
 

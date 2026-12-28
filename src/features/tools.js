@@ -34,7 +34,8 @@ export function gainResources(n) {
 }
 
 // answered: действие пришло после верного ответа, ритм и замок повторно не проверяем
-export function useTool(k, answered) {
+// at: когда нажали клавишу, для оценки в ритме
+export function useTool(k, answered, at) {
   if (game.state === 'aim') {
     if (k === 'pick') cancelAim();
     return;
@@ -45,7 +46,7 @@ export function useTool(k, answered) {
     showBonus('Не хватает ресурсов');
     return;
   }
-  if (isRhythm() && !answered && !onBeat()) return;
+  if (isRhythm() && !answered && !onBeat(at)) return;
   input.dirs = [];
   input.soft = false;
   if (k === 'tnt') useDynamite();

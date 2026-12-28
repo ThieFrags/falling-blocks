@@ -6,6 +6,8 @@ import { $, el } from '../core/utils';
 import { renderHotbarKeys } from './hotbar';
 import { setMusic, setSounds, setMusicVolume } from '../audio/player';
 import { suspendGame } from '../engine/game';
+import { RHYTHM_MODES } from '../config/rules';
+import { initCalibration, cancelCalibration } from './calibration';
 
 // ползунки вкладки «Точность»: ключ в settings, как показать значение
 export const milliseconds = v => v + ' мс';
@@ -38,6 +40,7 @@ export function loadSettings() {
   settings.binds = mergeBinds(loadJson('keys'));
   settings.music = load('music') !== 'off';
   settings.sounds = load('sounds') !== 'off';
+  settings.rhythmMode = load('rhythm-mode') in RHYTHM_MODES ? load('rhythm-mode') : settings.rhythmMode;
   settings.bossQuiz = load('boss-quiz') || settings.bossQuiz;
   settings.bossLevel = load('boss-level') || settings.bossLevel;
   // раньше победы хранились списком, без сложности
@@ -136,6 +139,10 @@ export function initSettings() {
     v => setMusicVolume(v / 100),
   );
   bindSlider('lat', settings.audioShift, milliseconds, v => (settings.audioShift = v));
+  initCalibration(delay => {
+    $('lat').value = delay;
+    $('lat').oninput();
+  });
   for (const id in TUNING) bindSlider(id, settings[id], TUNING[id], v => (settings[id] = v));
   for (const tab of $('tabs').children) tab.onclick = () => selectTab(tab.dataset.tab);
   selectTab('keys');
@@ -152,6 +159,7 @@ export function initSettings() {
   };
   $('close').onclick = () => $('settings').close();
   $('settings').addEventListener('close', () => {
+    cancelCalibration();
     input.waitingFor = null;
     renderBinds();
     document.activeElement.blur();

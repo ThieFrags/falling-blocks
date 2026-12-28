@@ -164,3 +164,42 @@ dialog::backdrop {
   font-size: 0.82rem;
   color: var(--dim);
 }
+.tune {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.tune small {
+  font-size: 0.82rem;
+  color: var(--dim);
+}
+.tune[hidden] {
+  display: none;
+}
+#tunePanel {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--well);
+}
+#tuneTitle {
+  font: 500 1.15rem var(--display);
+  color: var(--accent);
+}
+#tuneText {
+  margin-top: 4px;
+  font-size: 0.92rem;
+}
+#tuneDots:not([hidden]) {
+  display: flex;
+  gap: 5px;
+  margin-top: 12px;
+}
+#tuneDots i {
+  flex: 1;
+  height: 10px;
+  background: var(--line);
+}
+#tuneDots i.on {
+  background: var(--accent);
+}

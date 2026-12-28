@@ -1,6 +1,7 @@
 /** удары и взрывы */
 import { audio } from '../core/state';
 import { tone, hiss, noteToHz } from './synth';
+import { nextEighth } from './song-player';
 
 // удар при сбросе пробелом
 export function thud() {
@@ -17,9 +18,11 @@ export function blast(n) {
     len = 0.55 + n * 0.18;
   hiss(t, 1400, 1, len, audio.sfxBus, 'lowpass');
   tone(t, 130, 'sine', 1, len, 28, audio.sfxBus);
-  [69, 73, 76, 81, 85, 88]
+  // в ритм-паке перебор начинается с ближайшей восьмой и в тональности песни
+  const song = nextEighth();
+  (song ? [24, 31, 36, 43, 48, 55].map(m => song.root + m) : [69, 73, 76, 81, 85, 88])
     .slice(0, 2 + n)
-    .forEach((m, i) => tone(t + 0.06 + i * 0.065, noteToHz(m), 'square', 0.16, 0.2, 0, audio.sfxBus));
+    .forEach((m, i) => tone((song?.time ?? t + 0.06) + i * 0.065, noteToHz(m), 'square', 0.16, 0.2, 0, audio.sfxBus));
 }
 
 // динамит: сухой щелчок, низкий удар и долгий рокот
