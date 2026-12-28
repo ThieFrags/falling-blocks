@@ -1,13 +1,14 @@
 /** окно настроек */
-import { DEFAULT_BINDS, KEY_NAMES, ACTIONS } from '../config/keys';
-import { settings, boss, input } from '../core/state';
-import { loadNumber, loadJson, load, save } from '../core/storage';
-import { $, el } from '../core/utils';
-import { renderHotbarKeys } from './hotbar';
-import { setMusic, setSounds, setMusicVolume } from '../audio/player';
-import { suspendGame } from '../engine/game';
+import { ACTIONS, DEFAULT_BINDS } from '../config/keys';
 import { RHYTHM_MODES } from '../config/rules';
-import { initCalibration, cancelCalibration } from './calibration';
+import { boss, input, settings } from '../core/state';
+import { load, loadJson, loadNumber, save } from '../core/storage';
+import { suspendGame } from '../features/match';
+import { setMusic, setMusicVolume, setSounds } from '../audio/player';
+import { $, el } from '../render/dom';
+import { cancelCalibration, initCalibration } from './calibration';
+import { renderHotbarKeys } from './hotbar';
+import { keysOf } from './key-names';
 
 // ползунки вкладки «Точность»: ключ в settings, как показать значение
 export const milliseconds = v => v + ' мс';
@@ -28,12 +29,6 @@ export function mergeBinds(saved) {
     ]),
   );
 }
-
-/** @type {(code: string) => import('../types').Action | undefined} */
-export const actionOf = code => Object.keys(settings.binds).find(a => settings.binds[a].includes(code));
-export const keyName = c => KEY_NAMES[c] || c.replace(/^Key|^Digit/, '').replace('Numpad', 'Num ');
-/** @type {(action: import('../types').Action) => string} */
-export const keysOf = a => settings.binds[a].map(keyName).join(' / ') || 'не задано';
 
 export function loadSettings() {
   settings.musicVolume = loadNumber('vol', 50) / 100;

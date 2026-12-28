@@ -1,9 +1,10 @@
 /** музыка и голоса боссов, звуки предметов */
-import type { BossKey, ThrowKind, TrackKey } from '../types';
-import { tone, noteToHz, hiss } from './synth';
-import { jungle, wave, type Track } from './tracks';
+import type { BossKey, ThrowKind, TrackKey, VoiceMood } from '../types';
+import type { Track } from './tracks';
 import { audio, boss } from '../core/state';
 import { thud } from './effects';
+import { hiss, noteToHz, tone } from './synth';
+import { jungle, wave } from './tracks';
 
 // Музыка боссов. Функция получает время, номер шестнадцатой (0–127), её длину и злится ли босс.
 
@@ -155,7 +156,6 @@ type Voice = (
   len: number,
   to?: number,
 ) => void;
-type VoiceMood = 'windup' | 'throw' | 'hurt' | 'laugh';
 export const BOSS_VOICES: Record<BossKey, Record<VoiceMood, (v: Voice) => void>> = {
   clown: {
     windup: (v: Voice) => [0, 1, 2, 3, 4, 5].forEach(k => v(k * 0.11, 900 + k * 120, 'square', 0.12, 0.03)), // заводит шкатулку

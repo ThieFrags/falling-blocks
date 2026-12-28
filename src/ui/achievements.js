@@ -1,11 +1,11 @@
 /** окно достижений и всплывающая карточка */
-import { UPGRADES, RELICS } from '../data/cards';
-import { progress } from '../core/state';
-import { infoRow, pictureOf } from './components';
-import { icon } from '../render/icons';
-import { el, $ } from '../core/utils';
 import { ACHIEVEMENTS } from '../data/achievements';
+import { RELICS, UPGRADES } from '../data/cards';
+import { progress } from '../core/state';
 import { winSound } from '../audio/boss-tracks';
+import { $, el } from '../render/dom';
+import { icon } from '../render/icons';
+import { infoRow, pictureOf } from './components';
 
 // Окно достижений и карточка, которая выезжает, когда одно из них получено.
 export const cardOf = id => UPGRADES[id] || RELICS[id];

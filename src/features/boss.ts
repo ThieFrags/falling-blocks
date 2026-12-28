@@ -1,40 +1,35 @@
-/** битва: ход боя, броски, урон, поход */
-import type { BossItem, BossKey, ThrowKind } from '../types';
-import { keys } from '../core/utils';
-import { boss, game, quiz, settings, run, audio } from '../core/state';
-import { BOSSES, BOSS_ORDER, HARD_BOSS, THROWABLES, BOSS_DAMAGE, BOSS_HEAL } from '../data/bosses';
-import { difficulty, setSpeedBase } from './difficulty';
-import { WINDUP_MS, TOSS_MS, RETURN_MS, FALL_SPEED, PARRY_ROW } from '../config/rules';
-import { dice, random, randomInt, shuffle } from '../core/random';
-import { PACKS } from '../data/packs';
+/** битва: ход боя, броски, урон */
+import type { BossItem, BossKey } from '../types';
+import { keys } from '../common/utils';
+import { FALL_SPEED, PARRY_ROW, RETURN_MS, TOSS_MS, WINDUP_MS } from '../config/rules';
+import { BOSSES, BOSS_DAMAGE, BOSS_HEAL, BOSS_ORDER, HARD_BOSS, THROWABLES } from '../data/bosses';
 import { RUN_BOSS_HP, RUN_SPEED } from '../data/cards';
-import { resetAchievements, achieve } from './achievements';
-import { applyTheme } from '../ui/theme';
-import { renderBossPanel, bossPose, showBossNumber } from '../ui/boss-panel';
-import { bossIntroShow, bossDeathShow } from '../fx/show-boss';
-import { bossVoice, deflectSound } from '../audio/boss-tracks';
-import { movePiece } from '../engine/pieces';
-import { drawGame } from '../render/board';
-import { hasRelic, perk, umbrellaBlocks } from './perks';
+import { emit } from '../core/events';
+import { sound, stage } from '../core/ports';
+import { dice, random, randomInt, shuffle } from '../core/random';
+import { boss, game, run } from '../core/state';
+import {
+  bossItems,
+  bossLevel,
+  bossSide,
+  hasCurse,
+  isBossFight,
+  isEnraged,
+  isHardBoss,
+  itemCenter,
+} from '../rules/boss';
+import { difficulty, setSpeedBase } from '../rules/difficulty';
+import { hasRelic, perk } from '../rules/perks';
+import { cellsWhere, topOf } from '../engine/board';
+import { movePiece } from '../engine/movement';
+import { achieve, resetAchievements } from './achievements';
 import { landItem } from './boss-effects';
-import { showBonus } from '../ui/messages';
-import { cellsWhere, spawnPiece } from '../engine/board';
-import { cellsFx } from '../fx/particles';
-import { thud } from '../audio/effects';
 import { gainFury } from './fury';
-import { finishRunBoss } from './run';
-import { DIFFICULTY_KEYS } from '../config/difficulty';
-import { save, loadNumber } from '../core/storage';
-import { saveRecord } from '../engine/game';
-import { showVictory } from '../ui/screens';
+import { umbrellaBlocks } from './garbage';
 
 // Битва с боссом: ход боя, броски, урон. Что делает каждый предмет, см. boss-effects.
-
-export const isBossFight = () => boss.key !== null;
-export const isHardBoss = () => boss.mode in BOSSES; // выбран отдельно, а не в БОСС РАШ или забеге
-export const bossLevel = () => difficulty().boss;
-export const isEnraged = () => isBossFight() && (boss.hp <= boss.maxHp / 2 || !!difficulty().rage);
-export const hasCurse = (kind: ThrowKind) => (boss.curses[kind] ?? 0) > 0;
+// Что будет после победы, решает тот, кто начал бой: БОСС РАШ (campaign) или забег (run-boss).
+let afterFight: () => void;
 
 // босс ходит над полем между тремя точками и замирает на замахе
 export function moveBoss(dt: number) {
@@ -54,16 +49,8 @@ export function leaveBoss() {
   Object.assign(boss, { key: null, dying: false, items: [], curses: {}, slippery: 0, bombLeft: 0 });
 }
 
-// вызывается при каждой новой партии; вне битвы просто всё выключает
-export function resetBoss() {
-  leaveBoss();
-  if (!PACKS[game.pack].boss) return;
-  quiz.enabled = settings.bossQuiz !== 'none';
-  quiz.deck = [];
-  enterBoss(isHardBoss() ? (boss.mode as BossKey) : BOSS_ORDER[boss.round]);
-}
-
-export function enterBoss(key: BossKey) {
+export function enterBoss(key: BossKey, onDefeat: () => void) {
+  afterFight = onDefeat;
   const b = BOSSES[key],
     order = BOSS_ORDER.indexOf(key),
     hp = Math.round(
@@ -91,12 +78,12 @@ export function enterBoss(key: BossKey) {
   });
   resetAchievements('fight');
   setSpeedBase(run.active ? RUN_SPEED[run.floor - 1] : isHardBoss() ? 3 + (order >> 1) : 1 + order);
-  applyTheme(b.theme);
-  audio.track = b.track;
-  audio.step = 0;
-  renderBossPanel();
-  bossIntroShow(b);
-  bossVoice('laugh');
+  game.theme = b.theme;
+  emit('themeChanged');
+  sound.setTrack(b.track);
+  emit('bossChanged');
+  stage.play({ kind: 'bossIntro', boss: b });
+  emit('bossMood', 'laugh');
 }
 
 export function tickBoss(dt: number) {
@@ -106,13 +93,11 @@ export function tickBoss(dt: number) {
   if (hasCurse('bongo') && (boss.shake -= dt) <= 0) {
     boss.shake = 650;
     movePiece(dice() < 0.5 ? -1 : 1);
-    drawGame();
   }
   const before = boss.timer;
   boss.timer -= dt;
   if (before > WINDUP_MS && boss.timer <= WINDUP_MS) {
-    bossPose('windup');
-    bossVoice('windup');
+    emit('bossMood', 'windup');
   }
   if (boss.timer <= 0) {
     const pace = bossLevel().pace * (isHardBoss() ? HARD_BOSS.pace : 1) * (isEnraged() ? 0.75 : 1);
@@ -131,7 +116,6 @@ export const stolenItem = (key: BossKey) =>
       .flatMap(k => BOSSES[k].items)
       .filter(k => k !== 'gift' && k !== 'bomb'),
   )[0];
-export const bossItems = () => [...BOSSES[boss.key!].items, ...(boss.extra ? [boss.extra] : [])];
 
 export function throwItem() {
   const kinds = bossItems().filter(
@@ -159,19 +143,8 @@ export function throwItem() {
     from: boss.x,
     caught: hasRelic('tentacle') && ++boss.thrown % 3 === 0,
   });
-  bossPose('throw');
-  bossVoice('throw');
+  emit('bossMood', 'throw');
 }
-
-// столбец, над которым висит середина предмета
-export const itemCenter = (item: BossItem) => item.col + (item.wide - 1) / 2;
-export const topOf = (col: number) => {
-  const y = game.grid.findIndex(r => r[col]);
-  return y < 0 ? 20 : y;
-};
-
-// куда сейчас надо отбивать: к той точке, где босс
-export const bossSide = () => Math.round(boss.x);
 
 export function moveItem(item: BossItem, dt: number) {
   item.t += dt;
@@ -212,11 +185,11 @@ export function moveItem(item: BossItem, dt: number) {
 // hits: попадёт ли в босса; промах тоже спасает поле, но урона не даёт
 export function bounceItem(item: BossItem, side: number, hits: boolean) {
   Object.assign(item, { phase: 'back', t: 0, side, hits });
-  deflectSound();
+  emit('sound', 'deflect');
   if (hits) {
     game.score += 50 * game.level;
-    showBonus('Точно в босса!');
-  } else showBonus('Мимо! Босс ' + ['слева', 'по центру', 'справа'][bossSide() + 1]);
+    emit('bonus', 'Точно в босса!');
+  } else emit('bonus', 'Мимо! Босс ' + ['слева', 'по центру', 'справа'][bossSide() + 1]);
 }
 
 export function pieceCenter() {
@@ -236,22 +209,21 @@ export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
   const wasEnraged = isEnraged();
   boss.hp = Math.max(0, boss.hp - Math.round(points));
-  bossPose('hurt');
-  bossVoice('hurt');
-  showBossNumber('−' + Math.round(points), '#ffd23f');
-  renderBossPanel();
+  emit('bossMood', 'hurt');
+  emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });
+  emit('bossChanged');
   if (boss.hp === 0) defeatBoss();
   else if (!wasEnraged && isEnraged()) {
-    showBonus(BOSSES[boss.key!].name + ' в ярости!');
-    bossVoice('laugh');
+    emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
+    emit('bossMood', 'laugh');
   }
 }
 
 export function healBoss(points: number) {
   if (!isBossFight() || boss.dying) return;
   boss.hp = Math.min(boss.maxHp, boss.hp + points);
-  showBossNumber('+' + points, '#7dff8a');
-  renderBossPanel();
+  emit('bossNumber', { text: '+' + points, color: '#7dff8a' });
+  emit('bossChanged');
 }
 
 // новая фигура: считаем шаги бомбы и скользких фигур
@@ -263,10 +235,10 @@ export function onBossPiece() {
   if (!cells.length)
     boss.bombLeft = 0; // обезвредили динамитом или киркой
   else if (--boss.bombLeft === 0) {
-    cellsFx(cells);
+    emit('sparks', cells);
     cells.forEach(([x, y]) => (game.grid[y][x] = null));
-    thud();
-    showBonus('Бомба вылечила босса!');
+    emit('sound', 'thud');
+    emit('bonus', 'Бомба вылечила босса!');
     healBoss(BOSS_HEAL.bomb);
   }
 }
@@ -276,41 +248,6 @@ export function defeatBoss() {
   Object.assign(boss, { dying: true, items: [], curses: {}, slippery: 0, bombLeft: 0 });
   gainFury(30);
   game.score += 1000 * (BOSS_ORDER.indexOf(boss.key!) + 1);
-  bossVoice('hurt');
-  bossDeathShow(afterBoss);
-}
-
-export function afterBoss() {
-  if (run.active) {
-    finishRunBoss();
-    return;
-  }
-  if (isHardBoss()) {
-    const level = DIFFICULTY_KEYS.indexOf(settings.bossLevel) + 1;
-    settings.bossWins[boss.key!] = Math.max(settings.bossWins[boss.key!] || 0, level);
-    save('boss-wins', JSON.stringify(settings.bossWins));
-    winBattle(BOSSES[boss.key!].name + ' повержен!');
-    return;
-  }
-  if (++boss.round === BOSS_ORDER.length) {
-    boss.round = 0;
-    save(
-      'boss-campaign',
-      Math.max(loadNumber('boss-campaign', 0), DIFFICULTY_KEYS.indexOf(settings.bossLevel) + 1),
-    );
-    winBattle('Все боссы повержены!');
-    return;
-  }
-  // следующий босс: поле чистое, ресурсы и серия остаются
-  game.grid = game.grid.map(r => r.map(() => null));
-  enterBoss(BOSS_ORDER[boss.round]);
-  spawnPiece();
-  drawGame();
-}
-
-export function winBattle(text: string) {
-  boss.finished = true;
-  game.state = 'over';
-  saveRecord();
-  showVictory(text);
+  emit('bossMood', 'hurt');
+  stage.play({ kind: 'bossDeath' }, afterFight);
 }

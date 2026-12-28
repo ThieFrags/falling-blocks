@@ -1,15 +1,15 @@
 /** выход и гибель босса */
 import type { Boss, Show } from '../types';
-import { el, $, random, reducedMotion } from '../core/utils';
-import { run, boss } from '../core/state';
-import { isHardBoss } from '../features/boss';
-import { difficulty } from '../features/difficulty';
-import { BOSS_ORDER } from '../data/bosses';
-import { startShow, shakeScreen, drawTitle, addBit, showExplosion, drawExplosions } from './shows';
 import { THEMES } from '../config/themes';
-import { drawBossSprite, BOSS_W, BOSS_H } from '../render/boss-sprites';
-import { thud, bigBoom } from '../audio/effects';
+import { BOSS_ORDER } from '../data/bosses';
+import { boss, run } from '../core/state';
+import { isHardBoss } from '../rules/boss';
+import { difficulty } from '../rules/difficulty';
 import { winSound } from '../audio/boss-tracks';
+import { bigBoom, thud } from '../audio/effects';
+import { BOSS_H, BOSS_W, drawBossSprite } from '../render/boss-sprites';
+import { $, el, random, reducedMotion } from '../render/dom';
+import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
 // Выход и гибель босса. Только эти два шоу останавливают игру.
 export function bossIntroShow(b: Boss) {

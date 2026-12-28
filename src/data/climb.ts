@@ -1,6 +1,6 @@
 /** «Подъём»: ступени, осколки, мастерская */
 import type { ClimbStep, WorkshopItem } from '../types';
-import { resources } from '../core/utils';
+import { resources } from '../common/utils';
 
 // «Подъём»: рогалик с постоянной прокачкой. Усложнения ступеней складываются: на пятой действуют все первые пять.
 // change меняет правила забега (копию CLIMB_RULES из config/difficulty)

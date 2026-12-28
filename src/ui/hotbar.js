@@ -1,13 +1,14 @@
 /** панель крафта */
-import { tools, run, cat, settings } from '../core/state';
-import { el, $ } from '../core/utils';
-import { ITEMS } from '../data/recipes';
-import { itemIcon, icon } from '../render/icons';
 import { TOOLS } from '../config/rules';
-import { useTool, canAfford } from '../features/tools';
+import { ITEMS } from '../data/recipes';
+import { cat, run, settings, tools } from '../core/state';
+import { toolCost, toolKeys } from '../rules/perks';
 import { feedCat } from '../features/cat';
-import { toolKeys, toolCost } from '../features/perks';
-import { keyName } from './settings';
+import { canAfford } from '../features/stock';
+import { useTool } from '../features/tools';
+import { $, el } from '../render/dom';
+import { icon, itemIcon } from '../render/icons';
+import { keyName } from './key-names';
 
 // Нижняя панель крафта: ресурсы, предметы и, в забеге, кот с рыбой.
 export function buildHotbar() {

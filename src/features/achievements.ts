@@ -1,10 +1,10 @@
 /** счётчики достижений */
 import type { AchievementId, AchievementScope, Progress, RelicId, UpgradeId } from '../types';
-import { keys } from '../core/utils';
+import { keys } from '../common/utils';
+import { ACHIEVEMENTS } from '../data/achievements';
+import { emit } from '../core/events';
 import { progress } from '../core/state';
 import { loadJson, save } from '../core/storage';
-import { ACHIEVEMENTS } from '../data/achievements';
-import { announceAchievement } from '../ui/achievements';
 
 // Счётчики достижений. Механики сообщают о событиях через achieve(), остальное решается здесь.
 export function loadProgress() {
@@ -20,7 +20,7 @@ export function achieve(id: AchievementId) {
   if (progress.count[id] < a.need) return;
   progress.done[id] = true;
   save('achievements', JSON.stringify(progress.done));
-  announceAchievement(a);
+  emit('achievement', a);
 }
 
 // новая партия, бой или лавка: счётчики этого вида с нуля

@@ -1,39 +1,20 @@
-/** ресурсы и предметы крафтера */
-import type { Piece, Point, Resource, ToolKey } from '../types';
-import { toolKeys, toolCost } from './perks';
-import { tools, run, game, input, quiz } from '../core/state';
-import { renderInventory } from '../ui/hotbar';
-import { shuffle } from '../core/random';
-import { clamp } from '../core/utils';
-import { isFrozen } from '../fx/shows';
-import { showBonus, showAimHint, hideAimHint } from '../ui/messages';
-import { isRhythm, onBeat } from './rhythm';
+/** предметы крафтера */
+import type { Point, ToolKey } from '../types';
+import { clamp } from '../common/utils';
+import { emit } from '../core/events';
+import { stage } from '../core/ports';
+import { game, input, quiz, tools } from '../core/state';
+import { isFrozen } from '../rules/frozen';
+import { toolKeys } from '../rules/perks';
+import { isLocked } from '../rules/quiz';
+import { isRhythm } from '../rules/rhythm';
+import { unstick } from '../engine/movement';
+import { collides, createPiece, tntPiece } from '../engine/pieces';
+import { resolve } from '../engine/resolve';
 import { useCart, useMagnet, useRewind } from './blueprints';
-import { drawGame } from '../render/board';
-import { isLocked, openQuiz } from './quiz';
-import { collides, createPiece, unstick } from '../engine/pieces';
-import { tsunamiShow } from '../fx/show-tsunami';
-import { cellsFx } from '../fx/particles';
-import { resolve } from '../engine/board';
-import { pickaxeShow } from '../fx/show-pickaxe';
-
-const costOf = (k: ToolKey) => Object.entries(toolCost(k)) as [Resource, number][];
-export const canAfford = (k: ToolKey) =>
-  toolKeys().includes(k) && costOf(k).every(([r, n]) => tools.stock[r] >= n);
-
-export const payFor = (k: ToolKey) => {
-  for (const [r, n] of costOf(k)) tools.stock[r] -= n;
-  run.crafted++;
-  renderInventory();
-};
-
-export function gainResources(n: number) {
-  while (n--) {
-    if (!tools.bag.length) tools.bag = shuffle(['S', 'S', 'I', 'I', 'Y', 'Y']);
-    tools.stock[tools.bag.pop()!]++;
-  }
-  renderInventory();
-}
+import { openQuiz } from './quiz';
+import { onBeat } from './rhythm';
+import { canAfford, payFor } from './stock';
 
 // answered: действие пришло после верного ответа, ритм и замок повторно не проверяем
 // at: когда нажали клавишу, для оценки в ритме
@@ -45,7 +26,7 @@ export function useTool(k: ToolKey, answered?: boolean, at?: number) {
   if (game.state !== 'play' || game.piece.tnt || (isFrozen() && !answered)) return;
   if (!toolKeys().includes(k)) return;
   if (!canAfford(k)) {
-    showBonus('Не хватает ресурсов');
+    emit('bonus', 'Не хватает ресурсов');
     return;
   }
   if (isRhythm() && !answered && !onBeat(at)) return;
@@ -57,20 +38,7 @@ export function useTool(k: ToolKey, answered?: boolean, at?: number) {
   else if (k === 'cart') useCart();
   else if (k === 'magnet') useMagnet();
   else useRewind();
-  drawGame();
 }
-
-export const tntPiece = (x: number, y: number): Piece => ({
-  m: [[1]],
-  t: -1,
-  s: 0,
-  c: '#ff4d4d',
-  mark: -1,
-  el: null,
-  tnt: true,
-  x,
-  y,
-});
 
 export function useDynamite() {
   // динамит подменяет фигуру: на замке тоже через вопрос
@@ -88,7 +56,7 @@ export function useDynamite() {
   game.piece = tntPiece(at[0], at[1]);
   quiz.locked = false;
   game.fallTime = 0;
-  showBonus('Динамит! Наведи и брось');
+  emit('bonus', 'Динамит! Наведи и брось');
 }
 
 // пустоты под блоками, не занятые текущей фигурой
@@ -108,27 +76,26 @@ export function findHoles() {
 // поэтому пустоты ищем в тот момент, когда она накрыла поле
 export function useBucket() {
   if (!findHoles().length) {
-    showBonus('Пустот нет');
+    emit('bonus', 'Пустот нет');
     return;
   }
   payFor('bucket');
-  tsunamiShow(() => {
+  stage.play({ kind: 'tsunami' }, () => {
     const poured = findHoles()
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5);
     poured.forEach(([x, y]) => (game.grid[y][x] = 'water'));
-    cellsFx(poured);
-    showBonus('Вода залила пустот: ' + poured.length);
+    emit('sparks', poured);
+    emit('bonus', 'Вода залила пустот: ' + poured.length);
     resolve();
     unstick();
-    drawGame();
   });
 }
 
 // кирка: игра ждёт, пока игрок выберет блок; прицел сразу на ближайшем
 export function startAim() {
   if (!game.grid.some(r => r.some(c => c))) {
-    showBonus('Ломать пока нечего');
+    emit('bonus', 'Ломать пока нечего');
     return;
   }
   const from = clamp(game.piece.x + 1, 0, 9);
@@ -137,37 +104,34 @@ export function startAim() {
     .find(c => game.grid.some(r => r[c]))!; // хотя бы один блок есть, проверили выше
   tools.aim = { x, y: game.grid.findIndex(r => r[x]) };
   game.state = 'aim';
-  showAimHint();
+  emit('aimStarted');
 }
 
 export function moveAim(dx: number, dy: number) {
   if (!tools.aim) return;
   tools.aim.x = clamp(tools.aim.x + dx, 0, 9);
   tools.aim.y = clamp(tools.aim.y + dy, 0, 19);
-  drawGame();
 }
 
 export function cancelAim() {
   tools.aim = null;
-  hideAimHint();
+  emit('aimEnded');
   game.state = 'play';
-  drawGame();
 }
 
 export function confirmAim() {
   if (!tools.aim) return;
   const { x, y } = tools.aim;
   if (!game.grid[y][x]) {
-    showBonus('Тут пусто');
+    emit('bonus', 'Тут пусто');
     return;
   }
   payFor('pick');
   game.fallTime = 0;
   cancelAim();
-  pickaxeShow(x, y, () => {
+  stage.play({ kind: 'pickaxe', x, y }, () => {
     if (!game.grid[y][x]) return; // блок успел исчезнуть сам
-    cellsFx([[x, y]]);
+    emit('sparks', [[x, y]]);
     game.grid[y][x] = null;
-    drawGame();
   });
 }

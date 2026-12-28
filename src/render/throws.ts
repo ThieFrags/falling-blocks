@@ -1,13 +1,13 @@
 /** летящие предметы, метки, клякса и темнота */
 import type { BossItem } from '../types';
-import { $ } from '../core/utils';
+import { PARRY_ROW, RETURN_MS, TOSS_MS } from '../config/rules';
 import { boss, game } from '../core/state';
-import { boardRect } from '../fx/shows';
-import { itemCenter, topOf, bossSide, hasCurse } from '../features/boss';
-import { TOSS_MS, RETURN_MS, PARRY_ROW } from '../config/rules';
-import { drawSpin } from './voxels';
-import { CELL } from './board';
+import { bossSide, hasCurse, itemCenter } from '../rules/boss';
+import { topOf } from '../engine/board';
+import { CELL, boardRect } from './canvas';
+import { $ } from './dom';
 import { disc } from './scene';
+import { drawSpin } from './voxels';
 
 // Летящие предметы и цифры урона: отдельный холст поверх всей страницы.
 export const bossHand = () => {

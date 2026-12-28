@@ -1,6 +1,7 @@
 /** спрайты боссов */
 import type { BossKey } from '../types';
-import { pixelPainter, type PixelPainter } from './pixels';
+import type { PixelPainter } from './pixels';
+import { pixelPainter } from './pixels';
 
 // Боссы 56 на 50 пикселей. t: фаза покачивания, blink: моргает, rage: разозлился.
 export const BOSS_W = 56,

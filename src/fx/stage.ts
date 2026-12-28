@@ -1,0 +1,110 @@
+/** сцена: запускает и рисует большие эффекты */
+import type { Show, ShowKind } from '../types';
+import type { Stage } from '../core/ports';
+import { fx, game } from '../core/state';
+import { isFrozen } from '../rules/frozen';
+import { drawActivePiece } from '../render/board';
+import { boardRect } from '../render/canvas';
+import { $ } from '../render/dom';
+import { bossDeathShow, bossIntroShow, drawBossDeath, drawBossIntro } from './show-boss';
+import { drawDynamite, dynamiteShow } from './show-dynamite';
+import { drawLaser, laserShow } from './show-laser';
+import { drawPickaxe, pickaxeShow } from './show-pickaxe';
+import { drawRainbow, rainbowShow } from './show-rainbow';
+import {
+  bannerShow,
+  blockFx,
+  cartShow,
+  drawBanner,
+  drawBurst,
+  drawCart,
+  drawRewind,
+  rewindFx,
+} from './show-run';
+import { drawTsunami, tsunamiShow } from './show-tsunami';
+import { clearShows } from './shows';
+
+type ShowPainter<K extends ShowKind> = (
+  c: CanvasRenderingContext2D,
+  show: Show<K>,
+  W: number,
+  H: number,
+  dt: number,
+) => void;
+export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
+  laser: drawLaser,
+  rainbow: drawRainbow,
+  dynamite: drawDynamite,
+  pickaxe: drawPickaxe,
+  tsunami: drawTsunami,
+  bossIntro: drawBossIntro,
+  banner: drawBanner,
+  cart: drawCart,
+  burst: drawBurst,
+  rewind: drawRewind,
+  bossDeath: drawBossDeath,
+};
+
+// фигура и её тень поверх любых взрывов: игрок всегда видит, чем управляет
+export function drawPieceOnTop(c: CanvasRenderingContext2D) {
+  const r = boardRect();
+  c.save();
+  c.translate(r.left, r.top);
+  c.scale(r.width / 300, r.width / 300);
+  c.beginPath();
+  c.rect(0, 0, 300, 600);
+  c.clip();
+  drawActivePiece(c);
+  c.restore();
+}
+
+export function tickShows() {
+  if (!fx.shows.length) return;
+  const cv = $<HTMLCanvasElement>('epic'),
+    c = cv.getContext('2d')!,
+    W = innerWidth,
+    H = innerHeight; // без учёта плотности экрана: эффектам нужна плавность, а не чёткость
+  if (cv.width !== W || cv.height !== H) {
+    cv.width = W;
+    cv.height = H;
+  }
+  c.clearRect(0, 0, W, H);
+  for (const e of [...fx.shows]) {
+    if (e.blocking && game.state === 'pause') {
+      e.start = performance.now() - e.t; // на паузе плашки и выход босса ждут
+      continue;
+    }
+    const t = performance.now() - e.start,
+      dt = Math.min(100, t - e.t); // длительность по часам, даже если кадры медленные
+    e.t = t;
+    if (!e.done && e.t >= e.hitAt) {
+      e.done = true;
+      if (game.state !== 'over' || e.blocking) e.onHit?.(e);
+    }
+    (SHOW_PAINTERS[e.kind as ShowKind] as ShowPainter<ShowKind>)(c, e, W, H, dt);
+    if (e.t < e.dur) continue;
+    fx.shows = fx.shows.filter(o => o !== e);
+    e.onEnd?.();
+  }
+  if (!isFrozen() && ['play', 'quiz'].includes(game.state)) drawPieceOnTop(c);
+  if (!fx.shows.length) c.clearRect(0, 0, W, H);
+}
+
+// порт stage: логика просит эффект, а как он выглядит и звучит, решают fx/show-*
+export const showStage: Stage = {
+  play(cue, next = () => {}) {
+    if (cue.kind === 'banner') bannerShow(cue.title, cue.text, next);
+    else if (cue.kind === 'bossIntro') bossIntroShow(cue.boss);
+    else if (cue.kind === 'bossDeath') bossDeathShow(next);
+    else if (cue.kind === 'laser') laserShow(next);
+    else if (cue.kind === 'rainbow') rainbowShow();
+    else if (cue.kind === 'dynamite') dynamiteShow(cue.x, cue.y, cue.colors);
+    else if (cue.kind === 'pickaxe') pickaxeShow(cue.x, cue.y, next);
+    else if (cue.kind === 'tsunami') tsunamiShow(next);
+    else if (cue.kind === 'cart') cartShow(cue.rows, next);
+    else if (cue.kind === 'burst') blockFx(cue.x, cue.y, cue.size);
+    else rewindFx();
+  },
+  isBlocking: () => fx.shows.some(e => e.blocking),
+  clear: clearShows,
+};

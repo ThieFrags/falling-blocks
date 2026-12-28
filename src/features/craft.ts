@@ -1,11 +1,9 @@
 /** вопросы-рецепты */
-import type { CraftCell, IconKey, IngredientKey } from '../types';
-import { keys } from '../core/utils';
-import { drawQuestion, answerRight, answerWrong } from './quiz';
-import { dice, randomInt, shuffle } from '../core/random';
+import type { CraftCell, IconKey, IngredientKey, Question, Recipe } from '../types';
+import { keys } from '../common/utils';
 import { ITEMS } from '../data/recipes';
-import { quiz, game, run } from '../core/state';
-import { answerTrivia } from './run';
+import { dice, randomInt, shuffle } from '../core/random';
+import { quiz } from '../core/state';
 
 // сетка 3×3 из записи рецепта: 'PP/.S' → девять клеток
 export const toCells = (shape: string): CraftCell[] => {
@@ -35,9 +33,8 @@ export const matches = (cells: CraftCell[], shape: string) =>
   [false, true].some(m => trim(cells) === trim(toCells(shape), m));
 
 // mode: missing (угадать спрятанный ингредиент) или full (собрать рецепт целиком)
-export function makeCraftQuestion() {
-  const [name, shape, pic, color] = drawQuestion(),
-    cells = toCells(shape),
+export function makeCraftQuestion([name, shape, pic, color]: Recipe | Question) {
+  const cells = toCells(shape),
     need = [...new Set(cells.filter(k => k !== null))],
     others = shuffle(keys(ITEMS).filter(k => !need.includes(k)));
   // с одним материалом «чего не хватает» слишком очевидно: только полный крафт
@@ -59,13 +56,4 @@ export function makeCraftQuestion() {
       selected: null,
     };
   }
-}
-
-export function submitCraft() {
-  if (game.state !== 'quiz' || quiz.craft?.mode !== 'full') return;
-  if (!quiz.craft.placed.some(Boolean)) return; // пустую сетку не считаем ошибкой
-  const right = matches(quiz.craft.placed, quiz.craft.shape);
-  if (run.trivia) answerTrivia(right);
-  else if (right) answerRight();
-  else answerWrong();
 }

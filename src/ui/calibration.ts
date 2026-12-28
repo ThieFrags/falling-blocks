@@ -1,7 +1,8 @@
 /** «Настроить на слух» в настройках звука */
 // Сначала объяснение и тишина, потом четыре щелчка только послушать, и лишь затем жмём сами.
-import { CLICKS, LISTEN, startCalibration, type Calibration } from '../audio/calibration';
-import { $, el } from '../core/utils';
+import type { Calibration } from '../audio/calibration';
+import { CLICKS, LISTEN, startCalibration } from '../audio/calibration';
+import { $, el } from '../render/dom';
 
 let current: Calibration | null = null;
 let taps = 0;

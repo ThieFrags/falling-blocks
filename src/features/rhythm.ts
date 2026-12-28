@@ -1,26 +1,20 @@
 /** ритм-паки: оценка нажатий и падение под музыку */
 import type { RhythmMode } from '../types';
-import { game, quiz, rhythm, settings } from '../core/state';
 import { COMBO_LAYERS, HIT_GOOD, HIT_PERFECT, HIT_SHARE, RHYTHM_MODES } from '../config/rules';
-import { PACKS } from '../data/packs';
 import { BEATS, hitsBetween } from '../data/song';
-import { beatMs, loadSong, songPosition, startSong, stopSong, updateSong } from '../audio/song-player';
-import { showJudge, renderBeatBar } from '../ui/beat-bar';
-import { slamPiece, stepDown } from '../engine/board';
-import { collides } from '../engine/pieces';
-import { drawGame } from '../render/board';
-import { flashScreen, isFrozen } from '../fx/shows';
-import { isLocked } from './quiz';
+import { emit } from '../core/events';
+import { clock, sound } from '../core/ports';
+import { game, quiz, rhythm, settings } from '../core/state';
+import { isFrozen } from '../rules/frozen';
+import { isLocked } from '../rules/quiz';
+import { isRhythm, rhythmMode } from '../rules/rhythm';
+import { isLanded } from '../engine/landing';
+import { slamPiece, stepDown } from '../engine/lock';
 
 export type Grade = 'perfect' | 'good' | 'miss';
 
-export const isRhythm = () => !!PACKS[game.pack].rhythm;
-export const rhythmMode = () => settings.rhythmMode;
-
 // темп растёт с уровнем
 export const tempo = () => Math.min(140, 96 + (game.level - 1) * 4);
-
-// ---------- оценка нажатий ----------
 
 // метки, на которых можно действовать: в мягком режиме каждая восьмая, в хардкоре только удары
 export function marksBetween(from: number, to: number, mode: RhythmMode) {
@@ -47,11 +41,11 @@ export function judge(pos: number, beat: number, mode: RhythmMode): { grade: Gra
 
 // Можно ли сейчас действовать. at: когда нажали клавишу (event.timeStamp), а не когда до неё дошёл код.
 export function onBeat(at?: number) {
-  const now = performance.now();
+  const now = clock.now();
   const pressed = at !== undefined && at <= now && now - at < 500 ? at : now;
-  const pos = songPosition(pressed - settings.audioShift);
+  const pos = sound.songPosition(pressed - settings.audioShift);
   if (pos === null || pos < rhythm.mute) return false;
-  const beat = beatMs();
+  const beat = sound.beatMs();
   if (pos < rhythm.bar * BEATS - HIT_GOOD / beat) return false; // отсчёт ничего не штрафует
 
   const rules = RHYTHM_MODES[rhythmMode()];
@@ -63,33 +57,30 @@ export function onBeat(at?: number) {
     rhythm.scored = mark;
     rhythm.combo++;
     game.score += Math.min(rhythm.combo, 20) * rules.score * (grade === 'perfect' ? 2 : 1);
-    showJudge((grade === 'perfect' ? 'Точно! ×' : 'Хорошо ×') + rhythm.combo, true);
+    emit('judge', { text: (grade === 'perfect' ? 'Точно! ×' : 'Хорошо ×') + rhythm.combo, good: true });
     return true;
   }
 
   rhythm.combo = 0;
   // на замке промах не роняет: иначе так можно обойти вопрос
   if (isLocked()) {
-    showJudge('Мимо ритма!', false);
+    emit('judge', { text: 'Мимо ритма!', good: false });
     return false;
   }
   rhythm.misses++;
   const left = rules.misses - rhythm.misses;
-  showJudge(left ? 'Мимо! До падения: ' + left : 'Мимо ритма!', false);
+  emit('judge', { text: left ? 'Мимо! До падения: ' + left : 'Мимо ритма!', good: false });
   if (left) return false;
   rhythm.misses = 0;
   rhythm.mute = pos + 0.8; // чтобы одна ошибка не роняла сразу две фигуры
   slamPiece();
-  drawGame();
-  flashScreen(0.45, 300);
+  emit('rhythmDropped');
   return false;
 }
 
-// ---------- песня и падение ----------
-
 // песня тяжёлая: загружаем, как только выбран ритм-пак, чтобы к старту она была готова
 export function rhythmLoad() {
-  loadSong().catch(() => {}); // не вышло: startSong попробует ещё раз и сам решит, что делать
+  sound.loadSong();
 }
 
 // начало партии или продолжение после паузы: такт отсчёта, потом песня с начала такта
@@ -105,23 +96,13 @@ export function rhythmStart() {
     mute: start - BEATS,
     rest: 0,
   });
-  startSong(rhythm.bar, tempo());
+  sound.startSong(rhythm.bar, tempo());
 }
 
 export function rhythmStop() {
-  stopSong();
+  sound.stopSong();
   if (rhythm.pos !== null) rhythm.bar = Math.max(rhythm.bar, Math.floor(rhythm.pos / BEATS));
   rhythm.pos = null;
-}
-
-const isLanded = () => {
-  const { piece } = game;
-  return collides(piece.m, piece.x, piece.y + 1);
-};
-
-function fall() {
-  stepDown();
-  drawGame();
 }
 
 // фигура шагает ровно в удар, примерно по клетке за долю; на вопросе и при замедлении вдвое реже
@@ -129,7 +110,7 @@ function fallOnHit(hit: number) {
   const slow = game.state === 'quiz' || quiz.slowLeft > 0;
   if (game.state === 'aim' || isFrozen() || hit - rhythm.lastFall < (slow ? 1.9 : 0.9)) return;
   rhythm.lastFall = hit;
-  if (!isLanded()) fall();
+  if (!isLanded()) stepDown();
   // лежит: закрепляем посередине между метками, когда нажать в такт уже нельзя
   else if (game.state === 'play') {
     const next = hitsBetween(hit, hit + 2)[0];
@@ -139,8 +120,8 @@ function fallOnHit(hit: number) {
 
 export function rhythmTick(dt: number) {
   if (!['play', 'aim', 'quiz'].includes(game.state)) return;
-  updateSong(tempo(), COMBO_LAYERS.filter(n => rhythm.combo >= n).length);
-  const pos = songPosition(performance.now() - settings.audioShift);
+  sound.updateSong(tempo(), COMBO_LAYERS.filter(n => rhythm.combo >= n).length);
+  const pos = sound.songPosition(clock.now() - settings.audioShift);
   rhythm.pos = pos;
   if (pos === null) return;
 
@@ -149,7 +130,7 @@ export function rhythmTick(dt: number) {
     rhythm.rest += dt;
     if (rhythm.rest >= 5000) {
       rhythm.rest = 0;
-      fall();
+      stepDown();
     }
   } else rhythm.rest = 0;
 
@@ -160,7 +141,6 @@ export function rhythmTick(dt: number) {
 
   if (rhythm.lockAt !== null && pos >= rhythm.lockAt) {
     rhythm.lockAt = null;
-    if (game.state === 'play' && !isFrozen() && isLanded()) fall();
+    if (game.state === 'play' && !isFrozen() && isLanded()) stepDown();
   }
-  renderBeatBar(pos, beatMs());
 }

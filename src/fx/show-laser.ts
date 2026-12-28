@@ -1,10 +1,11 @@
 /** лазеры за серию ×5 */
 import type { Show } from '../types';
-import { startShow, boardRect, showExplosion, shakeScreen, drawExplosions, drawTitle } from './shows';
-import { random, reducedMotion } from '../core/utils';
-import { blast } from '../audio/effects';
 import { audio } from '../core/state';
-import { tone, hiss } from '../audio/synth';
+import { blast } from '../audio/effects';
+import { hiss, tone } from '../audio/synth';
+import { boardRect } from '../render/canvas';
+import { random, reducedMotion } from '../render/dom';
+import { drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
 // серия ×5: лазеры с краёв экрана проходят по блокам, потом общий залп
 export function laserShow(burnRow: () => void) {

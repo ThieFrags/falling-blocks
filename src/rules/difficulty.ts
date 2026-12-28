@@ -1,9 +1,9 @@
 /** текущая сложность и скорость падения */
 import type { Rules } from '../types';
-import { run, game, settings } from '../core/state';
+import { plural } from '../common/utils';
 import { DIFFICULTIES } from '../config/difficulty';
 import { PACKS } from '../data/packs';
-import { plural } from '../core/utils';
+import { game, run, settings } from '../core/state';
 
 // Текущая сложность и всё, что из неё следует: скорость падения и подписи.
 export const difficulty = () =>
@@ -25,6 +25,7 @@ export function updateLevel() {
 // пауза между шагами фигуры в мс на уровне level
 export const FALL_START = 800,
   FALL_MIN = 80;
+
 export const fallInterval = (level = game.level, accel = difficulty().accel) =>
   Math.max(FALL_MIN, FALL_START * accel ** (level - 1));
 

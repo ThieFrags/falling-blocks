@@ -1,7 +1,8 @@
 /** псевдо-3D: модель в кадры вращения */
 import type { ThrowKind } from '../types';
-import { el } from '../core/utils';
-import { MODELS, type Model } from '../data/models';
+import type { Model } from '../data/models';
+import { MODELS } from '../data/models';
+import { el } from './dom';
 
 // Псевдо-3D предметы: модель собирается из маленьких кубиков, поворачивается и заранее
 // рисуется в SPIN_FRAMES пиксельных кадров, как спрайты в старых автоматах.

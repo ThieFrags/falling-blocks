@@ -1,11 +1,12 @@
 /** удары киркой */
 import type { Show } from '../types';
-import { boardRect, startShow, addBit, shakeScreen, drawExplosions } from './shows';
-import { hexOf } from './particles';
 import { game } from '../core/state';
-import { random, reducedMotion } from '../core/utils';
-import { icon } from '../render/icons';
 import { pickaxeHits } from '../audio/effects';
+import { hexOf } from '../render/block';
+import { boardRect } from '../render/canvas';
+import { random, reducedMotion } from '../render/dom';
+import { icon } from '../render/icons';
+import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
 
 // кирка: три удара по выбранному блоку, трещины растут, на третьем он разлетается
 export const PICKAXE_HITS = [190, 430, 670];

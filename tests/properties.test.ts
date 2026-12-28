@@ -1,12 +1,14 @@
 // Правила, которые верны для любого поля и любых нажатий: fast-check сам ищет случай, где они ломаются.
 import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Cell } from '../src/types';
 import { COLORS } from '../src/config/rules';
 import { game } from '../src/core/state';
-import { clearRows, removeCells } from '../src/engine/board';
-import { collides, movePiece, rotate180, rotatePiece } from '../src/engine/pieces';
+import { removeCells } from '../src/engine/board';
+import { movePiece, rotate180, rotatePiece } from '../src/engine/movement';
+import { collides } from '../src/engine/pieces';
+import { clearRows } from '../src/engine/resolve';
 import { field, piece, putPiece, startMatch, filledCells } from './helpers';
-import type { Cell } from '../src/types';
 
 beforeEach(() => startMatch());
 

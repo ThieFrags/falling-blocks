@@ -1,27 +1,27 @@
 /** вагонетка, магнит, часы */
-import { game, audio, run, cat } from '../core/state';
-import { showBonus } from '../ui/messages';
-import { payFor } from './tools';
-import { cartShow, rewindFx } from '../fx/show-run';
-import { noteSmash, burnBottomRows } from './run';
-import { cellsWhere, resolve, commonColor, removeCells } from '../engine/board';
-import { damageBoss, topOf } from './boss';
+import { emit } from '../core/events';
+import { stage } from '../core/ports';
+import { cat, game, run } from '../core/state';
+import { updateLevel } from '../rules/difficulty';
+import { cellsWhere, commonColor, dropCell, removeCells, topOf } from '../engine/board';
+import { unstick } from '../engine/movement';
+import { createPiece } from '../engine/pieces';
+import { resolve } from '../engine/resolve';
+import { damageBoss } from './boss';
 import { gainFury } from './fury';
-import { unstick, createPiece } from '../engine/pieces';
-import { cellsFx } from '../fx/particles';
-import { dropCell } from './boss-effects';
-import { tone } from '../audio/synth';
-import { updateLevel } from './difficulty';
+import { burnBottomRows } from './garbage';
+import { noteSmash } from './rooms';
+import { payFor } from './stock';
 
 // Предметы по чертежам (только в забеге): вагонетка, магнит и часы.
 export function useCart() {
   const rows = [18, 19].filter(y => game.grid[y].some(Boolean));
   if (!rows.length) {
-    showBonus('Сносить пока нечего');
+    emit('bonus', 'Сносить пока нечего');
     return;
   }
   payFor('cart');
-  cartShow(rows, () => {
+  stage.play({ kind: 'cart', rows }, () => {
     noteSmash(cellsWhere((c, x, y) => c && rows.includes(y)).length);
     game.score += rows.length * 60 * game.level;
     burnBottomRows(rows.length);
@@ -37,11 +37,11 @@ export function useMagnet() {
   const color = commonColor([]),
     cells = cellsWhere(c => c === color);
   if (cells.length < 2) {
-    showBonus('Стягивать нечего');
+    emit('bonus', 'Стягивать нечего');
     return;
   }
   payFor('magnet');
-  cellsFx(cells);
+  emit('sparks', cells);
   removeCells(cells);
   const wide = Math.min(4, Math.ceil(Math.sqrt(cells.length)) + 1);
   let at = 0,
@@ -58,8 +58,8 @@ export function useMagnet() {
     const x = [...Array(wide).keys()].map(k => at + k).sort((a, b) => topOf(b) - topOf(a))[0];
     dropCell(x, color);
   }
-  showBonus('Магнит стянул блоков: ' + cells.length);
-  if (audio.ctx) tone(audio.ctx.currentTime, 90, 'sawtooth', 0.5, 0.6, 500, audio.sfxBus);
+  emit('bonus', 'Магнит стянул блоков: ' + cells.length);
+  emit('sound', 'magnet');
   resolve();
   unstick();
 }
@@ -83,7 +83,7 @@ export function rememberMove() {
 export function useRewind() {
   const last = run.history[run.history.length - 1];
   if (!last || last.room !== run.floor * 10 + run.room) {
-    showBonus('Отматывать нечего');
+    emit('bonus', 'Отматывать нечего');
     return;
   }
   payFor('rewind');
@@ -97,6 +97,6 @@ export function useRewind() {
   run.linesAt = Math.min(run.linesAt, game.lines);
   game.piece = createPiece(last.t, last.mark, last.element);
   updateLevel();
-  showBonus('Ход отмотан');
-  rewindFx();
+  emit('bonus', 'Ход отмотан');
+  stage.play({ kind: 'rewind' });
 }

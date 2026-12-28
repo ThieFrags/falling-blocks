@@ -15,9 +15,10 @@ import {
   WaveShaper,
   connect,
 } from 'tone/build/esm/classes.js';
-import 'tone/build/esm/core/clock/Transport.js'; // добавляет Transport в контекст
+import 'tone/build/esm/core/clock/Transport.js';
 import { getContext, setContext } from 'tone/build/esm/core/Global.js';
-import { BARS, BEATS, barInfo, hitsOf, type LeadVoice } from '../data/song';
+import type { LeadVoice } from '../data/song';
+import { BARS, BEATS, barInfo, hitsOf } from '../data/song';
 import { fillAudioGaps } from './firefox';
 import { COUNT_IN } from './song-clock';
 

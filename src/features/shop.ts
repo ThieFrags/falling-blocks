@@ -1,30 +1,21 @@
 /** лавка */
-import type { ChoiceOption, Resource, ShelfItem } from '../types';
-import { tools, run, cat } from '../core/state';
-import { renderInventory } from '../ui/hotbar';
-import { SHOP_PRICES, SHOP_GOODS } from '../data/shop';
-import { difficulty } from './difficulty';
-import { perk } from './perks';
-import { workshop } from './climb';
-import { resetAchievements, achieve } from './achievements';
-import { openUpgrades, freeRelics, startRunBoss, cardOption, takeRelic, burnBottomRows } from './run';
-import { openChoice } from '../ui/choice-screen';
-import { resources, keys } from '../core/utils';
+import type { ChoiceOption, ShelfItem } from '../types';
+import { resources } from '../common/utils';
 import { RELICS } from '../data/cards';
+import { SHOP_GOODS, SHOP_PRICES } from '../data/shop';
+import { cat, run } from '../core/state';
+import { workshop } from '../rules/climb';
+import { difficulty } from '../rules/difficulty';
+import { perk } from '../rules/perks';
+import { achieve, resetAchievements } from './achievements';
+import { openChoice } from './choice';
+import { burnBottomRows } from './garbage';
+import { cardOption, freeRelics, openUpgrades, takeRelic } from './rewards';
+import { startRunBoss } from './run-boss';
+import { payAny, stockTotal } from './stock';
 
 // Лавка: комната без боя, где ресурсы меняются на карточки, реликвию, сердце и мелочи.
 // Цена списывается любыми ресурсами. Цены и товары в data/shop.
-export const stockTotal = () => Object.values(tools.stock).reduce((a, b) => a + b, 0);
-
-export function payAny(n: number) {
-  // берём то, чего больше всего
-  for (let i = 0; i < n; i++) {
-    const k = keys(tools.stock).sort((a, b) => tools.stock[b] - tools.stock[a])[0];
-    tools.stock[k]--;
-  }
-  renderInventory();
-}
-
 export function shopPrice(kind: keyof typeof SHOP_PRICES) {
   const base =
     (SHOP_PRICES[kind] + (kind === 'heart' ? run.heartsBought * SHOP_PRICES.heartStep : 0)) * run.floor;

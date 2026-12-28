@@ -1,32 +1,33 @@
 /** страницы обучения */
-import { drawBlock } from '../render/block';
+import { seconds } from '../common/utils';
+import { DIFFICULTIES } from '../config/difficulty';
+import { COLORS, FURY, TOOLS } from '../config/rules';
+import { ACHIEVEMENTS } from '../data/achievements';
+import { BOSSES, BOSS_ORDER } from '../data/bosses';
 import {
-  RELICS,
-  UPGRADES,
-  RUN_FLOORS,
+  BLUEPRINTS,
   DOOR_REWARDS,
   FLOOR_CURSES,
-  ROOMS,
+  RELICS,
   RELIC_LIMIT,
-  BLUEPRINTS,
+  ROOMS,
+  RUN_FLOORS,
+  UPGRADES,
 } from '../data/cards';
-import { infoRow, pictureOf } from './components';
-import { TOOLS, COLORS, FURY } from '../config/rules';
-import { keysOf } from './settings';
-import { toolHelp } from './guide';
-import { el, seconds } from '../core/utils';
-import { drawBossSprite } from '../render/boss-sprites';
-import { drawSpin } from '../render/voxels';
-import { BOSS_ORDER, BOSSES } from '../data/bosses';
-import { drawParryMark } from '../render/throws';
-import { DIFFICULTIES } from '../config/difficulty';
-import { describeSpeed } from '../features/difficulty';
-import { icon } from '../render/icons';
-import { SHOP_PRICES } from '../data/shop';
-import { PRANKS } from '../data/pranks';
 import { CLIMB_STEPS } from '../data/climb';
-import { ACHIEVEMENTS } from '../data/achievements';
+import { PRANKS } from '../data/pranks';
+import { SHOP_PRICES } from '../data/shop';
+import { describeSpeed } from '../rules/difficulty';
+import { drawBlock } from '../render/block';
+import { drawBossSprite } from '../render/boss-sprites';
+import { el } from '../render/dom';
+import { icon } from '../render/icons';
+import { drawParryMark } from '../render/throws';
+import { drawSpin } from '../render/voxels';
 import { cardOf } from './achievements';
+import { infoRow, pictureOf } from './components';
+import { keysOf } from './key-names';
+import { toolHelp } from './tool-help';
 
 // Страницы обучения. group: раздел, draw: рисунок сверху, text: пункты, rows: строки с картинками под ними.
 // кисти для рисунков, поле 280×100

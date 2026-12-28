@@ -1,22 +1,25 @@
 // Поведение из docs/BEHAVIOR.md. Тест упал: игра стала вести себя иначе.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BossItem } from '../src/types';
 import { FURY, LANDING_MOVES, PARRY_ROW, RETURN_MS } from '../src/config/rules';
+import { SHOP_PITY } from '../src/data/shop';
+import { stage } from '../src/core/ports';
 import { setRandomSource } from '../src/core/random';
 import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/core/state';
-import { SHOP_PITY } from '../src/data/shop';
-import { lockPiece, spawnPiece, stepDown } from '../src/engine/board';
-import { gameOver, performAction } from '../src/engine/game';
-import { tickLanding } from '../src/engine/landing';
-import { holdPiece, movePiece } from '../src/engine/pieces';
-import { damageBoss, isBossFight, moveItem, throwItem } from '../src/features/boss';
+import { isBossFight } from '../src/rules/boss';
+import { holdPiece, lockPiece, spawnPiece, stepDown, tickLanding } from '../src/engine/lock';
+import { movePiece } from '../src/engine/movement';
+import { performAction } from '../src/features/actions';
+import { answerWrong } from '../src/features/answers';
+import { damageBoss, moveItem, throwItem } from '../src/features/boss';
 import { earnShards, winClimb } from '../src/features/climb';
+import { secondDoor } from '../src/features/doors';
 import { furyLength, gainFury } from '../src/features/fury';
+import { gameOver } from '../src/features/match';
 import { giantPiece } from '../src/features/pranks';
-import { answerWrong, openQuiz } from '../src/features/quiz';
-import { finishRunBoss, secondDoor } from '../src/features/run';
-import { bossDeathShow } from '../src/fx/show-boss';
+import { openQuiz } from '../src/features/quiz';
+import { finishRunBoss } from '../src/features/run-boss';
 import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
-import type { BossItem } from '../src/types';
 
 beforeEach(() => startMatch());
 
@@ -112,8 +115,9 @@ describe('после победы над боссом', () => {
     expect(boss.dying).toBe(true);
     gameOver();
     expect(game.state).toBe('play');
-    const [afterShow] = vi.mocked(bossDeathShow).mock.lastCall!;
-    afterShow();
+    const [cue, afterShow] = vi.mocked(stage.play).mock.lastCall!;
+    expect(cue.kind).toBe('bossDeath');
+    afterShow!();
     expect(boss).toMatchObject({ dying: false, round: 1 });
     gameOver();
     expect(game.state).toBe('over');

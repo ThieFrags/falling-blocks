@@ -1,0 +1,18 @@
+/** «Подъём»: правила ступени и цены мастерской */
+import type { WorkshopId } from '../types';
+import { CLIMB_RULES } from '../config/difficulty';
+import { CLIMB_STEPS, WORKSHOP } from '../data/climb';
+import { climb, run } from '../core/state';
+
+// уровень покупки в мастерской; вне «Подъёма» всегда 0
+export const workshop = (id: WorkshopId) => (run.active && run.climb ? climb.levels[id] || 0 : 0);
+
+// правила забега: основа и усложнения всех ступеней до выбранной
+export function climbRules(step: number) {
+  const rules = structuredClone(CLIMB_RULES);
+  for (const s of CLIMB_STEPS.slice(0, step)) s.change(rules);
+  return rules;
+}
+
+// цена следующего уровня или undefined, если куплено всё
+export const workshopPrice = (id: WorkshopId) => WORKSHOP[id].cost[climb.levels[id] || 0];

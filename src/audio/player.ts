@@ -1,9 +1,9 @@
 /** фоновая музыка и громкость */
-import { TRACKS } from './tracks';
 import { audio, game, settings } from '../core/state';
+import { hasCurse, isEnraged } from '../rules/boss';
 import { BOSS_TRACKS } from './boss-tracks';
-import { hasCurse, isEnraged } from '../features/boss';
-import { initAudio, applyVolumes } from './synth';
+import { applyVolumes, initAudio } from './synth';
+import { TRACKS } from './tracks';
 
 // планировщик фоновой музыки: каждые 25 мс готовит ноты на 120 мс вперёд
 export function startMusicLoop() {

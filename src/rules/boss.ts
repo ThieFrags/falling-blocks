@@ -1,0 +1,27 @@
+/** что сейчас с боссом */
+import type { BossItem, ThrowKind } from '../types';
+import { BOSSES } from '../data/bosses';
+import { boss } from '../core/state';
+import { difficulty } from './difficulty';
+
+export const isBossFight = () => boss.key !== null;
+
+export const isHardBoss = () => boss.mode in BOSSES;
+
+// выбран отдельно, а не в БОСС РАШ или забеге
+export const bossLevel = () => difficulty().boss;
+
+export const isEnraged = () => isBossFight() && (boss.hp <= boss.maxHp / 2 || !!difficulty().rage);
+
+export const hasCurse = (kind: ThrowKind) => (boss.curses[kind] ?? 0) > 0;
+
+export const bossItems = () => [...BOSSES[boss.key!].items, ...(boss.extra ? [boss.extra] : [])];
+
+// столбец, над которым висит середина предмета
+export const itemCenter = (item: BossItem) => item.col + (item.wide - 1) / 2;
+
+// куда сейчас надо отбивать: к той точке, где босс
+export const bossSide = () => Math.round(boss.x);
+
+// пластинка меняет стороны местами
+export const steer = (dx: number) => (hasCurse('vinyl') ? -dx : dx);

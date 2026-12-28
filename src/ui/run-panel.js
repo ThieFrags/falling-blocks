@@ -1,16 +1,17 @@
 /** забег сбоку от поля и итоги */
-import { run, settings, cat, game } from '../core/state';
-import { $, clamp, el } from '../core/utils';
-import { difficulty } from '../features/difficulty';
-import { icon } from '../render/icons';
-import { FLOOR_CURSES, RELICS, TROPHIES, UPGRADES, RUN_FLOORS } from '../data/cards';
-import { goalProgress, goalRows } from '../features/run';
-import { setText } from './hud';
+import { clamp } from '../common/utils';
+import { FLOOR_CURSES, RELICS, RUN_FLOORS, TROPHIES, UPGRADES } from '../data/cards';
+import { cat, game, run, settings } from '../core/state';
+import { difficulty } from '../rules/difficulty';
 import { cellsWhere } from '../engine/board';
-import { keyName } from './settings';
-import { infoRow, pictureOf } from './components';
-import { showOverlay, renderResult } from './screens';
+import { goalProgress, goalRows } from '../features/rooms';
+import { $, el } from '../render/dom';
+import { icon } from '../render/icons';
 import { flashScreen } from '../fx/shows';
+import { infoRow, pictureOf } from './components';
+import { setText } from './hud';
+import { keyName } from './key-names';
+import { renderResult, showOverlay } from './overlay';
 
 // Забег сбоку от поля: этаж, жизни, цель комнаты, ярость, рыба и сборка.
 export function renderRunPanel() {

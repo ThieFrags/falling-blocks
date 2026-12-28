@@ -1,22 +1,11 @@
 /** система больших эффектов */
 import type { Show, ShowData, ShowKind } from '../types';
-import { run, fx, input, game } from '../core/state';
-import { $, reducedMotion, random, stopAnimations, el } from '../core/utils';
-import { drawActivePiece, drawGame } from '../render/board';
-import { drawLaser } from './show-laser';
-import { drawRainbow } from './show-rainbow';
-import { drawDynamite } from './show-dynamite';
-import { drawPickaxe } from './show-pickaxe';
-import { drawTsunami } from './show-tsunami';
-import { drawBossIntro, drawBossDeath } from './show-boss';
-import { drawBanner, drawCart, drawBurst, drawRewind } from './show-run';
+import { fx, input } from '../core/state';
+import { $, el, random, reducedMotion, stopAnimations } from '../render/dom';
 
 // Большие эффекты на весь экран. Игра идёт дальше и управление остаётся у игрока;
 // останавливают её только шоу с пометкой blocking: выход и гибель босса.
-// Шоу: { kind, dur, hitAt, onHit, data }; рисует его функция SHOW_PAINTERS[kind].
-export const isFrozen = () => !!run.trivia || fx.shows.some(e => e.blocking);
-
-export const boardRect = () => $('board').getBoundingClientRect();
+// Шоу: { kind, dur, hitAt, onHit, data }; рисует его функция SHOW_PAINTERS[kind] из fx/stage.
 export const shakeTargets = () => document.querySelectorAll('[data-shake]');
 
 export function shakeScreen(ms: number, power: number) {
@@ -177,72 +166,3 @@ export function drawExplosions(c: CanvasRenderingContext2D, e: Show, dt: number)
   e.rings = e.rings.filter(o => o.life > 0);
   e.bits = e.bits.filter(b => b.life > 0);
 }
-
-// фигура и её тень поверх любых взрывов: игрок всегда видит, чем управляет
-export function drawPieceOnTop(c: CanvasRenderingContext2D) {
-  const r = boardRect();
-  c.save();
-  c.translate(r.left, r.top);
-  c.scale(r.width / 300, r.width / 300);
-  c.beginPath();
-  c.rect(0, 0, 300, 600);
-  c.clip();
-  drawActivePiece(c);
-  c.restore();
-}
-
-export function tickShows() {
-  if (!fx.shows.length) return;
-  const cv = $<HTMLCanvasElement>('epic'),
-    c = cv.getContext('2d')!,
-    W = innerWidth,
-    H = innerHeight; // без учёта плотности экрана: эффектам нужна плавность, а не чёткость
-  if (cv.width !== W || cv.height !== H) {
-    cv.width = W;
-    cv.height = H;
-  }
-  c.clearRect(0, 0, W, H);
-  for (const e of [...fx.shows]) {
-    if (e.blocking && game.state === 'pause') {
-      e.start = performance.now() - e.t; // на паузе плашки и выход босса ждут
-      continue;
-    }
-    const t = performance.now() - e.start,
-      dt = Math.min(100, t - e.t); // длительность по часам, даже если кадры медленные
-    e.t = t;
-    if (!e.done && e.t >= e.hitAt) {
-      e.done = true;
-      if (game.state !== 'over' || e.blocking) e.onHit?.(e);
-    }
-    (SHOW_PAINTERS[e.kind as ShowKind] as ShowPainter<ShowKind>)(c, e, W, H, dt);
-    if (e.t < e.dur) continue;
-    fx.shows = fx.shows.filter(o => o !== e);
-    e.onEnd?.();
-  }
-  if (!isFrozen() && ['play', 'quiz'].includes(game.state)) drawPieceOnTop(c);
-  if (!fx.shows.length) {
-    c.clearRect(0, 0, W, H);
-    drawGame();
-  }
-}
-
-type ShowPainter<K extends ShowKind> = (
-  c: CanvasRenderingContext2D,
-  show: Show<K>,
-  W: number,
-  H: number,
-  dt: number,
-) => void;
-export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
-  laser: drawLaser,
-  rainbow: drawRainbow,
-  dynamite: drawDynamite,
-  pickaxe: drawPickaxe,
-  tsunami: drawTsunami,
-  bossIntro: drawBossIntro,
-  banner: drawBanner,
-  cart: drawCart,
-  burst: drawBurst,
-  rewind: drawRewind,
-  bossDeath: drawBossDeath,
-};

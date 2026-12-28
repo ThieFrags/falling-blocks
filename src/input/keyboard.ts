@@ -1,18 +1,18 @@
 /** клавиатура */
 import type { Action, Point } from '../types';
-import { $ } from '../core/utils';
-import { game, input, quiz } from '../core/state';
-import { turnGuide } from '../ui/guide';
-import { assignKey, actionOf, toggleMusic } from '../ui/settings';
-import { cancelQuiz, reply } from '../features/quiz';
-import { pickCraftItem } from '../ui/quiz-panel';
-import { submitCraft } from '../features/craft';
-import { moveAim, confirmAim, cancelAim, useTool } from '../features/tools';
-import { pickChoice, rerollChoice } from '../ui/choice-screen';
-import { togglePause } from '../engine/game';
 import { isToolKey } from '../config/rules';
+import { game, input, quiz } from '../core/state';
+import { cancelQuiz, reply, submitCraft } from '../features/answers';
 import { feedCat } from '../features/cat';
+import { pickChoice, rerollChoice } from '../features/choice';
 import { useFury } from '../features/fury';
+import { togglePause } from '../features/match';
+import { cancelAim, confirmAim, moveAim, useTool } from '../features/tools';
+import { $ } from '../render/dom';
+import { turnGuide } from '../ui/guide';
+import { actionOf } from '../ui/key-names';
+import { pickCraftItem } from '../ui/quiz-panel';
+import { assignKey, toggleMusic } from '../ui/settings';
 import { pressAction, releaseAction } from './autoshift';
 
 export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code)?.[1] ?? 0);

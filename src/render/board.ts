@@ -1,20 +1,18 @@
 /** игровое поле */
 import type { Piece, Point } from '../types';
-import { game, run, boss, tools, landing } from '../core/state';
-import { $ } from '../core/utils';
-import { isBossFight } from '../features/boss';
-import { drawThreats, drawCurses } from './throws';
-import { drawCat } from './cat';
-import { drawParticles, hexOf } from '../fx/particles';
-import { drawHold, drawQueue } from './previews';
-import { renderHud } from '../ui/hud';
-import { drawBlock } from './block';
+import { boss, game, landing, run, tools } from '../core/state';
+import { isBossFight } from '../rules/boss';
+import { clusterSize, hasRelic } from '../rules/perks';
 import { clusters } from '../engine/board';
-import { clusterSize, hasRelic } from '../features/perks';
-import { collides } from '../engine/pieces';
 import { lockDelay } from '../engine/landing';
-
-export const CELL = 30; // логический размер клетки поля, сам холст вдвое плотнее
+import { collides } from '../engine/pieces';
+import { drawBlock, hexOf } from './block';
+import { CELL } from './canvas';
+import { drawCat } from './cat';
+import { $ } from './dom';
+import { drawParticles } from './particles';
+import { drawHold, drawQueue } from './previews';
+import { drawCurses, drawThreats } from './throws';
 
 export function drawGame() {
   if (!game.piece) return;
@@ -29,7 +27,6 @@ export function drawGame() {
   drawParticles(c);
   drawHold();
   drawQueue();
-  renderHud();
 }
 
 export function drawField(c: CanvasRenderingContext2D) {

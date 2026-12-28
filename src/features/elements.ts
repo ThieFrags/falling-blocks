@@ -1,8 +1,8 @@
 /** лёд, песок и лава */
 import type { ElementKind } from '../types';
-import { run, game } from '../core/state';
+import { emit } from '../core/events';
 import { dice, randomInt, shuffle } from '../core/random';
-import { cellsFx } from '../fx/particles';
+import { game, run } from '../core/state';
 
 // Живые блоки (только в забеге): фигура целиком изо льда, песка или лавы.
 export const ELEMENTS: ElementKind[] = ['ice', 'sand', 'lava'];
@@ -24,7 +24,7 @@ export function meltLava() {
     const x = p.x + i,
       y = p.y + low + 1;
     if (low < 0 || y < 1 || y > 19 || !game.grid[y][x]) continue;
-    cellsFx([[x, y]]);
+    emit('sparks', [[x, y]]);
     game.grid[y][x] = 'lava';
     for (let j = 0; j < p.m.length; j++)
       if (p.m[j][i] && p.y + j >= 0) {

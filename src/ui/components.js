@@ -1,6 +1,6 @@
 /** общие детали: картинка, строка, переключатели */
+import { el } from '../render/dom';
 import { icon } from '../render/icons';
-import { el } from '../core/utils';
 import { SPRITE_SIZE, spinFrames } from '../render/voxels';
 
 // Общие детали интерфейса: используются на разных экранах, чтобы вид и поведение менялись в одном месте.

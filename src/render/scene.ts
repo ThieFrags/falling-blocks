@@ -1,9 +1,11 @@
 /** пейзажи на фоне и в меню */
 import type { Theme, ThemeKey } from '../types';
-import { seededRandom, type SeededRandom } from '../core/random';
-import { clamp, $ } from '../core/utils';
+import type { SeededRandom } from '../core/random';
+import { clamp } from '../common/utils';
 import { THEMES } from '../config/themes';
+import { seededRandom } from '../core/random';
 import { game } from '../core/state';
+import { $ } from './dom';
 
 // Пиксельные пейзажи: фон игры и картинки на карточках паков.
 // Каждый рисуется в маленький холст w×h, который потом растягивается без сглаживания.

@@ -1,7 +1,7 @@
 /** удары и взрывы */
 import { audio } from '../core/state';
-import { tone, hiss, noteToHz } from './synth';
 import { nextEighth } from './song-player';
+import { hiss, noteToHz, tone } from './synth';
 
 // удар при сбросе пробелом
 export function thud() {
@@ -87,4 +87,28 @@ export function prankSound() {
   if (!audio.ctx) return;
   const t = audio.ctx.currentTime;
   for (const i of [0, 1]) tone(t + i * 0.22, 420 - i * 90, 'sawtooth', 0.22, 0.2, 210 - i * 50, audio.sfxBus);
+}
+
+// ярость накопилась
+export function furySound() {
+  if (audio.ctx) tone(audio.ctx.currentTime, 200, 'sawtooth', 0.4, 0.5, 900, audio.sfxBus);
+}
+
+export function magnetSound() {
+  if (audio.ctx) tone(audio.ctx.currentTime, 90, 'sawtooth', 0.5, 0.6, 500, audio.sfxBus);
+}
+
+export function meow(angry: boolean) {
+  if (!audio.ctx) return;
+  const t = audio.ctx.currentTime;
+  tone(t, angry ? 520 : 700, 'triangle', 0.5, 0.14, 980, audio.sfxBus);
+  tone(t + 0.13, 960, 'triangle', 0.5, 0.3, angry ? 420 : 620, audio.sfxBus);
+}
+
+// щелчок меню; good: выбор сделан
+export function clickSound(good: boolean) {
+  if (!audio.ctx) return;
+  const t = audio.ctx.currentTime;
+  tone(t, 600, 'square', 0.2, 0.06, 0, audio.sfxBus);
+  if (good) tone(t + 0.07, 900, 'square', 0.2, 0.12, 0, audio.sfxBus);
 }

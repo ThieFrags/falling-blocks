@@ -1,21 +1,29 @@
 /** игровой цикл */
-import { game, quiz, fx, run, boss } from '../core/state';
-import { tickShows, isFrozen } from '../fx/shows';
-import { drawGame } from '../render/board';
-import { isRhythm, rhythmTick } from '../features/rhythm';
-import { autoShift } from '../input/autoshift';
+import type { GameState } from '../types';
+import { fx, game, quiz, rhythm, run } from '../core/state';
+import { hasCurse, isBossFight } from '../rules/boss';
+import { fallInterval } from '../rules/difficulty';
+import { isFrozen } from '../rules/frozen';
+import { floorCurse, perk } from '../rules/perks';
+import { isRhythm } from '../rules/rhythm';
+import { fallStep } from '../engine/landing';
+import { tickLanding } from '../engine/lock';
+import { tickBoss } from '../features/boss';
 import { tickPranks } from '../features/pranks';
-import { isBossFight, tickBoss, hasCurse } from '../features/boss';
+import { rhythmTick } from '../features/rhythm';
 import { tickRun } from '../features/run';
-import { renderRunGoal } from '../ui/run-panel';
-import { renderStreak } from '../ui/hud';
-import { renderPrank } from '../ui/prank-badge';
-import { tickBossUi, placeBoss } from '../ui/boss-panel';
+import { beatMs } from '../audio/song-player';
+import { drawGame } from '../render/board';
 import { drawThrows } from '../render/throws';
 import { tickParticles } from '../fx/particles';
-import { tickLanding, fallStep } from '../engine/landing';
-import { fallInterval } from '../features/difficulty';
-import { perk, floorCurse } from '../features/perks';
+import { tickShows } from '../fx/stage';
+import { renderBeatBar } from '../ui/beat-bar';
+import { tickBossUi } from '../ui/boss-frame';
+import { placeBoss } from '../ui/boss-panel';
+import { renderHud, renderStreak } from '../ui/hud';
+import { renderPrank } from '../ui/prank-badge';
+import { renderRunGoal } from '../ui/run-panel';
+import { autoShift } from '../input/autoshift';
 
 export let lastFrame = 0;
 
@@ -25,7 +33,6 @@ export function loop(time: number) {
   lastFrame = time;
   if (running) quiz.slowLeft = Math.max(0, quiz.slowLeft - dt);
   tickShows();
-  if (performance.now() < fx.rainbowUntil && game.state !== 'idle') drawGame();
   if (isRhythm()) rhythmTick(dt);
   if (!isFrozen()) {
     if (game.state === 'play') autoShift(dt);
@@ -34,41 +41,40 @@ export function loop(time: number) {
     if (isBossFight() && game.state === 'play') tickBoss(dt);
     if (run.active && game.state === 'play') tickRun(dt);
   }
+  if (fx.particles.length && game.state !== 'pause') tickParticles(dt);
+  drawFrame(time, dt);
+  requestAnimationFrame(loop);
+}
+
+let drawnState: GameState = 'idle';
+
+// Поле рисуем каждый кадр, логика об этом не просит. На паузе картинка замирает: хватает одного раза.
+function drawFrame(time: number, dt: number) {
+  const still = game.state === 'idle' || game.state === 'pause';
+  if (!still || game.state !== drawnState) {
+    drawGame();
+    renderHud();
+  }
+  drawnState = game.state;
+  if (isRhythm() && rhythm.pos !== null) renderBeatBar(rhythm.pos, beatMs());
   if (run.active) renderRunGoal();
   else renderStreak();
   renderPrank();
   tickBossUi(time);
   placeBoss();
   drawThrows(dt);
-  if (
-    game.state === 'play' &&
-    (run.active ||
-      game.piece.prank ||
-      boss.items.length ||
-      hasCurse('ink') ||
-      hasCurse('lamp') ||
-      hasCurse('hive'))
-  )
-    drawGame();
-  if (fx.particles.length && game.state !== 'pause') {
-    tickParticles(dt);
-    drawGame();
-  }
-  requestAnimationFrame(loop);
 }
 
 // обычное падение по таймеру; в ритме фигура шагает под музыку, см. rhythmTick
 export function gravityTick(dt: number) {
   if (tickLanding(dt)) {
     game.fallTime = 0;
-    drawGame();
     return;
   }
   game.fallTime += dt;
   if (game.fallTime <= fallDelay()) return;
   game.fallTime = 0;
   fallStep();
-  drawGame();
 }
 
 export function fallDelay() {

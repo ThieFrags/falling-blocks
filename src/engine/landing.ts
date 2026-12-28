@@ -1,11 +1,10 @@
-/** фигура на опоре: задержка фиксации */
-import { collides } from './pieces';
+/** фигура на опоре: сколько ещё ждать */
+import { LANDING_MOVES, LOCK_DELAY } from '../config/rules';
 import { game, landing } from '../core/state';
-import { quizPatience } from '../features/quiz';
-import { LOCK_DELAY, LANDING_MOVES } from '../config/rules';
-import { perk } from '../features/perks';
-import { workshop } from '../features/climb';
-import { lockPiece } from './board';
+import { workshop } from '../rules/climb';
+import { perk } from '../rules/perks';
+import { quizPatience } from '../rules/quiz';
+import { collides } from './pieces';
 
 // Фигура на опоре: полсекунды, чтобы её подвинуть, и только потом фиксация.
 // Сдвиг и поворот дают время заново, но не больше LANDING_MOVES раз, пока фигура не опустится ниже.
@@ -25,15 +24,6 @@ export function refreshLanding() {
   if (!landing.time || landing.moves >= LANDING_MOVES) return;
   landing.time = 0;
   landing.moves++;
-}
-
-// true, если фигура стоит; в ритме фиксирует бит, поэтому там этот счёт не нужен
-export function tickLanding(dt: number) {
-  syncLanding();
-  if (!isLanded()) return false;
-  landing.time += dt;
-  if (landing.time >= lockDelay()) lockPiece();
-  return true;
 }
 
 // опуститься на клетку без фиксации

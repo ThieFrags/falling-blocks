@@ -1,8 +1,8 @@
 /** счёт и серия */
-import { $ } from '../core/utils';
 import { game, quiz, rhythm } from '../core/state';
-import { isLocked } from '../features/quiz';
-import { isRhythm } from '../features/rhythm';
+import { isLocked } from '../rules/quiz';
+import { isRhythm } from '../rules/rhythm';
+import { $ } from '../render/dom';
 
 export function setText(id, value) {
   const e = $(id);

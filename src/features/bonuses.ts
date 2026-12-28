@@ -1,20 +1,18 @@
-/** динамит и лазер */
+/** взрывы: динамит, лазер, ярость */
 import type { Point } from '../types';
-import { game } from '../core/state';
-import { hasRelic, perk } from './perks';
-import { dynamiteShow } from '../fx/show-dynamite';
-import { removeCells, cellsWhere, resolve } from '../engine/board';
-import { damageBoss } from './boss';
 import { BOSS_DAMAGE } from '../data/bosses';
+import { emit } from '../core/events';
+import { stage } from '../core/ports';
+import { game, run } from '../core/state';
+import { updateLevel } from '../rules/difficulty';
+import { hasRelic, perk } from '../rules/perks';
+import { cellsWhere, removeCells } from '../engine/board';
+import { unstick } from '../engine/movement';
+import { resolve } from '../engine/resolve';
+import { damageBoss } from './boss';
 import { gainFury } from './fury';
-import { noteSmash } from './run';
-import { gainResources } from './tools';
-import { showBonus } from '../ui/messages';
-import { laserShow } from '../fx/show-laser';
-import { cellsFx } from '../fx/particles';
-import { updateLevel } from './difficulty';
-import { unstick } from '../engine/pieces';
-import { drawGame } from '../render/board';
+import { noteSmash } from './rooms';
+import { gainResources } from './stock';
 
 // динамит: взрыв 3×3 вокруг блока, на который он упал
 export function explodeTnt() {
@@ -25,25 +23,29 @@ export function explodeTnt() {
     for (let x = game.piece.x - reach; x <= game.piece.x + reach; x++)
       if (x >= 0 && x < 10 && y >= 0 && y < 20) area.push([x, y]);
   const broken = area.filter(([x, y]) => game.grid[y][x]);
-  dynamiteShow(
-    game.piece.x,
-    cy,
-    broken.map(([x, y]) => game.grid[y][x]),
-  );
+  stage.play({
+    kind: 'dynamite',
+    x: game.piece.x,
+    y: cy,
+    colors: broken.map(([x, y]) => game.grid[y][x]),
+  });
   removeCells(broken);
   game.score += broken.length * 10 * game.level;
   damageBoss(broken.length * BOSS_DAMAGE.dynamite);
   gainFury(broken.length * 2);
   noteSmash(broken.length);
   gainResources(2 * perk('fuse'));
-  showBonus('Сломано блоков: ' + broken.length);
+  emit('bonus', 'Сломано блоков: ' + broken.length);
 }
 
 // серия из 5 ответов: после лазерного шоу сгорает нижний ряд
 export function laser() {
-  laserShow(() => {
+  stage.play({ kind: 'laser' }, () => {
     if (game.grid[19].some(c => c)) {
-      cellsFx(cellsWhere((c, x, y) => c && y === 19));
+      emit(
+        'sparks',
+        cellsWhere((c, x, y) => c && y === 19),
+      );
       game.grid.pop();
       game.grid.unshift(Array(10).fill(null));
       game.score += 100 * game.level;
@@ -54,6 +56,30 @@ export function laser() {
       resolve();
       unstick();
     }
-    drawGame();
   });
+}
+
+// в ярости фигура взрывается вместе со всеми клетками вокруг
+export function furyBlast() {
+  const p = game.piece,
+    area = new Map<number, Point>();
+  p.m.forEach((r, j) =>
+    r.forEach((v, i) => {
+      if (!v) return;
+      for (let b = -1; b <= 1; b++)
+        for (let a = -1; a <= 1; a++) {
+          const x = p.x + i + a,
+            y = p.y + j + b;
+          if (x >= 0 && x < 10 && y >= 0 && y < 20) area.set(y * 10 + x, [x, y]);
+        }
+    }),
+  );
+  const broken = [...area.values()].filter(([x, y]) => game.grid[y][x]);
+  stage.play({ kind: 'burst', x: p.x + p.m[0].length / 2, y: p.y + p.m.length / 2, size: 2.4 });
+  emit('sparks', broken);
+  removeCells(broken);
+  game.score += broken.length * 10 * game.level;
+  damageBoss(broken.length * 1.5);
+  run.smashed += broken.length;
+  emit('blast', 1);
 }

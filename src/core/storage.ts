@@ -1,22 +1,7 @@
-/** localStorage */
-// Единственное место, где игра обращается к localStorage. Он может быть недоступен.
-export const STORAGE_PREFIX = 'blocks-';
+/** чтение и запись сохранений */
+import { storage } from './ports';
 
-export function canStore() {
-  try {
-    return !!localStorage;
-  } catch (e) {
-    return false;
-  }
-}
-
-export function load(key: string) {
-  try {
-    return localStorage.getItem(STORAGE_PREFIX + key);
-  } catch (e) {
-    return null;
-  }
-}
+export const load = (key: string) => storage.load(key);
 
 export function loadNumber(key: string, fallback: number) {
   const v = load(key);
@@ -32,8 +17,4 @@ export function loadJson(key: string): unknown {
   }
 }
 
-export function save(key: string, value: string | number) {
-  try {
-    localStorage.setItem(STORAGE_PREFIX + key, String(value));
-  } catch (e) {}
-}
+export const save = (key: string, value: string | number) => storage.save(key, String(value));

@@ -1,8 +1,9 @@
 /** волна из ведра */
 import type { Show } from '../types';
-import { startShow, boardRect, shakeScreen, addBit, drawExplosions, drawTitle } from './shows';
 import { waterRoar } from '../audio/effects';
-import { random } from '../core/utils';
+import { boardRect } from '../render/canvas';
+import { random } from '../render/dom';
+import { addBit, drawExplosions, drawTitle, shakeScreen, startShow } from './shows';
 
 // ведро воды: волна высотой в экран проходит слева направо и заливает пустоты
 export function tsunamiShow(fillHoles: () => void) {

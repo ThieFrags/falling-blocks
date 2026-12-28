@@ -2,11 +2,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { COLORS } from '../src/config/rules';
 import { climb, game, landing, quiz, run } from '../src/core/state';
+import { climbRules } from '../src/rules/climb';
+import { fallInterval, setSpeedBase, updateLevel } from '../src/rules/difficulty';
 import { clusters, junkRow, removeCells } from '../src/engine/board';
 import { lockDelay } from '../src/engine/landing';
-import { collides, createPiece, rotatePiece } from '../src/engine/pieces';
-import { climbRules } from '../src/features/climb';
-import { fallInterval, setSpeedBase, updateLevel } from '../src/features/difficulty';
+import { rotatePiece } from '../src/engine/movement';
+import { collides, createPiece } from '../src/engine/pieces';
 import { rollQuizLock } from '../src/features/quiz';
 import { shopPrice } from '../src/features/shop';
 

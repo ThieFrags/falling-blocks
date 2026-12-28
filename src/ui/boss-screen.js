@@ -1,19 +1,20 @@
 /** выбор босса, сложности и вопросов */
-import { el, $ } from '../core/utils';
-import { BOSS_W, BOSS_H, drawBossSprite } from '../render/boss-sprites';
-import { BOSS_ORDER, BOSSES, HARD_BOSS } from '../data/bosses';
-import { setThemeColors, applyTheme } from './theme';
-import { chipRow } from './components';
-import { settings, boss, game } from '../core/state';
-import { save, loadNumber, load } from '../core/storage';
-import { DIFFICULTY_KEYS, DIFFICULTIES } from '../config/difficulty';
-import { startGame, openMenu } from '../engine/game';
-import { bossLevel, leaveBoss } from '../features/boss';
-import { describeSpeed, difficulty } from '../features/difficulty';
-import { throwableRow, renderBossPanel, spinRows } from './boss-panel';
+import { DIFFICULTIES, DIFFICULTY_KEYS } from '../config/difficulty';
+import { BOSSES, BOSS_ORDER, HARD_BOSS } from '../data/bosses';
 import { PACKS } from '../data/packs';
+import { boss, game, settings } from '../core/state';
+import { load, loadNumber, save } from '../core/storage';
+import { bossLevel } from '../rules/boss';
+import { describeSpeed, difficulty } from '../rules/difficulty';
+import { leaveBoss } from '../features/boss';
+import { openMenu, startGame } from '../features/match';
+import { BOSS_H, BOSS_W, drawBossSprite } from '../render/boss-sprites';
+import { $, el } from '../render/dom';
 import { clearShows } from '../fx/shows';
-import { showScreen } from './screens';
+import { renderBossPanel, spinRows, throwableRow } from './boss-panel';
+import { chipRow } from './components';
+import { showScreen } from './overlay';
+import { applyTheme, setThemeColors } from './theme';
 
 // Экран перед боем: БОСС РАШ (в коде campaign) или отдельный босс, и с какими вопросами.
 export const BOSS_QUIZ = [

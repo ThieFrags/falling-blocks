@@ -1,9 +1,9 @@
 /** паки: вопросы, сложность, музыка, вид */
 import type { Pack } from '../types';
+import { QUESTIONS_HARD } from './questions-hard';
 import { QUESTIONS_NATURE_46 } from './questions-nature-46';
 import { QUESTIONS_NATURE_7 } from './questions-nature-7';
 import { RECIPES } from './recipes';
-import { QUESTIONS_HARD } from './questions-hard';
 
 // паки: у каждого своя сложность, музыка (audio/tracks) и вид (config/themes).
 // pool есть только у паков с вопросами, rhythm: true включает ритм-режим

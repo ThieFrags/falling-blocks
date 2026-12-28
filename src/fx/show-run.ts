@@ -1,12 +1,13 @@
 /** плашки, вагонетка, отмотка */
 import type { Show } from '../types';
-import { startShow, drawTitle, boardRect, showExplosion, shakeScreen, addBit, drawExplosions } from './shows';
 import { THEMES } from '../config/themes';
-import { game, audio } from '../core/state';
+import { audio, game } from '../core/state';
 import { bigBoom } from '../audio/effects';
-import { icon } from '../render/icons';
 import { hiss, tone } from '../audio/synth';
-import { random } from '../core/utils';
+import { boardRect } from '../render/canvas';
+import { random } from '../render/dom';
+import { icon } from '../render/icons';
+import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
 // Плашка между комнатами: останавливает игру на секунду и передаёт ход дальше.
 export function bannerShow(title: string, text: string, next: () => void) {

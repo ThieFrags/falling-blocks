@@ -1,17 +1,10 @@
 /** радуга */
 import type { Show } from '../types';
-import {
-  startShow,
-  shakeScreen,
-  shakeTargets,
-  boardRect,
-  showExplosion,
-  drawExplosions,
-  drawTitle,
-} from './shows';
-import { fx, audio } from '../core/state';
-import { reducedMotion, random } from '../core/utils';
-import { tone, noteToHz } from '../audio/synth';
+import { audio, fx } from '../core/state';
+import { noteToHz, tone } from '../audio/synth';
+import { boardRect } from '../render/canvas';
+import { random, reducedMotion } from '../render/dom';
+import { drawExplosions, drawTitle, shakeScreen, shakeTargets, showExplosion, startShow } from './shows';
 
 // радужная клетка в собранном ряду: на пару секунд всё становится радужным
 export const RAINBOW_HALF = 1100, // первая половина в обычном темпе, вторая быстрее

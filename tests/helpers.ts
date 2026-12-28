@@ -3,8 +3,8 @@ import { vi } from 'vitest';
 import type { Cell, PackKey } from '../src/types';
 import { seededRandom, setRandomSource } from '../src/core/random';
 import { boss, game } from '../src/core/state';
-import { resetGame } from '../src/engine/game';
 import { createPiece } from '../src/engine/pieces';
+import { resetGame } from '../src/features/match';
 
 export const I = 0,
   O = 1,

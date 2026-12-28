@@ -1,9 +1,9 @@
 /** кот */
-import { el } from '../core/utils';
-import { pixelPainter } from './pixels';
 import { cat } from '../core/state';
-import { CELL } from './board';
 import { catY } from '../features/cat';
+import { CELL } from './canvas';
+import { el } from './dom';
+import { pixelPainter } from './pixels';
 
 // Кот 18 на 14 пикселей: идёт, сидит или ест.
 export let catCanvas: HTMLCanvasElement | null = null;

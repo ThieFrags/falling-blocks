@@ -1,12 +1,10 @@
 /** окно вопроса */
-import { shuffle } from '../core/random';
-import { $, el } from '../core/utils';
-import { quiz } from '../core/state';
-import { pictureOf } from './components';
-import { reply } from '../features/quiz';
-import { itemIcon, icon } from '../render/icons';
 import { ITEMS } from '../data/recipes';
-import { submitCraft } from '../features/craft';
+import { quiz } from '../core/state';
+import { reply, submitCraft } from '../features/answers';
+import { $, el } from '../render/dom';
+import { icon, itemIcon } from '../render/icons';
+import { pictureOf } from './components';
 
 export function showQuizPanel() {
   $('quiz').hidden = false;
@@ -25,15 +23,13 @@ export function clearQuizPanel(title) {
   $('qtitle').textContent = title;
 }
 
-// подсказка в забеге: убрать n неверных вариантов
-// helpers: причмочки, каждая подсвечивает один неверный ответ и встаёт рядом с ним
-export function markWrongChoices(helpers) {
-  const wrong = shuffle(quiz.options.map((o, i) => (o === quiz.solution ? -1 : i)).filter(i => i >= 0));
-  for (const [k, helper] of helpers.slice(0, wrong.length).entries()) {
-    const choice = $('choices').children[wrong[k]],
+// подсказки в забеге: причмочка встаёт рядом с неверным ответом, который она убрала
+export function markWrongChoices(hints) {
+  for (const { option, by } of hints) {
+    const choice = $('choices').children[option],
       mark = el('span', 'not-this', 'не это');
-    mark.prepend(pictureOf(helper));
-    mark.title = helper.name;
+    mark.prepend(pictureOf(by));
+    mark.title = by.name;
     choice.disabled = true;
     choice.classList.add('wrong');
     choice.append(mark);

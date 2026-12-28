@@ -1,20 +1,17 @@
 /** удержание: DAS, ARR, SDF, DCD */
 import type { Action } from '../types';
-import { input, settings, game } from '../core/state';
-import { isFrozen } from '../fx/shows';
-import { isRhythm, onBeat } from '../features/rhythm';
-import { performAction } from '../engine/game';
-import { movePiece, collides } from '../engine/pieces';
-import { drawGame } from '../render/board';
-import { isLocked, openQuiz } from '../features/quiz';
-import { fallInterval } from '../features/difficulty';
+import { game, input, settings } from '../core/state';
+import { fallInterval } from '../rules/difficulty';
+import { isFrozen } from '../rules/frozen';
+import { isLocked } from '../rules/quiz';
+import { isRhythm } from '../rules/rhythm';
+import { movePiece } from '../engine/movement';
+import { collides } from '../engine/pieces';
+import { performAction } from '../features/actions';
+import { openQuiz } from '../features/quiz';
+import { onBeat } from '../features/rhythm';
 
 // Удержание: DAS, ARR, SDF и DCD считаем сами, а не полагаемся на автоповтор системы.
-// DCD: пауза заряженного DAS после поворота или появления новой фигуры
-export function cutDas() {
-  if (input.dirs.length && input.dasTime >= settings.das) input.dasPause = settings.dcd;
-}
-
 // at: когда нажали клавишу, для оценки в ритме
 export function pressAction(a: Action, at?: number) {
   if (game.state !== 'play' || isFrozen()) return;
@@ -52,7 +49,6 @@ export function autoShift(dt: number) {
     if (input.dasTime >= settings.das) {
       if (settings.arr === 0) {
         for (let i = 0; i < 10; i++) movePiece(a === 'left' ? -1 : 1); // сразу до стены
-        drawGame();
       } else
         for (
           const due = 1 + Math.floor((input.dasTime - settings.das) / settings.arr);
@@ -77,7 +73,6 @@ export function autoShift(dt: number) {
     }
     if (moved) {
       game.fallTime = 0;
-      drawGame();
     }
     return;
   }

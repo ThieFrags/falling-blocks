@@ -1,25 +1,26 @@
 /** меню, игра, пауза, проигрыш */
-import { PACKS } from '../data/packs';
-import { el, $ } from '../core/utils';
-import { setThemeColors } from './theme';
-import { drawScene } from '../render/scene';
-import { selectPack, startGame, openMenu, togglePause } from '../engine/game';
-import { drawBossSprite } from '../render/boss-sprites';
-import { game, climb, run, boss, settings } from '../core/state';
-import { isRhythm } from '../features/rhythm';
-import { loadNumber, save } from '../core/storage';
 import { RHYTHM_MODES } from '../config/rules';
-import { chipRow } from './components';
 import { RUN_FLOORS } from '../data/cards';
-import { clearMessages } from './messages';
-import { buildIcons } from './run-panel';
-import { isBossFight } from '../features/boss';
-import { flashScreen } from '../fx/shows';
-import { icon } from '../render/icons';
-import { buildBossScreen, openBossScreen } from './boss-screen';
-import { initClimbScreen, openClimbScreen } from './climb-screen';
-import { initChoiceScreen } from './choice-screen';
+import { PACKS } from '../data/packs';
+import { boss, climb, game, run, settings } from '../core/state';
+import { loadNumber, save } from '../core/storage';
+import { isBossFight } from '../rules/boss';
+import { isRhythm } from '../rules/rhythm';
 import { useFury } from '../features/fury';
+import { openMenu, selectPack, startGame, togglePause } from '../features/match';
+import { drawBossSprite } from '../render/boss-sprites';
+import { $, el } from '../render/dom';
+import { icon } from '../render/icons';
+import { drawScene } from '../render/scene';
+import { flashScreen } from '../fx/shows';
+import { buildBossScreen, openBossScreen } from './boss-screen';
+import { initChoiceScreen } from './choice-screen';
+import { initClimbScreen, openClimbScreen } from './climb-screen';
+import { chipRow } from './components';
+import { clearMessages } from './messages';
+import { renderResult, showOverlay, showScreen } from './overlay';
+import { buildIcons } from './run-panel';
+import { setThemeColors } from './theme';
 
 // Экраны: меню с паками, игра, пауза и проигрыш поверх поля.
 export function buildMenu() {
@@ -90,16 +91,6 @@ export function renderRunBest() {
       `ступень ${climb.open}, осколков: ${climb.shards}`;
 }
 
-export function showScreen(name) {
-  document.body.dataset.screen = name;
-  $('menuScreen').hidden = name !== 'menu';
-  $('bossScreen').hidden = name !== 'boss';
-  $('climbScreen').hidden = name !== 'climb';
-  $('gameScreen').hidden = name !== 'game';
-  $('pause').hidden = name !== 'game';
-  $('over').hidden = true;
-}
-
 export function showMenu() {
   clearMessages();
   $('menuBest').textContent = game.best ? 'Рекорд ' + game.best.toLocaleString('ru') : '';
@@ -110,18 +101,6 @@ export function showMenu() {
 export function showGameScreen() {
   showScreen('game');
   document.activeElement.blur();
-}
-
-// окно поверх поля: пауза или проигрыш
-export function showOverlay(text, button, dead, won) {
-  $('msg').textContent = text;
-  $('pauseBuild').hidden = true;
-  $('start').textContent = button;
-  $('over').classList.toggle('dead', dead);
-  $('over').classList.toggle('won', !!won);
-  $('skull').hidden = !dead;
-  $('result').hidden = !dead && !won;
-  $('over').hidden = false;
 }
 
 export function showPause() {
@@ -147,16 +126,6 @@ export function showGameOver(record) {
 export function showVictory(text) {
   showOverlay(text, 'К выбору боссов', false, true);
   renderResult({ Счёт: game.score.toLocaleString('ru'), Линии: game.lines }, false);
-}
-
-export function renderResult(rows, record) {
-  $('result').textContent = '';
-  for (const [name, value] of Object.entries(rows)) {
-    const row = el('div');
-    row.append(el('dt', '', name), el('dd', '', value));
-    $('result').append(row);
-  }
-  if (record) $('result').append(el('div', 'record', 'Новый рекорд!'));
 }
 
 export function initScreens() {

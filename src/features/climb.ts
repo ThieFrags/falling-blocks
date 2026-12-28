@@ -1,16 +1,15 @@
-/** «Подъём»: правила ступени, осколки, покупки */
+/** «Подъём»: осколки и покупки */
 import type { Climb, WorkshopId } from '../types';
-import { keys } from '../core/utils';
-import { climb, run, cat } from '../core/state';
-import { loadJson, save } from '../core/storage';
-import { CLIMB_RULES } from '../config/difficulty';
-import { CLIMB_STEPS, SHARDS, WORKSHOP } from '../data/climb';
-import { renderRunPanel } from '../ui/run-panel';
-import { gainResources } from './tools';
-import { shuffle } from '../core/random';
+import { keys } from '../common/utils';
 import { BLUEPRINTS } from '../data/cards';
-import { renderInventory } from '../ui/hotbar';
-import { offerRelics } from './run';
+import { CLIMB_STEPS, SHARDS } from '../data/climb';
+import { emit } from '../core/events';
+import { shuffle } from '../core/random';
+import { cat, climb, run } from '../core/state';
+import { loadJson, save } from '../core/storage';
+import { workshop, workshopPrice } from '../rules/climb';
+import { offerRelics } from './rewards';
+import { gainResources } from './stock';
 
 // «Подъём»: ступени, осколки и мастерская. Сохраняется между заходами, данные в data/climb.
 export function loadClimb() {
@@ -20,17 +19,8 @@ export function loadClimb() {
     loadJson('climb') as Partial<Climb> | null,
   );
 }
+
 export const saveClimb = () => save('climb', JSON.stringify(climb));
-
-// уровень покупки в мастерской; вне «Подъёма» всегда 0
-export const workshop = (id: WorkshopId) => (run.active && run.climb ? climb.levels[id] || 0 : 0);
-
-// правила забега: основа и усложнения всех ступеней до выбранной
-export function climbRules(step: number) {
-  const rules = structuredClone(CLIMB_RULES);
-  for (const s of CLIMB_STEPS.slice(0, step)) s.change(rules);
-  return rules;
-}
 
 export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
   if (!run.climb) return;
@@ -38,11 +28,8 @@ export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
   climb.shards += n;
   run.shards += n;
   saveClimb();
-  renderRunPanel();
+  emit('runChanged');
 }
-
-// цена следующего уровня или undefined, если куплено всё
-export const workshopPrice = (id: WorkshopId) => WORKSHOP[id].cost[climb.levels[id] || 0];
 
 export function buyWorkshop(id: WorkshopId) {
   const price = workshopPrice(id);
@@ -59,7 +46,7 @@ export function packForClimb(next: () => void) {
   gainResources(workshop('pouch') * 6);
   if (workshop('fed')) cat.fish = 3;
   if (workshop('plan')) run.blueprints.push(shuffle(keys(BLUEPRINTS))[0]);
-  renderInventory();
+  emit('inventoryChanged');
   if (workshop('start')) offerRelics('Стартовая сборка', next);
   else next();
 }

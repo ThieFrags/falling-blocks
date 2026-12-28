@@ -1,6 +1,6 @@
 /** карточки, реликвии, трофеи и комнаты рогалика */
 import type { BossKey, Good, PackKey, Relic, Room, ThemeKey, TrackKey, Trophy, Upgrade } from '../types';
-import { resources, plural, seconds } from '../core/utils';
+import { plural, resources, seconds } from '../common/utils';
 import { FURY } from '../config/rules';
 
 // Карточки рогалика. icon: картинка из data/icons, spin: вращающийся предмет из data/models.

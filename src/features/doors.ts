@@ -1,0 +1,57 @@
+/** двери между комнатами и сундук */
+import type { RewardKind, RoomType } from '../types';
+import { keys, resources } from '../common/utils';
+import { BOSSES } from '../data/bosses';
+import { DOOR_REWARDS, FLOOR_CURSES, ROOMS } from '../data/cards';
+import { SHOP_CHANCE, SHOP_PITY } from '../data/shop';
+import { dice, shuffle } from '../core/random';
+import { run } from '../core/state';
+import { openChoice } from './choice';
+import { offerRelics } from './rewards';
+import { pickRoomType, startRoom } from './rooms';
+import { startRunBoss } from './run-boss';
+import { openShop } from './shop';
+import { stockTotal } from './stock';
+
+// за второй дверью иногда лавка или сундук вместо боя
+export function secondDoor(first: RoomType): RoomType {
+  if (++run.shopDry > SHOP_PITY || dice() < SHOP_CHANCE) return 'shop';
+  return dice() < 0.4 ? 'chest' : pickRoomType([run.type, first]);
+}
+
+export function openChest() {
+  const curse = shuffle(keys(FLOOR_CURSES))[0];
+  run.curse = curse;
+  offerRelics(
+    'Причмочка из сундука',
+    startRunBoss,
+    'Проклятие до конца этажа: ' + FLOOR_CURSES[curse].toLowerCase(),
+  );
+}
+
+export const PEACEFUL: Partial<Record<RoomType, () => void>> = { chest: openChest, shop: openShop };
+
+export function openDoors() {
+  const first = pickRoomType([run.type]),
+    second = secondDoor(first),
+    rewards = shuffle<RewardKind>(['card', 'relic', 'heal']);
+  run.room = 1;
+  openChoice({
+    title: 'Куда пойдём?',
+    text: 'После комнаты ждёт ' + BOSSES[run.bosses[run.floor - 1]].name,
+    options: [first, second].map((type, i) => ({
+      icon: ROOMS[type].icon,
+      name: ROOMS[type].name,
+      kind: ROOMS[type].kind ?? DOOR_REWARDS[rewards[i]].name,
+      text: ROOMS[type].text(run.floor),
+      note:
+        type === 'shop'
+          ? 'Сейчас у тебя ' + resources(stockTotal())
+          : type === 'chest'
+            ? ''
+            : 'Награда: ' + DOOR_REWARDS[rewards[i]].text.toLowerCase(),
+      rare: type in PEACEFUL || rewards[i] === 'relic',
+      pick: PEACEFUL[type] ?? (() => startRoom(type, rewards[i])),
+    })),
+  });
+}

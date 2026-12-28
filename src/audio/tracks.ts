@@ -1,7 +1,7 @@
 /** мелодии паков */
 import type { TrackKey } from '../types';
-import { tone, hiss, noteToHz } from './synth';
 import { audio } from '../core/state';
+import { hiss, noteToHz, tone } from './synth';
 
 // Треки: функция получает время, номер шестнадцатой (0–127) и её длину.
 

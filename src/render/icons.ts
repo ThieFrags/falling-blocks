@@ -1,8 +1,8 @@
 /** пиксельные картинки */
 import type { IconKey, IngredientKey } from '../types';
 import { ICONS, ICON_COLORS } from '../data/icons';
-import { el } from '../core/utils';
 import { ITEMS } from '../data/recipes';
+import { el } from './dom';
 
 // пиксельная картинка из data/icons; color заменяет букву m (материал инструмента)
 export function icon(name: IconKey, color?: string) {

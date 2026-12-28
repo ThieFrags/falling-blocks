@@ -1,10 +1,11 @@
 /** взрыв динамита */
 import type { Cell, Show } from '../types';
-import { boardRect, startShow, addBit, showExplosion, shakeScreen, drawExplosions, drawTitle } from './shows';
 import { fx } from '../core/state';
-import { reducedMotion, random } from '../core/utils';
-import { hexOf } from './particles';
 import { bigBoom } from '../audio/effects';
+import { hexOf } from '../render/block';
+import { boardRect } from '../render/canvas';
+import { random, reducedMotion } from '../render/dom';
+import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
 // динамит: вспышка, столб огня, обломки разбитых блоков на весь экран и дымный гриб
 export function dynamiteShow(cellX: number, cellY: number, colors: Cell[]) {

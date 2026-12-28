@@ -1,14 +1,14 @@
 // Ритм-паки: какие нажатия попадают в такт и что бывает за промах.
 import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RhythmMode } from '../src/types';
+import { HIT_GOOD, HIT_PERFECT, RHYTHM_MODES } from '../src/config/rules';
+import { BARS, BEATS, SONG, hitsBetween } from '../src/data/song';
+import { sound } from '../src/core/ports';
+import { game, quiz, rhythm, settings } from '../src/core/state';
+import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/features/rhythm';
 import { delayOf } from '../src/audio/calibration';
 import { createSilentClock } from '../src/audio/song-clock';
-import { beatMs, songPosition } from '../src/audio/song-player';
-import { HIT_GOOD, HIT_PERFECT, RHYTHM_MODES } from '../src/config/rules';
-import { game, quiz, rhythm, settings } from '../src/core/state';
-import { BARS, BEATS, SONG, hitsBetween } from '../src/data/song';
-import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/features/rhythm';
-import type { RhythmMode } from '../src/types';
 import { T, piece, putPiece, startMatch } from './helpers';
 
 const LENGTH = SONG.length * BARS * BEATS; // долей в одном круге песни
@@ -16,8 +16,8 @@ const slowest = 60000 / 96;
 const fastest = 60000 / 140;
 
 function setSong(pos: number, beat = slowest) {
-  vi.mocked(songPosition).mockReturnValue(pos);
-  vi.mocked(beatMs).mockReturnValue(beat);
+  vi.mocked(sound.songPosition).mockReturnValue(pos);
+  vi.mocked(sound.beatMs).mockReturnValue(beat);
 }
 
 function play(mode: RhythmMode) {
@@ -173,10 +173,10 @@ describe('оба режима', () => {
 
   it('оценивается время нажатия, а не время обработки', () => {
     play('hard');
-    vi.mocked(beatMs).mockReturnValue(slowest);
+    vi.mocked(sound.beatMs).mockReturnValue(slowest);
     const now = performance.now();
     // метка была 100 мс назад, тогда и нажали, а код добрался до клавиши только сейчас
-    vi.mocked(songPosition).mockImplementation(ms => 8 + (ms - (now - 100)) / slowest);
+    vi.mocked(sound.songPosition).mockImplementation(ms => 8 + (ms - (now - 100)) / slowest);
     expect(onBeat(now - 100)).toBe(true);
     expect(rhythm.combo).toBe(1);
   });

@@ -1,18 +1,13 @@
 /** кот */
 import type { Cat, Point } from '../types';
-import { cat, run, game, audio } from '../core/state';
-import { topOf } from './boss';
+import { emit } from '../core/events';
 import { random } from '../core/random';
-import { hasRelic, perk } from './perks';
-import { dropCell } from './boss-effects';
-import { showBonus } from '../ui/messages';
-import { resolve, cellsWhere } from '../engine/board';
-import { unstick } from '../engine/pieces';
-import { drawGame } from '../render/board';
-import { isFrozen } from '../fx/shows';
-import { cellsFx } from '../fx/particles';
-import { renderInventory } from '../ui/hotbar';
-import { tone } from '../audio/synth';
+import { cat, game, run } from '../core/state';
+import { isFrozen } from '../rules/frozen';
+import { hasRelic, perk } from '../rules/perks';
+import { cellsWhere, dropCell, topOf } from '../engine/board';
+import { unstick } from '../engine/movement';
+import { resolve } from '../engine/resolve';
 
 // Кот в стакане (только в забеге): ходит по верхушкам, иногда скидывает блок, за рыбу съедает мешающий.
 export function resetCat() {
@@ -66,11 +61,10 @@ export function knockBlock() {
   game.grid[y][cat.x] = null;
   dropCell(cat.x + side, block);
   setCatMood('sit', 1800);
-  meow(true);
-  showBonus('Кот скинул блок!');
+  emit('sound', 'hiss');
+  emit('bonus', 'Кот скинул блок!');
   resolve();
   unstick();
-  drawGame();
 }
 
 // клетки, которые мешают сильнее всего: под ними больше пустот, мусор в первую очередь
@@ -94,25 +88,24 @@ export function annoyingBlocks(n: number) {
 export function feedCat() {
   if (!run.active || game.state !== 'play' || isFrozen()) return;
   if (!cat.fish) {
-    showBonus('Рыбы нет');
+    emit('bonus', 'Рыбы нет');
     return;
   }
   const eaten = annoyingBlocks(hasRelic('gourmet') ? 3 : 1);
   if (!eaten.length) {
-    showBonus('Коту нечего есть');
+    emit('bonus', 'Коту нечего есть');
     return;
   }
   cat.fish--;
   cat.x = eaten[0][0];
   setCatMood('eat', 1600);
-  cellsFx(eaten);
+  emit('sparks', eaten);
   eaten.forEach(([x, y]) => (game.grid[y][x] = null));
-  meow(false);
-  showBonus('Ням! Кот съел блоков: ' + eaten.length);
+  emit('sound', 'purr');
+  emit('bonus', 'Ням! Кот съел блоков: ' + eaten.length);
   resolve();
   unstick();
-  renderInventory();
-  drawGame();
+  emit('inventoryChanged');
 }
 
 // рыба выпадает за ряды
@@ -121,13 +114,6 @@ export function catchFish() {
   while (game.lines - cat.linesAt >= every) {
     cat.linesAt += every;
     cat.fish++;
-    renderInventory();
+    emit('inventoryChanged');
   }
-}
-
-export function meow(angry: boolean) {
-  if (!audio.ctx) return;
-  const t = audio.ctx.currentTime;
-  tone(t, angry ? 520 : 700, 'triangle', 0.5, 0.14, 980, audio.sfxBus);
-  tone(t + 0.13, 960, 'triangle', 0.5, 0.3, angry ? 420 : 620, audio.sfxBus);
 }

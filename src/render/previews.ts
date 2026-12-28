@@ -1,12 +1,12 @@
 /** окошки Hold и Дальше */
 import type { Piece } from '../types';
-import { $ } from '../core/utils';
-import { drawBlock } from './block';
-import { hasCurse } from '../features/boss';
-import { floorCurse } from '../features/perks';
-import { spinFrames, SPRITE_SIZE } from './voxels';
 import { game } from '../core/state';
+import { hasCurse } from '../rules/boss';
+import { floorCurse } from '../rules/perks';
 import { createPiece } from '../engine/pieces';
+import { drawBlock } from './block';
+import { $ } from './dom';
+import { SPRITE_SIZE, spinFrames } from './voxels';
 
 // окошки «Hold» и «Дальше»: логический размер 80 на 64 и 80 на 240, холст втрое плотнее
 export function previewContext(id: string) {

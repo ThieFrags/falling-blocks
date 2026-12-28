@@ -1,8 +1,8 @@
 /** плашка о пакости над полем */
-import { prank, game } from '../core/state';
-import { $, el } from '../core/utils';
-import { icon } from '../render/icons';
 import { PRANKS } from '../data/pranks';
+import { game, prank } from '../core/state';
+import { $, el } from '../render/dom';
+import { icon } from '../render/icons';
 
 // Плашка над полем: какая пакость идёт и сколько фигур осталось.
 export function renderPrank() {

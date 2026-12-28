@@ -1,10 +1,10 @@
 // Проверка архитектуры: импорты «вверх» по слоям, циклы и чтение чужих const при загрузке модуля.
-// Числа не должны расти. Уменьшил: запусти с --save, чтобы записать новый потолок.
+// После этапа 3 всё это нули, и так должно остаться.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-const LAYERS = ['config', 'data', 'core', 'engine', 'features', 'audio', 'fx', 'render', 'ui', 'input', 'app'];
+const LAYERS = ['common', 'config', 'data', 'core', 'rules', 'engine', 'features', 'audio', 'render', 'fx', 'ui', 'input', 'app'];
 const ROOT = 'src';
 const BASELINE = 'tools/layers-baseline.json';
 

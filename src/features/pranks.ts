@@ -1,17 +1,16 @@
 /** пьяная и гигантская фигуры, желе */
 import type { Piece, Point } from '../types';
-import { prank, game, run, landing, input } from '../core/state';
+import { keys, resources } from '../common/utils';
+import { PRANKS, PRANK_EVERY, PRANK_WARNING } from '../data/pranks';
+import { emit } from '../core/events';
 import { dice, random, randomInt, shuffle } from '../core/random';
-import { resources, keys } from '../core/utils';
-import { PRANK_EVERY, PRANKS, PRANK_WARNING } from '../data/pranks';
-import { prankSound } from '../audio/effects';
-import { difficulty } from './difficulty';
-import { hasRelic } from './perks';
-import { createPiece, rotatePiece, movePiece } from '../engine/pieces';
-import { showBonus } from '../ui/messages';
-import { drawGame } from '../render/board';
-import { gainResources } from './tools';
+import { game, input, landing, prank, run } from '../core/state';
+import { difficulty } from '../rules/difficulty';
+import { hasRelic } from '../rules/perks';
+import { movePiece, rotatePiece } from '../engine/movement';
+import { createPiece } from '../engine/pieces';
 import { achieve } from './achievements';
+import { gainResources } from './stock';
 
 // Пакости с фигурами: предупреждение, потом одна или несколько странных фигур. Описания в data/pranks.
 export function resetPranks() {
@@ -21,7 +20,7 @@ export function resetPranks() {
 export function startPrank(kind = shuffle(keys(PRANKS))[0]) {
   if (prank.next || prank.left) return;
   Object.assign(prank, { next: kind, warn: PRANK_WARNING });
-  prankSound();
+  emit('sound', 'prank');
 }
 
 export function tickPranks(dt: number) {
@@ -68,7 +67,7 @@ export function giantPiece(piece: Piece): Piece {
 // не влезла: сдувается до обычной
 export function shrinkGiant() {
   game.piece = createPiece(game.piece.t);
-  showBonus('Гигант не влез и сдулся');
+  emit('bonus', 'Гигант не влез и сдулся');
 }
 
 // пьяную качает вбок, а каждый третий раз она доворачивается; время на опоре от этого не растёт
@@ -82,7 +81,6 @@ export function stagger(dt: number) {
   else movePiece(dice() < 0.5 ? 1 : -1);
   Object.assign(landing, { time, moves });
   input.dirs = dirs;
-  drawGame();
 }
 
 // после фиксации: желе проваливается в самые глубокие пустоты своих столбцов
@@ -90,7 +88,7 @@ export function settlePrank(cells: Point[]) {
   const { prank: kind } = game.piece;
   if (kind === 'giant') {
     gainResources(PRANKS.giant.reward!);
-    showBonus('Гигант уложен! Плюс ' + resources(PRANKS.giant.reward!));
+    emit('bonus', 'Гигант уложен! Плюс ' + resources(PRANKS.giant.reward!));
   }
   if (kind !== 'jelly') return;
   let filled = 0;
@@ -103,5 +101,5 @@ export function settlePrank(cells: Point[]) {
     game.grid[y][x] = null;
   }
   if (filled > 1) achieve('jelly');
-  if (filled) showBonus('Желе затекло в пустоты: ' + filled);
+  if (filled) emit('bonus', 'Желе затекло в пустоты: ' + filled);
 }

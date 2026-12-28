@@ -1,10 +1,11 @@
 /** полоса ритма */
-import { $, el, stopAnimations } from '../core/utils';
-import { rhythm } from '../core/state';
 import { HIT_GOOD, RHYTHM_MODES } from '../config/rules';
-import { barInfo, BARS, BEATS, hitsBetween, SONG } from '../data/song';
+import { BARS, BEATS, SONG, barInfo, hitsBetween } from '../data/song';
+import { rhythm } from '../core/state';
+import { rhythmMode } from '../rules/rhythm';
+import { goodWindow, marksBetween } from '../features/rhythm';
 import { whySilent } from '../audio/song-player';
-import { goodWindow, marksBetween, rhythmMode } from '../features/rhythm';
+import { $, el, stopAnimations } from '../render/dom';
 import { setText } from './hud';
 
 const MARKERS = 6; // столько меток одновременно помещается на полосе

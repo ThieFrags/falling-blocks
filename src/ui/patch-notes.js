@@ -1,7 +1,7 @@
 /** кнопка в меню и окно патчноута */
-import { load, save } from '../core/storage';
 import { PATCHES, PATCH_TAGS } from '../data/patches';
-import { el, $ } from '../core/utils';
+import { load, save } from '../core/storage';
+import { $, el } from '../render/dom';
 
 // Патчноут: кнопка слева сверху в меню и окно со всеми обновлениями. Тексты лежат в data/patches.
 export const isPatchSeen = () => load('patch-seen') === PATCHES[0].version;

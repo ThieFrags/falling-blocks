@@ -1,5 +1,5 @@
 /** плашки поверх поля */
-import { $, stopAnimations } from '../core/utils';
+import { $, stopAnimations } from '../render/dom';
 import { recipeGrid } from './quiz-panel';
 
 // короткая плашка о бонусе посреди поля

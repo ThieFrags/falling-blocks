@@ -228,6 +228,15 @@ export interface Choice {
   skipText?: string;
 }
 
+// подсказка викторины: option это номер неверного ответа, by чья помощь
+export interface Hint {
+  option: number;
+  by: { icon: IconKey; name: string };
+}
+
+// голос босса
+export type VoiceMood = 'windup' | 'throw' | 'hurt' | 'laugh';
+
 // ---------- состояние ----------
 export type GameState = 'idle' | 'play' | 'quiz' | 'aim' | 'choice' | 'pause' | 'over';
 
@@ -257,7 +266,7 @@ export interface Game {
   lastSpin: boolean; // последним был поворот, нужно для T-spin
   score: number;
   lines: number;
-  level: number; // уровень скорости, см. features/difficulty
+  level: number; // уровень скорости, см. rules/difficulty
   baseLevel: number;
   levelFrom: number;
   best: number;

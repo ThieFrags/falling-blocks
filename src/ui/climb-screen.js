@@ -1,21 +1,23 @@
 /** ступени и мастерская */
-import { clearShows } from '../fx/shows';
+import { CLIMB_STEPS, WORKSHOP } from '../data/climb';
+import { PACKS } from '../data/packs';
+import { climb, game, run } from '../core/state';
+import { climbRules, workshopPrice } from '../rules/climb';
+import { describeSpeed } from '../rules/difficulty';
 import { leaveBoss } from '../features/boss';
-import { run, game, climb } from '../core/state';
-import { hideChoice, clickSound } from './choice-screen';
+import { closeChoice } from '../features/choice';
+import { buyWorkshop, saveClimb } from '../features/climb';
+import { openMenu, startGame } from '../features/match';
+import { clickSound } from '../audio/effects';
+import { initAudio } from '../audio/synth';
+import { $, el } from '../render/dom';
+import { icon } from '../render/icons';
+import { clearShows } from '../fx/shows';
 import { renderBossPanel } from './boss-panel';
+import { infoRow, levelPips, pictureOf } from './components';
+import { showScreen } from './overlay';
 import { renderRunPanel } from './run-panel';
 import { applyTheme } from './theme';
-import { PACKS } from '../data/packs';
-import { showScreen } from './screens';
-import { $, el } from '../core/utils';
-import { CLIMB_STEPS, WORKSHOP } from '../data/climb';
-import { describeSpeed } from '../features/difficulty';
-import { climbRules, saveClimb, workshopPrice, buyWorkshop } from '../features/climb';
-import { infoRow, levelPips, pictureOf } from './components';
-import { icon } from '../render/icons';
-import { initAudio } from '../audio/synth';
-import { startGame, openMenu } from '../engine/game';
 
 // Экран «Подъёма»: слева ступени, справа мастерская.
 export function openClimbScreen() {
@@ -23,7 +25,7 @@ export function openClimbScreen() {
   leaveBoss();
   run.active = false;
   game.state = 'idle';
-  hideChoice();
+  closeChoice();
   renderBossPanel();
   renderRunPanel();
   applyTheme(PACKS.climb.theme);

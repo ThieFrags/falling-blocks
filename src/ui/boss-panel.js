@@ -1,14 +1,12 @@
 /** босс, здоровье, пакости */
-import { isBossFight, isHardBoss, isEnraged, bossItems } from '../features/boss';
-import { $, el, random } from '../core/utils';
+import { WINDUP_MS } from '../config/rules';
 import { BOSSES, BOSS_ORDER, THROWABLES } from '../data/bosses';
 import { boss, run } from '../core/state';
-import { difficulty } from '../features/difficulty';
+import { bossItems, isBossFight, isEnraged, isHardBoss } from '../rules/boss';
+import { difficulty } from '../rules/difficulty';
+import { $, el, random } from '../render/dom';
 import { SPRITE_SIZE, drawSpin } from '../render/voxels';
 import { infoRow } from './components';
-import { WINDUP_MS } from '../config/rules';
-import { tickBossScreen } from './boss-screen';
-import { drawBossSprite } from '../render/boss-sprites';
 
 // Босс во время боя: спрайт, здоровье, что он кидает и какие пакости действуют.
 export function renderBossPanel() {
@@ -69,7 +67,7 @@ export const BOSS_POSES = {
 };
 
 export function bossPose(name) {
-  if (boss.dying) return;
+  if (boss.dying || !BOSS_POSES[name]) return; // смеётся только голосом
   const [frames, duration] = BOSS_POSES[name];
   $('bossSprite').animate(frames, { duration, easing: 'ease-out' });
 }
@@ -101,19 +99,4 @@ export function renderCurses() {
 // спрайт едет над полем вслед за boss.x
 export function placeBoss() {
   if (isBossFight()) $('bossSprite').style.setProperty('--at', boss.x.toFixed(3));
-}
-
-// спрайты живут на 12 кадрах в секунду, как в старых играх
-export let lastBossFrame = 0;
-export function tickBossUi(time) {
-  if (time - lastBossFrame < 80) return;
-  lastBossFrame = time;
-  if (document.body.dataset.screen === 'boss') {
-    tickBossScreen(time);
-    return;
-  }
-  if (!isBossFight()) return;
-  drawBossSprite($('bossSprite'), boss.key, time, isEnraged());
-  renderCurses();
-  if ($('bossKit').offsetWidth) spinRows($('bossKitList'), time);
 }

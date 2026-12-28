@@ -1,6 +1,6 @@
 /** песня ритм-паков: загрузка, запуск, место */
+import { BEATS, barInfo } from '../data/song';
 import { audio, settings } from '../core/state';
-import { barInfo, BEATS } from '../data/song';
 import { heardAt, resetClock, sampleClock } from './heard';
 import { createSilentClock } from './song-clock';
 

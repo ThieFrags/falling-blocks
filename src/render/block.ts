@@ -1,4 +1,6 @@
 /** один блок */
+import type { Cell } from '../types';
+import { isColor } from '../config/rules';
 import { boss, fx } from '../core/state';
 import { icon } from './icons';
 
@@ -169,3 +171,7 @@ export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, col
   c.fillStyle = '#ffffffb0';
   c.fillRect(X + 2 * u, Y + 2 * u, u, u);
 }
+
+// основной цвет клетки
+export const hexOf = (c: Cell) =>
+  isColor(c) ? c : c === 'water' ? '#4a9cff' : (DEBRIS[c ?? '']?.[0] ?? '#ffffff');

@@ -1,11 +1,12 @@
 /** всё изменяемое состояние */
 import type {
-  Fx,
   AudioState,
   Binds,
   BossFight,
   Cat,
+  Choice,
   Climb,
+  Fx,
   Game,
   Input,
   Landing,
@@ -43,7 +44,7 @@ export const game: Game = {
   lastSpin: false, // последним был поворот, нужно для T-spin
   score: 0,
   lines: 0,
-  level: 1, // уровень скорости, см. features/difficulty
+  level: 1, // уровень скорости, см. rules/difficulty
   baseLevel: 1,
   levelFrom: 0,
   best: 0,
@@ -150,6 +151,9 @@ export const run: Run = {
   furyLeft: 0,
   startedAt: 0,
 };
+
+// что сейчас на выбор: карточки, двери, товары; null, если выбора нет
+export const choice: { open: Choice | null } = { open: null };
 
 export const cat: Cat = {
   x: 4,
