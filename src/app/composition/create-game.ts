@@ -9,6 +9,7 @@ import { loadProgress } from '../../domain/mechanics/achievements';
 import { loadClimb } from '../../domain/mechanics/climb';
 import { mechanics } from '../../domain/mechanics/hooks';
 import { openMenu, resetGame, selectPack, suspendGame } from '../../domain/mechanics/match';
+import { loadSettings } from '../../domain/mechanics/settings';
 import { startMusicLoop } from '../../infrastructure/audio/player';
 import { gameSound } from '../../infrastructure/audio/sound';
 import { gameSpeaker } from '../../infrastructure/audio/speaker';
@@ -19,11 +20,10 @@ import { icon } from '../canvas/icons';
 import { drawBackground } from '../canvas/scene';
 import { showStage } from '../effects/stage';
 import { buildBeatBar } from '../ui/beat-bar';
-import { initGuide, openGuide } from '../ui/guide';
-import { buildHotbar } from '../ui/hotbar';
+import { openGuide } from '../ui/guide';
+import { buildHotbar, renderHotbarKeys } from '../ui/hotbar';
 import { mountUi } from '../ui/mount';
 import { initScreens } from '../ui/screens';
-import { initSettings, loadSettings } from '../ui/settings';
 import { initKeyboard } from '../input/keyboard';
 import { initPointer } from '../input/pointer';
 import { LISTENERS } from './listeners';
@@ -46,17 +46,11 @@ export function createGame() {
   game.best = loadNumber('best', 0);
   mountUi();
   buildHotbar();
+  renderHotbarKeys();
   buildBeatBar();
-  for (const [id, name] of [
-    ['pause', 'pause'],
-    ['help', 'question'],
-    ['open', 'gear'],
-  ] as const)
-    $(id).append(icon(name));
+  $('pause').append(icon('pause'));
   $('badge').prepend(icon('lock'));
   initScreens();
-  initSettings();
-  initGuide();
   initKeyboard();
   initPointer();
 

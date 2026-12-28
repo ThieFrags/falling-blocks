@@ -1,11 +1,11 @@
 // Поведение из docs/BEHAVIOR.md, которое видно только в целой игре.
 import { expect, test } from '@playwright/test';
-import { prepareReplay } from './bot';
+import { prepareReplay, waitForGame } from './bot';
 
 test('на паузе выход босса ждёт', async ({ page }) => {
   await prepareReplay(page);
   await page.goto('/');
-  await page.waitForFunction(() => window.__game);
+  await waitForGame(page);
   await page.click('[data-pack=boss]');
   await page.click('#play');
   await page.click('#bossPlay');

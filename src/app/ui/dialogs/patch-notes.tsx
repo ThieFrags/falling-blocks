@@ -7,29 +7,26 @@ import { PATCHES, PATCH_TAGS } from '../../../domain/content/patches';
 import { load, save } from '../../../domain/ports/saves';
 import { $ } from '../../common/dom';
 import { Dialog } from '../common/dialog';
+import { useGameState } from '../hooks/use-game-state';
+import { openDialog, uiState } from '../state';
 
 const LATEST = PATCHES[0];
 
 export function PatchNotes() {
-  const [isOpen, setOpen] = useState(false);
+  const isOpen = useGameState(() => uiState.dialog === 'patchNotes');
   const [isSeen, setSeen] = useState(() => load('patch-seen') === LATEST.version);
 
   const open = () => {
     save('patch-seen', LATEST.version);
     setSeen(true);
-    setOpen(true);
+    openDialog('patchNotes');
   };
 
   return (
     <>
       {createPortal(<PatchButton isSeen={isSeen} onClick={open} />, $('patchSlot'))}
       {isOpen && (
-        <Dialog
-          id="patchNotes"
-          title="Что нового"
-          closeLabel="Закрыть патчноут"
-          onClose={() => setOpen(false)}
-        >
+        <Dialog id="patchNotes" title="Что нового" closeLabel="Закрыть патчноут">
           <div id="patchList">
             {PATCHES.map(patch => (
               <PatchEntry key={patch.version} patch={patch} />

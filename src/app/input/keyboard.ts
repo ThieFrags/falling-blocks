@@ -13,17 +13,16 @@ import { turnGuide } from '../ui/guide';
 import { actionOf } from '../ui/key-names';
 import { pickCraftItem } from '../ui/quiz-panel';
 import { assignKey, toggleMusic } from '../ui/settings';
+import { uiState } from '../ui/state';
 import { pressAction, releaseAction } from './autoshift';
 
 export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code)?.[1] ?? 0);
 
-const isOpen = (id: string) => document.querySelector(`#${id}[open]`) !== null;
-
 // клавиши работают по-разному в зависимости от того, что сейчас открыто
 export function onKeyDown(e: KeyboardEvent) {
-  if (isOpen('patchNotes') || isOpen('awards')) return; // окно само закрывается по Esc
-  if (isOpen('guide')) guideKey(e);
-  else if (isOpen('settings')) settingsKey(e);
+  if (uiState.dialog === 'patchNotes' || uiState.dialog === 'awards') return; // окно само закрывается по Esc
+  if (uiState.dialog === 'guide') guideKey(e);
+  else if (uiState.dialog === 'settings') settingsKey(e);
   else if (game.state === 'quiz') quizKey(e);
   else if (game.state === 'aim') aimKey(e);
   else if (game.state === 'choice') choiceKey(e);

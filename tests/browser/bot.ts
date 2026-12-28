@@ -1,5 +1,6 @@
 // Бот для контрольного прогона. Время идёт по нашим часам, поэтому две минуты партии занимают секунды,
 // а результат не зависит от скорости компьютера.
+import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 declare global {
@@ -44,9 +45,13 @@ export async function prepareReplay(page: Page) {
   });
 }
 
+// waitForFunction проверяет раз в кадр, а кадры здесь остановлены: не успела игра загрузиться сразу, и он зависнет
+export const waitForGame = (page: Page) =>
+  expect.poll(() => page.evaluate(() => Boolean(window.__game)), { timeout: 30_000 }).toBe(true);
+
 export async function playMatch(page: Page, pack: string, seed: number, seconds: number) {
   await page.goto('/');
-  await page.waitForFunction(() => window.__game);
+  await waitForGame(page);
   await page.click(`[data-pack=${pack}]`);
   await page.evaluate(n => {
     window.__game.seed(n);

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { cardOf } from '../../../domain/content/cards';
 import { InfoRow } from '../common/info-row';
 import { Picture } from '../common/picture';
-import { notifyUi, useGameState } from '../hooks/use-game-state';
+import { useGameState } from '../hooks/use-game-state';
 import { removeToast, uiState } from '../state';
 import type { Toast } from '../state';
 
@@ -31,10 +31,7 @@ function AchievementToast({ toast: { id, achievement } }: { toast: Toast }) {
 
   useLayoutEffect(() => {
     const slide = box.current!.animate(SLIDE, { duration: 6000, easing: 'ease-out' });
-    slide.onfinish = () => {
-      removeToast(id);
-      notifyUi(); // сразу, а не в следующем кадре: иначе карточка мелькнёт на месте
-    };
+    slide.onfinish = () => removeToast(id);
     return () => slide.cancel();
   }, [id]);
 

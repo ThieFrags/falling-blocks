@@ -18,8 +18,8 @@
         <div id="patchSlot" class="react-slot"></div>
         <nav>
           <button class="icon-btn" id="pause" type="button" aria-label="Пауза" title="Пауза"></button>
-          <button class="icon-btn" id="help" type="button" aria-label="Обучение" title="Обучение"></button>
-          <button class="icon-btn" id="open" type="button" aria-label="Настройки" title="Настройки"></button>
+          <div id="helpSlot" class="react-slot"></div>
+          <div id="settingsSlot" class="react-slot"></div>
         </nav>
       </header>
 
@@ -30,7 +30,7 @@
         <fieldset class="chips" id="rhythmMode" hidden><legend>Режим ритма</legend><div id="rhythmModeList"></div><p id="rhythmModeText"></p></fieldset>
         <div class="menu-actions">
           <button class="btn primary big" id="play" type="button" data-start>Играть</button>
-          <button class="btn" id="help2" type="button">Как играть и бонусы</button>
+          <div id="menuHelpSlot" class="react-slot"></div>
           <div id="awardsSlot" class="react-slot"></div>
         </div>
         <p id="menuBest"></p>
@@ -156,52 +156,8 @@
     <canvas id="throws" aria-hidden="true" hidden></canvas>
     <canvas id="epic" aria-hidden="true"></canvas>
 
-    <!-- ▼ Интерфейс на React: окна патчноута и достижений, см. app/ui/app -->
+    <!-- ▼ Интерфейс на React: все окна, см. app/ui/app -->
     <div id="root"></div>
-
-    <!-- ▼ GuideDialog -->
-    <dialog id="guide" aria-labelledby="guideTitle">
-      <div class="dialog-head"><h2 id="guideTitle"></h2><span id="guideStep"></span><button class="btn small" id="guideClose" type="button" aria-label="Закрыть обучение">✕</button></div>
-      <div class="tabs" id="guideTabs" role="tablist" aria-label="Разделы обучения"></div>
-      <canvas id="guideArt" width="560" height="200" role="img" aria-label="Рисунок к странице"></canvas>
-      <div id="guideBody"></div>
-      <div class="dialog-foot"><button class="btn" id="guidePrev" type="button">Назад</button><button class="btn primary" id="guideNext" type="button">Дальше</button></div>
-    </dialog>
-
-    <!-- ▼ SettingsDialog -->
-    <dialog id="settings" aria-labelledby="setTitle">
-      <div class="dialog-head"><h2 id="setTitle">Настройки</h2></div>
-      <div class="tabs" id="tabs" role="tablist" aria-label="Разделы настроек">
-        <button type="button" role="tab" data-tab="keys">Клавиши</button>
-        <button type="button" role="tab" data-tab="sound">Звук</button>
-        <button type="button" role="tab" data-tab="tuning">Точность</button>
-      </div>
-      <section id="tab-keys" role="tabpanel">
-        <p class="note">Нажмите на кнопку, затем на новую клавишу. Esc отменяет.</p>
-        <div id="binds"></div>
-        <button class="btn small" id="resetKeys" type="button">Клавиши по умолчанию</button>
-      </section>
-      <section id="tab-sound" role="tabpanel">
-        <button class="switch" id="music" type="button" role="switch"><span>Музыка</span><b></b></button>
-        <button class="switch" id="sfx" type="button" role="switch"><span>Звуки ударов и взрывов</span><b></b></button>
-        <label class="slider"><span>Громкость музыки</span><output id="volOut"></output><input id="vol" type="range" min="0" max="100" step="5"></label>
-        <label class="slider"><span>Задержка звука в ритм-режиме</span><output id="latOut"></output><input id="lat" type="range" min="-100" max="250" step="10"><small>Звук отстаёт от меток, как бывает с беспроводными наушниками: двигайте вправо.</small></label>
-        <div class="tune" id="tuneRow"><button class="btn small" id="tuneOpen" type="button">Настроить на слух</button><small id="tuneNote" role="status">Подберёт задержку сама, 12 секунд</small></div>
-        <div id="tunePanel" hidden>
-          <b id="tuneTitle" role="status"></b>
-          <p id="tuneText"></p>
-          <div id="tuneDots" aria-hidden="true" hidden></div>
-          <div class="tune"><button class="btn primary small" id="tuneGo" type="button">Начать</button><button class="btn small" id="tuneCancel" type="button">Отмена</button></div>
-        </div>
-      </section>
-      <section id="tab-tuning" role="tabpanel">
-        <label class="slider"><span>DAS</span><output id="dasOut"></output><input id="das" type="range" min="50" max="300" step="10"><small>Сколько держать стрелку до автоповтора</small></label>
-        <label class="slider"><span>ARR</span><output id="arrOut"></output><input id="arr" type="range" min="0" max="100" step="5"><small>Интервал повтора, 0 — сразу до стены</small></label>
-        <label class="slider"><span>SDF</span><output id="sdfOut"></output><input id="sdf" type="range" min="5" max="41" step="1"><small>Во сколько раз ↓ быстрее обычного падения</small></label>
-        <label class="slider"><span>DCD</span><output id="dcdOut"></output><input id="dcd" type="range" min="0" max="300" step="10"><small>Пауза автоповтора после поворота и новой фигуры</small></label>
-      </section>
-      <div class="dialog-foot"><button class="btn primary" id="close" type="button">Готово</button></div>
-    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

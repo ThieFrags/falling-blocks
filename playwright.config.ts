@@ -18,6 +18,8 @@ export default defineConfig({
     { name: 'chromium', use: { browserName: 'chromium' } },
     {
       name: 'firefox',
+      // Firefox на Linux изредка замирает, когда игра спрашивает задержку звука, см. ai-rules/project.md
+      retries: 1,
       testMatch: /(rhythm|windows)\.spec\.ts/,
       use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
     },

@@ -1,9 +1,11 @@
 /** страницы обучения */
-import { seconds } from '../../domain/common/utils';
-import { DIFFICULTIES } from '../../domain/config/difficulty';
-import { COLORS, FURY, TOOLS } from '../../domain/config/rules';
-import { ACHIEVEMENTS } from '../../domain/content/achievements';
-import { BOSSES, BOSS_ORDER } from '../../domain/content/bosses';
+import type { ReactNode } from 'react';
+import type { ToolKey } from '../../../domain/types';
+import { keys, seconds } from '../../../domain/common/utils';
+import { DIFFICULTIES } from '../../../domain/config/difficulty';
+import { COLORS, FURY, TOOLS } from '../../../domain/config/rules';
+import { ACHIEVEMENTS } from '../../../domain/content/achievements';
+import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
 import {
   BLUEPRINTS,
   DOOR_REWARDS,
@@ -14,27 +16,36 @@ import {
   RUN_FLOORS,
   UPGRADES,
   cardOf,
-} from '../../domain/content/cards';
-import { CLIMB_STEPS } from '../../domain/content/climb';
-import { PRANKS } from '../../domain/content/pranks';
-import { SHOP_PRICES } from '../../domain/content/shop';
-import { describeSpeed } from '../../domain/rules/difficulty';
-import { el } from '../common/dom';
-import { drawBlock } from '../canvas/block';
-import { drawBossSprite } from '../canvas/boss-sprites';
-import { icon } from '../canvas/icons';
-import { drawParryMark } from '../canvas/throws';
-import { drawSpin } from '../canvas/voxels';
-import { infoRow, pictureOf } from './components';
-import { keysOf } from './key-names';
-import { toolHelp } from './tool-help';
+} from '../../../domain/content/cards';
+import { CLIMB_STEPS } from '../../../domain/content/climb';
+import { PRANKS } from '../../../domain/content/pranks';
+import { SHOP_PRICES } from '../../../domain/content/shop';
+import { describeSpeed } from '../../../domain/rules/difficulty';
+import { drawBlock } from '../../canvas/block';
+import { drawBossSprite } from '../../canvas/boss-sprites';
+import { icon } from '../../canvas/icons';
+import { drawParryMark } from '../../canvas/throws';
+import { drawSpin } from '../../canvas/voxels';
+import { el } from '../../common/dom';
+import { InfoRow } from '../common/info-row';
+import { Picture } from '../common/picture';
+import type { Pictured } from '../common/picture';
+import { keysOf } from '../key-names';
+import { ToolHelp } from './tool-help';
 
-// Страницы обучения. group: раздел, draw: рисунок сверху, text: пункты, rows: строки с картинками под ними.
+export interface GuidePage {
+  group: string; // раздел
+  title: string;
+  draw?: (c: CanvasRenderingContext2D) => void; // рисунок сверху
+  text: () => string[]; // пункты
+  rows?: () => ReactNode; // строки с картинками под ними
+}
+
 // кисти для рисунков, поле 280×100
-export function art(c) {
-  const block = (x, y, color) => drawBlock(c, x, y, color, 20);
-  const many = (list, color) => list.forEach(([x, y]) => block(x, y, color));
-  const say = (text, x, y, size = 16, color = '#e8ecff') => {
+function art(c: CanvasRenderingContext2D) {
+  const block = (x: number, y: number, color: string) => drawBlock(c, x, y, color, 20);
+  const many = (cells: number[][], color: string) => cells.forEach(([x, y]) => block(x, y, color));
+  const say = (text: string, x: number, y: number, size = 16, color = '#e8ecff') => {
     c.fillStyle = color;
     c.font = `700 ${size}px 'Pixelify Sans', system-ui`;
     c.textAlign = 'center';
@@ -44,26 +55,33 @@ export function art(c) {
   return { block, many, say };
 }
 
+const Row = ({ of, name, text }: { of: Pictured; name: string; text: string }) => (
+  <InfoRow picture={<Picture of={of} />} name={name} text={text} />
+);
+
 // строки для сборок рогалика собираются из карточек, поэтому новые появятся здесь сами
-export const buildNames = () => [...new Set(Object.values(RELICS).map(r => r.build))];
-export function buildRow(build) {
-  const names = cards =>
-      Object.values(cards)
-        .filter(c => c.build === build)
-        .map(c => c.name)
-        .join(', '),
-    upgrades = names(UPGRADES),
-    relic = Object.values(RELICS).find(r => r.build === build);
-  return infoRow(
-    pictureOf(relic),
-    build,
-    (upgrades && `Обычные: ${upgrades}. `) + `Редкие: ${names(RELICS)}.`,
+const BUILDS = [...new Set(Object.values(RELICS).map(relic => relic.build))];
+
+function BuildRow({ build }: { build: string }) {
+  const names = (cards: Record<string, { name: string; build?: string }>) =>
+    Object.values(cards)
+      .filter(card => card.build === build)
+      .map(card => card.name)
+      .join(', ');
+  const upgrades = names(UPGRADES);
+  const relic = Object.values(RELICS).find(r => r.build === build)!;
+  return (
+    <Row
+      of={relic}
+      name={build}
+      text={(upgrades && `Обычные: ${upgrades}. `) + `Редкие: ${names(RELICS)}.`}
+    />
   );
 }
 
-export const TOOL_KEYS = Object.keys(TOOLS).filter(k => !TOOLS[k].blueprint);
+const toolRows = (tools: ToolKey[]) => tools.map(tool => <ToolHelp key={tool} tool={tool} />);
 
-export const GUIDE = [
+export const GUIDE: GuidePage[] = [
   {
     group: 'Основы',
     title: 'Как играть',
@@ -160,7 +178,7 @@ export const GUIDE = [
     title: 'Бонус: цветной взрыв',
     draw(c) {
       const { many, say } = art(c);
-      const list = [];
+      const list: number[][] = [];
       for (let x = 0; x < 4; x++) for (let y = 2; y < 5; y++) list.push([x + 1, y]);
       many(list, COLORS[5]);
       say('12', 60, 20, 22, '#ffd166');
@@ -177,7 +195,7 @@ export const GUIDE = [
   {
     group: 'Бонусы',
     title: 'Бонус: крафт',
-    rows: () => TOOL_KEYS.map(toolHelp),
+    rows: () => toolRows(keys(TOOLS).filter(tool => !TOOLS[tool].blueprint)),
     text: () => [
       'За каждый убранный ряд выпадают 3 ресурса: палки, железо или порох. За цветной взрыв тоже 3.',
       'Предметы лежат в панели под полем. Хватает ресурсов: предмет загорается. Нажми его или клавишу, и он сразу в деле.',
@@ -190,7 +208,7 @@ export const GUIDE = [
       const { block, say } = art(c);
       for (let i = 0; i < 5; i++) {
         block(i * 2 + 2, 2, i === 2 ? COLORS[1] : i === 4 ? COLORS[4] : COLORS[3]);
-        say(i + 1, i * 40 + 50, 50, 13, '#0c1020');
+        say(String(i + 1), i * 40 + 50, 50, 13, '#0c1020');
       }
       say('⏳', 130, 20, 24);
       say('⚡', 210, 20, 24);
@@ -291,7 +309,7 @@ export const GUIDE = [
     draw(c) {
       const { many, say } = art(c);
       // слева, по центру, справа: куда смотрит стрелка и где должна быть фигура
-      for (const [x, side, cells] of [
+      const marks: [x: number, side: number, cells: number[][]][] = [
         [
           40,
           -1,
@@ -322,7 +340,8 @@ export const GUIDE = [
             [11, 3],
           ],
         ],
-      ]) {
+      ];
+      for (const [x, side, cells] of marks) {
         many(cells, COLORS[2]);
         drawSpin(c, 'ball', x, 42, 34, 0.1);
         drawParryMark(c, x, 42, side, 15);
@@ -345,14 +364,15 @@ export const GUIDE = [
       'Выбирается перед битвой с боссом и перед забегом. Решает, с какой скорости падают фигуры и как быстро они разгоняются.',
       'Ещё от неё зависят здоровье и броски боссов, а в забеге сердца, мусор снизу и очки.',
     ],
-    rows: () => Object.values(DIFFICULTIES).map(d => infoRow(pictureOf(d), d.name, describeSpeed(d))),
+    rows: () =>
+      Object.values(DIFFICULTIES).map(d => <Row key={d.name} of={d} name={d.name} text={describeSpeed(d)} />),
   },
   {
     group: 'Рогалик',
     title: 'Рогалик: забег',
     draw(c) {
       const { say } = art(c);
-      ['prism', 'dynamite', 'cat'].forEach((name, i) => {
+      (['prism', 'dynamite', 'cat'] as const).forEach((name, i) => {
         c.fillStyle = i === 1 ? '#ffd23f' : '#3a5580';
         c.fillRect(38 + i * 72, 8, 60, 84);
         c.fillStyle = '#182440';
@@ -380,7 +400,7 @@ export const GUIDE = [
       `Проклятие из сундука держится до конца этажа: ${Object.values(FLOOR_CURSES).join('; ')}.`,
       'Цели ниже для первого этажа, дальше они растут.',
     ],
-    rows: () => Object.values(ROOMS).map(r => infoRow(pictureOf(r), r.name, r.text(1))),
+    rows: () => Object.values(ROOMS).map(r => <Row key={r.name} of={r} name={r.name} text={r.text(1)} />),
   },
   {
     group: 'Рогалик',
@@ -390,7 +410,7 @@ export const GUIDE = [
       `Редкие причмочки меняют правила, с собой не больше ${RELIC_LIMIT}. Трофей даёт каждый побеждённый босс.`,
       'Лучше всего работают причмочки одной сборки:',
     ],
-    rows: () => buildNames().map(buildRow),
+    rows: () => BUILDS.map(build => build && <BuildRow key={build} build={build} />),
   },
   {
     group: 'Рогалик',
@@ -426,7 +446,7 @@ export const GUIDE = [
       `В лавке платишь любыми ресурсами. На первом этаже причмочка стоит ${SHOP_PRICES.card}, редкая ${SHOP_PRICES.relic}, сердце ${SHOP_PRICES.heart}. Чем выше этаж, тем дороже.`,
       'Со второго этажа в комнатах случаются пакости. За 2 секунды над полем появляется предупреждение. Ещё их прячет подарок Гада.',
     ],
-    rows: () => Object.values(PRANKS).map(p => infoRow(pictureOf(p), p.name, p.text)),
+    rows: () => Object.values(PRANKS).map(p => <Row key={p.name} of={p} name={p.name} text={p.text} />),
   },
   {
     group: 'Рогалик',
@@ -435,7 +455,7 @@ export const GUIDE = [
       'Чертёж иногда выпадает среди причмочек. Он до конца забега добавляет новый предмет в панель под полем.',
       'Дальше всё как с динамитом: хватает ресурсов, жми клавишу.',
     ],
-    rows: () => Object.keys(BLUEPRINTS).map(toolHelp),
+    rows: () => toolRows(keys(BLUEPRINTS)),
   },
   {
     group: 'Рогалик',
@@ -446,7 +466,10 @@ export const GUIDE = [
       `Победа открывает следующую из ${CLIMB_STEPS.length} ступеней. Усложнения складываются: на пятой действуют все первые пять.`,
       'Чем выше ступень, тем больше осколков.',
     ],
-    rows: () => CLIMB_STEPS.map((s, i) => infoRow(icon('flag'), `${i + 1}. ${s.name}`, s.text)),
+    rows: () =>
+      CLIMB_STEPS.map((s, i) => (
+        <Row key={s.name} of={{ icon: 'flag' }} name={`${i + 1}. ${s.name}`} text={s.text} />
+      )),
   },
   {
     group: 'Рогалик',
@@ -455,6 +478,9 @@ export const GUIDE = [
       `За ${Object.keys(ACHIEVEMENTS).length} достижений открываются новые причмочки. Список лежит в меню, кнопка «Достижения».`,
       'Многие можно получить в любом паке, например за комбо или T-spin.',
     ],
-    rows: () => Object.values(ACHIEVEMENTS).map(a => infoRow(pictureOf(cardOf(a.opens)), a.name, a.text)),
+    rows: () =>
+      Object.values(ACHIEVEMENTS).map(a => (
+        <Row key={a.name} of={cardOf(a.opens)} name={a.name} text={a.text} />
+      )),
   },
 ];

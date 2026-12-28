@@ -6,6 +6,13 @@ import { PATCHES } from '../../src/domain/content/patches';
 
 const TOTAL = Object.keys(ACHIEVEMENTS).length;
 
+// Esc закрывает окно сам браузер, а фокус с кнопки игра снимает чуть позже
+async function closeByEsc(page: Page, dialog: string) {
+  await page.keyboard.press('Escape');
+  await expect(page.locator(dialog)).toBeHidden();
+  await expect(page.locator('body')).toBeFocused();
+}
+
 async function openGame(page: Page, saved: Record<string, string> = {}) {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -51,8 +58,7 @@ for (const [name, open, dialog] of [
     const errors = await openGame(page);
     await page.click(open);
     await expect(page.locator(dialog)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator(dialog)).toBeHidden();
+    await closeByEsc(page, dialog);
     await page.keyboard.press('Space');
     await page.waitForTimeout(200);
     await expect(page.locator(dialog)).toBeHidden();
@@ -95,3 +101,114 @@ test('полученное достижение выезжает карточк�
   await expect(toast).toHaveCount(0, { timeout: 9000 });
   expect(errors).toEqual([]);
 });
+
+const saved = (page: Page, key: string) => page.evaluate(k => localStorage.getItem('blocks-' + k), key);
+
+test('обучение: в первый раз открывается само, листается стрелками и кнопками', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.locator('#guide')).toBeVisible();
+  expect(await saved(page, 'guide')).toBe('1');
+  const step = page.locator('#guideStep');
+  await expect(step).toHaveText(/^1 из \d+$/);
+  await expect(page.locator('#guidePrev')).toBeDisabled();
+  await expect(page.locator('#guideNext')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(step).toHaveText(/^2 из/);
+  await page.click('#guideNext');
+  await expect(step).toHaveText(/^3 из/);
+  await page.click('#guidePrev');
+  await page.keyboard.press('ArrowLeft');
+  await expect(step).toHaveText(/^1 из/);
+  await page.locator('#guideTabs button', { hasText: 'Рогалик' }).click();
+  await expect(page.locator('#guideTitle')).toHaveText('Рогалик: забег');
+  for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#guideNext')).toHaveText('Понятно');
+  await page.click('#guideNext');
+  await expect(page.locator('#guide')).toBeHidden();
+  // со второй кнопки открывается снова с начала
+  await page.click('#help2');
+  await expect(step).toHaveText(/^1 из/);
+  await closeByEsc(page, '#guide');
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(200);
+  await expect(page.locator('#guide')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('клавиши: новая клавиша уходит от старого действия, видна в панели и сохраняется', async ({ page }) => {
+  const errors = await openGame(page);
+  await page.click('#open');
+  await page.click('#key-tnt');
+  await expect(page.locator('#key-tnt')).toHaveText('Нажмите…');
+  await page.keyboard.press('KeyX'); // X был вторым поворотом
+  await expect(page.locator('#key-tnt')).toHaveText('X');
+  await expect(page.locator('#key-rot')).toHaveText('↑');
+  await expect(page.locator('#tool-tnt kbd')).toHaveText('X');
+  expect(JSON.parse((await saved(page, 'keys'))!)).toMatchObject({ tnt: ['KeyX'], rot: ['ArrowUp'] });
+  // Esc отменяет ожидание, а окно остаётся
+  await page.click('#key-left');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#key-left')).toHaveText('←');
+  await expect(page.locator('#settings')).toBeVisible();
+  await page.click('#resetKeys');
+  await expect(page.locator('#key-tnt')).toHaveText('1');
+  await expect(page.locator('#tool-tnt kbd')).toHaveText('1');
+  // закрыли, не выбрав клавишу: ожидание не остаётся
+  await page.click('#key-left');
+  await page.click('#close');
+  await expect(page.locator('#settings')).toBeHidden();
+  expect(await page.evaluate(() => window.__game.state.input.waitingFor)).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('звук и точность: ползунки и переключатели действуют сразу и переживают перезагрузку', async ({
+  page,
+}) => {
+  const errors = await openGame(page);
+  await page.click('#open');
+  await page.click('[data-tab=sound]');
+  await page.click('#music');
+  await expect(page.locator('#music')).toHaveAttribute('aria-checked', 'false');
+  await page.click('#sfx');
+  await page.locator('#vol').fill('35');
+  await expect(page.locator('#volOut')).toHaveText('35%');
+  await page.locator('#lat').fill('120');
+  await page.click('[data-tab=tuning]');
+  await page.locator('#sdf').fill('41');
+  await expect(page.locator('#sdfOut')).toHaveText('∞');
+  await page.locator('#das').fill('90');
+  await expect(page.locator('#dasOut')).toHaveText('90 мс');
+  const settings = () =>
+    page.evaluate(() => {
+      const { music, sounds, musicVolume, audioShift, sdf, das } = window.__game.state.settings;
+      return { music, sounds, musicVolume, audioShift, sdf, das };
+    });
+  const expected = { music: false, sounds: false, musicVolume: 0.35, audioShift: 120, sdf: 41, das: 90 };
+  expect(await settings()).toEqual(expected);
+  await page.reload();
+  await page.waitForFunction(() => window.__game);
+  expect(await settings()).toEqual(expected);
+  await page.click('#open');
+  await expect(page.locator('#sdf')).toHaveValue('41');
+  expect(errors).toEqual([]);
+});
+
+for (const [name, open, dialog] of [
+  ['настройки', '#open', '#settings'],
+  ['обучение', '#help', '#guide'],
+])
+  test(`${name} посреди игры ставят паузу`, async ({ page }) => {
+    const errors = await openGame(page);
+    await page.click('[data-pack=classic]');
+    await page.click('#play');
+    await page.click(open);
+    await expect(page.locator(dialog)).toBeVisible();
+    expect(await page.evaluate(() => window.__game.state.game.state)).toBe('pause');
+    await page.keyboard.press('Escape');
+    await expect(page.locator(dialog)).toBeHidden();
+    // Esc закрыл только окно: игра ждёт, пока её продолжат
+    expect(await page.evaluate(() => window.__game.state.game.state)).toBe('pause');
+    expect(errors).toEqual([]);
+  });

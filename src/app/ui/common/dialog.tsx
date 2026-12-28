@@ -1,40 +1,71 @@
 /** окно поверх игры */
 import { useLayoutEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
+import { closeDialog } from '../state';
 
 interface DialogProps {
   id: string;
   title: string;
-  closeLabel: string;
-  onClose: () => void;
+  closeLabel?: string; // подпись крестика; без неё крестика нет
+  aside?: ReactNode; // рядом с заголовком
+  footer?: ReactNode;
+  page?: number; // сменилась: прокрутить наверх
+  focus?: RefObject<HTMLElement | null>; // что выбрать при открытии, иначе первую кнопку
+  canCancel?: () => boolean; // закрывать ли по Esc
   children: ReactNode;
 }
 
-// Открыто, пока его рисуют. Закрывает сам браузер: по Esc или через close(), а onClose убирает его со страницы.
-export function Dialog({ id, title, closeLabel, onClose, children }: DialogProps) {
+// Открыто, пока его рисуют: closeDialog убирает его со страницы, и браузер сам снимает фокус.
+export function Dialog({
+  id,
+  title,
+  closeLabel,
+  aside,
+  footer,
+  page,
+  focus,
+  canCancel,
+  children,
+}: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => dialog.current!.showModal(), []);
 
+  useLayoutEffect(() => {
+    dialog.current!.showModal();
+    focus?.current?.focus();
+  }, [focus]);
+
+  useLayoutEffect(() => {
+    dialog.current!.scrollTop = 0;
+  }, [page]);
+
+  // По Esc окно закрывает сам браузер и возвращает фокус на кнопку, которая его открыла:
+  // без blur пробел нажал бы её снова.
   const handleClose = () => {
-    // браузер вернул фокус на кнопку, открывшую окно: без этого пробел нажал бы её снова
     (document.activeElement as HTMLElement | null)?.blur();
-    onClose();
+    closeDialog();
   };
 
   return (
-    <dialog id={id} aria-labelledby={`${id}Title`} ref={dialog} onClose={handleClose}>
+    <dialog
+      id={id}
+      aria-labelledby={`${id}Title`}
+      ref={dialog}
+      onClose={handleClose}
+      onCancel={e => {
+        if (canCancel && !canCancel()) e.preventDefault();
+      }}
+    >
       <div className="dialog-head">
         <h2 id={`${id}Title`}>{title}</h2>
-        <button
-          className="btn small"
-          type="button"
-          aria-label={closeLabel}
-          onClick={() => dialog.current!.close()}
-        >
-          ✕
-        </button>
+        {aside}
+        {closeLabel && (
+          <button className="btn small" type="button" aria-label={closeLabel} onClick={closeDialog}>
+            ✕
+          </button>
+        )}
       </div>
       {children}
+      {footer && <div className="dialog-foot">{footer}</div>}
     </dialog>
   );
 }
