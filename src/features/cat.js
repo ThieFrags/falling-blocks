@@ -1,7 +1,7 @@
 /** кот */
 import { cat, run, game, audio } from '../core/state';
 import { topOf } from './boss';
-import { random } from '../core/utils';
+import { random } from '../core/random';
 import { hasRelic, perk } from './perks';
 import { dropCell } from './boss-effects';
 import { showBonus } from '../ui/messages';

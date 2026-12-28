@@ -1,0 +1,17 @@
+import { defineConfig } from '@playwright/test';
+
+// Свой порт, чтобы не мешать обычному npm run dev. Уже запущенная игра: BASE_URL=http://localhost:4173 npm run smoke
+const external = process.env.BASE_URL;
+const url = external ?? 'http://localhost:5199';
+
+export default defineConfig({
+  testDir: 'tests/browser',
+  fullyParallel: true,
+  workers: 4,
+  timeout: 60_000,
+  reporter: 'list',
+  // снимки одинаковы на всех системах: внутри текст, а не картинки
+  snapshotPathTemplate: 'tests/browser/snapshots/{arg}{ext}',
+  use: { baseURL: url, viewport: { width: 1300, height: 800 } },
+  webServer: external ? undefined : { command: 'npx vite --port 5199 --strictPort --bypass-lock', url, reuseExistingServer: true },
+});

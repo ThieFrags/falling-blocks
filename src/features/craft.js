@@ -1,6 +1,6 @@
 /** вопросы-рецепты */
 import { drawQuestion, answerRight, answerWrong } from './quiz';
-import { shuffle, randomInt } from '../core/utils';
+import { dice, randomInt, shuffle } from '../core/random';
 import { ITEMS } from '../data/recipes';
 import { quiz, game, run } from '../core/state';
 import { answerTrivia } from './run';
@@ -38,7 +38,7 @@ export function makeCraftQuestion() {
     need = [...new Set(cells.filter(Boolean))],
     others = shuffle(Object.keys(ITEMS).filter(k => !need.includes(k)));
   // с одним материалом «чего не хватает» слишком очевидно: только полный крафт
-  const mode = need.length > 1 && Math.random() < 0.6 ? 'missing' : 'full';
+  const mode = need.length > 1 && dice() < 0.6 ? 'missing' : 'full';
   quiz.craft = { name, shape, pic, color, cells, mode };
   if (mode === 'missing') {
     const gone = need[randomInt(0, need.length - 1)];

@@ -8,17 +8,9 @@ export function el(tag, cls, text) {
   return e;
 }
 
+// случайность эффектов; для логики партии есть core/random
 export const random = (a, b) => a + Math.random() * (b - a);
-export const randomInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-
-export const shuffle = a => {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randomInt(0, i);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 
 // plural(2, 'ряд', 'ряда', 'рядов') → '2 ряда'
 export const plural = (n, one, few, many) => {

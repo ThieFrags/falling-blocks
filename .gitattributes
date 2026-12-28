@@ -1,0 +1,2 @@
+# снимки сверяются посимвольно: на Windows переводы строк менять нельзя
+tests/browser/snapshots/*.txt text eol=lf

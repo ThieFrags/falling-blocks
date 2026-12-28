@@ -1,4 +1,5 @@
 /** пейзажи на фоне и в меню */
+import { seededRandom } from '../core/random';
 import { clamp, $ } from '../core/utils';
 import { THEMES } from '../config/themes';
 import { game } from '../core/state';
@@ -6,15 +7,6 @@ import { game } from '../core/state';
 // Пиксельные пейзажи: фон игры и картинки на карточках паков.
 // Каждый рисуется в маленький холст w×h, который потом растягивается без сглаживания.
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-
-// случайные числа с зерном: пейзаж пака всегда один и тот же
-export function seededRandom(seed) {
-  return (a = 1, b) => {
-    seed = (seed * 48271) % 2147483647;
-    const v = seed / 2147483647;
-    return b === undefined ? v * a : a + v * (b - a);
-  };
-}
 
 export function drawSky(c, w, h, sky) {
   for (let y = 0; y < h; y++)

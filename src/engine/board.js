@@ -11,7 +11,7 @@ import { showBonus } from '../ui/messages';
 import { damageBoss, onBossPiece } from '../features/boss';
 import { BOSS_DAMAGE } from '../data/bosses';
 import { rainbowShow } from '../fx/show-rainbow';
-import { shuffle } from '../core/utils';
+import { shuffle } from '../core/random';
 import { achieve } from '../features/achievements';
 import { explodeTnt } from '../features/bonuses';
 import { rememberMove } from '../features/blueprints';

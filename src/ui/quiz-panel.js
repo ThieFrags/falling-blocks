@@ -1,5 +1,6 @@
 /** окно вопроса */
-import { $, shuffle, el } from '../core/utils';
+import { shuffle } from '../core/random';
+import { $, el } from '../core/utils';
 import { quiz } from '../core/state';
 import { pictureOf } from './components';
 import { reply } from '../features/quiz';

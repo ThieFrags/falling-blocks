@@ -1,6 +1,6 @@
 /** лёд, песок и лава */
 import { run, game } from '../core/state';
-import { randomInt, shuffle } from '../core/utils';
+import { dice, randomInt, shuffle } from '../core/random';
 import { cellsFx } from '../fx/particles';
 
 // Живые блоки (только в забеге): фигура целиком изо льда, песка или лавы.
@@ -9,7 +9,7 @@ export const ELEMENTS = ['ice', 'sand', 'lava'];
 export function rollElement() {
   if (!run.active || run.floor < 2) return null;
   const chance = run.phase === 'room' && run.type === 'living' ? 0.6 : 0.09;
-  return Math.random() < chance ? ELEMENTS[randomInt(0, 2)] : null;
+  return dice() < chance ? ELEMENTS[randomInt(0, 2)] : null;
 }
 
 // лава прожигает клетку под каждым своим столбцом и проваливается в неё

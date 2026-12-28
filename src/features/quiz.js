@@ -3,7 +3,7 @@ import { PACKS } from '../data/packs';
 import { run, settings, game, quiz, input, landing } from '../core/state';
 import { RUN_QUIZ } from '../data/cards';
 import { isBossFight, damageBoss, healBoss } from './boss';
-import { shuffle } from '../core/utils';
+import { dice, shuffle } from '../core/random';
 import { LOCK_CHANCE_STEP } from '../config/rules';
 import { makeCraftQuestion } from './craft';
 import { renderCraftQuestion, renderQuestion, showQuizPanel, hideQuizPanel } from '../ui/quiz-panel';
@@ -28,7 +28,7 @@ export const drawQuestion = () => {
 
 // псевдорандом: чем дольше не было вопроса, тем выше шанс
 export function rollQuizLock() {
-  if (++quiz.dry * LOCK_CHANCE_STEP > Math.random()) {
+  if (++quiz.dry * LOCK_CHANCE_STEP > dice()) {
     quiz.dry = 0;
     return true;
   }

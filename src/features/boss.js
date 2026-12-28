@@ -3,7 +3,7 @@ import { boss, game, quiz, settings, run, audio } from '../core/state';
 import { BOSSES, BOSS_ORDER, HARD_BOSS, THROWABLES, BOSS_DAMAGE, BOSS_HEAL } from '../data/bosses';
 import { difficulty, setSpeedBase } from './difficulty';
 import { WINDUP_MS, TOSS_MS, RETURN_MS, FALL_SPEED, PARRY_ROW } from '../config/rules';
-import { random, randomInt, shuffle } from '../core/utils';
+import { dice, random, randomInt, shuffle } from '../core/random';
 import { PACKS } from '../data/packs';
 import { RUN_BOSS_HP, RUN_SPEED } from '../data/cards';
 import { resetAchievements, achieve } from './achievements';
@@ -103,7 +103,7 @@ export function tickBoss(dt) {
   // бонго: фигура приплясывает
   if (hasCurse('bongo') && (boss.shake -= dt) <= 0) {
     boss.shake = 650;
-    movePiece(Math.random() < 0.5 ? -1 : 1);
+    movePiece(dice() < 0.5 ? -1 : 1);
     drawGame();
   }
   const before = boss.timer;
@@ -153,7 +153,7 @@ export function throwItem() {
     y: -2,
     phase: 'toss',
     t: 0,
-    turn: Math.random(),
+    turn: dice(),
     from: boss.x,
     caught: hasRelic('tentacle') && ++boss.thrown % 3 === 0,
   });

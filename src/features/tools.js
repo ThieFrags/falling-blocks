@@ -2,7 +2,8 @@
 import { toolKeys, toolCost } from './perks';
 import { tools, run, game, input, quiz } from '../core/state';
 import { renderInventory } from '../ui/hotbar';
-import { shuffle, clamp } from '../core/utils';
+import { shuffle } from '../core/random';
+import { clamp } from '../core/utils';
 import { isFrozen } from '../fx/shows';
 import { showBonus, showAimHint, hideAimHint } from '../ui/messages';
 import { isRhythm, onBeat } from './rhythm';

@@ -1,0 +1,207 @@
+--- 10 с: play
+очки 221, ряды 0, уровень 1, фигур 5, комбо 0
+фигура 0 x3 y1 s1, дальше 62406, hold -
+ресурсы S:0 I:0 Y:0, серия 0, замок false
+ритм: удар 16, комбо 14
+OO.S......
+OO.SS.....
+ZZ.JS.....
+.ZZJJJ....
+
+--- 20 с: play
+очки 569, ряды 0, уровень 1, фигур 9, комбо 0
+фигура 0 x3 y-1 s0, дальше 65231, hold -
+ресурсы S:0 I:0 Y:0, серия 0, замок false
+ритм: удар 32, комбо 0
+..Z.......
+.ZZ.T.....
+.ZITTT....
+OOISLL....
+OOISS*....
+ZZIJSL....
+.ZZJJJ....
+
+--- 30 с: play
+очки 1199, ряды 1, уровень 1, фигур 15, комбо 0
+фигура 0 x3 y-1 s0, дальше 34612, hold -
+ресурсы S:1 I:1 Y:1, серия 0, замок false
+ритм: удар 52, комбо 23
+..ZT......
+.ZZTTO*...
+.ZITTOOS..
+OOI.TTLSS.
+ZZITLLLLS.
+.ZZSSLIIII
+
+--- 40 с: play
+очки 1691, ряды 2, уровень 1, фигур 19, комбо 0
+фигура 1 x6 y2 s0, дальше 25236, hold 4
+ресурсы S:2 I:2 Y:2, серия 0, замок false
+ритм: удар 68, комбо 39
+......L...
+..ZTLLLS..
+.ZZTTO*SSI
+.ZITTOOSSI
+OOI.TTLSSI
+.ZZSSLIIII
+
+--- 50 с: play
+очки 1769, ряды 2, уровень 1, фигур 21, комбо 0
+фигура 5 x3 y1 s0, дальше 23640, hold 4
+ресурсы S:2 I:2 Y:2, серия 0, замок false
+ритм: удар 80, комбо 0
+......OO..
+.T....OO..
+TTT...L...
+..ZTLLLS..
+.ZZTTO*SSI
+.ZITTOOSSI
+OOI.TTLSSI
+.ZZSSLIIII
+
+--- 60 с: play
+очки 2163, ряды 2, уровень 1, фигур 27, комбо 0
+фигура 5 x2 y0 s0, дальше 16205, hold 4
+ресурсы S:2 I:2 Y:2, серия 0, замок false
+ритм: удар 104, комбо 24
+I...ZZ....
+I...SZZ...
+ITTTSSOO..
+IT*J.SOOL.
+TTTJJJL.L.
+..ZTLLLSLL
+.ZZTTO*SSI
+.ZITTOOSSI
+OOI.TTLSSI
+.ZZSSLIIII
+
+--- 70 с: play
+очки 2858, ряды 4, уровень 1, фигур 33, комбо 0
+фигура 3 x3 y1 s0, дальше 41640, hold 4
+ресурсы S:4 I:4 Y:4, серия 0, замок false
+ритм: удар 120, комбо 0
+.J........
+.JJJ...T..
+IJ.IIIIT..
+IT*JZ..O..
+TTTJ.Z....
+..ZTJS.ST.
+.ZZTTJOSSI
+.ZITTO*SSI
+OOI.TOOSSI
+.ZZSSTIIII
+
+--- 80 с: play
+очки 3063, ряды 4, уровень 1, фигур 37, комбо 0
+фигура 4 x2 y2 s0, дальше 01253, hold 4
+ресурсы S:4 I:4 Y:4, серия 0, замок false
+ритм: удар 136, комбо 17
+.ZZ..LL...
+.JZZOOL...
+.JJJOOLT..
+IJ.IIIIT..
+IT*JZ..O*.
+TTTJ.Z..SS
+..ZTJS.STS
+.ZZTTJOSSI
+.ZITTO*SSI
+OOI.TOOSSI
+.ZZSSTIIII
+
+--- 90 с: play
+очки 3432, ряды 5, уровень 1, фигур 42, комбо 0
+фигура 3 x3 y0 s0, дальше 64321, hold 4
+ресурсы S:5 I:5 Y:5, серия 0, замок false
+ритм: удар 156, комбо 4
+...JJ.....
+...J......
+...J..T...
+I.ZZ.TTT..
+IZZZ*LL...
+IJZZOOL...
+IJ.IIIITOO
+IT*JZ..O*.
+TTTJ.Z..SS
+..ZTJS.STS
+.ZZTTJOSSI
+.ZITTO*SSI
+OOI.TOOSSI
+.ZZSSTIIII
+
+--- 100 с: play
+очки 3689, ряды 5, уровень 1, фигур 45, комбо 0
+фигура 3 x1 y2 s1, дальше 21501, hold 6
+ресурсы S:5 I:5 Y:5, серия 0, замок false
+ритм: удар 172, комбо 22
+ZZ.JJ.Z...
+SZZJ.ZZ...
+SS.J.ZT...
+ISZZ.TTT..
+IZZZ*LL...
+IJZZOOL...
+IJ.IIIITOO
+IT*JZ..O*.
+TTTJ.Z..SS
+..ZTJS.STS
+.ZZTTJOSSI
+.ZITTO*SSI
+OOI.TOOSSI
+.ZZSSTIIII
+
+--- 110 с: play
+очки 3937, ряды 5, уровень 1, фигур 49, комбо 0
+фигура 5 x3 y2 s0, дальше 01642, hold 6
+ресурсы S:5 I:5 Y:2, серия 0, замок false
+ритм: удар 184, комбо 4
+......OO..
+.S....OO..
+.S...TT...
+ZZ...TZ...
+SZ...ZZ...
+SS.J.ZT...
+ISZZ.TTT..
+IZZZ*LL...
+IJZZOOL...
+IJ.IIIITOO
+IT*JZ..O*.
+TTTJ.Z..SS
+..ZTJS.STS
+.ZZTTJOSSI
+.ZITTO*SSI
+OOI.TOOSSI
+.ZZSSTIIII
+
+--- 112 с: over
+очки 3945, ряды 5, уровень 1, фигур 51, комбо 0
+фигура 1 x4 y0 s0, дальше 64250, hold 6
+ресурсы S:5 I:5 Y:2, серия 0, замок false
+ритм: удар 188, комбо 2
+....I.....
+....I.....
+....I.....
+....*.OO..
+.S..JJOO..
+.S..JTT...
+ZZ..JTZ...
+SZ...ZZ...
+SS.J.ZT...
+ISZZ.TTT..
+IZZZ*LL...
+IJZZOOL...
+IJ.IIIITOO
+IT*JZ..O*.
+TTTJ.Z..SS
+..ZTJS.STS
+.ZZTTJOSSI
+.ZITTO*SSI
+OOI.TOOSSI
+.ZZSSTIIII
+
+--- 120 с: play
+очки 90, ряды 0, уровень 1, фигур 3, комбо 0
+фигура 3 x3 y0 s0, дальше 26040, hold -
+ресурсы S:0 I:0 Y:0, серия 0, замок false
+ритм: удар 12, комбо 8
+.OO.......
+JOO.......
+JJJ.......

@@ -5,7 +5,7 @@ import { CLIMB_RULES } from '../config/difficulty';
 import { CLIMB_STEPS, SHARDS, WORKSHOP } from '../data/climb';
 import { renderRunPanel } from '../ui/run-panel';
 import { gainResources } from './tools';
-import { shuffle } from '../core/utils';
+import { shuffle } from '../core/random';
 import { BLUEPRINTS } from '../data/cards';
 import { renderInventory } from '../ui/hotbar';
 import { offerRelics } from './run';

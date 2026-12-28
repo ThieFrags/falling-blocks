@@ -1,7 +1,7 @@
 {
   "name": "falling-blocks",
   "private": true,
-  "version": "3.0.1",
+  "version": "3.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,11 +9,14 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "layers": "node tools/check-layers.mjs",
-    "smoke": "node tests/smoke.mjs",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run",
+    "smoke": "playwright test smoke behavior",
+    "replay": "playwright test replay",
+    "perf": "playwright test perf --workers=1"
   },
   "devDependencies": {
-    "playwright": "^1.66.1",
+    "@playwright/test": "^1.66.1",
+    "fast-check": "^5.0.1",
     "typescript": "~6.0.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

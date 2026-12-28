@@ -6,7 +6,8 @@ import { climbRules, workshop, packForClimb, earnShards, winClimb } from './clim
 import { resetFury, tickFury } from './fury';
 import { resetCat, tickCat } from './cat';
 import { renderRunPanel, showRunResult } from '../ui/run-panel';
-import { shuffle, randomInt, resources } from '../core/utils';
+import { dice, randomInt, shuffle } from '../core/random';
+import { resources } from '../core/utils';
 import { BOSS_ORDER, BOSSES } from '../data/bosses';
 import {
   RUN_FLOORS,
@@ -312,8 +313,8 @@ export function answerTrivia(right) {
 // ---------- двери ----------
 // за второй дверью иногда лавка или сундук вместо боя
 export function secondDoor(first) {
-  if (++run.shopDry > SHOP_PITY || Math.random() < SHOP_CHANCE) return 'shop';
-  return Math.random() < 0.4 ? 'chest' : pickRoomType([run.type, first]);
+  if (++run.shopDry > SHOP_PITY || dice() < SHOP_CHANCE) return 'shop';
+  return dice() < 0.4 ? 'chest' : pickRoomType([run.type, first]);
 }
 
 export const PEACEFUL = { chest: openChest, shop: openShop };
@@ -393,7 +394,7 @@ export const openUpgrades = () =>
       id =>
         isUnlocked(id) &&
         (run.cards[id] || 0) < UPGRADES[id].max &&
-        (!UPGRADES[id].rare || Math.random() < 0.4),
+        (!UPGRADES[id].rare || dice() < 0.4),
     ),
   );
 export const freeRelics = () =>
@@ -407,9 +408,9 @@ export function offerCards(title, next) {
     const upgrades = openUpgrades(),
       prints = shuffle(Object.keys(BLUEPRINTS).filter(id => !run.blueprints.includes(id)));
     // то, что уже есть, попадается чаще: так складывается сборка
-    upgrades.sort((a, b) => (run.cards[b] ? 1 : 0) * Math.random() - (run.cards[a] ? 1 : 0) * Math.random());
+    upgrades.sort((a, b) => (run.cards[b] ? 1 : 0) * dice() - (run.cards[a] ? 1 : 0) * dice());
     const picks = upgrades.slice(0, amount).map(id => cardOption(id, next));
-    if (prints.length && Math.random() < 0.35) picks[picks.length - 1] = blueprintOption(prints[0], next);
+    if (prints.length && dice() < 0.35) picks[picks.length - 1] = blueprintOption(prints[0], next);
     return shuffle(picks);
   };
   openChoice({

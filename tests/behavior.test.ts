@@ -1,0 +1,328 @@
+// Поведение из docs/BEHAVIOR.md. Тест упал: игра стала вести себя иначе.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FURY, LANDING_MOVES, PARRY_ROW, RETURN_MS } from '../src/config/rules';
+import { setRandomSource } from '../src/core/random';
+import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/core/state';
+import { SHOP_PITY } from '../src/data/shop';
+import { lockPiece, spawnPiece, stepDown } from '../src/engine/board';
+import { gameOver, performAction } from '../src/engine/game';
+import { tickLanding } from '../src/engine/landing';
+import { holdPiece, movePiece } from '../src/engine/pieces';
+import { damageBoss, isBossFight, moveItem, throwItem } from '../src/features/boss';
+import { earnShards, winClimb } from '../src/features/climb';
+import { furyLength, gainFury } from '../src/features/fury';
+import { giantPiece } from '../src/features/pranks';
+import { answerWrong, openQuiz } from '../src/features/quiz';
+import { finishRunBoss, secondDoor } from '../src/features/run';
+import { bossDeathShow } from '../src/fx/show-boss';
+import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
+
+beforeEach(() => startMatch());
+
+describe('фиксация', () => {
+  // фигура лежит на дне, её двигают туда-сюда, пока время не выйдет
+  function wiggle(times: number) {
+    for (let i = 0; i < times; i++) {
+      tickLanding(400);
+      movePiece(i % 2 ? 1 : -1);
+    }
+  }
+
+  it('движение обновляет время, но не больше 15 раз', () => {
+    putPiece(O, 4, 18);
+    const first = piece();
+    wiggle(LANDING_MOVES);
+    expect(piece()).toBe(first);
+    expect(landing).toMatchObject({ time: 0, moves: 15 });
+    wiggle(1);
+    expect(landing.time).toBe(400); // шестнадцатый сдвиг времени уже не даёт
+    tickLanding(100);
+    expect(piece()).not.toBe(first);
+  });
+
+  it('ниже на ряд счёт начинается заново', () => {
+    setField('....##....');
+    putPiece(O, 4, 17);
+    wiggle(5); // последний сдвиг оставляет фигуру над выступом
+    expect(landing.moves).toBe(5);
+    Object.assign(piece(), { x: 0, y: 18 });
+    tickLanding(1);
+    expect(landing).toMatchObject({ moves: 0, depth: 18 });
+  });
+
+  it('↓ не закрепляет, пробел закрепляет сразу', () => {
+    putPiece(O, 4, 18);
+    const first = piece();
+    performAction('down');
+    expect(piece()).toBe(first);
+    performAction('drop');
+    expect(piece()).not.toBe(first);
+    expect(field()[19].slice(4, 6)).toEqual([first.c, first.c]);
+  });
+
+  it('в ритме на опоре закрепляет шаг', () => {
+    startMatch('rhythm');
+    putPiece(O, 4, 17);
+    const first = piece();
+    expect(stepDown()).toBe(true);
+    expect(piece()).toBe(first);
+    expect(stepDown()).toBe(false);
+    expect(piece()).not.toBe(first);
+  });
+});
+
+describe('конец партии', () => {
+  const tower = () => setField(...Array<string>(19).fill('...####...'));
+
+  it('башня до края заканчивает игру', () => {
+    tower();
+    putPiece(O, 4, -1);
+    lockPiece();
+    expect(game.state).toBe('over');
+  });
+
+  it('в рогалике сначала тратится сердце, а верх поля сгорает', () => {
+    startMatch('rogue');
+    Object.assign(run, { lives: 2 });
+    tower();
+    putPiece(O, 4, -1);
+    lockPiece();
+    expect(game.state).toBe('play');
+    expect(run.lives).toBe(1);
+    expect(field().slice(0, 12).flat().some(Boolean)).toBe(false);
+    expect(field()[19].some(Boolean)).toBe(true);
+    expect(piece().y).toBeLessThanOrEqual(0); // вышла новая фигура
+  });
+
+  it('на последнем сердце забег кончается', () => {
+    startMatch('rogue');
+    Object.assign(run, { lives: 1 });
+    gameOver();
+    expect(game.state).toBe('over');
+  });
+});
+
+describe('после победы над боссом', () => {
+  const beat = () => damageBoss(boss.hp);
+
+  it('пока босс падает, проигрыша нет, а со следующим боссом снова есть', () => {
+    startMatch('boss');
+    beat();
+    expect(boss.dying).toBe(true);
+    gameOver();
+    expect(game.state).toBe('play');
+    const [afterShow] = vi.mocked(bossDeathShow).mock.lastCall!;
+    afterShow();
+    expect(boss).toMatchObject({ dying: false, round: 1 });
+    gameOver();
+    expect(game.state).toBe('over');
+  });
+
+  it('в другом паке проигрыш засчитывается', () => {
+    startMatch('boss');
+    beat();
+    startMatch('classic');
+    expect(isBossFight()).toBe(false);
+    gameOver();
+    expect(game.state).toBe('over');
+  });
+});
+
+describe('отбивание', () => {
+  beforeEach(() => startMatch('boss'));
+
+  // фигура O стоит в столбцах 4 и 5, её середина 4,5
+  function parry(bossAt: number, col: number, y = 10) {
+    putPiece(O, 4, y);
+    Object.assign(boss, { x: bossAt });
+    const item = { kind: 'coconut', wide: 1, col, y, phase: 'fall', t: 0, turn: 0, from: 0, caught: false, hits: false };
+    Object.assign(boss, { items: [item] });
+    moveItem(item, 0);
+    return item;
+  }
+
+  it.each([
+    ['слева', -1, 3, true],
+    ['слева', -1, 4, false],
+    ['слева', -1, 6, false],
+    ['по центру', 0, 3, true],
+    ['по центру', 0, 4, true],
+    ['по центру', 0, 6, true],
+    ['справа', 1, 3, false],
+    ['справа', 1, 4, false],
+    ['справа', 1, 6, true],
+  ])('босс %s (%i), предмет в столбце %i: в босса %s', (_, bossAt, col, hits) => {
+    const item = parry(bossAt, col);
+    expect(item).toMatchObject({ phase: 'back', hits });
+    // «мимо» спасает поле, но урона не даёт
+    const before = boss.hp;
+    moveItem(item, RETURN_MS);
+    expect(boss.items).toEqual([]);
+    expect(filledCells()).toBe(0);
+    expect(boss.hp < before).toBe(hits);
+  });
+
+  it('выше третьего ряда предмет пролетает сквозь фигуру', () => {
+    expect(parry(0, 4, PARRY_ROW - 1).phase).toBe('fall');
+    expect(parry(0, 4, PARRY_ROW).phase).toBe('back');
+  });
+
+  it('предметы летят по всей ширине поля', () => {
+    const columns = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      Object.assign(boss, { items: [] });
+      throwItem();
+      const [item] = boss.items as { col: number; wide: number }[];
+      expect(item.col + item.wide).toBeLessThanOrEqual(10);
+      for (let x = 0; x < item.wide; x++) columns.add(item.col + x);
+    }
+    expect(columns.size).toBe(10);
+  });
+});
+
+describe('вопросы', () => {
+  beforeEach(() => {
+    startMatch('nature46');
+    putPiece(T, 3, 5);
+    Object.assign(quiz, { locked: true });
+    Object.assign(tools, { stock: { S: 0, I: 0, Y: 3 } });
+  });
+
+  it.each(['rot', 'ccw', 'half', 'drop', 'down', 'hold', 'tnt'])('замок не обойти действием %s', action => {
+    const before = JSON.stringify(piece());
+    performAction(action);
+    expect(game.state).toBe('quiz');
+    expect(quiz.pending).toBe(action);
+    expect(JSON.stringify(piece())).toBe(before);
+  });
+
+  it('двигать фигуру с замком можно', () => {
+    performAction('left');
+    expect(game.state).toBe('play');
+    expect(piece().x).toBe(2);
+  });
+
+  it('квадрат и первые три фигуры без замка', () => {
+    setRandomSource(() => 0); // замок выпадал бы всегда
+    Object.assign(game, { pieces: 0 });
+    for (let n = 1; n <= 40; n++) {
+      Object.assign(game, { grid: Array.from({ length: 20 }, () => Array(10).fill(null)) });
+      spawnPiece();
+      expect(quiz.locked).toBe(n > 3 && piece().t !== O);
+    }
+  });
+
+  it('ошибка роняет фигуру как есть и сбрасывает серию', () => {
+    const { c } = piece();
+    Object.assign(quiz, { streak: 3 });
+    openQuiz('rot');
+    answerWrong();
+    expect(game.state).toBe('play');
+    expect(quiz.streak).toBe(0);
+    expect(field()[19].slice(3, 6)).toEqual([c, c, c]);
+    expect(field()[18][4]).toBe(c);
+  });
+
+  it('фигура, упавшая во время вопроса, закрывает его', () => {
+    openQuiz('rot');
+    lockPiece();
+    expect(game.state).toBe('play');
+  });
+});
+
+describe('рогалик', () => {
+  beforeEach(() => startMatch('rogue'));
+
+  it('поле очищается только после босса', () => {
+    setField('####......');
+    Object.assign(boss, { key: run.bosses[0] });
+    finishRunBoss();
+    expect(filledCells()).toBe(0);
+    expect(run.trophies).toEqual([run.bosses[0]]);
+  });
+
+  it('лавка обязательно приходит после двух этажей без неё', () => {
+    setRandomSource(() => 0.99);
+    Object.assign(run, { shopDry: 0 });
+    const doors = Array.from({ length: SHOP_PITY + 1 }, () => secondDoor('rows'));
+    expect(doors.slice(0, -1)).not.toContain('shop');
+    expect(doors.at(-1)).toBe('shop');
+  });
+
+  it('ярость длится 2,5 секунды, с реликвией 4, и копится вполсилы', () => {
+    expect(furyLength()).toBe(2500);
+    gainFury(10);
+    expect(run.fury).toBe(10 * FURY.gain);
+    Object.assign(run, { relics: ['berserk'] });
+    expect(furyLength()).toBe(4000);
+  });
+
+  it('гигант: 16 клеток, не убирается в Hold, даёт 6 ресурсов', () => {
+    const giant = giantPiece(piece());
+    expect(giant.m.flat().filter(Boolean)).toHaveLength(16);
+    Object.assign(game, { piece: { ...giant, y: 10 }, held: null, canHold: true });
+    holdPiece();
+    expect(game.held).toBe(null);
+    const total = () => Object.values(tools.stock).reduce((a, b) => a + b, 0);
+    const before = total();
+    lockPiece();
+    expect(total() - before).toBe(6);
+  });
+
+  it('гигант, который не влез, становится обычной фигурой', () => {
+    setField(...Array<string>(18).fill('####..####'));
+    Object.assign(game, { queue: [giantPiece(piece()), ...game.queue] });
+    spawnPiece();
+    expect(piece().prank).toBeUndefined();
+    expect(piece().m.flat().filter(Boolean)).toHaveLength(4);
+  });
+
+  it('желе проваливается сквозь блоки в самые глубокие пустоты', () => {
+    setField('###.......', '..........', '..........');
+    putPiece(I, 0, 15, { prank: 'jelly' }); // лежит на ряду 17, под ним пусто
+    lockPiece();
+    expect(field()[19].map(c => !!c).slice(0, 4)).toEqual([true, true, true, true]);
+    expect(field()[16].some(Boolean)).toBe(false);
+  });
+
+  it('пакость отмеряется фигурами', () => {
+    Object.assign(prank, { kind: 'jelly', left: 1 });
+    spawnPiece();
+    expect(piece().prank).toBe('jelly');
+    spawnPiece();
+    expect(piece().prank).toBeUndefined();
+  });
+});
+
+describe('«Подъём»', () => {
+  beforeEach(() => {
+    Object.assign(climb, { shards: 0, open: 1, step: 1, best: 0, levels: {} });
+    startMatch('climb');
+  });
+
+  it('осколки получает сразу, и проигрыш их не отнимает', () => {
+    earnShards('room');
+    const earned = climb.shards;
+    expect(earned).toBeGreaterThan(0);
+    Object.assign(run, { lives: 1 });
+    gameOver();
+    expect(game.state).toBe('over');
+    expect(climb.shards).toBe(earned);
+  });
+
+  it('каждая ступень даёт ещё 15% осколков', () => {
+    earnShards('boss', 95);
+    expect(run.shards).toBe(100); // за босса 5 и ещё 95
+    Object.assign(run, { shards: 0, step: 3 });
+    earnShards('boss', 95);
+    expect(run.shards).toBe(130);
+  });
+
+  it('победа открывает следующую ступень, но не дальше последней', () => {
+    winClimb();
+    expect(climb).toMatchObject({ open: 2, best: 1 });
+    Object.assign(run, { step: 10 });
+    winClimb();
+    expect(climb).toMatchObject({ open: 10, best: 10 });
+  });
+});

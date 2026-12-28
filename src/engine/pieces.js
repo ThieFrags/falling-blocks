@@ -1,6 +1,6 @@
 /** фигуры: создание, движение, повороты, hold */
 import { game, run, boss } from '../core/state';
-import { shuffle, randomInt } from '../core/utils';
+import { dice, randomInt, shuffle } from '../core/random';
 import { hasRelic, perk, colorOf, floorCurse } from '../features/perks';
 import { rollElement } from '../features/elements';
 import { SHAPES, KICKS_I, KICKS } from '../config/rules';
@@ -16,7 +16,7 @@ export function makePiece() {
   run.made++;
   const t = hasRelic('stick') && run.made % 5 === 0 ? 0 : game.bag.pop();
   let mark = -1; // радужная клетка: примерно одна фигура из десяти
-  if (++game.rainbowDry * 0.015 * (1 + perk('star')) > Math.random()) {
+  if (++game.rainbowDry * 0.015 * (1 + perk('star')) > dice()) {
     game.rainbowDry = 0;
     mark = randomInt(0, 3);
   }

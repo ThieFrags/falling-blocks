@@ -1,6 +1,7 @@
 /** пьяная и гигантская фигуры, желе */
 import { prank, game, run, landing, input } from '../core/state';
-import { random, shuffle, randomInt, resources } from '../core/utils';
+import { dice, random, randomInt, shuffle } from '../core/random';
+import { resources } from '../core/utils';
 import { PRANK_EVERY, PRANKS, PRANK_WARNING } from '../data/pranks';
 import { prankSound } from '../audio/effects';
 import { difficulty } from './difficulty';
@@ -76,8 +77,8 @@ export function stagger(dt) {
   prank.steps = (prank.steps || 0) + 1;
   const { time, moves } = landing,
     { dirs } = input;
-  if (prank.steps % 3 === 0) rotatePiece(Math.random() < 0.5 ? 1 : -1);
-  else movePiece(Math.random() < 0.5 ? 1 : -1);
+  if (prank.steps % 3 === 0) rotatePiece(dice() < 0.5 ? 1 : -1);
+  else movePiece(dice() < 0.5 ? 1 : -1);
   Object.assign(landing, { time, moves });
   input.dirs = dirs;
   drawGame();

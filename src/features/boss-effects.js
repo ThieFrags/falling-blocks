@@ -1,5 +1,5 @@
 /** что делает каждый предмет */
-import { shuffle, randomInt } from '../core/utils';
+import { dice, randomInt, shuffle } from '../core/random';
 import { topOf, hasCurse } from './boss';
 import { game, boss } from '../core/state';
 import { startPrank } from './pranks';
@@ -19,7 +19,7 @@ export const LANDINGS = {
   ball() {
     const columns = shuffle([...Array(10).keys()].filter(x => topOf(x) < 20)).slice(0, 4);
     for (const x of columns) {
-      const to = x === 0 ? 1 : x === 9 ? 8 : x + (Math.random() < 0.5 ? 1 : -1),
+      const to = x === 0 ? 1 : x === 9 ? 8 : x + (dice() < 0.5 ? 1 : -1),
         y = topOf(x);
       if (topOf(to) < 3) continue;
       const color = game.grid[y][x];
@@ -31,7 +31,7 @@ export const LANDINGS = {
     for (let i = 0; i < 3; i++) dropCell(col + i, 'cream');
   },
   gift(col) {
-    if (Math.random() < 0.4) {
+    if (dice() < 0.4) {
       startPrank();
       return;
     }
@@ -48,7 +48,7 @@ export const LANDINGS = {
     boss.slippery = 2;
   },
   slipper() {
-    const side = Math.random() < 0.5 ? 1 : -1;
+    const side = dice() < 0.5 ? 1 : -1;
     game.grid = game.grid.map(r => r.map((_, x) => r[(x - side + 10) % 10]));
     thud();
   },
