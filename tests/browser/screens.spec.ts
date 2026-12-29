@@ -307,3 +307,34 @@ test('карточки: «Пропустить» закрывает выбор, 
   await expect.poll(pieces).toBe(before + 1);
   expect(errors).toEqual([]);
 });
+
+for (const viewport of [
+  { width: 1300, height: 800 },
+  { width: 800, height: 600 },
+])
+  test(`карточки лежат на подложке без прокрутки: ${viewport.width}×${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openGame(page);
+    await page.click('[data-mode=rogue]');
+    await page.click('#play');
+    await expect(page.locator('#choiceCards .card')).toHaveCount(4);
+    const cards = page.locator('#choiceCards .card');
+    const inner = async () => {
+      const board = (await page.locator('.choice-board').boundingBox())!;
+      for (const card of await cards.all()) {
+        const box = (await card.boundingBox())!;
+        expect(box.x).toBeGreaterThan(board.x);
+        expect(box.x + box.width).toBeLessThan(board.x + board.width);
+        expect(box.y + box.height).toBeLessThan(board.y + board.height);
+      }
+      expect(
+        await page
+          .locator('#choiceScreen')
+          .evaluate(e => [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]),
+      ).toEqual([0, 0]);
+    };
+    await inner();
+    await page.keyboard.press('Digit2');
+    await expect(page.locator('#choiceTitle')).toHaveText('С чего начнём?', { timeout: 10_000 });
+    await inner();
+  });
