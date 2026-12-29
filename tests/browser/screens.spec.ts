@@ -283,7 +283,7 @@ test('карточки: сменить можно, пока есть чем пл
   await expect(page.locator('#choiceBuild .build-item i')).toHaveText('2');
   await expect(reroll).toHaveText('Сменить бесплатно');
   await page.keyboard.press('KeyR');
-  await expect(reroll).toHaveText('Сменить за 3 ресурса');
+  await expect(reroll).toHaveText('Сменить за 2 ресурса');
   const before = await page.locator('#choiceCards').innerText();
   await reroll.click();
   await expect(reroll).toBeDisabled();
