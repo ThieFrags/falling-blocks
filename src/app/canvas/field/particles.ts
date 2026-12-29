@@ -1,5 +1,24 @@
 /** огонь и искры внутри поля: рисование */
+import { el } from '../../common/dom';
 import { fx } from './fx';
+
+// Пятно каждого цвета рисуем один раз: за четыре ряда искр больше тысячи, и свой градиент каждой тормозит кадр.
+const SPOT_SIZE = 64;
+const spots = new Map<string, HTMLCanvasElement>();
+function spotSprite(color: string) {
+  const ready = spots.get(color);
+  if (ready) return ready;
+  const sprite = Object.assign(el('canvas'), { width: SPOT_SIZE, height: SPOT_SIZE });
+  const c = sprite.getContext('2d')!,
+    half = SPOT_SIZE / 2,
+    g = c.createRadialGradient(half, half, 0, half, half, half);
+  g.addColorStop(0, `rgb(${color})`);
+  g.addColorStop(1, `rgba(${color},0)`);
+  c.fillStyle = g;
+  c.fillRect(0, 0, SPOT_SIZE, SPOT_SIZE);
+  spots.set(color, sprite);
+  return sprite;
+}
 
 export function drawParticles(ctx: CanvasRenderingContext2D) {
   ctx.save();
@@ -16,13 +35,8 @@ export function drawParticles(ctx: CanvasRenderingContext2D) {
           : k > 0.35
             ? '255,130,30'
             : '210,40,20';
-    const g = ctx.createRadialGradient(p.px, p.py, 0, p.px, p.py, r);
-    g.addColorStop(0, 'rgba(' + col + ',' + k + ')');
-    g.addColorStop(1, 'rgba(' + col + ',0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(p.px, p.py, r, 0, 7);
-    ctx.fill();
+    ctx.globalAlpha = k;
+    ctx.drawImage(spotSprite(col), p.px - r, p.py - r, r * 2, r * 2);
   }
   ctx.restore();
 }

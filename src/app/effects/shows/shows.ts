@@ -8,7 +8,7 @@ import { fx } from '../../canvas/field/fx';
 // Большие эффекты на весь экран. Игра идёт дальше и управление остаётся у игрока;
 // останавливают её только шоу с пометкой blocking: плашки, знак «STOP», выход и гибель босса.
 // Шоу: { kind, dur, hitAt, onHit, data }; рисует его функция SHOW_PAINTERS[kind] из effects/stage.
-export const shakeTargets = () => document.querySelectorAll('[data-shake]');
+const shakeTargets = () => document.querySelectorAll('[data-shake]');
 
 export function shakeScreen(ms: number, power: number) {
   if (reducedMotion()) return;
