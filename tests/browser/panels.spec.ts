@@ -52,7 +52,7 @@ test('игра не ходит в сеть: шрифты лежат в прое�
           .map(f => f.family)
           .join(),
       );
-    await expect.poll(loaded).toContain('Pixelify Sans Variable');
+    await expect.poll(loaded).toContain('Press Start 2P');
     await expect.poll(loaded).toContain('Golos Text Variable');
   }
   expect(outside).toEqual([]);

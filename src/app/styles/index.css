@@ -1,6 +1,5 @@
 /* порядок важен: responsive перекрывает остальные */
-@import '@fontsource-variable/pixelify-sans';
-@import '@fontsource-variable/golos-text';
+@import './fonts.css';
 @import './reset.css';
 @import './tokens.css';
 @import './base.css';

@@ -60,7 +60,8 @@
   font-size: 0.92rem;
 }
 .climb-step .info-row span {
-  font-size: 0.76rem;
+  font-family: var(--text);
+  font-size: 0.8rem;
 }
 .climb-step.active {
   background: color-mix(in srgb, var(--accent) 16%, var(--well));
@@ -103,7 +104,8 @@
   flex: none;
 }
 .workshop-item .info-row span {
-  font-size: 0.76rem;
+  font-family: var(--text);
+  font-size: 0.8rem;
 }
 .workshop-side {
   display: grid;
