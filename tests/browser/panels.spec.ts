@@ -322,6 +322,22 @@ for (const pack of ['nature', 'rhythmq', 'boss'])
     expect(errors).toEqual([]);
   });
 
+test('Гад на половине здоровья метит фигуру в очереди и подменяет её', async ({ page }) => {
+  const errors = await openGame(page);
+  await play(page, 'boss');
+  await expect.poll(() => stateOf(page)).toBe('play');
+  await page.waitForTimeout(2700); // выход босса
+  await page.evaluate(() => {
+    const { boss } = window.__game.state;
+    Object.assign(boss, { hp: boss.maxHp / 2, specialIn: 1, timer: 60000 });
+  });
+  await expect(page.locator('.message').first()).toHaveText('Гад метит фигуру!');
+  await page.evaluate(() => (window.__game.state.boss.swap!.left = 1));
+  await expect(page.locator('.message').first()).toHaveText('Гад подменил фигуру!');
+  await expect.poll(() => page.evaluate(() => window.__game.state.boss.swap)).toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test('пропуск закончил партию: знака нет, сразу итоги', async ({ page }) => {
   await openGame(page);
   await play(page, 'nature');

@@ -1,14 +1,20 @@
 /** предмет босса с описанием, картинка вращается */
 import { useRef } from 'react';
-import type { ThrowKind } from '../../../domain/types';
+import type { BossSpecial, ThrowKind } from '../../../domain/types';
 import { THROWABLES } from '../../../domain/content/bosses';
 import { SPRITE_SIZE, drawSpin } from '../../canvas/items/voxels';
 import { useSprite } from '../hooks/use-paint';
 import { InfoRow } from './info-row';
 
 // shift: сдвиг по обороту, чтобы предметы рядом не вращались одинаково
-export function ThrowableRow({ kind, shift }: { kind: ThrowKind; shift: number }) {
-  const { name, text } = THROWABLES[kind];
+interface ThrowableRowProps {
+  kind: ThrowKind;
+  shift: number;
+  special?: BossSpecial; // особая атака босса: те же строка и картинка, но свои слова
+}
+
+export function ThrowableRow({ kind, shift, special }: ThrowableRowProps) {
+  const { name, text } = special ?? THROWABLES[kind];
   const canvas = useRef<HTMLCanvasElement>(null);
   useSprite(time => {
     const c = canvas.current!.getContext('2d')!;
@@ -17,7 +23,7 @@ export function ThrowableRow({ kind, shift }: { kind: ThrowKind; shift: number }
   });
   return (
     <InfoRow
-      className="throwable"
+      className={special ? 'throwable special' : 'throwable'}
       picture={<canvas width={SPRITE_SIZE} height={SPRITE_SIZE} ref={canvas} />}
       name={name}
       text={text}

@@ -152,6 +152,13 @@ export interface Boss {
   every: number;
   items: ThrowKind[];
   line: string;
+  special?: BossSpecial;
+}
+// особая атака на половине здоровья
+export interface BossSpecial {
+  name: string;
+  text: string;
+  icon: ThrowKind; // картинка в описании
 }
 
 export interface Throwable {
@@ -404,6 +411,8 @@ export interface BossFight {
   extra: ThrowKind | null; // чужой предмет в «Сговоре»
   thrown: number; // сколько предметов бросил за бой
   inked: boolean; // попала ли клякса
+  specialIn: number; // мс до особой атаки
+  swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
 }
 
 export interface Goal {
