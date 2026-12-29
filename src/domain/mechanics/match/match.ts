@@ -24,7 +24,7 @@ import { finishRun, spendLife } from '../run/run-end';
 import { beginRun, resetRun } from '../run/run';
 import { cancelAim } from '../tools/tools';
 
-export function resetGame() {
+export function resetGame(prepareRun?: () => void) {
   stage.clear();
   emit('matchReset');
   drawTopic();
@@ -59,7 +59,7 @@ export function resetGame() {
   resetPranks();
   resetAchievements('game');
   resetBoss();
-  resetRun();
+  resetRun(prepareRun);
   if (!run.active && !isBossFight()) setSpeedBase(1); // у боя и забега своя скорость
   game.queue = Array.from({ length: NEXT_PIECES }, makePiece);
   spawnPiece();
