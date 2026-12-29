@@ -424,7 +424,11 @@ test('бой: здоровье, ярость и пакости видны сра
 test('забег: жизни, цель, ярость по клику и сборка на паузе', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'rogue');
-  for (let i = 0; i < 2; i++) await page.keyboard.press('Digit1'); // сложность и первая карточка
+  await page.keyboard.press('Digit1'); // сложность
+  // плашка называет сувенир, потом первая карточка
+  await expect(page.locator('#choiceTitle')).toHaveText('С чего начнём?', { timeout: 10_000 });
+  await expect(page.locator('#tools button:visible')).toHaveCount(1);
+  await page.keyboard.press('Digit1');
   await expect.poll(() => stateOf(page)).toBe('play');
   await expect(page.locator('#runFloor')).toHaveText('Этаж 1');
   // первая карточка случайная и может подействовать сразу, поэтому сборку задаём сами
