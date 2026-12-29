@@ -20,20 +20,22 @@ export function reply(value: string) {
   else answerWrong();
 }
 
-// «Отмена»: в викторине это неверный ответ
+// «Отмена»: в викторине это ошибка без ответа
 export function cancelQuiz() {
-  if (run.trivia) answerTrivia(false);
+  if (run.trivia) answerTrivia(false, false);
   else closeQuiz();
 }
 
 export function answerRight() {
   quiz.locked = false;
+  quiz.skipsInRow = 0;
   closeQuiz(true);
   quiz.streak++;
   performAction(quiz.pending!);
   damageBoss(BOSS_DAMAGE.answer);
   if (quiz.streak === QUIZ_STREAK.slowdownAt) {
     quiz.slowLeft = QUIZ_STREAK.slowdownMs;
+    quiz.hasteLeft = 0;
     emit('bonus', `Серия ${QUIZ_STREAK.slowdownAt}! Замедление на ${seconds(QUIZ_STREAK.slowdownMs)}`);
   } else if (quiz.streak >= QUIZ_STREAK.laserAt && game.state === 'play') {
     quiz.streak = 0;
@@ -46,6 +48,7 @@ export function answerRight() {
 export function answerWrong() {
   showQuizMistake();
   quiz.locked = false;
+  quiz.skipsInRow = 0;
   closeQuiz();
   healBoss(BOSS_HEAL.mistake);
   slamPiece();

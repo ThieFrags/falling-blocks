@@ -1,6 +1,6 @@
 /** окна поверх поля: пауза, проигрыш, победа, итоги забега */
 import { RUN_FLOORS } from '../../domain/config/modes/rogue-floors';
-import { boss, game, run } from '../../domain/state/state';
+import { boss, game, quiz, run } from '../../domain/state/state';
 import { isBossFight } from '../../domain/rules/boss';
 import { difficulty } from '../../domain/rules/difficulty';
 import { flashScreen } from '../effects/shows/shows';
@@ -16,6 +16,10 @@ function show(overlay: Overlay) {
   if (overlay.tone === 'dead') flashScreen(...DEFEAT_FLASH); // одна красная вспышка
 }
 
+// строка итогов, только если пропуски были
+const skipped = (): NonNullable<Overlay['result']> =>
+  quiz.skipped ? [['Пропущено вопросов', quiz.skipped]] : [];
+
 const score = () => game.score.toLocaleString('ru');
 
 export const showPause = () => show({ title: 'Пауза', button: 'Продолжить', tone: 'pause' });
@@ -30,6 +34,7 @@ export function showGameOver(isRecord: boolean) {
       ['Счёт', score()],
       ['Линии', game.lines],
       isFight ? ['У босса осталось', boss.hp] : ['Уровень', game.level],
+      ...skipped(),
     ],
     isRecord,
   });
@@ -40,10 +45,7 @@ export const showVictory = (title: string) =>
     title,
     button: 'К выбору боссов',
     tone: 'won',
-    result: [
-      ['Счёт', score()],
-      ['Линии', game.lines],
-    ],
+    result: [['Счёт', score()], ['Линии', game.lines], ...skipped()],
   });
 
 export function showRunResult(isWon: boolean, isRecord: boolean) {
@@ -64,6 +66,7 @@ export function showRunResult(isWon: boolean, isRecord: boolean) {
       ['Линии', game.lines],
       ['Боссов', trophies.length],
       ['Минут', Math.round((performance.now() - startedAt) / 60000)],
+      ...skipped(),
     ],
     isRecord,
   });

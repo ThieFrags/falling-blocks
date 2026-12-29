@@ -44,7 +44,15 @@ export function resetGame() {
     dryMoves: 0,
     cleared: 0,
   });
-  Object.assign(quiz, { streak: 0, slowLeft: 0, dry: 0 });
+  Object.assign(quiz, {
+    streak: 0,
+    slowLeft: 0,
+    dry: 0,
+    missed: false,
+    skipsInRow: 0,
+    skipped: 0,
+    hasteLeft: 0,
+  });
   Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, bag: [] });
   Object.assign(rhythm, { combo: 0, misses: 0, bar: 0, pos: null });
   boss.numbers = [];

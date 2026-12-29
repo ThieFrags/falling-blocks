@@ -244,6 +244,86 @@ for (const [width, height] of [
     expect(errors).toEqual([]);
   });
 
+// фигура с замком легла, а ответа не было
+const skipQuestion = (page: Page) =>
+  page.evaluate(async () => {
+    const path = '/src/domain/engine/lock.ts';
+    const { lockPiece } = await import(path);
+    const { game, quiz } = window.__game.state;
+    Object.assign(game.piece, { t: 2, y: 14 }); // не у верха: иначе партия закончится
+    quiz.locked = true;
+    lockPiece();
+  });
+const lockNext = (page: Page) =>
+  page.evaluate(() => {
+    const { game, quiz } = window.__game.state;
+    game.piece.t = 2;
+    quiz.locked = true;
+  });
+
+test('пропущенный вопрос: предупреждение, что применено, отсчёт и строка в итогах', async ({ page }) => {
+  const errors = await openGame(page);
+  await play(page, 'nature');
+  await lockNext(page);
+  await expect(page.locator('#badge')).toContainText('Пропустишь: 1 ряд снизу и ускорение');
+  await skipQuestion(page);
+  await expect(page.locator('.message')).toContainText('Вопрос пропущен');
+  await expect(page.locator('.message .effect')).toHaveText(['+1 мусорный ряд', 'Падение ×1,3 на 15 секунд']);
+  await lockNext(page);
+  await expect(page.locator('#badge')).toContainText('Пропустишь: 2 ряда');
+  await expect(page.locator('#penalty')).toHaveText(/Быстрее ещё \d+ с/, { timeout: 7000 }); // после сообщения
+  await page.evaluate(() => (window.__game.state.quiz.hasteLeft = 1));
+  await expect(page.locator('#penalty')).toHaveCount(0);
+  await call(page, 'match/match', 'gameOver');
+  await expect(page.locator('#result')).toContainText('Пропущено вопросов1');
+  expect(errors).toEqual([]);
+});
+
+test('ускорение за пропуск: фигура падает в 1,3 раза чаще, а на вопросе как обычно', async ({ page }) => {
+  await openGame(page);
+  await play(page, 'nature');
+  const pauses = await page.evaluate(async () => {
+    const path = '/src/app/composition/loop.ts';
+    const { fallDelay } = await import(path);
+    const { game, quiz } = window.__game.state;
+    const measure = (state: string, hasteLeft: number) => {
+      Object.assign(quiz, { hasteLeft });
+      game.state = state;
+      return fallDelay();
+    };
+    const list = [measure('play', 0), measure('play', 9000), measure('quiz', 0), measure('quiz', 9000)];
+    game.state = 'pause';
+    return list;
+  });
+  expect(pauses[0] / pauses[1]).toBeCloseTo(1.3);
+  expect(pauses[3]).toBe(pauses[2]);
+});
+
+for (const [width, height] of [
+  [1300, 800],
+  [1000, 640],
+  [960, 1000],
+  [800, 600],
+])
+  test(`штраф, замок и атаки вместе не закрывают поле: окно ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openGame(page);
+    await play(page, 'boss');
+    await expect.poll(() => stateOf(page)).toBe('play');
+    await page.evaluate(() => (window.__game.state.boss.hp -= 60));
+    for (const kind of ['ink', 'mic', 'fire']) await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
+    await skipQuestion(page);
+    await lockNext(page);
+    await expect(page.locator('.message .effect').first()).toHaveText('Босс: +18 здоровья');
+    await page.evaluate(() => Object.assign(window.__game.state.prank, { next: 'giant', warn: 2500 }));
+    await expect(page.locator('#prank')).toBeVisible();
+    await expect(page.locator('#badge')).toBeVisible();
+    expect(await overlaps(page)).toEqual([]);
+    await expect(page.locator('#penalty')).toHaveText(/Ярость ещё \d+ с/, { timeout: 7000 });
+    await call(page, 'bosses/boss-effects', 'landItem', 'ink', 4);
+    expect(await overlaps(page)).toEqual([]);
+  });
+
 test('бой: здоровье, ярость и пакости видны сразу, после выхода в меню их нет', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'boss');

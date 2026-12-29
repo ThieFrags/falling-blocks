@@ -137,6 +137,13 @@ function fallOnHit(hit: number) {
   }
 }
 
+// ускорение за пропущенный вопрос: раз в такт лишний шаг, опору и закрепление не трогает
+function extraStep(from: number, to: number) {
+  if (!quiz.hasteLeft || game.state !== 'play' || isFrozen() || isLanded()) return;
+  const passed = (pos: number) => Math.floor((pos - RHYTHM_FALL_BEATS.extraStepAt) / BEATS);
+  if (passed(to) > passed(from)) stepDown();
+}
+
 export function rhythmTick(dt: number) {
   if (!['play', 'aim', 'quiz'].includes(game.state)) return;
   sound.updateSong(tempo(), COMBO_LAYERS.filter(n => rhythm.combo >= n).length);
@@ -156,6 +163,7 @@ export function rhythmTick(dt: number) {
   // вкладка надолго замерла: пропущенные удары не догоняем
   if (pos - rhythm.seen > 1) rhythm.seen = pos - JUST_BEFORE;
   for (const hit of hitsBetween(rhythm.seen, pos)) fallOnHit(hit);
+  extraStep(rhythm.seen, pos);
   rhythm.seen = Math.max(rhythm.seen, pos);
 
   if (rhythm.lockAt !== null && pos >= rhythm.lockAt) {

@@ -229,3 +229,33 @@ describe('настройка на слух', () => {
     expect(delayOf([-240, 200, -100, 150, 20, -180, 230, 90, -60, 170])).toBe(null);
   });
 });
+
+describe('ускорение за пропущенный вопрос', () => {
+  // сколько клеток фигура пролетит за часть песни
+  function cells(part: number, hasteLeft: number) {
+    play('soft');
+    putPiece(T, 3, 0);
+    const start = part * BARS * BEATS;
+    Object.assign(rhythm, { seen: start - 0.01, lastFall: start - 1 });
+    let fallen = 0;
+    for (let at = start; at < start + BARS * BEATS; at += 0.026) {
+      Object.assign(quiz, { hasteLeft, locked: false });
+      setSong(at);
+      const { y } = piece();
+      rhythmTick(16);
+      fallen += piece().y - y;
+      piece().y = 0; // чтобы не долетела до дна
+    }
+    return fallen;
+  }
+
+  it.each(SONG.map((s, i) => [s.name, i] as const))(
+    'в части «%s» шагов больше примерно в 1,3 раза',
+    (_, i) => {
+      const usual = cells(i, 0);
+      expect(cells(i, 15000) - usual).toBe(BARS);
+      expect((usual + BARS) / usual).toBeGreaterThanOrEqual(1.25);
+      expect((usual + BARS) / usual).toBeLessThanOrEqual(1.34);
+    },
+  );
+});

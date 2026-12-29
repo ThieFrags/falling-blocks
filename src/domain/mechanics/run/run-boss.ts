@@ -1,8 +1,11 @@
 /** босс этажа */
+import { seconds } from '../../common/utils';
 import { SHARDS } from '../../config/modes/climb-workshop';
 import { RUN_FLOORS } from '../../config/modes/rogue-floors';
+import { TRIVIA } from '../../config/modes/rogue-rooms';
 import { BOSSES } from '../../content/bosses';
 import { TROPHIES } from '../../content/cards';
+import { emit } from '../../events/events';
 import { boss, game, run } from '../../state/state';
 import { hasTrophy } from '../../rules/perks';
 import { spawnPiece } from '../../engine/lock';
@@ -25,6 +28,13 @@ export function startRunBoss() {
   resumeRun();
   enterBoss(run.bosses[run.floor - 1], finishRunBoss);
   boss.springReady = hasTrophy('clown');
+  if (!run.isBossAngry) return;
+  run.isBossAngry = false;
+  boss.rageLeft = TRIVIA.noAnswerRageMs;
+  emit('penalty', {
+    title: 'Викторина без ответов',
+    effects: [`Ярость босса на ${seconds(TRIVIA.noAnswerRageMs)}`],
+  });
 }
 
 export function finishRunBoss() {

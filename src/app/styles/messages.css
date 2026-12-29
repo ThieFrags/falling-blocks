@@ -40,6 +40,7 @@
 }
 .message,
 #badge,
+#penalty,
 #prank,
 #aim {
   display: flex;
@@ -65,8 +66,30 @@
   color: #fff;
 }
 #badge {
+  flex-direction: column;
   background: var(--accent);
   color: var(--ink);
+}
+#badge strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: inherit;
+}
+#penalty {
+  background: var(--danger);
+  color: #fff;
+}
+/* что будет или уже применено за пропуск: обычным шрифтом, строк бывает несколько */
+#messages .effect {
+  font: 600 0.88rem/1.25 var(--text);
+}
+/* в низком окне три сообщения вместе с замком дошли бы до крафта: старые прячем */
+@media (max-height: 680px) {
+  #badge ~ .message ~ .message,
+  .message:has(.effect) ~ .message {
+    display: none;
+  }
 }
 #badge .px {
   flex: none;

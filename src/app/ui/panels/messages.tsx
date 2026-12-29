@@ -1,8 +1,10 @@
 /** плашки сбоку от поля */
 import { useLayoutEffect, useRef } from 'react';
 import { PRANKS } from '../../../domain/content/pranks';
-import { game, prank } from '../../../domain/state/state';
+import { boss, game, prank, quiz } from '../../../domain/state/state';
+import { isWounded } from '../../../domain/rules/boss';
 import { isLocked } from '../../../domain/rules/quiz';
+import { skipWarning } from '../../../domain/rules/skips';
 import { CodeText } from '../common/code-text';
 import { PixelIcon } from '../common/picture';
 import { RecipeGrid } from '../common/recipe-grid';
@@ -17,6 +19,7 @@ export function Messages() {
     <div className="messages">
       <div id="messages" role="status">
         <LockBadge />
+        <PenaltyBadge />
         <PrankBadge />
         <AimHint />
         {messages.map(message => (
@@ -28,7 +31,7 @@ export function Messages() {
 }
 
 const MESSAGE_MS = 2800,
-  RECIPE_MS = 4500; // ошибка с рецептом: его надо успеть рассмотреть
+  LONG_MESSAGE_MS = 4500; // ошибка с рецептом или штраф: их надо успеть рассмотреть
 
 const POP = [
   { opacity: 0, transform: 'scale(.7)' },
@@ -37,10 +40,10 @@ const POP = [
   { opacity: 0 },
 ];
 
-// бонус или ошибка: сама исчезает, рецепт висит дольше
-function EventMessage({ message: { id, text, isMistake, cells } }: { message: Message }) {
+// бонус, ошибка или штраф: сама исчезает, рецепт и штраф висят дольше
+function EventMessage({ message: { id, text, isMistake, cells, effects } }: { message: Message }) {
   const box = useRef<HTMLDivElement>(null);
-  const duration = cells ? RECIPE_MS : MESSAGE_MS;
+  const duration = cells || effects.length ? LONG_MESSAGE_MS : MESSAGE_MS;
 
   useLayoutEffect(() => {
     const pop = box.current!.animate(POP, { duration });
@@ -52,20 +55,42 @@ function EventMessage({ message: { id, text, isMistake, cells } }: { message: Me
     <div className={isMistake ? 'message mistake' : 'message'} ref={box}>
       <CodeText text={text} />
       {cells && <RecipeGrid cells={cells} isMini />}
+      {effects.map(effect => (
+        <span className="effect" key={effect}>
+          {effect}
+        </span>
+      ))}
     </div>
   );
 }
 
 function LockBadge() {
   const isShown = useGameState(() => isLocked() && !['over', 'idle', 'quiz'].includes(game.state));
+  const warning = useGameState(() => (isLocked() ? skipWarning() : ''));
   return (
     isShown && (
       <div id="badge">
-        <PixelIcon name="lock" />
-        Сначала вопрос
+        <strong>
+          <PixelIcon name="lock" />
+          Сначала вопрос
+        </strong>
+        <span className="effect">{warning}</span>
       </div>
     )
   );
+}
+
+// штраф за пропуск ещё действует; раненый босс злится и без него
+function penaltyText() {
+  if (!['play', 'quiz', 'aim', 'pause'].includes(game.state)) return '';
+  if (uiState.messages.some(message => message.effects.length)) return ''; // сначала само сообщение о штрафе
+  if (boss.rageLeft && !isWounded()) return `Ярость ещё ${Math.ceil(boss.rageLeft / 1000)} с`;
+  return quiz.hasteLeft ? `Быстрее ещё ${Math.ceil(quiz.hasteLeft / 1000)} с` : '';
+}
+
+function PenaltyBadge() {
+  const text = useGameState(penaltyText);
+  return text && <div id="penalty">{text}</div>;
 }
 
 // какая пакость идёт или вот-вот начнётся

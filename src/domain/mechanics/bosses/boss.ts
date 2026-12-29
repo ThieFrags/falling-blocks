@@ -30,6 +30,7 @@ import {
   hasCurse,
   isBossFight,
   isEnraged,
+  isWounded,
   isHardBoss,
   itemCenter,
 } from '../../rules/boss';
@@ -61,7 +62,15 @@ export function moveBoss(dt: number) {
 
 // боя больше нет. Сбрасываем и dying: пока он стоит, проигрыш не засчитывается
 export function leaveBoss() {
-  Object.assign(boss, { key: null, dying: false, items: [], curses: {}, slippery: 0, bombLeft: 0 });
+  Object.assign(boss, {
+    key: null,
+    dying: false,
+    items: [],
+    curses: {},
+    slippery: 0,
+    bombLeft: 0,
+    rageLeft: 0,
+  });
 }
 
 export function enterBoss(key: BossKey, onDefeat: () => void) {
@@ -86,6 +95,7 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     x: 0,
     lane: 0,
     laneLeft: BOSS_MOVE.firstPauseMs,
+    rageLeft: 0,
     springReady: false,
     extra: difficulty().steal ? stolenItem(key) : null,
     thrown: 0,
@@ -108,6 +118,7 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
 
 export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
+  boss.rageLeft = Math.max(0, boss.rageLeft - dt);
   moveBoss(dt);
   // бонго: фигура приплясывает
   if (hasCurse('bongo') && (boss.shake -= dt) <= 0) {
@@ -236,12 +247,12 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
-  const wasEnraged = isEnraged();
+  const wasWounded = isWounded(); // ярость за пропуск не в счёт
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });
   if (boss.hp === 0) defeatBoss();
-  else if (!wasEnraged && isEnraged()) {
+  else if (!wasWounded && isWounded()) {
     emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
     emit('bossMood', 'laugh');
   }
