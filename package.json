@@ -1,7 +1,7 @@
 {
   "name": "falling-blocks",
   "private": true,
-  "version": "3.0.19",
+  "version": "3.0.20",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,10 +11,10 @@
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "layers": "depcruise src",
+    "layers": "depcruise src lab",
     "unused": "knip",
     "test": "vitest run",
-    "smoke": "playwright test smoke behavior panels screens windows glow rhythm",
+    "smoke": "playwright test smoke behavior panels screens windows glow rhythm sound-lab",
     "replay": "playwright test replay",
     "perf": "playwright test perf --workers=1",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run layers && npm run unused && npm run test"

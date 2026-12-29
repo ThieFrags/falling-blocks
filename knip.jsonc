@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  // lab: стенд для музыки, открывается через sound.html
+  "entry": ["src/main.ts", "lab/main.tsx"],
   "ignoreExportsUsedInFile": true,
   // подключены в app/styles/fonts.css, а стили knip не читает
   "ignoreDependencies": ["@fontsource(-variable)?/.*"],

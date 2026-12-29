@@ -9,8 +9,8 @@ import { icon } from '../../canvas/sprites/icons';
 import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
 
 // кирка: три удара по выбранному блоку, трещины растут, на третьем он разлетается
-const PICKAXE_MS = 1150,
-  PICKAXE_HITS = [190, 430, 670]; // моменты ударов, мс
+const PICKAXE_MS = 1150;
+export const PICKAXE_HITS = [190, 430, 670]; // моменты ударов, мс
 
 export function pickaxeShow(cellX: number, cellY: number, breakBlock: () => void) {
   const r = boardRect(),
