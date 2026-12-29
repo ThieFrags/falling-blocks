@@ -1,7 +1,7 @@
 {
   "name": "falling-blocks",
   "private": true,
-  "version": "3.0.8",
+  "version": "3.0.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,7 @@
     "layers": "depcruise src",
     "unused": "knip",
     "test": "vitest run",
-    "smoke": "playwright test smoke behavior panels screens windows rhythm",
+    "smoke": "playwright test smoke behavior panels screens windows glow rhythm",
     "replay": "playwright test replay",
     "perf": "playwright test perf --workers=1",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run layers && npm run unused && npm run test"
@@ -36,6 +36,7 @@
   "dependencies": {
     "@fontsource-variable/golos-text": "^6.0.0",
     "@fontsource-variable/pixelify-sans": "^6.0.0",
+    "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tone": "^15.1.22"

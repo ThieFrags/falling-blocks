@@ -53,6 +53,7 @@ const Well = () => (
   <div className="well">
     <BossSprite />
     <Board />
+    <div id="glow" aria-hidden="true" hidden />
     <LockBadge />
     <PrankBadge />
     <Judge />

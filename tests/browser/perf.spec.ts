@@ -7,10 +7,17 @@ const SCENES = {
   'рогалик, динамит и взрывы': { pack: 'rogue', tool: 'tnt' },
 };
 
-for (const [name, { pack, tool }] of Object.entries(SCENES))
+// вторая тройка: то же со слоем света и ЭЛТ, см. effects/glow
+const RUNS = Object.entries(SCENES).flatMap(([name, scene]) => [
+  { name, isLit: false, ...scene },
+  { name: name + ' + свет и ЭЛТ', isLit: true, ...scene },
+]);
+
+for (const { name, pack, tool, isLit } of RUNS)
   test(name, async ({ page }) => {
-    await page.addInitScript(() => {
+    await page.addInitScript(isOn => {
       localStorage.setItem('blocks-guide', '1');
+      for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, isOn ? 'on' : 'off');
       const work: number[] = [];
       const gaps: number[] = [];
       const next = window.requestAnimationFrame.bind(window);
@@ -24,7 +31,7 @@ for (const [name, { pack, tool }] of Object.entries(SCENES))
           before = time;
         });
       Object.assign(window, { __frames: { work, gaps } });
-    });
+    }, isLit);
     await page.goto('/');
     await page.waitForFunction(() => window.__game);
     await page.click(`[data-pack=${pack}]`);

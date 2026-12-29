@@ -5,6 +5,11 @@ import { $, random, reducedMotion, rgb } from '../common/dom';
 import { hexOf } from '../canvas/block';
 import { fx } from '../canvas/fx';
 
+// поле дрожит вместе со слоем света над ним
+function shakeField(frames: Keyframe[], options: KeyframeAnimationOptions) {
+  for (const id of ['board', 'glow']) $(id).animate(frames, options);
+}
+
 // Огонь и искры внутри поля. Частица: { px, py, vx, vy, life, max, r, g, col } или вспышка { flash }.
 // огненный след по пути падения и взрыв в точке удара
 export function dropFx(m: Matrix, x: number, from: number, to: number) {
@@ -47,7 +52,7 @@ export function dropFx(m: Matrix, x: number, from: number, to: number) {
     max: 300,
   });
   if (!reducedMotion())
-    $('board').animate(
+    shakeField(
       [
         { transform: 'translate(0,0)' },
         { transform: 'translate(-5px,7px)' },
@@ -82,7 +87,7 @@ export function rowsFx(rows: number[]) {
   }
   if (!reducedMotion()) {
     const d = 10 + rows.length * 4;
-    $('board').animate(
+    shakeField(
       Array.from({ length: 12 }, (_, i) => {
         const a = i < 11 ? d * (1 - i / 11) : 0;
         return { transform: `translate(${i % 2 ? a : -a}px,${i % 3 ? -a * 0.7 : a * 0.7}px)` };

@@ -90,10 +90,11 @@
 
 ## Этап 7. Проба PixiJS (`feature/pixi-effects`, по желанию)
 Прозрачный слой эффектов поверх поля: ударная волна, свечение, ЭЛТ-экран. Поле и правила не трогаем. Остаётся, только если нравится вид и кадр не медленнее замера этапа 1.
+- Сделано: `effects/glow` (выключатели, запасной путь) и `effects/glow-scene` (PixiJS, отдельный кусок сборки). Вид одобрен: «Волны и свечение» и «Старый телевизор» включены по умолчанию, выключаются в настройках.
 
 ## Библиотеки
-- **Берём:** Tone.js (ритм), React (интерфейс), `@playwright/test` и `fast-check` (проверки), dependency-cruiser, oxlint, Prettier, knip, шрифты из `@fontsource-variable`.
-- **Отложили:** PixiJS до этапа 7. Three.js, пока не нужно настоящее 3D.
+- **Берём:** Tone.js (ритм), React (интерфейс), PixiJS (свет и ЭЛТ), `@playwright/test` и `fast-check` (проверки), dependency-cruiser, oxlint, Prettier, knip, шрифты из `@fontsource-variable`.
+- **Отложили:** Three.js, пока не нужно настоящее 3D.
 - **Не берём:** Phaser, GSAP, Motion, Zustand, Zod, mitt. Их работу делает небольшой свой код.
 - **Под будущие идеи:** tweakpane (ползунки баланса), vite-plugin-pwa (игра без сети), peerjs (дуэль с другом).
 

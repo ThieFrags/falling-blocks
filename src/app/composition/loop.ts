@@ -15,6 +15,7 @@ import { tickRun } from '../../domain/mechanics/run';
 import { drawGame } from '../canvas/board';
 import { fx } from '../canvas/fx';
 import { drawThrows } from '../canvas/throws';
+import { tickGlow } from '../effects/glow';
 import { tickParticles } from '../effects/particles';
 import { tickShows } from '../effects/stage';
 import { notifyUi } from '../ui/hooks/use-game-state';
@@ -51,6 +52,7 @@ function drawFrame(time: number, dt: number) {
   drawnState = game.state;
   notifyUi(); // панели обновляются в том же кадре, что и поле
   tickPainters(time);
+  tickGlow(dt);
   drawThrows(dt); // после панелей: предметы летят из рук босса, а его место уже новое
 }
 

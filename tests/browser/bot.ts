@@ -15,6 +15,7 @@ declare global {
 export async function prepareReplay(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('blocks-guide', '1');
+    for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'off');
     let now = 1000;
     let waiting: FrameRequestCallback[] = [];
     performance.now = () => now;

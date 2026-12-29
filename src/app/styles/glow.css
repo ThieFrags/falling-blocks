@@ -1,0 +1,10 @@
+/* ═══ styles/glow.css: слой света над полем, шире поля на 60 его единиц из 300 ═══ */
+#glow {
+  position: absolute;
+  inset: calc(var(--bw) * -0.2);
+  pointer-events: none;
+}
+#glow canvas {
+  position: absolute;
+  inset: 0;
+}

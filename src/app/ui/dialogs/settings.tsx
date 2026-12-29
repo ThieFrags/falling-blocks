@@ -7,6 +7,7 @@ import { suspendGame } from '../../../domain/mechanics/match';
 import { resetBinds } from '../../../domain/mechanics/settings';
 import type { TUNING } from '../../../domain/mechanics/settings';
 import { input, settings } from '../../../domain/state/state';
+import { glow, toggleCrt, toggleGlow } from '../../effects/glow';
 import { Dialog } from '../common/dialog';
 import { PixelIcon } from '../common/picture';
 import { Slider } from '../common/slider';
@@ -21,6 +22,7 @@ const TABS = [
   ['keys', 'Клавиши'],
   ['sound', 'Звук'],
   ['tuning', 'Точность'],
+  ['look', 'Картинка'],
 ] as const;
 
 type Tab = (typeof TABS)[number][0];
@@ -78,6 +80,9 @@ function SettingsDialog({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void })
       </section>
       <section id="tab-tuning" role="tabpanel" hidden={tab !== 'tuning'}>
         <TuningTab />
+      </section>
+      <section id="tab-look" role="tabpanel" hidden={tab !== 'look'}>
+        <LookTab />
       </section>
     </Dialog>
   );
@@ -175,6 +180,26 @@ const TuningTab = () => (
     <TuningSlider id="dcd" hint="Пауза автоповтора после поворота и новой фигуры" range={[0, 300, 10]} />
   </>
 );
+
+function LookTab() {
+  const isGlowing = useGameState(() => glow.isGlowing);
+  const isCrt = useGameState(() => glow.isCrt);
+  const hasFailed = useGameState(() => glow.hasFailed);
+  return (
+    <>
+      <p className="note">
+        Украшения поверх поля, на ход игры не влияют. Если игра идёт рывками, выключи их.
+      </p>
+      <Switch id="glowOn" label="Волны и свечение" isOn={isGlowing} onToggle={toggleGlow} />
+      <Switch id="crtOn" label="Старый телевизор" isOn={isCrt} onToggle={toggleCrt} />
+      {hasFailed && (
+        <p className="note" id="glowFailed">
+          Не получилось включить: нет доступа к видеокарте или не загрузился файл. Игра идёт как обычно.
+        </p>
+      )}
+    </>
+  );
+}
 
 interface TuningSliderProps {
   id: (typeof TUNING)[number];

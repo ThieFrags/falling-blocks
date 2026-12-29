@@ -4,6 +4,7 @@ import { type Page, expect, test } from '@playwright/test';
 async function openRhythm(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('blocks-guide', '1');
+    for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'off'); // лишняя нагрузка
     // записываем, когда звук поставлен и когда это сделано
     const starts: { at: number; asked: number }[] = [];
     Object.assign(window, { __starts: starts });
@@ -142,6 +143,25 @@ test('если песни не слышно, полоса ритма говор�
   await openRhythm(page);
   await page.click('#play');
   await expect(page.locator('#beatname')).toContainText('не загрузилась', { timeout: 6000 });
+});
+
+test('страница замерла дольше запаса нот: песня продолжается без ошибок', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await openRhythm(page);
+  await page.click('#play');
+  const started = () => page.evaluate(() => (window as unknown as { __starts: unknown[] }).__starts.length);
+  await expect.poll(started, { timeout: 10_000 }).toBeGreaterThan(20); // отсчёт прошёл, играет ансамбль
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => {
+      const until = performance.now() + 700;
+      while (performance.now() < until);
+    });
+    await page.waitForTimeout(300);
+  }
+  const before = await started();
+  await expect.poll(started).toBeGreaterThan(before + 5);
+  expect(errors).toEqual([]);
 });
 
 test('выключенную музыку видно на полосе, а клавиша возвращает её', async ({ page }) => {

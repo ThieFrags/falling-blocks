@@ -16,6 +16,7 @@ import { gameSpeaker } from '../../infrastructure/audio/speaker';
 import { browserStorage, canStore } from '../../infrastructure/storage/local-storage';
 import { connectSpeaker } from '../common/speaker';
 import { drawBackground } from '../canvas/scene';
+import { loadGlow } from '../effects/glow';
 import { showStage } from '../effects/stage';
 import { openGuide } from '../ui/guide';
 import { mountUi } from '../ui/mount';
@@ -40,6 +41,7 @@ export function createGame() {
   loadClimb();
   game.best = loadNumber('best', 0);
   mountUi();
+  loadGlow();
   initKeyboard();
   initPointer();
 

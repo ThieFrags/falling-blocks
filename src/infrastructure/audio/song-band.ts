@@ -174,7 +174,8 @@ function createBand(output: AudioNode, only?: 'click') {
 
 // Планировщик: Transport ставит шестнадцатые заранее, на 0,2 с вперёд, поэтому долгий кадр песню не сбивает.
 function schedule(band: ReturnType<typeof createBand>) {
-  const { transport } = getContext();
+  const context = getContext();
+  const { transport } = context;
   let firstBar = 0;
   let step = 0;
   let tempo = 120;
@@ -183,6 +184,9 @@ function schedule(band: ReturnType<typeof createBand>) {
   transport.scheduleRepeat(time => {
     const n = step++ - COUNT_IN * 4;
     if (n % STEPS === 0) transport.bpm.setValueAtTime(tempo, time); // темп меняется только на границе такта
+    // Страница замерла дольше запаса: место этой ноты уже прошло. Все опоздавшие встали бы в один момент,
+    // а Tone.js на это падает, поэтому пропускаем их и продолжаем с той, что ещё впереди.
+    if (time < context.rawContext.currentTime) return;
     const len = 60 / tempo / 4;
     if (n < 0) {
       if (n % 4 === 0) band.count(time, n === -STEPS);

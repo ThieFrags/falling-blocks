@@ -217,7 +217,10 @@ test('забег: жизни, цель, ярость по клику и сбор
   for (let i = 0; i < 2; i++) await page.keyboard.press('Digit1'); // сложность и первая карточка
   await expect.poll(() => stateOf(page)).toBe('play');
   await expect(page.locator('#runFloor')).toHaveText('Этаж 1');
-  await page.evaluate(() => Object.assign(window.__game.state.run, { lives: 3, fury: 100, furyLeft: 0 }));
+  // первая карточка случайная и может подействовать сразу, поэтому сборку задаём сами
+  await page.evaluate(() =>
+    Object.assign(window.__game.state.run, { lives: 3, fury: 100, furyLeft: 0, cards: { temper: 1 } }),
+  );
   await expect(page.locator('#runLives canvas')).toHaveCount(3);
   await expect(page.locator('#furyPanel')).toHaveClass(/ready/);
   await expect(page.locator('#runGoalName')).not.toBeEmpty();
