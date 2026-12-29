@@ -22,6 +22,7 @@ import { gameOver } from './match';
 import { scoreMove } from './moves';
 import { dressPiece, settlePrank, shrinkGiant } from '../field/pranks';
 import { closeQuiz, rollQuizLock } from '../questions/quiz';
+import { noteSkip, punishSkip } from '../questions/skips';
 import { gainResources } from '../tools/stock';
 import { growAcorn, smashJunk, trophyTnt } from '../rewards/trophies';
 
@@ -32,6 +33,7 @@ export const mechanics: EngineHooks = {
   beforeSpawn() {
     if (game.state === 'quiz') closeQuiz(); // фигура упала, пока решали
     onBossPiece();
+    punishSkip();
   },
 
   pieceSpawned() {
@@ -48,6 +50,7 @@ export const mechanics: EngineHooks = {
   beforeLock: rememberMove,
 
   pieceLocked(placed) {
+    noteSkip();
     if (run.furyLeft > 0) furyBlast();
     else if (game.piece.el === 'lava') meltLava();
     settleSand();

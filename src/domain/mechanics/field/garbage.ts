@@ -15,12 +15,17 @@ export function umbrellaBlocks() {
   return true;
 }
 
-export function raiseGarbage(n: number) {
-  if (umbrellaBlocks()) n--;
+// только ряды: фигуру, если она на поле, поправит тот, кто зовёт
+export function pushJunkRows(n: number) {
   for (let i = 0; i < n; i++) {
     game.grid.shift();
     game.grid.push(junkRow());
   }
+}
+
+export function raiseGarbage(n: number) {
+  if (umbrellaBlocks()) n--;
+  pushJunkRows(n);
   if (n <= 0) return;
   emit('sound', 'thud');
   unstick();

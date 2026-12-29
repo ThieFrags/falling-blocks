@@ -22,6 +22,7 @@ import {
   drawRewind,
   rewindFx,
 } from './shows/show-run';
+import { drawStop, stopShow } from './shows/show-stop';
 import { drawTsunami, tsunamiShow } from './shows/show-tsunami';
 import { clearShows } from './shows/shows';
 
@@ -40,6 +41,7 @@ export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
   tsunami: drawTsunami,
   bossIntro: drawBossIntro,
   banner: drawBanner,
+  stop: drawStop,
   cart: drawCart,
   burst: drawBurst,
   rewind: drawRewind,
@@ -95,6 +97,7 @@ export function tickShows() {
 export const showStage: Stage = {
   play(cue, next = () => {}) {
     if (cue.kind === 'banner') bannerShow(cue.title, cue.text, next);
+    else if (cue.kind === 'stop') stopShow(cue.title, cue.effects, cue.isLong, next);
     else if (cue.kind === 'bossIntro') bossIntroShow(cue.boss);
     else if (cue.kind === 'bossDeath') bossDeathShow(next);
     else if (cue.kind === 'laser') laserShow(next);

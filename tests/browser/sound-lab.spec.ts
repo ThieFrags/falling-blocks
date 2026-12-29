@@ -61,7 +61,7 @@ test('мелодия играет, место движется, перемотк
   const place = page.locator('#place');
   await expect(place).toHaveText('такт 1, доля 1');
   await page.click('#play');
-  await expect(place).toHaveText('такт 1, доля 3');
+  await expect(place).toHaveText(/такт 1, доля [2-4]/); // одна доля короче полсекунды: её можно не застать
   await expect.poll(async () => (await counts(page)).starts).toBeGreaterThan(5);
   await expect(page.locator('#peak')).toContainText('дБ');
   await page.keyboard.press('Space');
@@ -79,7 +79,7 @@ test('мелодия играет, место движется, перемотк
   await page.waitForTimeout(300);
   expect((await counts(page)).starts).toBe(starts);
   await page.keyboard.press('Space');
-  await expect(place).toHaveText('такт 4, доля 2');
+  await expect(place).toHaveText(/такт 4, доля [2-4]/);
   expect(errors).toEqual([]);
 });
 

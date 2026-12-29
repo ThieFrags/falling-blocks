@@ -30,7 +30,8 @@ function refresh() {
 export const LISTENERS: Listeners = {
   // надписи
   bonus: text => showMessage(text),
-  mistake: ({ text, cells }) => showMessage(text, true, cells),
+  mistake: ({ text, cells }) => showMessage(text, { isMistake: true, cells }),
+  penalty: ({ title, effects }) => showMessage(title, { isMistake: true, effects }),
   judge: verdict => {
     uiState.verdict = { ...verdict };
   },

@@ -2,7 +2,11 @@
 import type { GameState } from '../../domain/types';
 import { FALL_PAUSE, FALL_PAUSE_UNDER_EFFECT } from '../../domain/config/shared/piece-speed';
 import { BOSS_ITEMS } from '../../domain/config/modes/boss-items';
-import { FULL_CRAFT_FALL_PAUSE_MS, QUIZ_STREAK } from '../../domain/config/modes/quiz-questions';
+import {
+  FULL_CRAFT_FALL_PAUSE_MS,
+  QUIZ_STREAK,
+  SKIP_PENALTY,
+} from '../../domain/config/modes/quiz-questions';
 import { HASTE_CURSE_SHARE } from '../../domain/config/modes/rogue-rooms';
 import { UPGRADES_POWER } from '../../domain/config/modes/rogue-upgrades';
 import { game, quiz, run } from '../../domain/state/state';
@@ -36,6 +40,7 @@ export function loop(time: number) {
     running = game.state === 'play' || game.state === 'quiz';
   lastFrame = time;
   if (running) quiz.slowLeft = Math.max(0, quiz.slowLeft - dt);
+  if (game.state === 'play' && !isFrozen()) quiz.hasteLeft = Math.max(0, quiz.hasteLeft - dt); // на вопросе и под знаком «STOP» ускорение ждёт
   tickShows();
   if (isRhythm()) rhythmTick(dt);
   if (!isFrozen()) {
@@ -84,6 +89,6 @@ export function fallDelay() {
     (1 + UPGRADES_POWER.feather.fallPauseShare * perk('feather')) *
     (floorCurse('haste') ? 1 - HASTE_CURSE_SHARE : 1);
   // пока решаем: не быстрее 1-го уровня
-  if (game.state !== 'quiz') return normal;
+  if (game.state !== 'quiz') return quiz.hasteLeft ? normal / SKIP_PENALTY.haste : normal;
   return Math.max(normal, quiz.craft?.mode === 'full' ? FULL_CRAFT_FALL_PAUSE_MS : FALL_PAUSE.firstLevelMs);
 }

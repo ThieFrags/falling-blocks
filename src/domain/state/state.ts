@@ -70,6 +70,10 @@ export const quiz: Quiz = {
   dry: 0,
   streak: 0,
   slowLeft: 0, // мс замедления за серию
+  missed: false, // фигура только что легла с замком, штраф перед новой
+  skipsInRow: 0,
+  skipped: 0, // за партию
+  hasteLeft: 0, // мс ускорения за пропуск
 };
 
 // инвентарь крафтера
@@ -107,6 +111,7 @@ export const boss: BossFight = {
   x: 0, // где стоит: −1 слева, 0 по центру, 1 справа
   lane: 0, // куда идёт
   laneLeft: 0,
+  rageLeft: 0, // мс ярости за пропущенный вопрос
   shake: 0,
   springReady: false,
   dying: false,
@@ -134,6 +139,7 @@ export const run: Run = {
   trophies: [],
   curse: null,
   trivia: null,
+  isBossAngry: false,
   lucky: false,
   crafted: 0, // сколько предметов потрачено, для кузни
   made: 0, // сколько фигур выдано, для заначки палок

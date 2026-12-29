@@ -42,6 +42,7 @@ export function resetRun() {
     curse: null,
     goal: null,
     trivia: null,
+    isBossAngry: false,
     lucky: false,
     umbrellaUsed: false,
     shelf: [],

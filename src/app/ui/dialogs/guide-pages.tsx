@@ -1,14 +1,15 @@
 /** страницы обучения */
 import type { ReactNode } from 'react';
 import type { ToolKey } from '../../../domain/types';
-import { bottomRows, keys, plural, resources, seconds } from '../../../domain/common/utils';
+import { bottomRows, decimal, keys, percent, plural, resources, seconds } from '../../../domain/common/utils';
 import { COLOR_BLAST } from '../../../domain/config/shared/color-blasts';
 import { DIFFICULTIES } from '../../../domain/config/shared/difficulty-levels';
 import { COLORS } from '../../../domain/config/shared/piece-shapes';
 import { RESOURCE_INCOME } from '../../../domain/config/shared/resource-income';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
-import { QUIZ_STREAK } from '../../../domain/config/modes/quiz-questions';
+import { QUIZ_STREAK, SKIP_PENALTY } from '../../../domain/config/modes/quiz-questions';
 import { COMBO_LAYERS, RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
+import { BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
@@ -158,6 +159,8 @@ export const GUIDE: GuidePage[] = [
       'Иногда на фигуре замок 🔒. Чтобы повернуть её, уронить, отложить или заменить динамитом, сначала ответь на вопрос.',
       'Отвечай клавишами 1–4 или нажатием. Фигура в это время продолжает падать.',
       'Верный ответ выполняет действие. Ошибка сразу роняет фигуру как есть.',
+      `Фигура легла, а ответа не было: это пропуск. Получишь знак «STOP» и штраф: снизу поднимется мусор, за пропуски подряд ${SKIP_PENALTY.rows.join(', ')} ряда, и ${seconds(SKIP_PENALTY.hasteMs)} всё падает в ${decimal(SKIP_PENALTY.haste)} раза быстрее.`,
+      `В битве пропуск лечит босса на ${percent(BOSS_SKIP_PENALTY.healShare)}% и злит его на ${seconds(BOSS_SKIP_PENALTY.rageMs)}. Любой ответ, даже неверный, пропуском не считается.`,
     ],
   },
   {
@@ -229,7 +232,7 @@ export const GUIDE: GuidePage[] = [
       'Отвечай верно несколько раз подряд.',
       `${QUIZ_STREAK.slowdownAt} подряд: падение замедляется на ${seconds(QUIZ_STREAK.slowdownMs)}.`,
       `${QUIZ_STREAK.laserAt} подряд: лазерный залп со всех сторон сжигает нижний ряд, и серия начинается заново.`,
-      'Ошибка, «Отмена» или упавшая во время вопроса фигура обнуляют серию. Счётчик «Серия» виден сбоку.',
+      'Ошибка, «Отмена» или пропущенный вопрос обнуляют серию. Счётчик «Серия» виден сбоку.',
     ],
   },
   {

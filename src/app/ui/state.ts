@@ -27,6 +27,7 @@ export interface Message {
   text: string;
   isMistake: boolean;
   cells: CraftCell[] | null; // верный рецепт, если ошибка была в крафте
+  effects: string[]; // штраф: что применено, по строке
 }
 
 export const uiState = {
@@ -61,9 +62,13 @@ const MESSAGES_AT_ONCE = 3; // больше не помещается сбоку
 let lastMessage = 0;
 
 // Появится со следующим кадром. Повтор того же текста не копится, а показывается заново.
-export function showMessage(text: string, isMistake = false, cells: CraftCell[] | null = null) {
+export function showMessage(
+  text: string,
+  about: Partial<Pick<Message, 'isMistake' | 'cells' | 'effects'>> = {},
+) {
   const others = uiState.messages.filter(message => message.text !== text);
-  uiState.messages = [{ id: ++lastMessage, text, isMistake, cells }, ...others].slice(0, MESSAGES_AT_ONCE);
+  const message: Message = { id: ++lastMessage, text, isMistake: false, cells: null, effects: [], ...about };
+  uiState.messages = [message, ...others].slice(0, MESSAGES_AT_ONCE);
 }
 
 export function removeMessage(id: number) {

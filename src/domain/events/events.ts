@@ -11,6 +11,7 @@ export type SoundCue =
 export interface GameEvents {
   // надписи
   bonus: string;
+  penalty: { title: string; effects: string[] }; // ярость босса за викторину без ответов
   mistake: { text: string; cells: CraftCell[] | null };
   judge: { text: string; good: boolean };
   achievement: Achievement;

@@ -96,7 +96,7 @@ src/
 | Клавиши | `shared/keyboard-keys` |
 | Размер поля, длина «Дальше» | `shared/board-size` |
 | Фигуры, повороты, цвета | `shared/piece-shapes` |
-| Замки, время на ответ, серия, рецепты | `modes/quiz-questions` |
+| Замки, время на ответ, серия, штраф за пропуск, рецепты | `modes/quiz-questions`; в битве `modes/boss-fight` |
 | Темп, «Точно» и «Хорошо», комбо в ритме | `modes/rhythm-timing` |
 | Настройка звука на слух | `modes/rhythm-calibration` |
 | Урон, лечение, ярость босса, броски, отбивание | `modes/boss-fight` |

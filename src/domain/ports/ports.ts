@@ -5,6 +5,7 @@ import type { Boss, Cell, TrackKey } from '../types';
 // оно сработает в свой момент (плашка закрылась, лазер ударил, волна накрыла поле).
 export type Cue =
   | { kind: 'banner'; title: string; text: string }
+  | { kind: 'stop'; title: string; effects: string[]; isLong: boolean } // знак за пропущенный вопрос
   | { kind: 'bossIntro'; boss: Boss }
   | { kind: 'bossDeath' }
   | { kind: 'laser' }

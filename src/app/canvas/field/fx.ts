@@ -44,6 +44,7 @@ export interface ShowData {
   bossIntro: { sprite: HTMLCanvasElement; b: Boss; round: string; look: BossKey; landed?: boolean };
   bossDeath: { x: number; y: number; w: number; h: number };
   banner: { title: string; text: string };
+  stop: { title: string; effects: string[] };
   cart: { rows: number[]; sprite: HTMLCanvasElement; tnt: HTMLCanvasElement };
 }
 export type ShowKind = keyof ShowData;

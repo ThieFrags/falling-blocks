@@ -333,6 +333,10 @@ export interface Quiz {
   dry: number;
   streak: number;
   slowLeft: number; // мс замедления за серию
+  missed: boolean; // фигура только что легла с замком, штраф перед новой
+  skipsInRow: number; // пропусков подряд, любой ответ обнуляет
+  skipped: number; // пропусков за партию
+  hasteLeft: number; // мс ускорения за пропуск
 }
 
 export interface Tools {
@@ -391,6 +395,7 @@ export interface BossFight {
   x: number; // где стоит: −1 слева, 0 по центру, 1 справа
   lane: number; // куда идёт
   laneLeft: number;
+  rageLeft: number; // мс ярости за пропущенный вопрос
   shake: number;
   springReady: boolean;
   dying: boolean;
@@ -435,7 +440,8 @@ export interface Run {
   relics: RelicId[];
   trophies: BossKey[];
   curse: FloorCurse | null;
-  trivia: { asked: number; right: number } | null;
+  trivia: { asked: number; right: number; answered: number } | null;
+  isBossAngry: boolean; // викторина без единого ответа: босс этажа начнёт бой в ярости
   lucky: boolean;
   crafted: number; // сколько предметов потрачено, для кузни
   made: number; // сколько фигур выдано, для заначки палок
