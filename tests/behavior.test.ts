@@ -1,10 +1,12 @@
 // Поведение из docs/BEHAVIOR.md. Тест упал: игра стала вести себя иначе.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BossItem } from '../src/domain/types';
+import type { BossItem, DifficultyKey } from '../src/domain/types';
 import { setRandomSource } from '../src/domain/common/random';
+import { DIFFICULTY_KEYS } from '../src/domain/config/shared/difficulty-levels';
 import { LANDING_MOVES } from '../src/domain/config/shared/piece-speed';
 import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
 import { FURY } from '../src/domain/config/modes/rogue-fury';
+import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
 import { stage } from '../src/domain/ports/ports';
 import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/domain/state/state';
@@ -20,6 +22,7 @@ import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
 import { gameOver } from '../src/domain/mechanics/match/match';
 import { giantPiece } from '../src/domain/mechanics/field/pranks';
 import { openQuiz } from '../src/domain/mechanics/questions/quiz';
+import { answerTrivia, openTrivia } from '../src/domain/mechanics/run/trivia';
 import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
 
@@ -316,6 +319,47 @@ describe('рогалик', () => {
     expect(piece().prank).toBe('jelly');
     spawnPiece();
     expect(piece().prank).toBeUndefined();
+  });
+});
+
+describe('викторина', () => {
+  const lastBanner = () =>
+    vi
+      .mocked(stage.play)
+      .mock.calls.filter(([cue]) => cue.kind === 'banner')
+      .at(-1)!;
+  const bannerText = () => (lastBanner()[0] as { text: string }).text;
+
+  function playTrivia(wrong: number) {
+    startMatch('rogue');
+    run.level = level;
+    openTrivia();
+    lastBanner()[1]!();
+    const promise = bannerText();
+    for (let i = 0; i < TRIVIA.questions; i++) answerTrivia(i >= wrong);
+    const summary = bannerText();
+    game.grid = game.grid.map(r => r.map(() => null));
+    lastBanner()[1]!();
+    return { promise, summary, raised: field().filter(r => r.includes('junk')).length };
+  }
+
+  let level: DifficultyKey = 'normal';
+  for (const key of DIFFICULTY_KEYS)
+    it(`обещает и поднимает одинаковый мусор: ${key}`, () => {
+      level = key;
+      const one = playTrivia(1);
+      expect(one.promise).toContain(`первая ошибка: ${one.raised} мусорн`);
+      expect(one.summary).toContain(`снизу ${one.raised} мусорн`);
+      const all = playTrivia(3);
+      expect(all.summary).toContain(`снизу ${all.raised} мусорн`);
+      expect(all.raised).toBe(one.raised + 2);
+    });
+
+  it('без ошибок обещает столько карточек, сколько будет', () => {
+    level = 'normal';
+    const { summary, raised } = playTrivia(0);
+    expect(raised).toBe(0);
+    expect(summary).toContain('карточек: 4');
   });
 });
 

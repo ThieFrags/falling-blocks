@@ -2,6 +2,7 @@
 import type { ClimbStep, WorkshopItem } from '../types';
 import { percent, resources, seconds, secondsShort } from '../common/utils';
 import { CLIMB_STEP_POWER } from '../config/modes/climb-steps';
+import { FIRST_RISING_MS } from '../config/modes/rogue-floors';
 import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
 
 // «Подъём»: рогалик с постоянной прокачкой. Усложнения ступеней складываются: на пятой действуют все первые пять.
@@ -10,7 +11,7 @@ export const CLIMB_STEPS: ClimbStep[] = [
   { name: 'Подножие', text: 'Одно сердце, а фигуры и боссы быстрее обычного', change() {} },
   {
     name: 'Осыпь',
-    text: `Мусор сам поднимается каждые ${seconds(CLIMB_STEP_POWER.risingMs)}`,
+    text: `Мусор сам поднимается каждые ${seconds(CLIMB_STEP_POWER.risingMs)}, первый раз через ${secondsShort(FIRST_RISING_MS)}`,
     change: d => (d.run.rising = CLIMB_STEP_POWER.risingMs),
   },
   {

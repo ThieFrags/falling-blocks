@@ -17,6 +17,8 @@ export const seconds = (ms: number) =>
     : plural(ms / 1000, 'секунду', 'секунды', 'секунд');
 // 0.35 → 35, 1.05 → 105
 export const percent = (share: number) => Math.round(share * 100);
+// пауза между шагами умножена на k: на какую долю изменилась скорость. Пауза ×0,75 это на 33% быстрее, а не на 25%
+export const speedChange = (k: number) => Math.abs(1 / k - 1);
 export const shareOf = (percents: number) => percents / 100;
 // 200 → «0,2»
 export const secondsShort = (ms: number) => decimal(ms / 1000);

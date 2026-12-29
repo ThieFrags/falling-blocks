@@ -19,6 +19,7 @@ import {
   resources,
   seconds,
   secondsShort,
+  speedChange,
   squareText,
 } from '../common/utils';
 import { COLOR_BLAST } from '../config/shared/color-blasts';
@@ -139,7 +140,8 @@ const upgrades = {
     build: 'Защита',
     icon: 'feather',
     max: 3,
-    text: n => `Фигуры падают медленнее на ${percent(n * UPGRADES_POWER.feather.fallPauseShare)}%`,
+    text: n =>
+      `Фигуры падают медленнее на ${percent(speedChange(1 + n * UPGRADES_POWER.feather.fallPauseShare))}%`,
   },
   broom: {
     name: 'Метла',
@@ -381,7 +383,7 @@ export const DOOR_REWARDS = {
 export const FLOOR_CURSES = {
   hold: 'Hold закрыт',
   blind: '«Дальше» показывает одну фигуру',
-  haste: `Фигуры падают на ${percent(HASTE_CURSE_SHARE)}% быстрее`,
+  haste: `Фигуры падают на ${percent(speedChange(1 - HASTE_CURSE_SHARE))}% быстрее`,
 };
 
 // музыка этажа по виду босса
