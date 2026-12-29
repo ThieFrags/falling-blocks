@@ -67,7 +67,7 @@ body {
   position: absolute;
   right: 0;
   top: 0;
-  width: min(60%, 710px);
+  width: min(60%, 710px, 100% - 405px);
   height: 100%;
   image-rendering: pixelated;
   mask-image: linear-gradient(90deg, transparent, black 28%);
@@ -374,7 +374,7 @@ body {
   --bw: max(
     150px,
     min(
-      calc((100dvh - var(--boss) - var(--hot) - 92px) / 2),
+      calc((100dvh - var(--boss) - var(--hot) - 92px - var(--notice, 0px)) / 2),
       calc(100vw - var(--catalog) - 2 * var(--side) - 2 * var(--gap) - 40px)
     )
   );
@@ -412,6 +412,12 @@ body.run #root .stage::before,
 #root .message {
   font: 550 0.85rem/1.2 var(--text);
 }
+#root #runLives .px {
+  min-width: 0;
+  flex-shrink: 1;
+  height: auto;
+  align-self: center;
+}
 @media (max-width: 1150px) {
   .perk-lab {
     padding: 14px;
@@ -419,6 +425,30 @@ body.run #root .stage::before,
   }
   .perk-filters .tabs {
     width: 100%;
+  }
+  #root .stats {
+    padding-inline: 5px;
+  }
+  #root .stats dt {
+    font: 500 0.7rem/1.2 var(--text);
+  }
+  #root .hotbar,
+  body.run #root #tools,
+  #root #res {
+    gap: 7px;
+  }
+}
+@media (max-width: 1150px), (max-height: 710px) {
+  #root {
+    --notice: 42px;
+  }
+  #root #messages {
+    position: fixed;
+    inset: auto calc(var(--catalog) + 10px) 10px 10px;
+    width: auto;
+    display: flex;
+    align-items: end;
+    justify-content: center;
   }
 }
 @media (max-height: 760px) {
