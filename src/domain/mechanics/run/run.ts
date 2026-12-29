@@ -24,7 +24,7 @@ import { openTrivia } from './trivia';
 
 // Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → викторина → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
-export function resetRun() {
+export function resetRun(prepareRun?: () => void) {
   const active = game.mode === 'rogue' || game.mode === 'climb';
   Object.assign(run, {
     active,
@@ -66,6 +66,8 @@ export function resetRun() {
   const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, RUN_FLOORS - 1);
   run.bosses = [...BOSS_ORDER.filter(k => others.includes(k)), BOSS_ORDER[BOSS_ORDER.length - 1]];
   run.linesAt = 0;
+  // Стартовый этаж и сборка влияют уже на фон и первую очередь фигур.
+  prepareRun?.();
   setFloorLook();
 }
 

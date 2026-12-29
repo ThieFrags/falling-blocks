@@ -26,11 +26,11 @@ import { initPointer } from '../input/pointer';
 import { LISTENERS } from './listeners';
 import { loop } from './loop';
 
-export function createGame() {
+export function createGame(storage = browserStorage) {
   connectPorts({
     stage: showStage,
     sound: gameSound,
-    storage: browserStorage,
+    storage,
     clock: { now: () => performance.now() },
   });
   connectSpeaker(gameSpeaker);

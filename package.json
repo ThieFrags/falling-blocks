@@ -1,7 +1,7 @@
 {
   "name": "falling-blocks",
   "private": true,
-  "version": "3.0.22",
+  "version": "3.0.23",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,7 @@
     "layers": "depcruise src lab",
     "unused": "knip",
     "test": "vitest run",
-    "smoke": "playwright test smoke behavior panels screens windows glow rhythm sound-lab",
+    "smoke": "playwright test smoke behavior panels screens windows glow rhythm sound-lab perk-lab",
     "replay": "playwright test replay",
     "perf": "playwright test perf --workers=1",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run layers && npm run unused && npm run test"

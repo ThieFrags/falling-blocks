@@ -43,7 +43,7 @@ module.exports = {
     },
     {
       name: 'game-does-not-import-lab',
-      comment: 'Стенд для музыки (sound.html) пользуется игрой, а в саму игру не попадает.',
+      comment: 'Стенды для разработки пользуются игрой, а в саму игру не попадают.',
       severity: 'error',
       from: { path: '^src/' },
       to: { path: '^lab/' },
