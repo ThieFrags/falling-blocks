@@ -69,8 +69,5 @@ function giveHints() {
     ...(hasRelic('genius') ? [RELICS.genius] : []),
   ];
   const wrong = shuffle(quiz.options.map((o, i) => (o === quiz.solution ? -1 : i)).filter(i => i >= 0));
-  emit(
-    'hintsGiven',
-    helpers.slice(0, wrong.length).map((by, k) => ({ option: wrong[k], by })),
-  );
+  quiz.hints = helpers.slice(0, wrong.length).map((by, k) => ({ option: wrong[k], by }));
 }

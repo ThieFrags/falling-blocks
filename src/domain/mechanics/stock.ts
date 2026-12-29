@@ -2,7 +2,6 @@
 import type { Resource, ToolKey } from '../types';
 import { shuffle } from '../common/random';
 import { keys } from '../common/utils';
-import { emit } from '../events/events';
 import { run, tools } from '../state/state';
 import { toolCost, toolKeys } from '../rules/perks';
 
@@ -14,7 +13,6 @@ export const canAfford = (k: ToolKey) =>
 export const payFor = (k: ToolKey) => {
   for (const [r, n] of costOf(k)) tools.stock[r] -= n;
   run.crafted++;
-  emit('inventoryChanged');
 };
 
 export function gainResources(n: number) {
@@ -22,7 +20,6 @@ export function gainResources(n: number) {
     if (!tools.bag.length) tools.bag = shuffle(['S', 'S', 'I', 'I', 'Y', 'Y']);
     tools.stock[tools.bag.pop()!]++;
   }
-  emit('inventoryChanged');
 }
 
 export const stockTotal = () => Object.values(tools.stock).reduce((a, b) => a + b, 0);
@@ -33,5 +30,4 @@ export function payAny(n: number) {
     const k = keys(tools.stock).sort((a, b) => tools.stock[b] - tools.stock[a])[0];
     tools.stock[k]--;
   }
-  emit('inventoryChanged');
 }

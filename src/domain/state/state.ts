@@ -57,7 +57,10 @@ export const quiz: Quiz = {
   locked: false, // на фигуре замок
   pending: null, // действие, которое ждёт ответа
   deck: [],
+  title: '',
+  question: '',
   options: [],
+  hints: [], // какие варианты убрали причмочки
   solution: null,
   craft: null,
   dry: 0,

@@ -1,20 +1,19 @@
 /** кнопка и окно настроек */
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { Action } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { ACTIONS } from '../../../domain/config/keys';
 import { suspendGame } from '../../../domain/mechanics/match';
+import { resetBinds } from '../../../domain/mechanics/settings';
 import type { TUNING } from '../../../domain/mechanics/settings';
 import { input, settings } from '../../../domain/state/state';
-import { $ } from '../../common/dom';
 import { Dialog } from '../common/dialog';
 import { PixelIcon } from '../common/picture';
 import { Slider } from '../common/slider';
 import { Tabs } from '../common/tabs';
 import { useGameState } from '../hooks/use-game-state';
 import { keysOf } from '../key-names';
-import { resetKeys, setAudioShift, setMusicVolume, setTuning, toggleMusic, toggleSounds } from '../settings';
+import { setAudioShift, setMusicVolume, setTuning, toggleMusic, toggleSounds } from '../settings';
 import { closeDialog, openDialog, uiState } from '../state';
 import { Calibration } from './calibration';
 
@@ -31,31 +30,24 @@ const milliseconds = (value: number) => `${value} мс`;
 export function Settings() {
   const isOpen = useGameState(() => uiState.dialog === 'settings');
   const [tab, setTab] = useState<Tab>('keys'); // вкладка помнится, пока открыта страница
-
-  const open = () => {
-    suspendGame();
-    openDialog('settings');
-  };
-
-  return (
-    <>
-      {createPortal(
-        <button
-          className="icon-btn"
-          id="open"
-          type="button"
-          aria-label="Настройки"
-          title="Настройки"
-          onClick={open}
-        >
-          <PixelIcon name="gear" />
-        </button>,
-        $('settingsSlot'),
-      )}
-      {isOpen && <SettingsDialog tab={tab} onTab={setTab} />}
-    </>
-  );
+  return isOpen && <SettingsDialog tab={tab} onTab={setTab} />;
 }
+
+export const SettingsButton = () => (
+  <button
+    className="icon-btn"
+    id="open"
+    type="button"
+    aria-label="Настройки"
+    title="Настройки"
+    onClick={() => {
+      suspendGame();
+      openDialog('settings');
+    }}
+  >
+    <PixelIcon name="gear" />
+  </button>
+);
 
 function SettingsDialog({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
   // закрыли, не дождавшись новой клавиши
@@ -99,7 +91,7 @@ const KeysTab = () => (
         <KeyRow key={action} action={action} />
       ))}
     </div>
-    <button className="btn small" id="resetKeys" type="button" onClick={resetKeys}>
+    <button className="btn small" id="resetKeys" type="button" onClick={resetBinds}>
       Клавиши по умолчанию
     </button>
   </>

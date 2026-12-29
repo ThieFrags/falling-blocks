@@ -14,15 +14,10 @@ import { startMusicLoop } from '../../infrastructure/audio/player';
 import { gameSound } from '../../infrastructure/audio/sound';
 import { gameSpeaker } from '../../infrastructure/audio/speaker';
 import { browserStorage, canStore } from '../../infrastructure/storage/local-storage';
-import { $ } from '../common/dom';
 import { connectSpeaker } from '../common/speaker';
-import { icon } from '../canvas/icons';
 import { drawBackground } from '../canvas/scene';
 import { showStage } from '../effects/stage';
-import { buildBeatBar } from '../ui/beat-bar';
-import { initGameScreen } from '../ui/game-screen';
 import { openGuide } from '../ui/guide';
-import { buildHotbar, renderHotbarKeys } from '../ui/hotbar';
 import { mountUi } from '../ui/mount';
 import { initKeyboard } from '../input/keyboard';
 import { initPointer } from '../input/pointer';
@@ -45,12 +40,6 @@ export function createGame() {
   loadClimb();
   game.best = loadNumber('best', 0);
   mountUi();
-  buildHotbar();
-  renderHotbarKeys();
-  buildBeatBar();
-  $('pause').append(icon('pause'));
-  $('badge').prepend(icon('lock'));
-  initGameScreen();
   initKeyboard();
   initPointer();
 

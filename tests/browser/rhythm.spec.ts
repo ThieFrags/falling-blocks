@@ -161,6 +161,8 @@ test('на паузе песня молчит, потом продолжаетс
   await openRhythm(page);
   await page.click('#play');
   await expect.poll(() => place(page), { timeout: 12000 }).toBeGreaterThan(5);
+  const zone = () => page.locator('#zone').evaluate(e => e.getBoundingClientRect().width);
+  const wide = await zone();
   await page.keyboard.press('KeyP');
   expect(await place(page)).toBe(null);
   const bar = await page.evaluate(() => window.__game.state.rhythm.bar);
@@ -170,6 +172,8 @@ test('на паузе песня молчит, потом продолжаетс
   const before = await count();
   await page.waitForTimeout(600);
   expect(await count()).toBe(before);
+  expect(wide).toBeGreaterThan(10);
+  expect(await zone()).toBeCloseTo(wide, 0); // полоса замерла, а не пропала
   await page.keyboard.press('KeyP');
   await expect.poll(() => place(page), { timeout: 4000 }).not.toBe(null);
   expect(await place(page)).toBeLessThan(bar * 4);

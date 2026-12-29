@@ -45,7 +45,6 @@ export function resetGame() {
   Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, bag: [] });
   Object.assign(rhythm, { combo: 0, misses: 0, bar: 0, pos: null });
   boss.numbers = [];
-  emit('inventoryChanged');
   resetPranks();
   resetAchievements('game');
   resetBoss();
@@ -113,9 +112,6 @@ export function openMenu() {
   leaveBoss();
   run.active = false;
   closeChoice();
-  emit('bossChanged');
-  emit('runChanged');
-  emit('inventoryChanged');
   selectPack(game.pack);
   emit('menuOpened');
 }
@@ -125,7 +121,6 @@ export function openBattle() {
   stage.clear();
   game.state = 'idle';
   leaveBoss();
-  emit('bossChanged');
   const saved = load('boss-mode'); // в boss.mode мог остаться босс из забега
   selectBossMode(saved && isBossKey(saved) ? saved : 'campaign');
   emit('battleOpened');
@@ -144,8 +139,6 @@ export function openClimb() {
   run.active = false;
   game.state = 'idle';
   closeChoice();
-  emit('bossChanged');
-  emit('runChanged');
   game.theme = PACKS.climb.theme;
   emit('themeChanged');
   emit('climbOpened');
@@ -155,6 +148,13 @@ export function openClimb() {
 export function openSelectedPack() {
   if (PACKS[game.pack].boss) openBattle();
   else if (PACKS[game.pack].climb) openClimb();
+  else startGame();
+}
+
+// кнопка поверх поля: продолжить, начать заново или вернуться на свой экран
+export function continueGame() {
+  if (boss.finished) openBattle();
+  else if (run.climb && game.state === 'over') openClimb();
   else startGame();
 }
 
@@ -168,5 +168,4 @@ export function selectPack(key: PackKey) {
   save('pack', key);
   game.theme = pack.theme;
   emit('themeChanged');
-  emit('packSelected');
 }

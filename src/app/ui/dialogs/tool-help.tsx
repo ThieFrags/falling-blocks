@@ -1,11 +1,11 @@
 /** строка о предмете крафта для обучения */
 import { Fragment } from 'react';
-import type { IconKey, ToolKey } from '../../../domain/types';
+import type { ToolKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { TOOLS } from '../../../domain/config/rules';
 import { BLUEPRINTS } from '../../../domain/content/cards';
 import { ITEMS } from '../../../domain/content/recipes';
-import { PixelIcon } from '../common/picture';
+import { IngredientIcon, PixelIcon } from '../common/picture';
 import { keysOf } from '../key-names';
 
 // у предметов из чертежей описание своё, на карточке
@@ -30,7 +30,7 @@ export function ToolHelp({ tool }: { tool: ToolKey }) {
         <div className="cost">
           {keys(cost).map(item => (
             <Fragment key={item}>
-              <PixelIcon name={ITEMS[item][1] as IconKey} />
+              <IngredientIcon of={item} />
               {`${ITEMS[item][0]} ×${cost[item]}`}
             </Fragment>
           ))}

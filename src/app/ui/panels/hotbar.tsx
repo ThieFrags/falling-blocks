@@ -1,0 +1,140 @@
+/** нижняя панель крафта: ресурсы, предметы и, в забеге, кот с рыбой */
+import type { ReactNode } from 'react';
+import type { Action, Resource, ToolKey } from '../../../domain/types';
+import { keys } from '../../../domain/common/utils';
+import { TOOLS } from '../../../domain/config/rules';
+import { ITEMS } from '../../../domain/content/recipes';
+import { cat, run, settings, tools } from '../../../domain/state/state';
+import { toolCost, toolKeys } from '../../../domain/rules/perks';
+import { feedCat } from '../../../domain/mechanics/cat';
+import { canAfford } from '../../../domain/mechanics/stock';
+import { useTool } from '../../../domain/mechanics/tools';
+import { dropFocus } from '../../common/dom';
+import { IngredientIcon, PixelIcon } from '../common/picture';
+import { useGameState } from '../hooks/use-game-state';
+import { keyName } from '../key-names';
+
+export function Hotbar() {
+  const count = useGameState(() => toolKeys().length + (run.active ? 1 : 0));
+  return (
+    <div className="hotbar" role="group" aria-label="Крафт">
+      <div id="res">
+        {keys(tools.stock).map(resource => (
+          <Stock key={resource} resource={resource} />
+        ))}
+      </div>
+      <div id="tools" data-count={count}>
+        {keys(TOOLS).map(tool => (
+          <ToolSlot key={tool} tool={tool} />
+        ))}
+        <CatSlot />
+      </div>
+    </div>
+  );
+}
+
+function Stock({ resource }: { resource: Resource }) {
+  const count = useGameState(() => tools.stock[resource]);
+  return (
+    <div className="stock" id={`res-${resource}`} title={ITEMS[resource][0]}>
+      <IngredientIcon of={resource} />
+      <b>{count}</b>
+    </div>
+  );
+}
+
+function KeyCap({ action }: { action: Action }) {
+  const name = useGameState(() => keyName(settings.binds[action][0] ?? ''));
+  return <kbd>{name}</kbd>;
+}
+
+function ToolSlot({ tool }: { tool: ToolKey }) {
+  const { name, pic, color, cost } = TOOLS[tool];
+  const isAvailable = useGameState(() => toolKeys().includes(tool));
+  const isAffordable = useGameState(() => canAfford(tool));
+  const isFree = useGameState(() => !keys(toolCost(tool)).length);
+  const about = useGameState(() => `${name}: ${describeCost(tool)}`);
+  return (
+    <button
+      className={isFree ? 'tool-slot free' : 'tool-slot'}
+      id={`tool-${tool}`}
+      type="button"
+      aria-label={about}
+      hidden={!isAvailable}
+      disabled={!isAffordable}
+      // судим по нажатию, а не по отпусканию: в ритме это важно
+      onPointerDown={e => {
+        e.preventDefault();
+        useTool(tool, false, e.timeStamp);
+      }}
+      onClick={e => {
+        if (e.detail === 0) useTool(tool); // нажали с клавиатуры
+      }}
+    >
+      <KeyCap action={tool} />
+      <PixelIcon name={pic} color={color} />
+      <SlotText name={name}>
+        {keys(cost).map(resource => (
+          <Need key={resource} tool={tool} resource={resource} />
+        ))}
+      </SlotText>
+    </button>
+  );
+}
+
+const describeCost = (tool: ToolKey) => {
+  const cost = toolCost(tool);
+  return (
+    keys(cost)
+      .map(resource => `${ITEMS[resource][0]} ${cost[resource]}`)
+      .join(', ') || 'бесплатно'
+  );
+};
+
+const SlotText = ({ name, children }: { name: string; children: ReactNode }) => (
+  <span className="tool-text">
+    <strong>{name}</strong>
+    <span className="cost">{children}</span>
+  </span>
+);
+
+function Need({ tool, resource }: { tool: ToolKey; resource: Resource }) {
+  const need = useGameState(() => toolCost(tool)[resource] ?? 0);
+  const have = useGameState(() => tools.stock[resource]);
+  return (
+    <span className={have >= need ? 'need enough' : 'need'}>
+      <IngredientIcon of={resource} />
+      <b>
+        {Math.min(have, need)}/{need}
+      </b>
+    </span>
+  );
+}
+
+// кот: рыба вместо ресурсов
+function CatSlot() {
+  const isRun = useGameState(() => run.active);
+  const fish = useGameState(() => cat.fish);
+  return (
+    <button
+      className="tool-slot"
+      id="tool-fish"
+      type="button"
+      hidden={!isRun}
+      disabled={!fish}
+      onClick={() => {
+        feedCat();
+        dropFocus();
+      }}
+    >
+      <KeyCap action="fish" />
+      <PixelIcon name="cat" />
+      <SlotText name="Кот">
+        <span className="need enough">
+          <PixelIcon name="fish" />
+          <b id="fishCount">{fish}</b>
+        </span>
+      </SlotText>
+    </button>
+  );
+}

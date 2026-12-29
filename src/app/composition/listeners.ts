@@ -1,40 +1,36 @@
 /** кто откликается на события логики: картинка, звук, окна */
 import type { Listeners } from '../../domain/events/events';
+import { dropFocus } from '../common/dom';
 import { speaker } from '../common/speaker';
 import { fx } from '../canvas/fx';
+import { bossPose, showBossNumber } from '../effects/boss-fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
 import { flashScreen, shakeScreen } from '../effects/shows';
-import { announceAchievement } from '../ui/state';
-import { showJudge } from '../ui/beat-bar';
-import { bossPose, renderBossPanel, showBossNumber } from '../ui/boss-panel';
-import { hideChoice, showChoice } from '../ui/choice';
-import { renderInventory } from '../ui/hotbar';
+import { notifyUi } from '../ui/hooks/use-game-state';
 import { keysOf } from '../ui/key-names';
-import { clearMessages, hideAimHint, showAimHint, showBonus, showMistake } from '../ui/messages';
-import {
-  hideQuizPanel,
-  markWrongChoices,
-  renderCraftQuestion,
-  renderQuestion,
-  showQuizPanel,
-} from '../ui/quiz-panel';
-import { renderRunPanel, showRunResult } from '../ui/run-panel';
-import {
-  renderSelectedPack,
-  showGameOver,
-  showGameScreen,
-  showMenu,
-  showPause,
-  showVictory,
-} from '../ui/game-screen';
-import { showScreen } from '../ui/overlay';
+import { showGameOver, showPause, showRunResult, showVictory } from '../ui/overlay';
+import { announceAchievement, openScreen, uiState } from '../ui/state';
 import { applyTheme } from '../ui/theme';
 
+const clearMessages = () => Object.assign(uiState, { bonus: null, mistake: null, verdict: null });
+
+// обновить панели до следующего кадра и не оставить фокус на том, что исчезло
+function refresh() {
+  notifyUi();
+  dropFocus();
+}
+
 export const LISTENERS: Listeners = {
-  // надписи
-  bonus: showBonus,
-  mistake: ({ text, cells }) => showMistake(text, cells),
-  judge: ({ text, good }) => showJudge(text, good),
+  // надписи: каждая это новый объект, поэтому анимация начнётся заново
+  bonus: text => {
+    uiState.bonus = { text };
+  },
+  mistake: mistake => {
+    uiState.mistake = { ...mistake };
+  },
+  judge: verdict => {
+    uiState.verdict = { ...verdict };
+  },
   achievement: announceAchievement,
 
   // поле
@@ -52,7 +48,7 @@ export const LISTENERS: Listeners = {
 
   // забег и ритм
   furyReady: () => {
-    showBonus('Ярость готова: ' + keysOf('fury'));
+    uiState.bonus = { text: 'Ярость готова: ' + keysOf('fury') };
     speaker.play('fury');
   },
   furyStarted: () => {
@@ -66,9 +62,7 @@ export const LISTENERS: Listeners = {
     shakeScreen(600, 14);
   },
   rhythmDropped: () => flashScreen(0.45, 300),
-  runChanged: renderRunPanel,
   runFinished: ({ won, record }) => showRunResult(won, record),
-  inventoryChanged: renderInventory,
 
   // босс
   bossMood: mood => {
@@ -76,41 +70,39 @@ export const LISTENERS: Listeners = {
     speaker.voice(mood);
   },
   bossNumber: ({ text, color }) => showBossNumber(text, color),
-  bossChanged: renderBossPanel,
   itemLanded: kind => speaker.item(kind),
 
-  // вопросы, прицел, карточки
-  questionAsked: ({ title, text }) => renderQuestion(title, text),
-  craftAsked: renderCraftQuestion,
-  hintsGiven: markWrongChoices,
-  quizOpened: showQuizPanel,
-  quizClosed: hideQuizPanel,
-  aimStarted: showAimHint,
-  aimEnded: hideAimHint,
+  // вопросы, карточки: пробел не должен случайно выбрать ответ
+  quizOpened: refresh,
+  quizClosed: dropFocus,
   choiceOpened: () => {
-    showChoice();
+    notifyUi();
     speaker.play('click');
   },
   choiceChanged: () => {
-    showChoice();
+    notifyUi();
     speaker.play('click');
   },
-  choiceClosed: hideChoice,
+  choiceClosed: refresh,
 
   // партия
   matchReset: () => {
     fx.particles = [];
     clearMessages();
-    hideQuizPanel();
-    hideAimHint();
   },
-  matchStarted: showGameScreen,
+  matchStarted: () => {
+    uiState.verdict = null; // после паузы снова отсчёт, старая оценка не нужна
+    openScreen('game');
+    dropFocus();
+  },
   paused: showPause,
   gameOver: ({ record }) => showGameOver(record),
   victory: showVictory,
-  menuOpened: showMenu,
-  battleOpened: () => showScreen('boss'),
-  climbOpened: () => showScreen('climb'),
-  packSelected: renderSelectedPack,
+  menuOpened: () => {
+    clearMessages();
+    openScreen('menu');
+  },
+  battleOpened: () => openScreen('boss'),
+  climbOpened: () => openScreen('climb'),
   themeChanged: applyTheme,
 };

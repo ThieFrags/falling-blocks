@@ -30,17 +30,16 @@ export function rollQuizLock() {
 }
 
 export function nextQuestion() {
-  quiz.options = [];
-  quiz.craft = null;
+  Object.assign(quiz, { options: [], craft: null, hints: [] });
   if (quizPack() === PACKS.craft) {
     makeCraftQuestion(drawQuestion());
-    emit('craftAsked');
     return;
   }
   const [question, right, ...wrong] = drawQuestion();
   quiz.solution = right;
   quiz.options = shuffle([right, ...wrong]);
-  emit('questionAsked', { title: quizTitle(quizPack().title) ?? '', text: question });
+  quiz.title = quizTitle(quizPack().title) ?? '';
+  quiz.question = question;
 }
 
 export function openQuiz(action: Action) {

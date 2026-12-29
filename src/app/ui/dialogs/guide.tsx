@@ -1,7 +1,5 @@
 /** кнопка и окно обучения */
 import { useLayoutEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { $ } from '../../common/dom';
 import { Dialog } from '../common/dialog';
 import { PixelIcon } from '../common/picture';
 import { Tabs } from '../common/tabs';
@@ -15,25 +13,21 @@ const GROUPS = [...new Set(GUIDE.map(page => page.group))].map(group => [group, 
 
 export function Guide() {
   const isOpen = useGameState(() => uiState.dialog === 'guide');
-  return (
-    <>
-      {createPortal(
-        <button
-          className="icon-btn"
-          id="help"
-          type="button"
-          aria-label="Обучение"
-          title="Обучение"
-          onClick={openGuide}
-        >
-          <PixelIcon name="question" />
-        </button>,
-        $('helpSlot'),
-      )}
-      {isOpen && <GuideDialog />}
-    </>
-  );
+  return isOpen && <GuideDialog />;
 }
+
+export const GuideButton = () => (
+  <button
+    className="icon-btn"
+    id="help"
+    type="button"
+    aria-label="Обучение"
+    title="Обучение"
+    onClick={openGuide}
+  >
+    <PixelIcon name="question" />
+  </button>
+);
 
 function GuideDialog() {
   const number = useGameState(() => uiState.guidePage);

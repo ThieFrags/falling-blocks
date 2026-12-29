@@ -58,10 +58,7 @@ export function resetRun() {
   });
   resetFury();
   resetCat();
-  if (!active) {
-    emit('runChanged');
-    return;
-  }
+  if (!active) return;
   // пять случайных боссов по возрастанию силы, последний всегда Король
   const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, RUN_FLOORS - 1);
   run.bosses = [...BOSS_ORDER.filter(k => others.includes(k)), BOSS_ORDER[BOSS_ORDER.length - 1]];

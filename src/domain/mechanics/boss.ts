@@ -81,7 +81,6 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
   game.theme = b.theme;
   emit('themeChanged');
   sound.setTrack(b.track);
-  emit('bossChanged');
   stage.play({ kind: 'bossIntro', boss: b });
   emit('bossMood', 'laugh');
 }
@@ -211,7 +210,6 @@ export function damageBoss(points: number) {
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });
-  emit('bossChanged');
   if (boss.hp === 0) defeatBoss();
   else if (!wasEnraged && isEnraged()) {
     emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
@@ -223,7 +221,6 @@ export function healBoss(points: number) {
   if (!isBossFight() || boss.dying) return;
   boss.hp = Math.min(boss.maxHp, boss.hp + points);
   emit('bossNumber', { text: '+' + points, color: '#7dff8a' });
-  emit('bossChanged');
 }
 
 // новая фигура: считаем шаги бомбы и скользких фигур

@@ -2,17 +2,18 @@
 import type { Action, Point } from '../../domain/types';
 import { isToolKey } from '../../domain/config/rules';
 import { game, input, quiz } from '../../domain/state/state';
+import { isRuledOut } from '../../domain/rules/quiz';
 import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/answers';
 import { feedCat } from '../../domain/mechanics/cat';
 import { pickChoice, rerollChoice } from '../../domain/mechanics/choice';
+import { selectCraftItem } from '../../domain/mechanics/craft';
 import { useFury } from '../../domain/mechanics/fury';
 import { togglePause } from '../../domain/mechanics/match';
+import { bindKey } from '../../domain/mechanics/settings';
 import { cancelAim, confirmAim, moveAim, useTool } from '../../domain/mechanics/tools';
-import { $ } from '../common/dom';
 import { turnGuide } from '../ui/guide';
 import { actionOf } from '../ui/key-names';
-import { pickCraftItem } from '../ui/quiz-panel';
-import { assignKey, toggleMusic } from '../ui/settings';
+import { toggleMusic } from '../ui/settings';
 import { uiState } from '../ui/state';
 import { pressAction, releaseAction } from './autoshift';
 
@@ -38,7 +39,7 @@ export function guideKey(e: KeyboardEvent) {
 export function settingsKey(e: KeyboardEvent) {
   if (!input.waitingFor || e.code === 'Tab') return;
   e.preventDefault();
-  assignKey(e.code);
+  bindKey(e.code);
 }
 
 // тест: цифры 1–4 отвечают; крафт: цифры выбирают предмет, Enter крафтит
@@ -49,9 +50,8 @@ export function quizKey(e: KeyboardEvent) {
   if (e.code === 'Escape') {
     cancelQuiz();
   } else if (choosing && n >= 1 && n <= 4) {
-    if (!e.repeat && !($('choices').children[n - 1] as HTMLButtonElement | undefined)?.disabled)
-      reply(quiz.options[n - 1]);
-  } else if (!choosing && n) pickCraftItem(n - 1);
+    if (!e.repeat && !isRuledOut(n - 1)) reply(quiz.options[n - 1]);
+  } else if (!choosing && n) selectCraftItem(n - 1);
   else if (!choosing && enter) {
     if (!e.repeat) submitCraft();
   } else if (e.code !== 'Space') return;

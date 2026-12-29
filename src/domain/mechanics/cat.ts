@@ -105,7 +105,6 @@ export function feedCat() {
   emit('bonus', 'Ням! Кот съел блоков: ' + eaten.length);
   resolve();
   unstick();
-  emit('inventoryChanged');
 }
 
 // рыба выпадает за ряды
@@ -114,6 +113,5 @@ export function catchFish() {
   while (game.lines - cat.linesAt >= every) {
     cat.linesAt += every;
     cat.fish++;
-    emit('inventoryChanged');
   }
 }

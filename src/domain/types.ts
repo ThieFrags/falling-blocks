@@ -298,7 +298,10 @@ export interface Quiz {
   locked: boolean; // на фигуре замок
   pending: Action | null; // действие, которое ждёт ответа
   deck: (Question | Recipe)[];
+  title: string; // над вопросом: пак или номер в викторине
+  question: string;
   options: string[];
+  hints: Hint[];
   solution: string | null;
   craft: Craft | null;
   dry: number;

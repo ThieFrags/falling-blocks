@@ -27,7 +27,6 @@ export function spendLife() {
   emit('heartLost');
   emit('bonus', 'Минус сердце! Верх поля сгорел');
   game.state = 'play';
-  emit('runChanged');
   return true;
 }
 

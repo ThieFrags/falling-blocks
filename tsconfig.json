@@ -7,8 +7,6 @@
     "types": ["vite/client"],
     "jsx": "react-jsx",
     "strict": true,
-    "allowJs": true,
-    "checkJs": false,
     "noEmit": true,
     "isolatedModules": true,
     "skipLibCheck": true

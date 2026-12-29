@@ -104,7 +104,6 @@ export function startAim() {
     .find(c => game.grid.some(r => r[c]))!; // хотя бы один блок есть, проверили выше
   tools.aim = { x, y: game.grid.findIndex(r => r[x]) };
   game.state = 'aim';
-  emit('aimStarted');
 }
 
 export function moveAim(dx: number, dy: number) {
@@ -115,7 +114,6 @@ export function moveAim(dx: number, dy: number) {
 
 export function cancelAim() {
   tools.aim = null;
-  emit('aimEnded');
   game.state = 'play';
 }
 

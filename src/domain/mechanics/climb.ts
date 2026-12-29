@@ -4,7 +4,6 @@ import { shuffle } from '../common/random';
 import { keys } from '../common/utils';
 import { BLUEPRINTS } from '../content/cards';
 import { CLIMB_STEPS, SHARDS } from '../content/climb';
-import { emit } from '../events/events';
 import { loadJson, save } from '../ports/saves';
 import { cat, climb, run } from '../state/state';
 import { workshop, workshopPrice } from '../rules/climb';
@@ -33,7 +32,6 @@ export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
   climb.shards += n;
   run.shards += n;
   saveClimb();
-  emit('runChanged');
 }
 
 export function buyWorkshop(id: WorkshopId) {
@@ -51,7 +49,6 @@ export function packForClimb(next: () => void) {
   gainResources(workshop('pouch') * 6);
   if (workshop('fed')) cat.fish = 3;
   if (workshop('plan')) run.blueprints.push(shuffle(keys(BLUEPRINTS))[0]);
-  emit('inventoryChanged');
   if (workshop('start')) offerRelics('Стартовая сборка', next);
   else next();
 }

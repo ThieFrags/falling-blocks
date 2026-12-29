@@ -1,5 +1,5 @@
 /** помощники картинки: элементы страницы, случайность эффектов */
-// элемент из index.html: разметка там постоянная, поэтому null не проверяем
+// Холсты и слои, которые рисует цикл. React ставит их один раз и не убирает, поэтому null не проверяем.
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string | number) {
@@ -16,5 +16,8 @@ export const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i +
 
 // в системе включено уменьшение движения
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// чтобы пробел не нажал кнопку, по которой только что кликнули
+export const dropFocus = () => (document.activeElement as HTMLElement | null)?.blur();
 
 export const stopAnimations = (e: Element) => e.getAnimations().forEach(a => a.cancel());

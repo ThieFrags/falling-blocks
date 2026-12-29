@@ -1,7 +1,6 @@
 /** босс этажа */
 import { BOSSES } from '../content/bosses';
 import { RUN_FLOORS, TROPHIES } from '../content/cards';
-import { emit } from '../events/events';
 import { boss, game, run } from '../state/state';
 import { hasTrophy } from '../rules/perks';
 import { spawnPiece } from '../engine/lock';
@@ -24,7 +23,6 @@ export function startRunBoss() {
   resumeRun();
   enterBoss(run.bosses[run.floor - 1], finishRunBoss);
   boss.springReady = hasTrophy('clown');
-  emit('runChanged');
 }
 
 export function finishRunBoss() {
@@ -32,7 +30,6 @@ export function finishRunBoss() {
   leaveBoss();
   if (run.lives === 1) achieve('brink');
   earnShards('boss', run.floor);
-  emit('bossChanged');
   game.grid = game.grid.map(r => r.map(() => null));
   run.trophies.push(key);
   run.curse = null;

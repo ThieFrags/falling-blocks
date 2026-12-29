@@ -1,0 +1,112 @@
+/** босс во время боя: спрайт, здоровье, что кидает, какие пакости действуют */
+import { useLayoutEffect, useRef } from 'react';
+import type { ThrowKind } from '../../../domain/types';
+import { keys } from '../../../domain/common/utils';
+import { BOSSES, BOSS_ORDER, THROWABLES } from '../../../domain/content/bosses';
+import { boss, run } from '../../../domain/state/state';
+import { bossItems, isBossFight, isEnraged, isHardBoss } from '../../../domain/rules/boss';
+import { difficulty } from '../../../domain/rules/difficulty';
+import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/boss-sprites';
+import { SPRITE_SIZE, drawSpin } from '../../canvas/voxels';
+import { Bar } from '../common/bar';
+import { ThrowableRow } from '../common/throwable-row';
+import { useGameState } from '../hooks/use-game-state';
+import { useFrame, useSprite } from '../hooks/use-paint';
+
+// Холст на странице всегда: по нему эффекты узнают, откуда летят предметы и где взрывается босс.
+export function BossSprite() {
+  const isFight = useGameState(isBossFight);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useFrame(() => {
+    if (isBossFight()) canvas.current!.style.setProperty('--at', boss.x.toFixed(3)); // едет вслед за boss.x
+  });
+  useSprite(time => {
+    if (boss.key) drawBossSprite(canvas.current!, boss.key, time, isEnraged());
+  });
+  return (
+    <canvas
+      id="bossSprite"
+      width={BOSS_W}
+      height={BOSS_H}
+      role="img"
+      aria-label="Босс"
+      hidden={!isFight}
+      ref={canvas}
+    />
+  );
+}
+
+export function BossHealth() {
+  const name = useGameState(() => boss.key && BOSSES[boss.key].name);
+  const hp = useGameState(() => `${boss.hp} / ${boss.maxHp}`);
+  const round = useGameState(describeRound);
+  const isAngry = useGameState(isEnraged);
+  return (
+    <div id="bossbox" className={isAngry ? 'rage' : undefined}>
+      <div className="boss-info">
+        <strong id="bossName">{name}</strong>
+        <div className="hp" aria-hidden="true">
+          <Bar id="bossHp" percent={() => (boss.hp / boss.maxHp) * 100} />
+        </div>
+        <span>
+          <b id="bossHpText">{hp}</b> <em id="bossRound">{round}</em>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function describeRound() {
+  if (run.active) return 'этаж ' + run.floor;
+  const round = isHardBoss() ? 'усиленный' : `раунд ${boss.round + 1} из ${BOSS_ORDER.length}`;
+  return `${round}, ${difficulty().name.toLowerCase()}`;
+}
+
+// виден только на широком экране, см. styles/boss
+export function BossKit() {
+  useGameState(() => boss.key && bossItems().join()); // список каждый раз новый
+  if (!boss.key) return null;
+  return (
+    <aside className="panel" id="bossKit">
+      <h2>Кидает</h2>
+      <div id="bossKitList">
+        {bossItems().map((kind, i) => (
+          <ThrowableRow key={i} kind={kind} shift={i * 0.3} />
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+const activeCurses = (): [kind: ThrowKind, left: string | number][] => [
+  ...keys(boss.curses).map((kind): [ThrowKind, number] => [kind, Math.ceil(boss.curses[kind]! / 1000)]),
+  ...(boss.slippery ? [['banana', '×' + boss.slippery] as [ThrowKind, string]] : []),
+  ...(boss.bombLeft ? [['bomb', '×' + boss.bombLeft] as [ThrowKind, string]] : []),
+];
+
+export function Curses() {
+  useGameState(() => activeCurses().join()); // список каждый раз новый
+  return (
+    <div className="panel" id="curses">
+      <h2>Пакости</h2>
+      <div id="curseList">
+        {activeCurses().map(([kind, left]) => (
+          <div className="curse" title={THROWABLES[kind].name} key={kind}>
+            <CursePicture kind={kind} />
+            <b>{left}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CursePicture({ kind }: { kind: ThrowKind }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const c = canvas.current!.getContext('2d')!;
+    c.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+    drawSpin(c, kind, SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE, 0.04);
+  }, [kind]);
+  return <canvas width={SPRITE_SIZE} height={SPRITE_SIZE} ref={canvas} />;
+}

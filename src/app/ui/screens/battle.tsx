@@ -15,7 +15,7 @@ import { el } from '../../common/dom';
 import { Chips } from '../common/chips';
 import { ThrowableRow } from '../common/throwable-row';
 import { useGameState } from '../hooks/use-game-state';
-import { useSprite } from '../hooks/use-sprite';
+import { useSprite } from '../hooks/use-paint';
 import { setBossLevel, setBossQuiz } from '../settings';
 import { themeStyle } from '../theme';
 

@@ -3,7 +3,6 @@ import type { BlueprintId, ChoiceOption, RelicId, RewardKind, UpgradeId } from '
 import { dice, shuffle } from '../common/random';
 import { keys } from '../common/utils';
 import { BLUEPRINTS, RELICS, RELIC_LIMIT, RUN_FLOORS, UPGRADES } from '../content/cards';
-import { emit } from '../events/events';
 import { run } from '../state/state';
 import { workshop } from '../rules/climb';
 import { hasRelic } from '../rules/perks';
@@ -46,7 +45,6 @@ export function blueprintOption(id: BlueprintId, next: () => void): ChoiceOption
     rare: true,
     pick() {
       run.blueprints.push(id);
-      emit('inventoryChanged');
       next();
     },
   };

@@ -10,8 +10,7 @@ import {
   rerollPrice,
   skipChoice,
 } from '../../../domain/mechanics/choice';
-import { collectBuild } from '../build';
-import { InfoRow } from '../common/info-row';
+import { BuildList } from '../common/build-list';
 import { LevelPips } from '../common/level-pips';
 import { Picture } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
@@ -54,18 +53,7 @@ function OpenChoice({ choice: open }: { choice: Choice }) {
         </button>
       </div>
       <div id="choiceBuild" className="build">
-        {collectBuild().map(({ id, item, kind, text, level }) => (
-          <InfoRow
-            key={kind + id}
-            className={`build-item ${kind}`}
-            title={`${item.name}: ${text}`}
-            picture={<Picture of={item} />}
-            name={item.name}
-            text={text}
-          >
-            {level > 1 && <i>{level}</i>}
-          </InfoRow>
-        ))}
+        <BuildList />
       </div>
     </section>
   );

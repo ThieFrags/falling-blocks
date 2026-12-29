@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import type { ThrowKind } from '../../../domain/types';
 import { THROWABLES } from '../../../domain/content/bosses';
 import { SPRITE_SIZE, drawSpin } from '../../canvas/voxels';
-import { useSprite } from '../hooks/use-sprite';
+import { useSprite } from '../hooks/use-paint';
 import { InfoRow } from './info-row';
 
 // shift: сдвиг по обороту, чтобы предметы рядом не вращались одинаково

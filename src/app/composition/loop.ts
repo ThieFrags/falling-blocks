@@ -1,7 +1,6 @@
 /** игровой цикл */
 import type { GameState } from '../../domain/types';
-import { sound } from '../../domain/ports/ports';
-import { game, quiz, rhythm, run } from '../../domain/state/state';
+import { game, quiz, run } from '../../domain/state/state';
 import { hasCurse, isBossFight } from '../../domain/rules/boss';
 import { fallInterval } from '../../domain/rules/difficulty';
 import { isFrozen } from '../../domain/rules/frozen';
@@ -18,13 +17,8 @@ import { fx } from '../canvas/fx';
 import { drawThrows } from '../canvas/throws';
 import { tickParticles } from '../effects/particles';
 import { tickShows } from '../effects/stage';
-import { renderBeatBar } from '../ui/beat-bar';
-import { tickBossUi } from '../ui/boss-frame';
-import { placeBoss } from '../ui/boss-panel';
 import { notifyUi } from '../ui/hooks/use-game-state';
-import { renderHud, renderStreak } from '../ui/hud';
-import { renderPrank } from '../ui/prank-badge';
-import { renderRunGoal } from '../ui/run-panel';
+import { tickPainters } from '../ui/hooks/use-paint';
 import { autoShift } from '../input/autoshift';
 
 export let lastFrame = 0;
@@ -45,7 +39,6 @@ export function loop(time: number) {
   }
   if (fx.particles.length && game.state !== 'pause') tickParticles(dt);
   drawFrame(time, dt);
-  notifyUi();
   requestAnimationFrame(loop);
 }
 
@@ -54,18 +47,11 @@ let drawnState: GameState = 'idle';
 // Поле рисуем каждый кадр, логика об этом не просит. На паузе картинка замирает: хватает одного раза.
 function drawFrame(time: number, dt: number) {
   const still = game.state === 'idle' || game.state === 'pause';
-  if (!still || game.state !== drawnState) {
-    drawGame();
-    renderHud();
-  }
+  if (!still || game.state !== drawnState) drawGame();
   drawnState = game.state;
-  if (isRhythm() && rhythm.pos !== null) renderBeatBar(rhythm.pos, sound.beatMs());
-  if (run.active) renderRunGoal();
-  else renderStreak();
-  renderPrank();
-  tickBossUi(time);
-  placeBoss();
-  drawThrows(dt);
+  notifyUi(); // панели обновляются в том же кадре, что и поле
+  tickPainters(time);
+  drawThrows(dt); // после панелей: предметы летят из рук босса, а его место уже новое
 }
 
 // обычное падение по таймеру; в ритме фигура шагает под музыку, см. rhythmTick

@@ -1,6 +1,7 @@
 /** пиксельные картинки */
 import { useLayoutEffect, useRef } from 'react';
-import type { IconKey, ThrowKind } from '../../../domain/types';
+import type { IconKey, IngredientKey, ThrowKind } from '../../../domain/types';
+import { ITEMS } from '../../../domain/content/recipes';
 import { paintIcon } from '../../canvas/icons';
 import { paintItem } from '../../canvas/voxels';
 
@@ -10,6 +11,9 @@ export function PixelIcon({ name, color }: { name: IconKey; color?: string }) {
   useLayoutEffect(() => paintIcon(canvas.current!, name, color), [name, color]);
   return <canvas className="px" aria-hidden="true" ref={canvas} />;
 }
+
+// предмет крафта
+export const IngredientIcon = ({ of }: { of: IngredientKey }) => <PixelIcon name={ITEMS[of][1] as IconKey} />;
 
 export function ItemPicture({ kind }: { kind: ThrowKind }) {
   const canvas = useRef<HTMLCanvasElement>(null);

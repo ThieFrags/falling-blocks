@@ -31,8 +31,6 @@ export function pickChoice(i: number) {
   emit('sound', 'pick');
   game.state = 'play';
   option.pick();
-  emit('runChanged');
-  emit('inventoryChanged');
 }
 
 export function rerollChoice() {

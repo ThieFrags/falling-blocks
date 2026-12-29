@@ -28,7 +28,6 @@ export function setFloorLook() {
   sound.setTrack(RUN_TRACKS[theme] ?? 'retro');
   run.freeRolls = workshop('deck');
   if (difficulty().cursed) run.curse = shuffle(keys(FLOOR_CURSES))[0];
-  emit('runChanged');
 }
 
 export const pickRoomType = (except: (RoomType | null)[] = []) => {
@@ -89,7 +88,6 @@ export function resumeRun() {
   game.state = 'play';
   game.fallTime = 0;
   closeChoice();
-  emit('runChanged');
 }
 
 // 0…1, насколько выполнена цель

@@ -1,21 +1,9 @@
 /** действия настроек: применить и сохранить */
 import type { DifficultyKey, PackKey, RhythmMode } from '../../domain/types';
-import { bindKey, resetBinds } from '../../domain/mechanics/settings';
 import type { TUNING } from '../../domain/mechanics/settings';
 import { save } from '../../domain/ports/saves';
 import { settings } from '../../domain/state/state';
 import { speaker } from '../common/speaker';
-import { renderHotbarKeys } from './hotbar';
-
-export function assignKey(code: string) {
-  bindKey(code);
-  renderHotbarKeys();
-}
-
-export function resetKeys() {
-  resetBinds();
-  renderHotbarKeys();
-}
 
 export function toggleMusic() {
   speaker.setMusic(!settings.music);

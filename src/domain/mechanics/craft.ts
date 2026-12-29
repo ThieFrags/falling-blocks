@@ -32,6 +32,24 @@ export function trim(cells: CraftCell[], mirror?: boolean) {
 export const matches = (cells: CraftCell[], shape: string) =>
   [false, true].some(m => trim(cells) === trim(toCells(shape), m));
 
+// полный крафт: n это номер предмета под сеткой
+export function selectCraftItem(n: number) {
+  const { craft } = quiz;
+  if (craft?.mode === 'full' && craft.items[n]) craft.selected = craft.items[n];
+}
+
+// выбранный предмет ложится в клетку, а такой же с неё снимается
+export function placeCraftItem(cell: number) {
+  const { craft } = quiz;
+  if (craft?.mode !== 'full') return;
+  craft.placed[cell] = craft.placed[cell] === craft.selected ? null : craft.selected;
+}
+
+export function clearCraftCell(cell: number) {
+  const { craft } = quiz;
+  if (craft?.mode === 'full') craft.placed[cell] = null;
+}
+
 // mode: missing (угадать спрятанный ингредиент) или full (собрать рецепт целиком)
 export function makeCraftQuestion([name, shape, pic, color]: Recipe | Question) {
   const cells = toCells(shape),

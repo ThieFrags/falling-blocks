@@ -1,0 +1,68 @@
+/** окна поверх поля: пауза, проигрыш, победа, итоги забега */
+import { RUN_FLOORS } from '../../domain/content/cards';
+import { boss, game, run } from '../../domain/state/state';
+import { isBossFight } from '../../domain/rules/boss';
+import { difficulty } from '../../domain/rules/difficulty';
+import { flashScreen } from '../effects/shows';
+import { notifyUi } from './hooks/use-game-state';
+import { uiState } from './state';
+import type { Overlay } from './state';
+
+function show(overlay: Overlay) {
+  uiState.overlay = overlay;
+  notifyUi();
+  if (overlay.tone === 'dead') flashScreen(0.85, 700); // одна красная вспышка
+}
+
+const score = () => game.score.toLocaleString('ru');
+
+export const showPause = () => show({ title: 'Пауза', button: 'Продолжить', tone: 'pause' });
+
+export function showGameOver(isRecord: boolean) {
+  const isFight = isBossFight();
+  show({
+    title: isFight ? 'Босс победил' : 'Игра окончена',
+    button: 'Ещё раз',
+    tone: 'dead',
+    result: [
+      ['Счёт', score()],
+      ['Линии', game.lines],
+      isFight ? ['У босса осталось', boss.hp] : ['Уровень', game.level],
+    ],
+    isRecord,
+  });
+}
+
+export const showVictory = (title: string) =>
+  show({
+    title,
+    button: 'К выбору боссов',
+    tone: 'won',
+    result: [
+      ['Счёт', score()],
+      ['Линии', game.lines],
+    ],
+  });
+
+export function showRunResult(isWon: boolean, isRecord: boolean) {
+  const { climb, step, shards, floor, trophies, startedAt } = run;
+  show({
+    title: isWon ? 'Забег пройден!' : 'Забег окончен',
+    button: climb ? 'В мастерскую' : 'Новый забег',
+    tone: isWon ? 'won' : 'dead',
+    result: [
+      ...(climb
+        ? ([
+            ['Ступень', step],
+            ['Осколков', '+' + shards],
+          ] satisfies Overlay['result'])
+        : ([['Сложность', difficulty().name]] satisfies Overlay['result'])),
+      ['Счёт', score()],
+      ['Этаж', `${floor} из ${RUN_FLOORS}`],
+      ['Линии', game.lines],
+      ['Боссов', trophies.length],
+      ['Минут', Math.round((performance.now() - startedAt) / 60000)],
+    ],
+    isRecord,
+  });
+}
