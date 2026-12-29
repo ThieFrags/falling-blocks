@@ -1,4 +1,4 @@
-/** игра: поле, панели вокруг и всё, что появляется поверх поля */
+/** игра: поле, панели и плашки вокруг, вопрос и пауза поверх поля */
 import { run } from '../../../domain/state/state';
 import { isBossFight } from '../../../domain/rules/boss';
 import { useGameState } from '../hooks/use-game-state';
@@ -6,7 +6,7 @@ import { BeatBar, isOnHit } from '../panels/beat-bar';
 import { BossHealth, BossKit, BossSprite, Curses } from '../panels/boss';
 import { GameOverlay } from '../panels/game-overlay';
 import { Hotbar } from '../panels/hotbar';
-import { AimHint, BonusPop, Judge, LockBadge, MistakeToast, PrankBadge } from '../panels/messages';
+import { Messages } from '../panels/messages';
 import { QuizPanel } from '../panels/quiz';
 import { FuryPanel, RunBuild, RunPanel } from '../panels/run';
 import { ScorePanel, StreakPanel } from '../panels/score';
@@ -30,6 +30,7 @@ export function GameScreen() {
           {isRun && <RunPanel />}
           {isRun && <FuryPanel />}
           {isFight && <Curses />}
+          <Messages />
         </aside>
         <Well />
         <aside className="side">
@@ -48,18 +49,12 @@ export function GameScreen() {
   );
 }
 
-// поле и всё, что появляется поверх него
+// Поверх поля только то, что останавливает игру: вопрос, пауза, итоги. Плашки о событиях сбоку, в Messages.
 const Well = () => (
   <div className="well">
     <BossSprite />
     <Board />
     <div id="glow" aria-hidden="true" hidden />
-    <LockBadge />
-    <PrankBadge />
-    <Judge />
-    <MistakeToast />
-    <BonusPop />
-    <AimHint />
     <QuizPanel />
     <GameOverlay />
   </div>

@@ -3,7 +3,7 @@ import type { Show } from '../../canvas/field/fx';
 import { random } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { boardRect } from '../../canvas/field/canvas';
-import { addBit, drawExplosions, drawTitle, shakeScreen, startShow } from './shows';
+import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
 
 const TSUNAMI_MS = 2300;
 
@@ -93,5 +93,4 @@ export function drawTsunami(
       });
   }
   drawExplosions(c, e, dt);
-  drawTitle(c, 'ЦУНАМИ!', W, Math.max(80, boardRect().top + H * 0.14), t, '#bff0ff');
 }

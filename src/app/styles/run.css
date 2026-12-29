@@ -278,9 +278,6 @@ body.run .need b {
   width: 44px;
   height: 44px;
 }
-#toast {
-  z-index: 2;
-}
 #bossSpeed {
   margin-top: 8px;
   font-size: 0.88rem;

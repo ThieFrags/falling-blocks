@@ -3,7 +3,7 @@ import type { Show } from '../../canvas/field/fx';
 import { random, reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { boardRect } from '../../canvas/field/canvas';
-import { drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
+import { drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
 
 const LASER_MS = 2800,
   SALVO_AT = 1700; // общий залп, в этот момент сгорает ряд
@@ -107,5 +107,4 @@ export function drawLaser(c: CanvasRenderingContext2D, e: Show, W: number, H: nu
   }
   c.globalCompositeOperation = 'source-over';
   drawExplosions(c, e, dt);
-  drawTitle(c, 'СЕРИЯ ×5!', W, Math.max(70, r.top + r.height * 0.2), t, '#ffd166');
 }

@@ -37,6 +37,7 @@ export function answerRight() {
     emit('bonus', `Серия ${QUIZ_STREAK.slowdownAt}! Замедление на ${seconds(QUIZ_STREAK.slowdownMs)}`);
   } else if (quiz.streak >= QUIZ_STREAK.laserAt && game.state === 'play') {
     quiz.streak = 0;
+    emit('bonus', `Серия ${QUIZ_STREAK.laserAt}! Лазер сожжёт нижний ряд`);
     laser();
   }
 }
