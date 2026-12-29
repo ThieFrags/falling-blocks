@@ -12,8 +12,10 @@ import {
   FLOOR_CURSES,
   ROOMS,
   comboRoomMoves,
+  digRoomRows,
   livingRoomRows,
   rowsRoomRows,
+  surviveRoomMs,
   RUN_TRACKS,
 } from '../../content/cards';
 import { emit } from '../../events/events';
@@ -54,9 +56,6 @@ export const pickRoomType = (except: (RoomType | null)[] = []) => {
   return kinds[randomInt(0, kinds.length - 1)];
 };
 
-const digRoomRows = () =>
-  DIG_ROOM.first + Math.round(run.floor * DIG_ROOM.perFloor) + difficulty().run.garbage;
-
 export function startRoom(type: RoomType, reward: RewardKind) {
   Object.assign(run, {
     phase: 'room',
@@ -67,19 +66,24 @@ export function startRoom(type: RoomType, reward: RewardKind) {
     umbrellaUsed: false,
     siege: SURVIVE_ROOM.firstRowMs,
   });
-  const rows = type === 'living' ? livingRoomRows(run.floor) : rowsRoomRows(run.floor);
+  const { floors, garbage } = difficulty().run;
+  const siegeMs = surviveRoomMs(run.floor, floors);
+  const rows = type === 'living' ? livingRoomRows(run.floor) : rowsRoomRows(run.floor, floors);
   run.goal =
     type === 'survive'
-      ? { label: 'Держись', left: SURVIVE_ROOM.durationMs, need: SURVIVE_ROOM.durationMs }
+      ? { label: 'Держись', left: siegeMs, need: siegeMs }
       : type === 'dig'
         ? { label: 'Мусор', need: 0 }
         : type === 'combo'
-          ? { label: 'Особые ходы', need: comboRoomMoves(run.floor), done: 0 }
+          ? { label: 'Особые ходы', need: comboRoomMoves(run.floor, floors), done: 0 }
           : { label: 'Ряды', need: rows };
   setSpeedBase(RUN_SPEED[run.floor - 1]);
-  banner(ROOMS[type].name.toUpperCase(), ROOMS[type].text(run.floor), () => {
-    if (type === 'dig') raiseGarbage(Math.max(1, Math.min(digRoomRows(), topRow() - DIG_ROOM.freeRows)));
-    if (type === 'dig') run.goal!.need = cellsWhere(c => c === 'junk').length;
+  banner(ROOMS[type].name.toUpperCase(), ROOMS[type].text(run.floor, floors), () => {
+    if (type === 'dig') {
+      const junkRows = digRoomRows(run.floor, floors) + garbage;
+      raiseGarbage(Math.max(1, Math.min(junkRows, topRow() - DIG_ROOM.freeRows)));
+      run.goal!.need = cellsWhere(c => c === 'junk').length;
+    }
     if (perk('broom')) burnBottomRows(perk('broom') * UPGRADES_POWER.broom.rows);
     if (perk('toolbox')) gainResources(perk('toolbox') * UPGRADES_POWER.toolbox.resources);
     recallPiece();

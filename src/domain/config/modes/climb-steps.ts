@@ -13,7 +13,7 @@ export const CLIMB_RULES: Required<Rules> = {
   rowsPerLevel: 8,
   accel: 0.83,
   boss: { hp: 1.2, pace: 0.8, speed: 1.15, twin: 0.4 },
-  run: { lives: 1, garbage: 1, rising: 0, score: 1.5 },
+  run: { lives: 1, garbage: 1, rising: 0, score: 1.5, floors: 'gentle' },
   prankPace: 1,
   shop: 1,
   quizGarbage: 0,

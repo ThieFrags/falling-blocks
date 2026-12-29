@@ -415,7 +415,7 @@ export const GUIDE: GuidePage[] = [
         .map(r => r.name)
         .join(', ')}. Передышка сжигает ${bottomRows(HEAL_ROWS)}.`,
       `Проклятие из сундука держится до конца этажа: ${Object.values(FLOOR_CURSES).join('; ')}.`,
-      'Цели ниже для первого этажа, дальше они растут.',
+      'Цели ниже для первого этажа, дальше они растут. На «Кошмаре» и в «Подъёме» цели свои, помягче.',
     ],
     rows: () => Object.values(ROOMS).map(r => <Row key={r.name} of={r} name={r.name} text={r.text(1)} />),
   },
