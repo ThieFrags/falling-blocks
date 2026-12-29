@@ -161,4 +161,17 @@ export const THEMES: Record<ThemeKey, Theme> = {
     dim: '#b4badf',
     accent: '#7fe9e0',
   },
+  editor: {
+    sky: ['#10151f', '#131a27', '#172030', '#1c2739'],
+    far: '#2b3a52',
+    near: '#0a0e16',
+    light: '#8fd4ff',
+    bg: '#0f141e',
+    panel: '#1a2230',
+    line: '#43536e',
+    well: '#090d14',
+    fg: '#f1f6ff',
+    dim: '#a9b9d1',
+    accent: '#8fe388',
+  },
 };

@@ -3,6 +3,7 @@ import type { Topic } from '../types';
 import { keys } from '../common/utils';
 import { NATURE } from './questions/nature';
 import { QUESTIONS_HARD } from './questions/questions-hard';
+import { QUESTIONS_JAVASCRIPT } from './questions/questions-javascript';
 import { RECIPES } from './recipes';
 
 // Чтобы добавить тему, достаточно записи здесь: она появится во всех режимах и в случайном выборе.
@@ -27,6 +28,16 @@ const topics = {
     music: 'пещера',
     pool: RECIPES,
     title: 'Крафт',
+  },
+  javascript: {
+    name: 'JavaScript',
+    info: 'сложно',
+    stars: 3,
+    theme: 'editor',
+    track: 'retro',
+    music: '8-бит',
+    pool: QUESTIONS_JAVASCRIPT,
+    title: 'JavaScript',
   },
   hard: {
     name: 'Хардкор',
