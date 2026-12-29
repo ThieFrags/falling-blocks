@@ -1,16 +1,23 @@
 /** «Настроить на слух» в настройках звука */
 // Сначала объяснение и тишина, потом четыре щелчка только послушать, и лишь затем жмём сами.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CLICKS, LISTEN } from '../../../domain/config/rules';
+import { seconds } from '../../../domain/common/utils';
+import { CALIBRATION } from '../../../domain/config/modes/rhythm-calibration';
 import { speaker } from '../../common/speaker';
 import type { Calibration as Clicks } from '../../common/speaker';
+
+// сколько всё займёт, с точностью до секунды
+const calibrationMs = () => {
+  const { silenceSeconds, clickGapSeconds, listenClicks, tapClicks } = CALIBRATION;
+  return Math.round(silenceSeconds + (listenClicks + tapClicks) * clickGapSeconds) * 1000;
+};
 
 type Step = 'closed' | 'intro' | 'ready' | 'listen' | 'tap' | 'failed';
 
 const SCREENS: Record<Exclude<Step, 'closed'>, { title: string; text: string; button: string }> = {
   intro: {
     title: 'Как это работает',
-    text: `Сначала прозвучат ${LISTEN} щелчка: просто слушай и лови ритм. Потом ещё ${CLICKS}: на каждый жми пробел или кнопку ниже. Смотреть никуда не надо, только слушать.`,
+    text: `Сначала прозвучат ${CALIBRATION.listenClicks} щелчка: просто слушай и лови ритм. Потом ещё ${CALIBRATION.tapClicks}: на каждый жми пробел или кнопку ниже. Смотреть никуда не надо, только слушать.`,
     button: 'Начать',
   },
   ready: { title: 'Приготовься', text: 'Сейчас начнутся щелчки', button: 'Пока слушай' },
@@ -32,7 +39,7 @@ export function Calibration({ onFound }: { onFound: (delay: number) => void }) {
   const [step, setStep] = useState<Step>('closed');
   const [left, setLeft] = useState(0); // сколько щелчков ещё только слушать
   const [taps, setTaps] = useState(0);
-  const [note, setNote] = useState('Подберёт задержку сама, 12 секунд');
+  const [note, setNote] = useState(`Подберёт задержку сама, ${seconds(calibrationMs())}`);
   const clicks = useRef<Clicks | null>(null);
 
   const close = (text: string) => {
@@ -115,7 +122,7 @@ export function Calibration({ onFound }: { onFound: (delay: number) => void }) {
       <p id="tuneText">{text}</p>
       {step !== 'intro' && (
         <div id="tuneDots" aria-hidden="true">
-          {Array.from({ length: CLICKS }, (_, i) => (
+          {Array.from({ length: CALIBRATION.tapClicks }, (_, i) => (
             <i key={i} className={i < taps ? 'on' : ''} />
           ))}
         </div>

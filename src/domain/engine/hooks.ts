@@ -7,7 +7,7 @@ export interface EngineHooks {
   rollElement(): ElementKind | null; // из чего новая фигура
   beforeSpawn(): void; // прошлая фигура закончена, следующей ещё нет
   pieceSpawned(): void; // фигура на поле, проверки места ещё не было
-  pieceSlammed(): void; // упала с высоты от 8 клеток, но ещё не закреплена
+  pieceSlammed(): void; // упала с большой высоты, но ещё не закреплена
   tntLanded(): void; // динамит лёг: вместо фиксации взрыв
   beforeLock(): void; // клетки фигуры ещё не на поле
   pieceLocked(placed: Point[]): void; // уже на поле, ряды ещё не собраны

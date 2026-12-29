@@ -17,6 +17,9 @@ import type {
   Settings,
   Tools,
 } from '../types';
+import { shareOf } from '../common/utils';
+import { MIDDLE_COLUMN } from '../config/shared/board-size';
+import { AUDIO_DELAY_MS, KEY_HOLD, VOLUME_PERCENT } from '../config/shared/player-settings';
 
 // Всё изменяемое состояние. Блоки меняют поля этих объектов, а сами объекты не заменяют,
 // поэтому каждый можно без правок вынести в свой модуль или стор.
@@ -26,7 +29,7 @@ export const game: Game = {
   state: 'idle',
   pack: 'nature46',
   theme: 'jungle',
-  grid: [], // 20 рядов по 10 клеток: null, цвет, 'water' или 'rb' + цвет
+  grid: [], // BOARD_ROWS рядов по BOARD_COLUMNS клеток: null, цвет, 'water' или 'rb' + цвет
   piece: null as unknown as Piece, // появляется с первой партией, до неё фигуру никто не читает
   queue: [],
   bag: [],
@@ -95,7 +98,7 @@ export const boss: BossFight = {
   timer: 0, // мс до броска
   items: [], // летящие предметы: { kind, col, wide, y, phase, t, turn }
   lastItem: null,
-  lastCol: -9,
+  lastCol: -9, // далеко от любого столбца: первый бросок куда угодно
   curses: {}, // пакости на время: вид → сколько мс осталось
   slippery: 0, // сколько фигур ещё скользят
   bombLeft: 0, // сколько фигур до взрыва
@@ -157,7 +160,7 @@ export const run: Run = {
 export const choice: { open: Choice | null } = { open: null };
 
 export const cat: Cat = {
-  x: 4,
+  x: MIDDLE_COLUMN,
   dir: 1,
   mood: 'walk',
   moodLeft: 0,
@@ -191,13 +194,13 @@ export const input: Input = {
 export const settings: Settings = {
   music: true,
   sounds: true,
-  musicVolume: 0.5,
-  audioShift: 0,
+  musicVolume: shareOf(VOLUME_PERCENT.start),
+  audioShift: AUDIO_DELAY_MS.start,
   rhythmMode: 'soft', // ключ RHYTHM_MODES
-  das: 150,
-  arr: 30,
-  sdf: 20,
-  dcd: 0,
+  das: KEY_HOLD.das.start,
+  arr: KEY_HOLD.arr.start,
+  sdf: KEY_HOLD.sdf.start,
+  dcd: KEY_HOLD.dcd.start,
   binds: {} as Binds, // заполняет loadSettings
   bossQuiz: 'nature46', // вопросы в битве: none или ключ пака
   bossLevel: 'normal', // сложность битв, ключ DIFFICULTIES

@@ -1,6 +1,8 @@
 /** босс этажа */
+import { SHARDS } from '../config/modes/climb-workshop';
+import { RUN_FLOORS } from '../config/modes/rogue-floors';
 import { BOSSES } from '../content/bosses';
-import { RUN_FLOORS, TROPHIES } from '../content/cards';
+import { TROPHIES } from '../content/cards';
 import { boss, game, run } from '../state/state';
 import { hasTrophy } from '../rules/perks';
 import { spawnPiece } from '../engine/lock';
@@ -29,7 +31,7 @@ export function finishRunBoss() {
   const key = boss.key!;
   leaveBoss();
   if (run.lives === 1) achieve('brink');
-  earnShards('boss', run.floor);
+  earnShards('boss', run.floor * SHARDS.bossPerFloor);
   game.grid = game.grid.map(r => r.map(() => null));
   run.trophies.push(key);
   run.curse = null;

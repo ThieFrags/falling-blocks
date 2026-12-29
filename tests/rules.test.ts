@@ -1,6 +1,6 @@
 // Правила, которые можно проверить без браузера. Если тест упал при переносе, поведение изменилось.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { COLORS } from '../src/domain/config/rules';
+import { COLORS } from '../src/domain/config/shared/piece-shapes';
 import { climb, game, landing, quiz, run } from '../src/domain/state/state';
 import { climbRules } from '../src/domain/rules/climb';
 import { fallInterval, setSpeedBase, updateLevel } from '../src/domain/rules/difficulty';

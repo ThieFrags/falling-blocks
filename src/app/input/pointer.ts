@@ -1,5 +1,6 @@
 /** мышь: выбор блока киркой */
 import { clamp } from '../../domain/common/utils';
+import { BOARD_COLUMNS, BOARD_ROWS, LAST_COLUMN, LAST_ROW } from '../../domain/config/shared/board-size';
 import { game, tools } from '../../domain/state/state';
 import { confirmAim } from '../../domain/mechanics/tools';
 import { $ } from '../common/dom';
@@ -12,8 +13,8 @@ export function initPointer() {
     e.preventDefault();
     const r = boardRect();
     tools.aim = {
-      x: clamp(Math.floor(((e.clientX - r.left) / r.width) * 10), 0, 9),
-      y: clamp(Math.floor(((e.clientY - r.top) / r.height) * 20), 0, 19),
+      x: clamp(Math.floor(((e.clientX - r.left) / r.width) * BOARD_COLUMNS), 0, LAST_COLUMN),
+      y: clamp(Math.floor(((e.clientY - r.top) / r.height) * BOARD_ROWS), 0, LAST_ROW),
     };
     confirmAim();
   });

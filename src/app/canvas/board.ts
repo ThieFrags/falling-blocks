@@ -1,8 +1,9 @@
 /** игровое поле */
 import type { Piece, Point } from '../../domain/types';
+import { COLOR_BLAST } from '../../domain/config/shared/color-blasts';
 import { boss, game, landing, run, tools } from '../../domain/state/state';
 import { isBossFight } from '../../domain/rules/boss';
-import { clusterSize, hasRelic } from '../../domain/rules/perks';
+import { clusterSize, dynamiteReach } from '../../domain/rules/perks';
 import { clusters } from '../../domain/engine/board';
 import { lockDelay } from '../../domain/engine/landing';
 import { collides } from '../../domain/engine/pieces';
@@ -36,11 +37,11 @@ export function drawField(c: CanvasRenderingContext2D) {
   c.fillStyle = '#ffffff0b';
   for (let y = 1; y < 20; y++) c.fillRect(0, y * CELL - 0.5, 300, 1);
   game.grid.forEach((r, y) => r.forEach((color, x) => color && drawBlock(c, x, y, color, CELL)));
-  // подсветка: в группе уже 8+ клеток, скоро взорвётся
+  // подсветка: группе не хватает до взрыва нескольких клеток
   c.strokeStyle = '#ffffffc0';
   c.lineWidth = 2;
   for (const [x, y] of clusters()
-    .filter(g => g.length >= clusterSize() - 4)
+    .filter(g => g.length >= clusterSize() - COLOR_BLAST.highlightBefore)
     .flat())
     c.strokeRect(x * CELL + 5, y * CELL + 5, 20, 20);
 }
@@ -80,7 +81,7 @@ export function drawActivePiece(c: CanvasRenderingContext2D) {
   // что заденет динамит
   c.strokeStyle = '#ff4d4d';
   c.setLineDash([6, 4]);
-  const reach = hasRelic('shrapnel') ? 2 : 1;
+  const reach = dynamiteReach();
   c.strokeRect(
     (p.x - reach) * CELL,
     (floor + 1 - reach) * CELL,

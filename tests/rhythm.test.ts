@@ -2,7 +2,7 @@
 import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RhythmMode } from '../src/domain/types';
-import { HIT_GOOD, HIT_PERFECT, RHYTHM_MODES } from '../src/domain/config/rules';
+import { HIT_WINDOW_MS, RHYTHM_MODES } from '../src/domain/config/modes/rhythm-timing';
 import { BARS, BEATS, SONG, hitsBetween } from '../src/domain/content/song';
 import { sound } from '../src/domain/ports/ports';
 import { game, quiz, rhythm, settings } from '../src/domain/state/state';
@@ -51,10 +51,10 @@ describe('оценка нажатия', () => {
 
   it.each(['soft', 'hard'] as const)('«Точно» и «Хорошо» одинаковы раньше и позже метки, режим %s', mode => {
     for (const side of [-1, 1]) {
-      expect(at(side * (HIT_PERFECT - 1), mode)).toBe('perfect');
-      expect(at(side * (HIT_PERFECT + 1), mode)).toBe('good');
-      expect(at(side * (HIT_GOOD - 1), mode)).toBe('good');
-      expect(at(side * (HIT_GOOD + 1), mode)).toBe('miss');
+      expect(at(side * (HIT_WINDOW_MS.perfect - 1), mode)).toBe('perfect');
+      expect(at(side * (HIT_WINDOW_MS.perfect + 1), mode)).toBe('good');
+      expect(at(side * (HIT_WINDOW_MS.good - 1), mode)).toBe('good');
+      expect(at(side * (HIT_WINDOW_MS.good + 1), mode)).toBe('miss');
     }
   });
 
@@ -81,7 +81,7 @@ describe('оценка нажатия', () => {
           const { mark, grade } = judge(pos, beat, mode);
           const nearest = Math.min(...marksBetween(pos - 4, pos + 4, mode).map(m => Math.abs(m - pos)));
           expect(Math.abs(mark! - pos)).toBe(nearest);
-          expect(grade === 'miss' || nearest * beat <= HIT_GOOD).toBe(true);
+          expect(grade === 'miss' || nearest * beat <= HIT_WINDOW_MS.good).toBe(true);
         },
       ),
     );

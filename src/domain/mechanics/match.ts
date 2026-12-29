@@ -1,5 +1,6 @@
 /** партия: старт, пауза, конец */
 import type { PackKey } from '../types';
+import { BOARD_COLUMNS, BOARD_ROWS, NEXT_PIECES } from '../config/shared/board-size';
 import { isBossKey } from '../content/bosses';
 import { PACKS } from '../content/packs';
 import { emit } from '../events/events';
@@ -26,7 +27,7 @@ export function resetGame() {
   stage.clear();
   emit('matchReset');
   Object.assign(game, {
-    grid: Array.from({ length: 20 }, () => Array(10).fill(null)),
+    grid: Array.from({ length: BOARD_ROWS }, () => Array(BOARD_COLUMNS).fill(null)),
     score: 0,
     lines: 0,
     level: 1,
@@ -49,7 +50,7 @@ export function resetGame() {
   resetAchievements('game');
   resetBoss();
   resetRun();
-  game.queue = Array.from({ length: 5 }, makePiece);
+  game.queue = Array.from({ length: NEXT_PIECES }, makePiece);
   spawnPiece();
 }
 

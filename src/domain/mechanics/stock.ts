@@ -2,6 +2,7 @@
 import type { Resource, ToolKey } from '../types';
 import { shuffle } from '../common/random';
 import { keys } from '../common/utils';
+import { RESOURCE_BAG_COPIES } from '../config/shared/resource-income';
 import { run, tools } from '../state/state';
 import { toolCost, toolKeys } from '../rules/perks';
 
@@ -15,9 +16,12 @@ export const payFor = (k: ToolKey) => {
   run.crafted++;
 };
 
+const RESOURCES: Resource[] = ['S', 'I', 'Y'];
+const fullBag = () => RESOURCES.flatMap(r => Array<Resource>(RESOURCE_BAG_COPIES).fill(r));
+
 export function gainResources(n: number) {
   while (n--) {
-    if (!tools.bag.length) tools.bag = shuffle(['S', 'S', 'I', 'I', 'Y', 'Y']);
+    if (!tools.bag.length) tools.bag = shuffle(fullBag());
     tools.stock[tools.bag.pop()!]++;
   }
 }

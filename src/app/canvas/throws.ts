@@ -1,6 +1,6 @@
 /** летящие предметы, метки, клякса и темнота */
 import type { BossItem } from '../../domain/types';
-import { PARRY_ROW, RETURN_MS, TOSS_MS } from '../../domain/config/rules';
+import { BOSS_THROW, PARRY } from '../../domain/config/modes/boss-fight';
 import { boss, game } from '../../domain/state/state';
 import { bossSide, hasCurse, itemCenter } from '../../domain/rules/boss';
 import { topOf } from '../../domain/engine/board';
@@ -9,6 +9,9 @@ import { DISPLAY_FONT } from '../common/fonts';
 import { CELL, boardRect } from './canvas';
 import { disc } from './scene';
 import { drawSpin } from './voxels';
+
+const NUMBER_MS = 1000, // сколько цифра урона висит над боссом
+  NUMBER_FADE_MS = 300; // и сколько из этого гаснет
 
 // Летящие предметы и цифры урона: отдельный холст поверх всей страницы.
 export const bossHand = () => {
@@ -38,13 +41,13 @@ export function drawThrows(dt: number) {
       size = cell * 2.7;
     if (item.phase === 'toss') {
       // дуга из руки босса, предмет растёт по пути
-      const k = item.t / TOSS_MS;
+      const k = item.t / BOSS_THROW.tossMs;
       px = hand.x + (x - hand.x) * k;
       py = hand.y + (y - hand.y) * k - Math.sin(k * Math.PI) * cell * 3;
       size *= 0.6 + 0.4 * k;
     } else if (item.phase === 'back') {
       // в босса или мимо, в пустую сторону
-      const k = Math.min(1, item.t / RETURN_MS),
+      const k = Math.min(1, item.t / BOSS_THROW.returnMs),
         tx = item.hits ? hand.x : r.left + r.width / 2 + item.side! * r.width * 0.75;
       px = x + (tx - x) * k;
       py = y + (hand.y - 20 - y) * k;
@@ -57,7 +60,7 @@ export function drawThrows(dt: number) {
   }
   for (const n of boss.numbers) {
     n.t += dt;
-    c.globalAlpha = Math.min(1, (1000 - n.t) / 300);
+    c.globalAlpha = Math.min(1, (NUMBER_MS - n.t) / NUMBER_FADE_MS);
     c.font = `700 30px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
     c.lineWidth = 6;
@@ -67,7 +70,7 @@ export function drawThrows(dt: number) {
     c.fillText(n.text, hand.x + n.dx, hand.y - n.t * 0.04);
     c.globalAlpha = 1;
   }
-  boss.numbers = boss.numbers.filter(n => n.t < 990);
+  boss.numbers = boss.numbers.filter(n => n.t < NUMBER_MS - 10);
 }
 
 // где приземлится предмет: подсвеченный столбец и место удара
@@ -93,7 +96,7 @@ export function drawThreats(c: CanvasRenderingContext2D) {
 // Босс по центру: кромка со всех сторон, потому что годится любая
 export function drawParryHint(c: CanvasRenderingContext2D, item: BossItem) {
   if (item.phase !== 'fall') return;
-  c.globalAlpha = item.y >= PARRY_ROW ? 1 : 0.35;
+  c.globalAlpha = item.y >= PARRY.firstRow ? 1 : 0.35;
   drawParryMark(c, (itemCenter(item) + 0.5) * CELL, (item.y + 0.5) * CELL, bossSide(), CELL);
   c.globalAlpha = 1;
 }
@@ -115,8 +118,8 @@ export function drawParryLine(c: CanvasRenderingContext2D) {
   c.lineWidth = 2;
   c.setLineDash([5, 7]);
   c.beginPath();
-  c.moveTo(0, PARRY_ROW * CELL);
-  c.lineTo(300, PARRY_ROW * CELL);
+  c.moveTo(0, PARRY.firstRow * CELL);
+  c.lineTo(300, PARRY.firstRow * CELL);
   c.stroke();
   c.setLineDash([]);
 }

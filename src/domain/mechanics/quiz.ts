@@ -1,8 +1,9 @@
 /** вопросы: колода, окно, серия */
 import type { Action, PackKey } from '../types';
 import { dice, shuffle } from '../common/random';
-import { LOCK_CHANCE_STEP } from '../config/rules';
-import { RUN_QUIZ } from '../content/cards';
+import { QUIZ_LOCK } from '../config/modes/quiz-questions';
+import { RUN_QUIZ } from '../config/modes/rogue-floors';
+import { TRIVIA } from '../config/modes/rogue-rooms';
 import { PACKS } from '../content/packs';
 import { emit } from '../events/events';
 import { game, input, landing, quiz, run, settings } from '../state/state';
@@ -22,7 +23,7 @@ export const drawQuestion = () => {
 
 // псевдорандом: чем дольше не было вопроса, тем выше шанс
 export function rollQuizLock() {
-  if (++quiz.dry * LOCK_CHANCE_STEP > dice()) {
+  if (++quiz.dry * QUIZ_LOCK.chanceStep > dice()) {
     quiz.dry = 0;
     return true;
   }
@@ -61,7 +62,7 @@ export function closeQuiz(answered?: boolean) {
 }
 
 export const quizTitle = (text?: string) =>
-  run.trivia ? `Викторина, вопрос ${run.trivia.asked + 1} из 3` : text;
+  run.trivia ? `Викторина, вопрос ${run.trivia.asked + 1} из ${TRIVIA.questions}` : text;
 
 export function showQuizMistake() {
   if (quiz.craft?.mode === 'full')

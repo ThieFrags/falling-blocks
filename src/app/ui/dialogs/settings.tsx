@@ -2,7 +2,13 @@
 import { useEffect, useState } from 'react';
 import type { Action } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
-import { ACTIONS } from '../../../domain/config/keys';
+import { ACTIONS } from '../../../domain/config/shared/keyboard-keys';
+import {
+  AUDIO_DELAY_MS,
+  KEY_HOLD,
+  SDF_LIMIT,
+  VOLUME_PERCENT,
+} from '../../../domain/config/shared/player-settings';
 import { suspendGame } from '../../../domain/mechanics/match';
 import { resetBinds } from '../../../domain/mechanics/settings';
 import type { TUNING } from '../../../domain/mechanics/settings';
@@ -122,6 +128,8 @@ function KeyRow({ action }: { action: Action }) {
   );
 }
 
+const rangeOf = ({ min, max, step }: typeof VOLUME_PERCENT): [number, number, number] => [min, max, step];
+
 function SoundTab() {
   const music = useGameState(() => settings.music);
   const sounds = useGameState(() => settings.sounds);
@@ -135,7 +143,7 @@ function SoundTab() {
         id="vol"
         label="Громкость музыки"
         value={volume}
-        range={[0, 100, 5]}
+        range={rangeOf(VOLUME_PERCENT)}
         format={value => `${value}%`}
         onChange={setMusicVolume}
       />
@@ -144,7 +152,7 @@ function SoundTab() {
         label="Задержка звука в ритм-режиме"
         hint="Звук отстаёт от меток, как бывает с беспроводными наушниками: двигайте вправо."
         value={shift}
-        range={[-100, 250, 10]}
+        range={rangeOf(AUDIO_DELAY_MS)}
         format={milliseconds}
         onChange={setAudioShift}
       />
@@ -169,15 +177,14 @@ const Switch = ({ id, label, isOn, onToggle }: SwitchProps) => (
 
 const TuningTab = () => (
   <>
-    <TuningSlider id="das" hint="Сколько держать стрелку до автоповтора" range={[50, 300, 10]} />
-    <TuningSlider id="arr" hint="Интервал повтора, 0 — сразу до стены" range={[0, 100, 5]} />
+    <TuningSlider id="das" hint="Сколько держать стрелку до автоповтора" />
+    <TuningSlider id="arr" hint="Интервал повтора, 0 — сразу до стены" />
     <TuningSlider
       id="sdf"
       hint="Во сколько раз ↓ быстрее обычного падения"
-      range={[5, 41, 1]}
-      format={value => (value > 40 ? '∞' : `×${value}`)}
+      format={value => (value > SDF_LIMIT ? '∞' : `×${value}`)}
     />
-    <TuningSlider id="dcd" hint="Пауза автоповтора после поворота и новой фигуры" range={[0, 300, 10]} />
+    <TuningSlider id="dcd" hint="Пауза автоповтора после поворота и новой фигуры" />
   </>
 );
 
@@ -204,7 +211,6 @@ function LookTab() {
 interface TuningSliderProps {
   id: (typeof TUNING)[number];
   hint: string;
-  range: [number, number, number];
   format?: (value: number) => string;
 }
 
@@ -213,6 +219,7 @@ function TuningSlider({ id, format = milliseconds, ...rest }: TuningSliderProps)
   return (
     <Slider
       id={id}
+      range={rangeOf(KEY_HOLD[id])}
       label={id.toUpperCase()}
       value={value}
       format={format}

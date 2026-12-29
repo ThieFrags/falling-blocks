@@ -1,6 +1,6 @@
 /** битва вне забега: БОСС РАШ и отдельный босс */
 import type { BossKey } from '../types';
-import { DIFFICULTY_KEYS } from '../config/difficulty';
+import { DIFFICULTY_KEYS } from '../config/shared/difficulty-levels';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
 import { PACKS } from '../content/packs';
 import { emit } from '../events/events';

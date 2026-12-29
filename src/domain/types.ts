@@ -1,9 +1,10 @@
 /** типы предметной области */
 // Здесь только типы: ключи таблиц выводятся из самих таблиц, поэтому новый босс или причмочка
 // сразу попадают в проверку.
-import type { DIFFICULTIES } from './config/difficulty';
-import type { ACTIONS } from './config/keys';
-import type { RHYTHM_MODES, TOOLS } from './config/rules';
+import type { RHYTHM_MODES } from './config/modes/rhythm-timing';
+import type { DIFFICULTIES } from './config/shared/difficulty-levels';
+import type { ACTIONS } from './config/shared/keyboard-keys';
+import type { TOOLS } from './config/shared/tool-prices';
 import type { ACHIEVEMENTS } from './content/achievements';
 import type { BOSSES, THROWABLES } from './content/bosses';
 import type { BLUEPRINTS, DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';

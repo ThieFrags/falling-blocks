@@ -1,5 +1,7 @@
 /** ответы игрока на вопросы */
-import { BOSS_DAMAGE, BOSS_HEAL } from '../content/bosses';
+import { seconds } from '../common/utils';
+import { BOSS_DAMAGE, BOSS_HEAL } from '../config/modes/boss-fight';
+import { QUIZ_STREAK } from '../config/modes/quiz-questions';
 import { emit } from '../events/events';
 import { game, quiz, run } from '../state/state';
 import { slamPiece } from '../engine/lock';
@@ -30,10 +32,10 @@ export function answerRight() {
   quiz.streak++;
   performAction(quiz.pending!);
   damageBoss(BOSS_DAMAGE.answer);
-  if (quiz.streak === 3) {
-    quiz.slowLeft = 20000;
-    emit('bonus', 'Серия 3! Замедление на 20 секунд');
-  } else if (quiz.streak >= 5 && game.state === 'play') {
+  if (quiz.streak === QUIZ_STREAK.slowdownAt) {
+    quiz.slowLeft = QUIZ_STREAK.slowdownMs;
+    emit('bonus', `Серия ${QUIZ_STREAK.slowdownAt}! Замедление на ${seconds(QUIZ_STREAK.slowdownMs)}`);
+  } else if (quiz.streak >= QUIZ_STREAK.laserAt && game.state === 'play') {
     quiz.streak = 0;
     laser();
   }

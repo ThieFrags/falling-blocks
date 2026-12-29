@@ -1,15 +1,18 @@
 /** движения босса над полем и цифры урона */
 import type { VoiceMood } from '../../domain/types';
-import { WINDUP_MS } from '../../domain/config/rules';
+import { BOSS_THROW } from '../../domain/config/modes/boss-fight';
 import { boss } from '../../domain/state/state';
 import { $, random } from '../common/dom';
 
+const THROW_MS = 380,
+  HURT_MS = 360;
+
 // смеётся только голосом
 const POSES: Partial<Record<VoiceMood, [frames: Keyframe[], duration: number]>> = {
-  windup: [[{ transform: 'none' }, { transform: 'scale(1.12,.84) translateY(8%)' }], WINDUP_MS],
+  windup: [[{ transform: 'none' }, { transform: 'scale(1.12,.84) translateY(8%)' }], BOSS_THROW.windupMs],
   throw: [
     [{ transform: 'scale(1.12,.84) translateY(8%)' }, { transform: 'scale(.9,1.16)' }, { transform: 'none' }],
-    380,
+    THROW_MS,
   ],
   hurt: [
     [
@@ -18,7 +21,7 @@ const POSES: Partial<Record<VoiceMood, [frames: Keyframe[], duration: number]>> 
       { transform: 'translateX(-5px)' },
       { transform: 'none' },
     ],
-    360,
+    HURT_MS,
   ],
 };
 

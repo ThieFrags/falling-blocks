@@ -1,6 +1,8 @@
 /** предметы крафтера */
 import type { Point, ToolKey } from '../types';
 import { clamp } from '../common/utils';
+import { BOARD_COLUMNS, BOARD_ROWS, LAST_COLUMN, LAST_ROW, MIDDLE_COLUMN } from '../config/shared/board-size';
+import { BUCKET_HOLES } from '../config/shared/tool-effects';
 import { emit } from '../events/events';
 import { stage } from '../ports/ports';
 import { game, input, quiz, tools } from '../state/state';
@@ -47,8 +49,8 @@ export function applyDynamite() {
     return;
   }
   const at = [
-    [clamp(game.piece.x + 1, 0, 9), Math.max(0, game.piece.y)],
-    [4, 0],
+    [clamp(game.piece.x + 1, 0, LAST_COLUMN), Math.max(0, game.piece.y)],
+    [MIDDLE_COLUMN, 0],
   ].find(([x, y]) => !collides([[1]], x, y));
   if (!at) return;
   payFor('tnt');
@@ -62,9 +64,9 @@ export function applyDynamite() {
 // пустоты под блоками, не занятые текущей фигурой
 export function findHoles() {
   const holes: Point[] = [];
-  for (let x = 0; x < 10; x++) {
+  for (let x = 0; x < BOARD_COLUMNS; x++) {
     let covered = false;
-    for (let y = 0; y < 20; y++) {
+    for (let y = 0; y < BOARD_ROWS; y++) {
       if (game.grid[y][x]) covered = true;
       else if (covered && !game.piece.m[y - game.piece.y]?.[x - game.piece.x]) holes.push([x, y]);
     }
@@ -72,7 +74,7 @@ export function findHoles() {
   return holes;
 }
 
-// вода заполняет до 5 самых глубоких пустот. Пока волна идёт, игра продолжается,
+// вода заполняет самые глубокие пустот. Пока волна идёт, игра продолжается,
 // поэтому пустоты ищем в тот момент, когда она накрыла поле
 export function applyBucket() {
   if (!findHoles().length) {
@@ -83,7 +85,7 @@ export function applyBucket() {
   stage.play({ kind: 'tsunami' }, () => {
     const poured = findHoles()
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
+      .slice(0, BUCKET_HOLES);
     poured.forEach(([x, y]) => (game.grid[y][x] = 'water'));
     emit('sparks', poured);
     emit('bonus', 'Вода залила пустот: ' + poured.length);
@@ -98,8 +100,8 @@ export function startAim() {
     emit('bonus', 'Ломать пока нечего');
     return;
   }
-  const from = clamp(game.piece.x + 1, 0, 9);
-  const x = [...Array(10).keys()]
+  const from = clamp(game.piece.x + 1, 0, LAST_COLUMN);
+  const x = [...Array(BOARD_COLUMNS).keys()]
     .sort((a, b) => Math.abs(a - from) - Math.abs(b - from))
     .find(c => game.grid.some(r => r[c]))!; // хотя бы один блок есть, проверили выше
   tools.aim = { x, y: game.grid.findIndex(r => r[x]) };
@@ -108,8 +110,8 @@ export function startAim() {
 
 export function moveAim(dx: number, dy: number) {
   if (!tools.aim) return;
-  tools.aim.x = clamp(tools.aim.x + dx, 0, 9);
-  tools.aim.y = clamp(tools.aim.y + dy, 0, 19);
+  tools.aim.x = clamp(tools.aim.x + dx, 0, LAST_COLUMN);
+  tools.aim.y = clamp(tools.aim.y + dy, 0, LAST_ROW);
 }
 
 export function cancelAim() {

@@ -1,6 +1,12 @@
 /** что механики делают в каждой точке движка и в каком порядке */
+import { ACHIEVEMENT_GOALS } from '../config/shared/achievement-goals';
+import { PIECE } from '../config/shared/piece-shapes';
+import { RESOURCE_INCOME } from '../config/shared/resource-income';
+import { BOSS_DAMAGE } from '../config/modes/boss-fight';
+import { QUIZ_LOCK } from '../config/modes/quiz-questions';
+import { FURY_GAIN } from '../config/modes/rogue-fury';
+import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import type { EngineHooks } from '../engine/hooks';
-import { BOSS_DAMAGE } from '../content/bosses';
 import { emit } from '../events/events';
 import { boss, game, quiz, run } from '../state/state';
 import { perk } from '../rules/perks';
@@ -30,7 +36,8 @@ export const mechanics: EngineHooks = {
 
   pieceSpawned() {
     // квадрат не крутится, на нём замок не бросаем
-    quiz.locked = quiz.enabled && game.pieces > 3 && game.piece.t !== 1 && rollQuizLock();
+    quiz.locked =
+      quiz.enabled && game.pieces > QUIZ_LOCK.freePieces && game.piece.t !== PIECE.O && rollQuizLock();
     dressPiece();
     if (game.piece.prank === 'giant' && collides(game.piece.m, game.piece.x, game.piece.y)) shrinkGiant();
     trophyTnt();
@@ -48,22 +55,23 @@ export const mechanics: EngineHooks = {
   },
 
   rowsCleared(rows, bombs, heavy) {
-    gainResources(rows * (3 + perk('pockets')));
-    gainFury(rows * 9);
+    gainResources(rows * (RESOURCE_INCOME.perRow + UPGRADES_POWER.pockets.resourcesPerRow * perk('pockets')));
+    gainFury(rows * FURY_GAIN.perRow);
     if (bombs) {
       boss.bombLeft = 0;
       emit('bonus', 'Бомба рванула в босса!');
     }
-    damageBoss(BOSS_DAMAGE.rows[Math.min(rows, 4)] * heavy + bombs * BOSS_DAMAGE.bomb);
+    const damage = BOSS_DAMAGE.rows[Math.min(rows, BOSS_DAMAGE.rows.length - 1)];
+    damageBoss(damage * heavy + bombs * BOSS_DAMAGE.bomb);
   },
 
-  rainbowBurned: cells => damageBoss(cells * BOSS_DAMAGE.rainbow),
+  rainbowBurned: cells => damageBoss(cells * BOSS_DAMAGE.rainbowPerCell),
 
   clusterBurned(cells, chain, paint) {
-    if (chain === 2) achieve('chain');
-    damageBoss(cells * BOSS_DAMAGE.cluster * paint);
-    gainResources(3 + 2 * perk('fuse'));
-    gainFury(cells * 1.6);
+    if (chain === ACHIEVEMENT_GOALS.chainBlasts) achieve('chain');
+    damageBoss(cells * BOSS_DAMAGE.clusterPerCell * paint);
+    gainResources(RESOURCE_INCOME.perColorBlast + UPGRADES_POWER.fuse.resources * perk('fuse'));
+    gainFury(cells * FURY_GAIN.perBlastCell);
     run.smashed += cells;
   },
 

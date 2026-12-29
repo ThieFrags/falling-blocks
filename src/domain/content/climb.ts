@@ -1,104 +1,108 @@
 /** «Подъём»: ступени, осколки, мастерская */
 import type { ClimbStep, WorkshopItem } from '../types';
-import { resources } from '../common/utils';
+import { percent, resources, seconds, secondsShort } from '../common/utils';
+import { CLIMB_STEP_POWER } from '../config/modes/climb-steps';
+import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
 
 // «Подъём»: рогалик с постоянной прокачкой. Усложнения ступеней складываются: на пятой действуют все первые пять.
-// change меняет правила забега (копию CLIMB_RULES из config/difficulty)
+// change меняет правила забега (копию CLIMB_RULES из config/modes/climb-steps)
 export const CLIMB_STEPS: ClimbStep[] = [
   { name: 'Подножие', text: 'Одно сердце, а фигуры и боссы быстрее обычного', change() {} },
   {
     name: 'Осыпь',
-    text: 'Мусор сам поднимается каждые 20 секунд',
-    change: d => (d.run.rising = 20000),
+    text: `Мусор сам поднимается каждые ${seconds(CLIMB_STEP_POWER.risingMs)}`,
+    change: d => (d.run.rising = CLIMB_STEP_POWER.risingMs),
   },
   {
     name: 'Шутники',
     text: 'Пакости вдвое чаще и уже с первого этажа',
-    change: d => (d.prankPace = 0.5),
+    change: d => (d.prankPace = CLIMB_STEP_POWER.prankPace),
   },
   {
     name: 'Толстые шкуры',
-    text: 'У боссов на 20% больше здоровья',
-    change: d => (d.boss.hp *= 1.2),
+    text: `У боссов на ${percent(CLIMB_STEP_POWER.bossHealth - 1)}% больше здоровья`,
+    change: d => (d.boss.hp *= CLIMB_STEP_POWER.bossHealth),
   },
   {
     name: 'Строгий учитель',
     text: 'Ошибки в викторине поднимают на ряд больше',
-    change: d => (d.quizGarbage = 1),
+    change: d => (d.quizGarbage = CLIMB_STEP_POWER.quizGarbageRows),
   },
   {
     name: 'Тонкий воздух',
     text: 'Фигуры стартуют на уровень быстрее',
-    change: d => d.startLevel++,
+    change: d => (d.startLevel += CLIMB_STEP_POWER.startLevels),
   },
   {
     name: 'Жадный лавочник',
     text: 'В лавке всё дороже в полтора раза',
-    change: d => (d.shop = 1.5),
+    change: d => (d.shop = CLIMB_STEP_POWER.shopPrices),
   },
   { name: 'Сговор', text: 'Босс кидает ещё и предмет соседа', change: d => (d.steal = true) },
   { name: 'Дурной глаз', text: 'На каждом этаже своё проклятие', change: d => (d.cursed = true) },
   { name: 'Вершина', text: 'Боссы в ярости с самого начала', change: d => (d.rage = true) },
 ];
 
-// осколки: сколько дают, и прибавка за каждую ступень
-export const SHARDS = { room: 2, boss: 5, win: 20, perStep: 0.15 };
-
-// мастерская: покупается навсегда. cost: цена каждого уровня
+// мастерская: покупается навсегда. цены и сила: config/modes/climb-workshop
 const workshop = {
   heart: {
     name: 'Крепкое сердце',
     icon: 'heart',
-    cost: [20, 50],
-    text: n => `В начале забега сердец больше на ${n}`,
+    cost: WORKSHOP_POWER.heart.prices,
+    text: n => `В начале забега сердец больше на ${n * WORKSHOP_POWER.heart.hearts}`,
   },
   pouch: {
     name: 'Запас в дорогу',
     icon: 'gunpowder',
-    cost: [8, 16, 28],
-    text: n => `В начале забега ${resources(n * 6)}`,
+    cost: WORKSHOP_POWER.pouch.prices,
+    text: n => `В начале забега ${resources(n * WORKSHOP_POWER.pouch.resources)}`,
   },
   grip: {
     name: 'Цепкие пальцы',
     icon: 'hourglass',
-    cost: [12, 24],
-    text: n => `На дне у фигуры на 0,${n} с больше`,
+    cost: WORKSHOP_POWER.grip.prices,
+    text: n => `На дне у фигуры на ${secondsShort(n * WORKSHOP_POWER.grip.landingMs)} с больше`,
   },
-  fed: { name: 'Сытый кот', icon: 'cat', cost: [10], text: () => 'Забег начинается с трёх рыб' },
+  fed: {
+    name: 'Сытый кот',
+    icon: 'cat',
+    cost: WORKSHOP_POWER.fed.prices,
+    text: () => 'Забег начинается с трёх рыб',
+  },
   deck: {
     name: 'Щедрая колода',
     icon: 'table',
-    cost: [15, 30],
-    text: n => `Бесплатных замен на каждом этаже: ${n}`,
+    cost: WORKSHOP_POWER.deck.prices,
+    text: n => `Бесплатных замен на каждом этаже: ${n * WORKSHOP_POWER.deck.freeRerolls}`,
   },
   plan: {
     name: 'Старый чертёж',
     icon: 'clock',
-    cost: [25],
+    cost: WORKSHOP_POWER.plan.prices,
     text: () => 'Один случайный чертёж сразу',
   },
   friend: {
     name: 'Друг лавочника',
     icon: 'coin',
-    cost: [30],
-    text: () => 'В лавке всё дешевле на 15%',
+    cost: WORKSHOP_POWER.friend.prices,
+    text: () => `В лавке всё дешевле на ${percent(WORKSHOP_POWER.friend.priceShare)}%`,
   },
   start: {
     name: 'Стартовая сборка',
     icon: 'rainbow',
-    cost: [35],
+    cost: WORKSHOP_POWER.start.prices,
     text: () => 'Редкая причмочка на выбор в начале забега',
   },
   slot: {
     name: 'Лишний карман',
     icon: 'chest',
-    cost: [40],
+    cost: WORKSHOP_POWER.slot.prices,
     text: () => 'Редких причмочек можно носить на одну больше',
   },
   fourth: {
     name: 'Четвёртая карта',
     icon: 'star',
-    cost: [45],
+    cost: WORKSHOP_POWER.fourth.prices,
     text: () => 'Причмочки на выбор из четырёх, а не из трёх',
   },
 } satisfies Record<string, WorkshopItem>;

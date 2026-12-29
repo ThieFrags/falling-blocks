@@ -1,4 +1,5 @@
 /** мусор снизу, огонь и зонт */
+import { BOARD_COLUMNS, LAST_ROW } from '../config/shared/board-size';
 import { emit } from '../events/events';
 import { game, run } from '../state/state';
 import { hasRelic } from '../rules/perks';
@@ -26,13 +27,13 @@ export function raiseGarbage(n: number) {
 }
 
 export function burnBottomRows(n: number) {
-  const cells = cellsWhere((c, x, y) => c && y > 19 - n);
+  const cells = cellsWhere((c, x, y) => c && y > LAST_ROW - n);
   if (!cells.length) return;
   emit('sparks', cells);
   emit('blast', 1);
   for (let i = 0; i < n; i++) {
     game.grid.pop();
-    game.grid.unshift(Array(10).fill(null));
+    game.grid.unshift(Array(BOARD_COLUMNS).fill(null));
   }
   unstick();
 }

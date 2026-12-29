@@ -1,19 +1,27 @@
 /** фигуры: создание и столкновения */
 import type { ElementKind, Matrix, Piece } from '../types';
 import { dice, randomInt, shuffle } from '../common/random';
-import { SHAPES } from '../config/rules';
+import { BOARD_COLUMNS, LAST_COLUMN, LAST_ROW } from '../config/shared/board-size';
+import { RAINBOW_CHANCE_STEP } from '../config/shared/color-blasts';
+import { PIECE, SHAPES } from '../config/shared/piece-shapes';
+import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game, run } from '../state/state';
 import { colorOf, hasRelic, perk } from '../rules/perks';
 import { hooks } from './hooks';
 
+const CELLS_IN_PIECE = 4;
+
 export function makePiece() {
-  if (!game.bag.length) game.bag = shuffle([0, 1, 2, 3, 4, 5, 6]);
+  if (!game.bag.length) game.bag = shuffle([...SHAPES.keys()]);
   run.made++;
-  const t = hasRelic('stick') && run.made % 5 === 0 ? 0 : game.bag.pop()!;
-  let mark = -1; // радужная клетка: примерно одна фигура из десяти
-  if (++game.rainbowDry * 0.015 * (1 + perk('star')) > dice()) {
+  const t = hasRelic('stick') && run.made % RELICS_POWER.stick.every === 0 ? PIECE.I : game.bag.pop()!;
+  let mark = -1; // какая клетка радужная
+  if (
+    ++game.rainbowDry * RAINBOW_CHANCE_STEP * (1 + UPGRADES_POWER.star.chanceShare * perk('star')) >
+    dice()
+  ) {
     game.rainbowDry = 0;
-    mark = randomInt(0, 3);
+    mark = randomInt(0, CELLS_IN_PIECE - 1);
   }
   return createPiece(t, mark, hooks.rollElement());
 }
@@ -29,15 +37,17 @@ export function createPiece(t: number, mark = -1, element: ElementKind | null = 
     el: element,
     s: 0,
     c: element ?? colorOf(t),
-    x: (10 - m[0].length) >> 1,
-    y: t === 0 ? -1 : 0,
+    x: (BOARD_COLUMNS - m[0].length) >> 1,
+    y: t === PIECE.I ? -1 : 0,
   };
 }
 
 // фигура m в точке x, y задевает стену, дно или блок
 export const collides = (m: Matrix, x: number, y: number) =>
   m.some((r, j) =>
-    r.some((v, i) => v && (x + i < 0 || x + i > 9 || y + j > 19 || game.grid[y + j]?.[x + i])),
+    r.some(
+      (v, i) => v && (x + i < 0 || x + i > LAST_COLUMN || y + j > LAST_ROW || game.grid[y + j]?.[x + i]),
+    ),
   );
 
 export const tntPiece = (x: number, y: number): Piece => ({

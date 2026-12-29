@@ -1,8 +1,8 @@
-/** сложность всех режимов: скорость, ускорение, боссы, забег */
-import type { DifficultyKey, Rules } from '../types';
+/** четыре сложности: скорость и разгон во всех режимах, боссы, забег рогалика */
+import type { DifficultyKey, Rules } from '../../types';
 
 // Сложность для всех режимов в одном месте: битвы, рогалик и обычные паки (там всегда normal).
-// Чтобы подкрутить режим, достаточно поменять числа здесь.
+// Чтобы подкрутить режим, достаточно поменять числа здесь. «Подъём» настраивается в modes/climb-steps.
 //   startLevel    прибавка к стартовому уровню скорости
 //   rowsPerLevel  через сколько рядов фигуры ускоряются
 //   accel         во сколько раз короче пауза на каждом уровне (меньше = резче разгон)
@@ -50,24 +50,3 @@ const difficulties = {
 } satisfies Record<string, Rules>;
 export const DIFFICULTIES: Record<keyof typeof difficulties, Rules> = difficulties;
 export const DIFFICULTY_KEYS = Object.keys(DIFFICULTIES) as DifficultyKey[];
-
-// «Подъём»: основа для всех ступеней, усложнения добавляет content/climb.
-//   prankPace   множитель паузы между пакостями
-//   shop        множитель цен в лавке
-//   quizGarbage лишние ряды за ошибки в викторине
-//   steal, cursed, rage  босс кидает чужое, проклятие на каждом этаже, ярость боссов сразу
-export const CLIMB_RULES: Required<Rules> = {
-  name: 'Подъём',
-  icon: 'flag',
-  startLevel: 1,
-  rowsPerLevel: 8,
-  accel: 0.83,
-  boss: { hp: 1.2, pace: 0.8, speed: 1.15, twin: 0.4 },
-  run: { lives: 1, garbage: 1, rising: 0, score: 1.5 },
-  prankPace: 1,
-  shop: 1,
-  quizGarbage: 0,
-  steal: false,
-  cursed: false,
-  rage: false,
-};

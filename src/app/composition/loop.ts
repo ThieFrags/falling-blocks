@@ -1,5 +1,10 @@
 /** игровой цикл */
 import type { GameState } from '../../domain/types';
+import { FALL_PAUSE, FALL_PAUSE_UNDER_EFFECT } from '../../domain/config/shared/piece-speed';
+import { BOSS_ITEMS } from '../../domain/config/modes/boss-items';
+import { FULL_CRAFT_FALL_PAUSE_MS, QUIZ_STREAK } from '../../domain/config/modes/quiz-questions';
+import { HASTE_CURSE_SHARE } from '../../domain/config/modes/rogue-rooms';
+import { UPGRADES_POWER } from '../../domain/config/modes/rogue-upgrades';
 import { game, quiz, run } from '../../domain/state/state';
 import { hasCurse, isBossFight } from '../../domain/rules/boss';
 import { fallInterval } from '../../domain/rules/difficulty';
@@ -22,10 +27,12 @@ import { notifyUi } from '../ui/hooks/use-game-state';
 import { tickPainters } from '../ui/hooks/use-paint';
 import { autoShift } from '../input/autoshift';
 
+const MAX_FRAME_MS = 100; // вкладка подвисла: игра не перескакивает больше, чем на столько
+
 export let lastFrame = 0;
 
 export function loop(time: number) {
-  const dt = Math.min(time - lastFrame, 100),
+  const dt = Math.min(time - lastFrame, MAX_FRAME_MS),
     running = game.state === 'play' || game.state === 'quiz';
   lastFrame = time;
   if (running) quiz.slowLeft = Math.max(0, quiz.slowLeft - dt);
@@ -71,11 +78,12 @@ export function gravityTick(dt: number) {
 export function fallDelay() {
   const normal =
     fallInterval() *
-    (quiz.slowLeft ? 2.5 : 1) *
-    (fx.shows.length ? 1.5 : 1) * // за анимацией хуже видно, поэтому чуть медленнее
-    (hasCurse('mic') ? 0.5 : 1) *
-    (1 + 0.12 * perk('feather')) *
-    (floorCurse('haste') ? 0.75 : 1);
+    (quiz.slowLeft ? QUIZ_STREAK.slowdownFallPause : 1) *
+    (fx.shows.length ? FALL_PAUSE_UNDER_EFFECT : 1) * // за анимацией хуже видно, поэтому чуть медленнее
+    (hasCurse('mic') ? BOSS_ITEMS.mic.fallPause : 1) *
+    (1 + UPGRADES_POWER.feather.fallPauseShare * perk('feather')) *
+    (floorCurse('haste') ? 1 - HASTE_CURSE_SHARE : 1);
   // пока решаем: не быстрее 1-го уровня
-  return game.state === 'quiz' ? Math.max(normal, quiz.craft?.mode === 'full' ? 1500 : 800) : normal;
+  if (game.state !== 'quiz') return normal;
+  return Math.max(normal, quiz.craft?.mode === 'full' ? FULL_CRAFT_FALL_PAUSE_MS : FALL_PAUSE.firstLevelMs);
 }

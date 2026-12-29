@@ -1,6 +1,6 @@
 /** «Подъём»: правила ступени и цены мастерской */
 import type { WorkshopId } from '../types';
-import { CLIMB_RULES } from '../config/difficulty';
+import { CLIMB_RULES } from '../config/modes/climb-steps';
 import { CLIMB_STEPS, WORKSHOP } from '../content/climb';
 import { climb, run } from '../state/state';
 

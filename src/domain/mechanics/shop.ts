@@ -1,8 +1,11 @@
 /** лавка */
 import type { ChoiceOption, ShelfItem } from '../types';
 import { resources } from '../common/utils';
+import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
+import { SHOP_PRICES, SHOP_STOCK } from '../config/modes/rogue-shop-prices';
+import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { RELICS } from '../content/cards';
-import { SHOP_GOODS, SHOP_PRICES } from '../content/shop';
+import { SHOP_GOODS } from '../content/shop';
 import { cat, run } from '../state/state';
 import { workshop } from '../rules/climb';
 import { difficulty } from '../rules/difficulty';
@@ -19,18 +22,15 @@ import { payAny, stockTotal } from './stock';
 export function shopPrice(kind: keyof typeof SHOP_PRICES) {
   const base =
     (SHOP_PRICES[kind] + (kind === 'heart' ? run.heartsBought * SHOP_PRICES.heartStep : 0)) * run.floor;
-  return Math.max(
-    1,
-    Math.round(
-      base * (difficulty().shop ?? 1) * (1 - 0.2 * perk('discount')) * (1 - 0.15 * workshop('friend')),
-    ),
-  );
+  const cardDiscount = 1 - UPGRADES_POWER.discount.priceShare * perk('discount'),
+    friendDiscount = 1 - WORKSHOP_POWER.friend.priceShare * workshop('friend');
+  return Math.max(1, Math.round(base * (difficulty().shop ?? 1) * cardDiscount * friendDiscount));
 }
 
 export function openShop() {
   run.shopDry = 0;
   resetAchievements('shop');
-  const cards = openUpgrades().slice(0, 2),
+  const cards = openUpgrades().slice(0, SHOP_STOCK.cards),
     relic = freeRelics()[0];
   run.shelf = [
     ...cards.map((id): ShelfItem => ({ kind: 'card', id, price: shopPrice('card') })),
@@ -80,8 +80,8 @@ export function shopOption(item: ShelfItem): ChoiceOption {
       if (item.kind === 'heart') {
         run.lives++;
         run.heartsBought++;
-      } else if (item.kind === 'burn') burnBottomRows(4);
-      else cat.fish += 2;
+      } else if (item.kind === 'burn') burnBottomRows(SHOP_STOCK.burnRows);
+      else cat.fish += SHOP_STOCK.fish;
       showShelf();
     }),
   };

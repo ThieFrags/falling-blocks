@@ -2,8 +2,20 @@
 import type { RewardKind, RoomType } from '../types';
 import { randomInt, shuffle } from '../common/random';
 import { keys } from '../common/utils';
+import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
+import { ELEMENT_PIECES } from '../config/modes/rogue-elements';
+import { RUN_SPEED } from '../config/modes/rogue-floors';
+import { COMBO_ROOM, DIG_ROOM, SMASHED_CELLS_PER_ROW, SURVIVE_ROOM } from '../config/modes/rogue-rooms';
+import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { BOSSES } from '../content/bosses';
-import { FLOOR_CURSES, ROOMS, RUN_SPEED, RUN_TRACKS } from '../content/cards';
+import {
+  FLOOR_CURSES,
+  ROOMS,
+  comboRoomMoves,
+  livingRoomRows,
+  rowsRoomRows,
+  RUN_TRACKS,
+} from '../content/cards';
 import { emit } from '../events/events';
 import { sound, stage } from '../ports/ports';
 import { game, run } from '../state/state';
@@ -26,7 +38,7 @@ export function setFloorLook() {
   game.theme = theme;
   emit('themeChanged');
   sound.setTrack(RUN_TRACKS[theme] ?? 'retro');
-  run.freeRolls = workshop('deck');
+  run.freeRolls = workshop('deck') * WORKSHOP_POWER.deck.freeRerolls;
   if (difficulty().cursed) run.curse = shuffle(keys(FLOOR_CURSES))[0];
 }
 
@@ -36,11 +48,14 @@ export const pickRoomType = (except: (RoomType | null)[] = []) => {
     'dig',
     'survive',
     'combo',
-    ...(run.floor > 1 ? (['living'] as const) : []),
+    ...(run.floor >= ELEMENT_PIECES.fromFloor ? (['living'] as const) : []),
   ];
   const kinds = all.filter(k => !except.includes(k));
   return kinds[randomInt(0, kinds.length - 1)];
 };
+
+const digRoomRows = () =>
+  DIG_ROOM.first + Math.round(run.floor * DIG_ROOM.perFloor) + difficulty().run.garbage;
 
 export function startRoom(type: RoomType, reward: RewardKind) {
   Object.assign(run, {
@@ -50,26 +65,23 @@ export function startRoom(type: RoomType, reward: RewardKind) {
     linesAt: game.lines,
     smashed: 0,
     umbrellaUsed: false,
-    siege: 6000,
+    siege: SURVIVE_ROOM.firstRowMs,
   });
-  const rows = (type === 'living' ? 3 : 5) + run.floor;
+  const rows = type === 'living' ? livingRoomRows(run.floor) : rowsRoomRows(run.floor);
   run.goal =
     type === 'survive'
-      ? { label: 'Держись', left: 50000, need: 50000 }
+      ? { label: 'Держись', left: SURVIVE_ROOM.durationMs, need: SURVIVE_ROOM.durationMs }
       : type === 'dig'
         ? { label: 'Мусор', need: 0 }
         : type === 'combo'
-          ? { label: 'Особые ходы', need: 3 + (run.floor >> 2), done: 0 }
+          ? { label: 'Особые ходы', need: comboRoomMoves(run.floor), done: 0 }
           : { label: 'Ряды', need: rows };
   setSpeedBase(RUN_SPEED[run.floor - 1]);
   banner(ROOMS[type].name.toUpperCase(), ROOMS[type].text(run.floor), () => {
-    if (type === 'dig')
-      raiseGarbage(
-        Math.max(1, Math.min(4 + Math.round(run.floor * 0.7) + difficulty().run.garbage, topRow() - 6)),
-      );
+    if (type === 'dig') raiseGarbage(Math.max(1, Math.min(digRoomRows(), topRow() - DIG_ROOM.freeRows)));
     if (type === 'dig') run.goal!.need = cellsWhere(c => c === 'junk').length;
-    if (perk('broom')) burnBottomRows(perk('broom'));
-    if (perk('toolbox')) gainResources(perk('toolbox') * 3);
+    if (perk('broom')) burnBottomRows(perk('broom') * UPGRADES_POWER.broom.rows);
+    if (perk('toolbox')) gainResources(perk('toolbox') * UPGRADES_POWER.toolbox.resources);
     recallPiece();
     resumeRun();
   });
@@ -100,10 +112,11 @@ export function goalProgress() {
   return goalRows() / g.need;
 }
 
-// клетки, разбитые взрывами, тоже идут в зачёт: каждые 10 как один ряд
-export const goalRows = () => game.lines - run.linesAt + Math.floor(run.smashed / 10);
+// клетки, разбитые взрывами, тоже идут в зачёт: каждые SMASHED_CELLS_PER_ROW как один ряд
+export const goalRows = () => game.lines - run.linesAt + Math.floor(run.smashed / SMASHED_CELLS_PER_ROW);
 
 export function noteSmash(cells: number) {
   run.smashed += cells;
-  if (run.goal && run.type === 'combo' && cells >= 4) run.goal.done = (run.goal.done ?? 0) + 1;
+  if (run.goal && run.type === 'combo' && cells >= COMBO_ROOM.blastCells)
+    run.goal.done = (run.goal.done ?? 0) + 1;
 }

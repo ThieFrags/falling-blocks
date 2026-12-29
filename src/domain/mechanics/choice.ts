@@ -1,5 +1,6 @@
 /** выбор карточки, реликвии или двери */
 import type { Choice, ChoiceOption } from '../types';
+import { REROLL_PRICE } from '../config/modes/rogue-rewards';
 import { emit } from '../events/events';
 import { choice, game, input, run } from '../state/state';
 import { payAny, stockTotal } from './stock';
@@ -21,7 +22,7 @@ export function closeChoice() {
 export const affordable = (o: ChoiceOption) => !o.price || stockTotal() >= o.price;
 
 // ресурсы копятся быстрее с каждым этажом, поэтому и цены растут вместе с ним
-export const rerollPrice = () => (run.freeRolls ? 0 : 3 * run.floor);
+export const rerollPrice = () => (run.freeRolls ? 0 : REROLL_PRICE * run.floor);
 export const canReroll = () => stockTotal() >= rerollPrice();
 
 export function pickChoice(i: number) {

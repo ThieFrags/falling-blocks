@@ -1,5 +1,7 @@
 /** трофеи боссов */
 import type { Point } from '../types';
+import { MIDDLE_COLUMN } from '../config/shared/board-size';
+import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { game, run } from '../state/state';
 import { hasTrophy } from '../rules/perks';
@@ -18,19 +20,19 @@ export function smashJunk() {
   cells.forEach(([x, y]) => (game.grid[y][x] = null));
 }
 
-// трофей Баобабыча: ресурсы за каждые 8 рядов
+// трофей Баобабыча: ресурсы за собранные ряды
 export function growAcorn() {
   if (!hasTrophy('tree')) return;
   run.acornAt ??= game.lines;
-  while (game.lines - run.acornAt >= 8) {
-    run.acornAt += 8;
-    gainResources(4);
+  while (game.lines - run.acornAt >= TROPHIES_POWER.tree.everyRows) {
+    run.acornAt += TROPHIES_POWER.tree.everyRows;
+    gainResources(TROPHIES_POWER.tree.resources);
   }
 }
 
-// трофей Вольта: каждая двенадцатая фигура превращается в динамит
+// трофей Вольта: каждая двенадцатая (robot.every) фигура превращается в динамит
 export function trophyTnt() {
-  if (!hasTrophy('robot') || game.pieces % 12) return;
+  if (!hasTrophy('robot') || game.pieces % TROPHIES_POWER.robot.every) return;
   game.queue.unshift(game.piece);
-  game.piece = tntPiece(4, 0);
+  game.piece = tntPiece(MIDDLE_COLUMN, 0);
 }

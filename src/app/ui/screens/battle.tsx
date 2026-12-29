@@ -2,8 +2,9 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { BossKey } from '../../../domain/types';
-import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../../domain/config/difficulty';
-import { BOSSES, BOSS_ORDER, HARD_BOSS, isBossKey } from '../../../domain/content/bosses';
+import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../../domain/config/shared/difficulty-levels';
+import { HARD_BOSS } from '../../../domain/config/modes/boss-fight';
+import { BOSSES, BOSS_ORDER, isBossKey } from '../../../domain/content/bosses';
 import { loadNumber } from '../../../domain/ports/saves';
 import { bossLevel } from '../../../domain/rules/boss';
 import { describeSpeed, difficulty } from '../../../domain/rules/difficulty';

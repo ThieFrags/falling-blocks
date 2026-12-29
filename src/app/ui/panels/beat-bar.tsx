@@ -1,6 +1,6 @@
 /** полоса ритма */
 import { useRef } from 'react';
-import { HIT_GOOD, RHYTHM_MODES } from '../../../domain/config/rules';
+import { HIT_WINDOW_MS, RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
 import { BARS, BEATS, SONG, barInfo, hitsBetween } from '../../../domain/content/song';
 import { sound } from '../../../domain/ports/ports';
 import { rhythm } from '../../../domain/state/state';
@@ -12,6 +12,8 @@ import { useFrame } from '../hooks/use-paint';
 
 const MARKERS = 6; // столько меток одновременно помещается на полосе
 const AHEAD = 1.25; // на сколько долей вперёд видно
+const HIT_FLASH_MS = 90; // сколько светится полоса после удара
+const JUST_BEFORE = 0.01; // долей: чтобы первый удар такта тоже попал
 const WIDTH = 40; // процентов полосы на одну долю
 
 export function BeatBar() {
@@ -33,7 +35,9 @@ export function BeatBar() {
 export function isOnHit() {
   const { pos, bar } = rhythm;
   if (pos === null) return false;
-  return hitsBetween(Math.max(pos - 90 / sound.beatMs(), bar * BEATS - 0.01), pos).length > 0;
+  return (
+    hitsBetween(Math.max(pos - HIT_FLASH_MS / sound.beatMs(), bar * BEATS - JUST_BEFORE), pos).length > 0
+  );
 }
 
 // Метки: положение это доли до удара, в центре они ровно в момент удара.
@@ -48,7 +52,7 @@ function Track() {
     const beat = sound.beatMs();
     const gap = rhythmMode() === 'soft' ? 0.5 : 1;
     zone.current!.style.width = ((2 * goodWindow(gap, beat)) / beat) * WIDTH + '%';
-    const from = Math.max(pos - HIT_GOOD / beat, bar * BEATS - 0.01);
+    const from = Math.max(pos - HIT_WINDOW_MS.good / beat, bar * BEATS - JUST_BEFORE);
     const marks = marksBetween(from, pos + AHEAD, rhythmMode());
     const hits = new Set(hitsBetween(pos - 1, pos + AHEAD));
     dots.current.forEach((dot, i) => {

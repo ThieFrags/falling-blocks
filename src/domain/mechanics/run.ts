@@ -1,8 +1,11 @@
 /** забег: старт, время, конец комнаты */
 import { shuffle } from '../common/random';
-import { DIFFICULTIES, DIFFICULTY_KEYS } from '../config/difficulty';
+import { DIFFICULTIES, DIFFICULTY_KEYS } from '../config/shared/difficulty-levels';
+import { SCORE_POINTS } from '../config/shared/score-points';
+import { FIRST_RISING_MS, RUN_FLOORS } from '../config/modes/rogue-floors';
+import { SURVIVE_ROOM } from '../config/modes/rogue-rooms';
 import { BOSS_ORDER } from '../content/bosses';
-import { ROOMS, RUN_FLOORS } from '../content/cards';
+import { ROOMS } from '../content/cards';
 import { PACKS } from '../content/packs';
 import { emit } from '../events/events';
 import { clock } from '../ports/ports';
@@ -20,7 +23,7 @@ import { banner, goalProgress, pickRoomType, setFloorLook, startRoom } from './r
 import { startRunBoss } from './run-boss';
 import { openTrivia } from './trivia';
 
-// Рогалик: 6 этажей. На каждом: комната → карточка → викторина → дверь → комната → награда → босс.
+// Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → викторина → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
 export function resetRun() {
   const active = !!PACKS[game.pack].rogue;
@@ -54,12 +57,12 @@ export function resetRun() {
     history: [],
     acornAt: undefined,
     startedAt: clock.now(),
-    risingLeft: 15000,
+    risingLeft: FIRST_RISING_MS,
   });
   resetFury();
   resetCat();
   if (!active) return;
-  // пять случайных боссов по возрастанию силы, последний всегда Король
+  // случайные боссы по возрастанию силы, последний всегда Король
   const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, RUN_FLOORS - 1);
   run.bosses = [...BOSS_ORDER.filter(k => others.includes(k)), BOSS_ORDER[BOSS_ORDER.length - 1]];
   run.linesAt = 0;
@@ -114,7 +117,10 @@ export function tickRun(dt: number) {
     run.goal.left = Math.max(0, (run.goal.left ?? 0) - dt);
     run.siege -= dt;
     if (run.siege <= 0) {
-      run.siege = 8200 - run.floor * 550 - difficulty().run.garbage * 900;
+      run.siege =
+        SURVIVE_ROOM.rowPauseMs -
+        run.floor * SURVIVE_ROOM.fasterPerFloorMs -
+        difficulty().run.garbage * SURVIVE_ROOM.fasterPerGarbageMs;
       raiseGarbage(1);
     }
   }
@@ -123,7 +129,7 @@ export function tickRun(dt: number) {
 
 export function finishRoom() {
   run.phase = 'done';
-  game.score += 500 * run.floor;
+  game.score += SCORE_POINTS.roomPerFloor * run.floor;
   if (run.type === 'dig') achieve('digger');
   earnShards('room');
   emit('sound', 'win');

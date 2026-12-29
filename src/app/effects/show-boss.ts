@@ -12,6 +12,12 @@ import { BOSS_H, BOSS_W, drawBossSprite } from '../canvas/boss-sprites';
 import { THEMES } from '../canvas/themes';
 import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
+const INTRO_MS = 2500,
+  LANDED_AT = 420, // босс упал сверху
+  LINE_AT = 800, // появляется его реплика
+  DEATH_MS = 3000,
+  BLAST_AT = 1500; // последний, большой взрыв
+
 // Выход и гибель босса. Только эти два шоу останавливают игру.
 export function bossIntroShow(b: Boss) {
   const sprite = el('canvas'),
@@ -20,7 +26,7 @@ export function bossIntroShow(b: Boss) {
       : isHardBoss()
         ? difficulty().name.toUpperCase()
         : `РАУНД ${boss.round + 1} ИЗ ${BOSS_ORDER.length}`;
-  startShow('bossIntro', 2500, 0, null, { sprite, b, round, look: boss.key! }, true);
+  startShow('bossIntro', INTRO_MS, 0, null, { sprite, b, round, look: boss.key! }, true);
 }
 
 export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>, W: number, H: number) {
@@ -29,9 +35,9 @@ export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>,
     fade = Math.min(1, t / 200) * Math.min(1, (e.dur - t) / 300),
     scale = Math.max(3, Math.floor(Math.min(W / 90, H / 110))),
     drop =
-      t < 420
-        ? -H * 0.7 * (1 - t / 420) ** 2
-        : -Math.abs(Math.sin((t - 420) / 95)) * 26 * Math.max(0, 1 - (t - 420) / 500);
+      t < LANDED_AT
+        ? -H * 0.7 * (1 - t / LANDED_AT) ** 2
+        : -Math.abs(Math.sin((t - LANDED_AT) / 95)) * 26 * Math.max(0, 1 - (t - LANDED_AT) / 500);
   c.fillStyle = `rgba(6,4,14,${0.86 * fade})`;
   c.fillRect(0, 0, W, H);
   // полосы за спиной босса
@@ -56,7 +62,7 @@ export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>,
     BOSS_W * scale,
     BOSS_H * scale,
   );
-  if (!e.data.landed && t > 420) {
+  if (!e.data.landed && t > LANDED_AT) {
     e.data.landed = true;
     shakeScreen(350, 9);
     speaker.play('thud');
@@ -74,7 +80,7 @@ export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>,
   c.fillStyle = '#ffffff';
   c.font = `600 20px ${DISPLAY_FONT}`;
   c.fillText(round, W / 2, Math.max(40, H * 0.44 - (BOSS_H * scale) / 2 - 26));
-  if (t > 800) c.fillText('«' + b.line + '»', W / 2, Math.min(H - 24, below + 96));
+  if (t > LINE_AT) c.fillText('«' + b.line + '»', W / 2, Math.min(H - 24, below + 96));
   c.globalAlpha = 1;
 }
 
@@ -82,8 +88,8 @@ export function bossDeathShow(next: () => void) {
   const rect = $('bossSprite').getBoundingClientRect();
   const show = startShow(
     'bossDeath',
-    3000,
-    1500,
+    DEATH_MS,
+    BLAST_AT,
     e => {
       const { x, y } = e.data;
       $('bossSprite').style.visibility = 'hidden';
@@ -114,7 +120,7 @@ export function bossDeathShow(next: () => void) {
       transform: `translate(${i % 2 ? 6 : -6}px,${(i % 3) * 3 - 3}px)`,
       filter: i % 4 < 2 ? 'brightness(3)' : 'none',
     })),
-    { duration: 1500 },
+    { duration: BLAST_AT },
   );
 }
 
@@ -129,7 +135,7 @@ export function drawBossDeath(
   c.fillStyle = `rgba(6,4,14,${0.45 * Math.min(1, e.t / 300) * Math.min(1, (e.dur - e.t) / 400)})`;
   c.fillRect(0, 0, W, H);
   e.timer += dt;
-  if (e.t < 1450 && e.timer > 110) {
+  if (e.t < BLAST_AT - 50 && e.timer > 110) {
     e.timer = 0;
     showExplosion(e, x + random(-w / 2, w / 2), y + random(-h / 2, h / 2), random(0.6, 1.5));
     speaker.play('thud');

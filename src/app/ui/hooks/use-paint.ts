@@ -28,11 +28,12 @@ export const useFrame = frames.usePainter;
 // 12 раз в секунду, как в старых играх: боссы и предметы
 export const useSprite = sprites.usePainter;
 
+const SPRITE_FRAME_MS = 80;
 let lastSprite = 0;
 
 export function tickPainters(time: number) {
   frames.tick(time);
-  if (time - lastSprite < 80) return;
+  if (time - lastSprite < SPRITE_FRAME_MS) return;
   lastSprite = time;
   sprites.tick(time);
 }

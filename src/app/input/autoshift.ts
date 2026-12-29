@@ -1,5 +1,8 @@
 /** удержание: DAS, ARR, SDF, DCD */
 import type { Action } from '../../domain/types';
+import { BOARD_COLUMNS } from '../../domain/config/shared/board-size';
+import { SDF_LIMIT } from '../../domain/config/shared/player-settings';
+import { SCORE_POINTS } from '../../domain/config/shared/score-points';
 import { game, input, settings } from '../../domain/state/state';
 import { fallInterval } from '../../domain/rules/difficulty';
 import { isFrozen } from '../../domain/rules/frozen';
@@ -48,7 +51,7 @@ export function autoShift(dt: number) {
     input.dasTime += dt;
     if (input.dasTime >= settings.das) {
       if (settings.arr === 0) {
-        for (let i = 0; i < 10; i++) movePiece(a === 'left' ? -1 : 1); // сразу до стены
+        for (let i = 0; i < BOARD_COLUMNS; i++) movePiece(a === 'left' ? -1 : 1); // сразу до стены
       } else
         for (
           const due = 1 + Math.floor((input.dasTime - settings.das) / settings.arr);
@@ -63,12 +66,12 @@ export function autoShift(dt: number) {
     openQuiz('down');
     return;
   }
-  if (settings.sdf > 40) {
+  if (settings.sdf > SDF_LIMIT) {
     // ∞: сразу на дно, но без фиксации
     let moved = false;
     while (!collides(game.piece.m, game.piece.x, game.piece.y + 1)) {
       game.piece.y++;
-      game.score++;
+      game.score += SCORE_POINTS.softDropPerCell;
       moved = true;
     }
     if (moved) {

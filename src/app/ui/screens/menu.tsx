@@ -2,8 +2,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { PackKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
-import { RHYTHM_MODES } from '../../../domain/config/rules';
-import { RUN_FLOORS } from '../../../domain/content/cards';
+import { RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
+import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { PACKS } from '../../../domain/content/packs';
 import { loadNumber } from '../../../domain/ports/saves';
 import { isRhythm } from '../../../domain/rules/rhythm';

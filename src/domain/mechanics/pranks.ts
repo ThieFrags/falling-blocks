@@ -1,8 +1,13 @@
 /** пьяная и гигантская фигуры, желе */
 import type { Piece, Point } from '../types';
-import { dice, random, randomInt, shuffle } from '../common/random';
+import { coin, random, randomInt, shuffle } from '../common/random';
 import { keys, resources } from '../common/utils';
-import { PRANKS, PRANK_EVERY, PRANK_WARNING } from '../content/pranks';
+import { ACHIEVEMENT_GOALS } from '../config/shared/achievement-goals';
+import { BOARD_COLUMNS, LAST_ROW } from '../config/shared/board-size';
+import { SHAPES } from '../config/shared/piece-shapes';
+import { PRANKS_POWER, PRANK_TIMING } from '../config/modes/rogue-pranks';
+import { RELICS_POWER } from '../config/modes/rogue-upgrades';
+import { PRANKS } from '../content/pranks';
 import { emit } from '../events/events';
 import { game, input, landing, prank, run } from '../state/state';
 import { difficulty } from '../rules/difficulty';
@@ -13,13 +18,15 @@ import { achieve } from './achievements';
 import { gainResources } from './stock';
 
 // Пакости с фигурами: предупреждение, потом одна или несколько странных фигур. Описания в content/pranks.
+const randomPause = () => random(PRANK_TIMING.minPauseMs, PRANK_TIMING.maxPauseMs);
+
 export function resetPranks() {
-  Object.assign(prank, { next: null, warn: 0, kind: null, left: 0, wait: random(...PRANK_EVERY) });
+  Object.assign(prank, { next: null, warn: 0, kind: null, left: 0, wait: randomPause() });
 }
 
 export function startPrank(kind = shuffle(keys(PRANKS))[0]) {
   if (prank.next || prank.left) return;
-  Object.assign(prank, { next: kind, warn: PRANK_WARNING });
+  Object.assign(prank, { next: kind, warn: PRANK_TIMING.warningMs });
   emit('sound', 'prank');
 }
 
@@ -29,8 +36,13 @@ export function tickPranks(dt: number) {
     Object.assign(prank, { kind: prank.next, left: PRANKS[prank.next].pieces, next: null });
     if (prank.kind === 'giant') game.queue[0] = giantPiece(game.queue[0]); // видно в «Дальше»
   }
-  if (run.active && run.phase === 'room' && (run.floor > 1 || pace < 1) && (prank.wait -= dt) <= 0) {
-    prank.wait = random(...PRANK_EVERY) * pace;
+  if (
+    run.active &&
+    run.phase === 'room' &&
+    (run.floor >= PRANK_TIMING.fromFloor || pace < 1) &&
+    (prank.wait -= dt) <= 0
+  ) {
+    prank.wait = randomPause() * pace;
     startPrank();
   }
   if (game.piece.prank === 'drunk') stagger(dt);
@@ -40,7 +52,7 @@ export function tickPranks(dt: number) {
 export function dressPiece() {
   if (game.piece.tnt) return;
   if (!prank.left) {
-    if (hasRelic('friend') && run.made % 7 === 0) game.piece.prank = 'jelly';
+    if (hasRelic('friend') && run.made % RELICS_POWER.friend.every === 0) game.piece.prank = 'jelly';
     return;
   }
   prank.left--;
@@ -49,7 +61,7 @@ export function dressPiece() {
 
 // фигура вдвое больше; палку заменяем: она заняла бы почти всё поле
 export function giantPiece(piece: Piece): Piece {
-  const t = piece.t > 0 ? piece.t : randomInt(1, 6),
+  const t = piece.t > 0 ? piece.t : randomInt(1, SHAPES.length - 1),
     big = createPiece(t).m.flatMap(r => [0, 1].map(() => r.flatMap(v => [v, v])));
   return {
     m: big,
@@ -59,7 +71,7 @@ export function giantPiece(piece: Piece): Piece {
     s: 0,
     c: 'stone',
     prank: 'giant',
-    x: (10 - big[0].length) >> 1,
+    x: (BOARD_COLUMNS - big[0].length) >> 1,
     y: 0,
   };
 }
@@ -72,13 +84,13 @@ export function shrinkGiant() {
 
 // пьяную качает вбок, а каждый третий раз она доворачивается; время на опоре от этого не растёт
 export function stagger(dt: number) {
-  if ((prank.sway = (prank.sway || 0) + dt) < 850) return;
+  if ((prank.sway = (prank.sway || 0) + dt) < PRANKS_POWER.drunk.swayMs) return;
   prank.sway = 0;
   prank.steps = (prank.steps || 0) + 1;
   const { time, moves } = landing,
     { dirs } = input;
-  if (prank.steps % 3 === 0) rotatePiece(dice() < 0.5 ? 1 : -1);
-  else movePiece(dice() < 0.5 ? 1 : -1);
+  if (prank.steps % PRANKS_POWER.drunk.turnEvery === 0) rotatePiece(coin() ? 1 : -1);
+  else movePiece(coin() ? 1 : -1);
   Object.assign(landing, { time, moves });
   input.dirs = dirs;
 }
@@ -93,13 +105,13 @@ export function settlePrank(cells: Point[]) {
   if (kind !== 'jelly') return;
   let filled = 0;
   for (const [x, y] of cells.sort((a, b) => b[1] - a[1])) {
-    let to = 19;
+    let to = LAST_ROW;
     while (to > y && game.grid[to][x]) to--;
     if (to <= y) continue;
     if (game.grid.slice(y + 1, to).some(r => r[x])) filled++;
     game.grid[to][x] = game.grid[y][x];
     game.grid[y][x] = null;
   }
-  if (filled > 1) achieve('jelly');
+  if (filled >= ACHIEVEMENT_GOALS.jellyHoles) achieve('jelly');
   if (filled) emit('bonus', 'Желе затекло в пустоты: ' + filled);
 }

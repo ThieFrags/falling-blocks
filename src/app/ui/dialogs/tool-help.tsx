@@ -1,8 +1,9 @@
 /** строка о предмете крафта для обучения */
 import { Fragment } from 'react';
 import type { ToolKey } from '../../../domain/types';
-import { keys } from '../../../domain/common/utils';
-import { TOOLS } from '../../../domain/config/rules';
+import { keys, plural, squareText } from '../../../domain/common/utils';
+import { BUCKET_HOLES, DYNAMITE_REACH_CELLS } from '../../../domain/config/shared/tool-effects';
+import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { BLUEPRINTS } from '../../../domain/content/cards';
 import { ITEMS } from '../../../domain/content/recipes';
 import { IngredientIcon, PixelIcon } from '../common/picture';
@@ -10,9 +11,9 @@ import { keysOf } from '../key-names';
 
 // у предметов из чертежей описание своё, на карточке
 const ABOUT: Record<ToolKey, string> = {
-  tnt: 'Фигура превращается в динамит. Он взрывает квадрат 3×3 там, куда упал.',
+  tnt: `Фигура превращается в динамит. Он взрывает квадрат ${squareText(DYNAMITE_REACH_CELLS)} там, куда упал.`,
   pick: 'Ломает один любой блок. Выбери его стрелками и Enter или кликом. Игра в это время стоит.',
-  bucket: 'Волна заливает водой до 5 пустот под блоками, чтобы ряды можно было собрать.',
+  bucket: `Волна заливает водой до ${plural(BUCKET_HOLES, 'пустоты', 'пустот', 'пустот')} под блоками, чтобы ряды можно было собрать.`,
   cart: BLUEPRINTS.cart.text,
   magnet: BLUEPRINTS.magnet.text,
   rewind: BLUEPRINTS.rewind.text,

@@ -26,6 +26,16 @@
   },
   "overrides": [
     {
+      // числа механик живут в domain/config под понятным именем; const рядом с функцией тоже подходит
+      "files": ["src/domain/engine/**", "src/domain/rules/**", "src/domain/mechanics/**"],
+      "rules": {
+        "no-magic-numbers": [
+          "error",
+          { "ignore": [-1, 0, 1, 2], "ignoreArrayIndexes": true, "detectObjects": true }
+        ]
+      }
+    },
+    {
       // функции внутри page.evaluate выполняются на странице и внешних имён не видят
       "files": ["tests/browser/**"],
       "rules": { "no-shadow": "off" }

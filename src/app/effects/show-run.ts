@@ -9,9 +9,15 @@ import { icon } from '../canvas/icons';
 import { THEMES } from '../canvas/themes';
 import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
-// Плашка между комнатами: останавливает игру на секунду и передаёт ход дальше.
+const BANNER_MS = 1500,
+  CART_MS = 1100,
+  CART_BLAST_AT = 800, // вагонетка доехала
+  BURST_MS = 700,
+  REWIND_MS = 700;
+
+// Плашка между комнатами: останавливает игру на BANNER_MS и передаёт ход дальше.
 export function bannerShow(title: string, text: string, next: () => void) {
-  const e = startShow('banner', 1500, 0, null, { title, text }, true);
+  const e = startShow('banner', BANNER_MS, 0, null, { title, text }, true);
   e.onEnd = next;
 }
 
@@ -49,8 +55,8 @@ export function drawBanner(c: CanvasRenderingContext2D, e: Show<'banner'>, W: nu
 export function cartShow(rows: number[], burn: () => void) {
   startShow(
     'cart',
-    1100,
-    800,
+    CART_MS,
+    CART_BLAST_AT,
     e => {
       const r = boardRect();
       for (let i = 0; i < 7; i++)
@@ -67,7 +73,7 @@ export function cartShow(rows: number[], burn: () => void) {
 export function drawCart(c: CanvasRenderingContext2D, e: Show<'cart'>, W: number, H: number, dt: number) {
   const r = boardRect(),
     s = r.width / 10,
-    k = Math.min(1, e.t / 800),
+    k = Math.min(1, e.t / CART_BLAST_AT),
     x = r.left - s * 2 + (r.width + s * 2) * k,
     y = r.bottom - s * 2.4 + (Math.floor(e.t / 60) % 2) * 2;
   if (!e.done) {
@@ -89,7 +95,7 @@ export function drawCart(c: CanvasRenderingContext2D, e: Show<'cart'>, W: number
 
 // короткий взрыв в точке поля
 export function blockFx(cellX: number, cellY: number, size: number) {
-  const e = startShow('burst', 700, 0, null),
+  const e = startShow('burst', BURST_MS, 0, null),
     r = boardRect(),
     s = r.width / 10;
   showExplosion(e, r.left + cellX * s, r.top + cellY * s, size);
@@ -102,7 +108,7 @@ export function drawBurst(c: CanvasRenderingContext2D, e: Show, W: number, H: nu
 
 // время назад: полосы бегут снизу вверх
 export function rewindFx() {
-  startShow('rewind', 700, 0, null);
+  startShow('rewind', REWIND_MS, 0, null);
   speaker.play('rewind');
 }
 
