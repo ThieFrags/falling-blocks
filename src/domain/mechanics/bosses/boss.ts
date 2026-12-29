@@ -78,7 +78,9 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
   const b = BOSSES[key],
     order = BOSS_ORDER.indexOf(key),
     hp = Math.round(
-      (run.active ? RUN_BOSS_HP[run.floor - 1] : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1)) * bossLevel().hp,
+      run.active
+        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * (difficulty().run.bossHp ?? bossLevel().hp)
+        : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1) * bossLevel().hp,
     );
   Object.assign(boss, {
     key,

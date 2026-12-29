@@ -1,6 +1,9 @@
 // Правила, которые можно проверить без браузера. Если тест упал при переносе, поведение изменилось.
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { FloorSet } from '../src/domain/types';
+import { DIFFICULTIES, DIFFICULTY_KEYS } from '../src/domain/config/shared/difficulty-levels';
 import { COLORS } from '../src/domain/config/shared/piece-shapes';
+import { comboRoomMoves, digRoomRows, rowsRoomRows, surviveRoomMs } from '../src/domain/content/cards';
 import { climb, game, landing, quiz, run } from '../src/domain/state/state';
 import { climbRules } from '../src/domain/rules/climb';
 import { fallInterval, setSpeedBase, updateLevel } from '../src/domain/rules/difficulty';
@@ -109,6 +112,31 @@ describe('рогалик и «Подъём»', () => {
     expect(shopPrice('card')).toBe(16);
     Object.assign(run, { cards: { discount: 2 } });
     expect(shopPrice('card')).toBe(10);
+  });
+  it('цели комнат растут с этажом, на «Кошмаре» и в «Подъёме» мягче', () => {
+    const goals = (level: FloorSet) =>
+      [rowsRoomRows, digRoomRows, comboRoomMoves, surviveRoomMs].map(goal =>
+        [1, 2, 3, 4, 5, 6].map(floor => goal(floor, level)),
+      );
+    expect(goals('steep')).toEqual([
+      [8, 10, 12, 14, 16, 18],
+      [6, 7, 7, 8, 9, 10],
+      [3, 4, 4, 5, 5, 6],
+      [40000, 44000, 48000, 52000, 56000, 60000],
+    ]);
+    expect(goals('gentle')).toEqual([
+      [6, 7, 8, 9, 10, 11],
+      [5, 5, 6, 7, 8, 8],
+      [3, 3, 3, 4, 4, 4],
+      Array(6).fill(50000),
+    ]);
+    expect(DIFFICULTY_KEYS.map(key => DIFFICULTIES[key].run.floors)).toEqual([
+      'steep',
+      'steep',
+      'steep',
+      'gentle',
+    ]);
+    expect(climbRules(10).run.floors).toBe('gentle');
   });
   it('усложнения ступеней складываются', () => {
     const first = climbRules(1),

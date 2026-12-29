@@ -2,6 +2,7 @@
 // Здесь только типы: ключи таблиц выводятся из самих таблиц, поэтому новый босс или причмочка
 // сразу попадают в проверку.
 import type { RHYTHM_MODES } from './config/modes/rhythm-timing';
+import type { RUN_BOSS_HP } from './config/modes/rogue-floors';
 import type { DIFFICULTIES } from './config/shared/difficulty-levels';
 import type { ACTIONS } from './config/shared/keyboard-keys';
 import type { TOOLS } from './config/shared/tool-prices';
@@ -21,6 +22,7 @@ import type { SHOP_GOODS } from './content/shop';
 // ---------- ключи таблиц ----------
 export type Action = keyof typeof ACTIONS;
 export type DifficultyKey = keyof typeof DIFFICULTIES;
+export type FloorSet = keyof typeof RUN_BOSS_HP; // насколько круто растут этажи забега
 export type RhythmMode = keyof typeof RHYTHM_MODES;
 export type ToolKey = keyof typeof TOOLS;
 export type ThemeKey =
@@ -102,7 +104,7 @@ export interface Rules {
   rowsPerLevel: number;
   accel: number;
   boss: { hp: number; pace: number; speed: number; twin: number };
-  run: { lives: number; garbage: number; rising: number; score: number };
+  run: { lives: number; garbage: number; rising: number; score: number; floors: FloorSet; bossHp?: number };
   prankPace?: number;
   shop?: number;
   quizGarbage?: number;
@@ -206,7 +208,7 @@ export interface Room {
   name: string;
   icon: IconKey;
   kind?: string;
-  text(floor: number): string;
+  text(floor: number, floors?: FloorSet): string;
 }
 export interface Prank {
   name: string;

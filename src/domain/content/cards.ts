@@ -1,6 +1,7 @@
 /** карточки, реликвии, трофеи и комнаты рогалика */
 import type {
   BossKey,
+  FloorSet,
   Good,
   Relic,
   RelicId,
@@ -28,12 +29,10 @@ import { CAT_FISH } from '../config/modes/rogue-cat';
 import { FURY } from '../config/modes/rogue-fury';
 import { HEAL_ROWS } from '../config/modes/rogue-rewards';
 import {
-  COMBO_ROOM,
   HASTE_CURSE_SHARE,
   LIVING_ROOM,
-  ROWS_ROOM,
+  ROOM_GOALS,
   SMASHED_CELLS_PER_ROW,
-  SURVIVE_ROOM,
 } from '../config/modes/rogue-rooms';
 import { BLAST_REWARD_CELLS, RUN_INCOME_SHARE } from '../config/modes/rogue-resource-income';
 import { RELICS_POWER, TROPHIES_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
@@ -47,10 +46,24 @@ export const runIncome = (n: number) => Math.round(n * RUN_INCOME_SHARE * 10) / 
 // рыба для кота: раз в столько рядов
 export const fishEvery = (level: number) => CAT_FISH.everyRows - level * UPGRADES_POWER.fishing.fewerRows;
 
-// цели комнат на этаже f
-export const rowsRoomRows = (f: number) => ROWS_ROOM.first + f;
+// цели комнат на этаже f; набор floors берётся из сложности
+export const rowsRoomRows = (f: number, floors: FloorSet = 'steep') => {
+  const { first, perFloor } = ROOM_GOALS[floors].rows;
+  return first + f * perFloor;
+};
+export const digRoomRows = (f: number, floors: FloorSet = 'steep') => {
+  const { first, perFloor } = ROOM_GOALS[floors].digRows;
+  return first + Math.round(f * perFloor);
+};
+export const comboRoomMoves = (f: number, floors: FloorSet = 'steep') => {
+  const { first, floorsPerExtra } = ROOM_GOALS[floors].moves;
+  return first + Math.floor(f / floorsPerExtra);
+};
+export const surviveRoomMs = (f: number, floors: FloorSet = 'steep') => {
+  const { first, perFloor } = ROOM_GOALS[floors].siegeMs;
+  return first + f * perFloor;
+};
 export const livingRoomRows = (f: number) => LIVING_ROOM.first + f;
-export const comboRoomMoves = (f: number) => COMBO_ROOM.first + Math.floor(f / COMBO_ROOM.floorsPerExtra);
 
 // причмочки (в коде upgrades): копятся до max уровней
 const upgrades = {
@@ -347,14 +360,14 @@ const rooms = {
   rows: {
     name: 'Чистка',
     icon: 'broom',
-    text: f =>
-      `Собери ${plural(rowsRoomRows(f), 'ряд', 'ряда', 'рядов')}. ${plural(SMASHED_CELLS_PER_ROW, 'взорванная клетка', 'взорванные клетки', 'взорванных клеток')} тоже идут за ряд`,
+    text: (f, floors) =>
+      `Собери ${plural(rowsRoomRows(f, floors), 'ряд', 'ряда', 'рядов')}. ${plural(SMASHED_CELLS_PER_ROW, 'взорванная клетка', 'взорванные клетки', 'взорванных клеток')} тоже идут за ряд`,
   },
   dig: { name: 'Раскопки', icon: 'pickaxe', text: () => 'Снизу поднимется мусор. Убери его весь' },
   survive: {
     name: 'Осада',
     icon: 'shield',
-    text: () => `Продержись ${seconds(SURVIVE_ROOM.durationMs)}, пока снизу лезут мусорные ряды`,
+    text: (f, floors) => `Продержись ${seconds(surviveRoomMs(f, floors))}, пока снизу лезут мусорные ряды`,
   },
   living: {
     name: 'Живые блоки',
@@ -364,8 +377,8 @@ const rooms = {
   combo: {
     name: 'Разминка',
     icon: 'bolt',
-    text: f =>
-      `Сделай ${plural(comboRoomMoves(f), 'особый ход', 'особых хода', 'особых ходов')}: 2 ряда сразу, комбо, T-spin или взрыв`,
+    text: (f, floors) =>
+      `Сделай ${plural(comboRoomMoves(f, floors), 'особый ход', 'особых хода', 'особых ходов')}: 2 ряда сразу, комбо, T-spin или взрыв`,
   },
   shop: {
     name: 'Лавка',
