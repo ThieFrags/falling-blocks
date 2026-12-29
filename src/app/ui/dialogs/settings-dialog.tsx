@@ -175,9 +175,7 @@ function LookTab() {
   const hasFailed = useGameState(() => glow.hasFailed);
   return (
     <>
-      <p className="note">
-        Украшения поверх поля, на ход игры не влияют. Если игра идёт рывками, выключи их.
-      </p>
+      <p className="note">Украшения поверх поля, на ход игры не влияют. С ними игра может идти рывками.</p>
       <Switch id="glowOn" label="Волны и свечение" isOn={isGlowing} onToggle={toggleGlow} />
       <Switch id="crtOn" label="Старый телевизор" isOn={isCrt} onToggle={toggleCrt} />
       {hasFailed && (

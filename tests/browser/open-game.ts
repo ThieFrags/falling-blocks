@@ -1,7 +1,7 @@
 // Общее начало проверок интерфейса: игра с сохранениями и список ошибок страницы.
 import type { Page } from '@playwright/test';
 
-// свет и ЭЛТ здесь выключены: без видеокарты они замедляют кадр. С ними играют smoke и glow
+// свет и ЭЛТ здесь выключены, как в новой игре: без видеокарты они замедляют кадр. С ними играют smoke и glow
 export async function openGame(page: Page, saved: Record<string, string> = {}) {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
