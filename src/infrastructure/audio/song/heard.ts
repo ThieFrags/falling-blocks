@@ -10,16 +10,36 @@ const JUMP = 0.06; // другое устройство или пробужде�
 let samples: number[] = [];
 let offset: number | null = null;
 
+// Firefox на Linux изредка навсегда вешает страницу внутри outputLatency и getOutputTimestamp: примерно раз
+// на 10 тысяч вызовов. Поэтому каждый кадр их не зовём: задержку помним, а отметку берём, только если она полезна
+const DELAY_KEEP_MS = 5000;
+const NO_DELAY_KEEP_MS = 500; // звук только пошёл, и задержка ещё не известна
+const SAME_CLOCK = 0.002;
+
+let delay = 0;
+let askDelayAt = 0;
+let uselessStampOf: AudioContext | null = null;
+
+function outputDelay(ctx: AudioContext, now: number) {
+  if (now >= askDelayAt) {
+    delay = ctx.outputLatency || 0;
+    askDelayAt = now + (delay ? DELAY_KEEP_MS : NO_DELAY_KEEP_MS);
+  }
+  return delay || ctx.baseLatency || 0;
+}
+
 // разница между часами звука и часами страницы прямо сейчас, в секундах
 function measure(ctx: AudioContext) {
-  const delay = ctx.outputLatency || ctx.baseLatency || 0;
+  const now = performance.now();
+  const latency = outputDelay(ctx, now);
+  const computed = ctx.currentTime - now / 1000; // время, которое ещё только считается, а не то, что уже слышно
+  if (uselessStampOf === ctx) return computed - latency;
   const stamp = ctx.getOutputTimestamp?.();
-  if (!stamp?.contextTime || !stamp.performanceTime)
-    return ctx.currentTime - delay - performance.now() / 1000;
+  if (!stamp?.contextTime || !stamp.performanceTime) return computed - latency;
   const played = stamp.contextTime - stamp.performanceTime / 1000;
-  // Firefox отдаёт здесь время, которое ещё только считается, а не то, что уже слышно: задержку вычитаем сами
-  const isAhead = ctx.currentTime - performance.now() / 1000 - played < delay / 2;
-  return isAhead ? played - delay : played;
+  // Firefox отдаёт здесь то же currentTime: дальше обходимся без отметки
+  if (latency > SAME_CLOCK * 2 && Math.abs(computed - played) < SAME_CLOCK) uselessStampOf = ctx;
+  return computed - played < latency / 2 ? played - latency : played;
 }
 
 // вызывать каждый кадр, пока идёт песня
@@ -39,6 +59,7 @@ export function sampleClock() {
 export function resetClock() {
   samples = [];
   offset = null;
+  askDelayAt = 0;
 }
 
 // время звука, которое слышно в момент ms; null, пока звук не пошёл
