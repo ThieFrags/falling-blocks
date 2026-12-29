@@ -205,9 +205,9 @@ export const settings: Settings = {
   binds: {} as Binds, // заполняет loadSettings
   // вопросы по режимам: включены ли и какая тема; в «Вопросах» включены всегда
   questions: {
-    quiz: { isOn: true, topic: 'nature46' },
-    rhythm: { isOn: false, topic: 'nature46' },
-    boss: { isOn: true, topic: 'nature46' },
+    quiz: { isOn: true, topic: 'nature' },
+    rhythm: { isOn: false, topic: 'nature' },
+    boss: { isOn: true, topic: 'nature' },
   },
   quizLevel: 'normal', // сложность «Вопросов», ключ DIFFICULTIES
   bossLevel: 'normal', // сложность битв, ключ DIFFICULTIES

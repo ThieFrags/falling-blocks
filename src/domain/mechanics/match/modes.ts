@@ -15,12 +15,14 @@ const SAVED_AS = { quiz: 'quiz-topic', rhythm: 'rhythm-quiz', boss: 'boss-quiz' 
 
 // До версии 3.3 режим и тема были одним «паком»
 const OLD_PACKS: Record<string, { mode: ModeKey; topic?: TopicKey }> = {
-  nature46: { mode: 'quiz', topic: 'nature46' },
-  nature7: { mode: 'quiz', topic: 'nature7' },
+  nature46: { mode: 'quiz', topic: 'nature' },
+  nature7: { mode: 'quiz', topic: 'nature' },
   craft: { mode: 'quiz', topic: 'craft' },
   hard: { mode: 'quiz', topic: 'hard' },
-  rhythmq: { mode: 'rhythm', topic: 'nature46' },
+  rhythmq: { mode: 'rhythm', topic: 'nature' },
 };
+// две прежние «Природы» теперь одна тема
+const OLD_TOPICS: Record<string, TopicKey> = { nature46: 'nature', nature7: 'nature' };
 
 const isModeKey = (key: string): key is ModeKey => Object.hasOwn(MODES, key);
 const isTopicChoice = (key: string): key is TopicChoice => key === 'random' || Object.hasOwn(TOPICS, key);
@@ -62,8 +64,9 @@ export function drawTopic() {
 
 function loadQuestions(mode: QuestionMode, saved: string | null) {
   const questions = settings.questions[mode];
+  const topic = saved && (OLD_TOPICS[saved] ?? saved);
   if (saved === 'none' && mode !== 'quiz') questions.isOn = false;
-  else if (saved && isTopicChoice(saved)) Object.assign(questions, { isOn: true, topic: saved });
+  else if (topic && isTopicChoice(topic)) Object.assign(questions, { isOn: true, topic });
 }
 
 export function loadMode() {

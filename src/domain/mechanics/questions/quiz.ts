@@ -4,6 +4,7 @@ import { dice, shuffle } from '../../common/random';
 import { QUIZ_LOCK } from '../../config/modes/quiz-questions';
 import { RUN_QUIZ } from '../../config/modes/rogue-floors';
 import { TRIVIA } from '../../config/modes/rogue-rooms';
+import { NATURE } from '../../content/questions/nature';
 import { TOPICS } from '../../content/topics';
 import { emit } from '../../events/events';
 import { game, input, landing, quiz, run } from '../../state/state';
@@ -11,11 +12,16 @@ import { fallInterval } from '../../rules/difficulty';
 import { makeCraftQuestion } from './craft';
 
 // тема партии, а в забеге у каждого этажа своя
-const quizTopic = () => TOPICS[run.active ? RUN_QUIZ[run.floor - 1] : game.topic!];
+const floorQuiz = () => (run.active ? RUN_QUIZ[run.floor - 1] : null);
+const quizTopic = () => TOPICS[floorQuiz()?.topic ?? game.topic!];
+function quizPool() {
+  const grades = floorQuiz()?.grades;
+  return grades ? NATURE[grades] : quizTopic().pool;
+}
 
 // вопросы без повторов, пока не пройдут все
 export const drawQuestion = () => {
-  if (!quiz.deck.length) quiz.deck = shuffle([...quizTopic().pool]);
+  if (!quiz.deck.length) quiz.deck = shuffle([...quizPool()]);
   return quiz.deck.pop()!;
 };
 

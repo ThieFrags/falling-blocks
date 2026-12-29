@@ -1,33 +1,22 @@
 /** темы вопросов: общие для «Вопросов», «Ритмики» и боёв, по ним же спрашивает викторина рогалика */
 import type { Topic } from '../types';
 import { keys } from '../common/utils';
+import { NATURE } from './questions/nature';
 import { QUESTIONS_HARD } from './questions/questions-hard';
-import { QUESTIONS_NATURE_46 } from './questions/questions-nature-46';
-import { QUESTIONS_NATURE_7 } from './questions/questions-nature-7';
 import { RECIPES } from './recipes';
 
 // Чтобы добавить тему, достаточно записи здесь: она появится во всех режимах и в случайном выборе.
 // Вид и музыка темы работают в «Вопросах», у других режимов они свои.
 const topics = {
-  nature46: {
-    name: 'Природа 4–6',
+  nature: {
+    name: 'Природа',
     info: 'нормально',
-    stars: 2,
+    stars: 3,
     theme: 'jungle',
     track: 'jungle',
     music: 'джунгли',
-    pool: QUESTIONS_NATURE_46,
-    title: 'Окружающий мир, 4–6 класс',
-  },
-  nature7: {
-    name: 'Природа 7',
-    info: 'сложно',
-    stars: 3,
-    theme: 'ocean',
-    track: 'sea',
-    music: 'океан',
-    pool: QUESTIONS_NATURE_7,
-    title: 'Окружающий мир, 7 класс',
+    pool: Object.values(NATURE).flat(),
+    title: 'Природа',
   },
   craft: {
     name: 'Крафт',

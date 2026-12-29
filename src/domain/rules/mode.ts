@@ -24,7 +24,7 @@ export function modeTheme(topic: TopicChoice | null): ThemeKey {
 export const modeTrack = (topic: TopicChoice | null): TrackKey =>
   game.mode === 'quiz' && topic && topic !== 'random' ? TOPICS[topic].track : MODES[game.mode].track;
 
-// подпись партии: «Природа 7», «Ритмика: Крафт», «Рогалик»
+// подпись партии: «Природа», «Ритмика: Крафт», «Рогалик»
 export function matchTitle() {
   const { name } = MODES[game.mode];
   if (!game.topic) return name;
