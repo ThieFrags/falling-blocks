@@ -1,5 +1,5 @@
 /** меню: выбор пака */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PackKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { RHYTHM_MODES } from '../../../domain/config/rules';
@@ -19,10 +19,12 @@ import { useGameState } from '../hooks/use-game-state';
 import { setRhythmMode } from '../settings';
 import { themeStyle } from '../theme';
 
+// Дольше браузер второго клика не ждёт. До этого карточки должны стоять на месте, иначе он попадёт в соседнюю
+const DOUBLE_CLICK_MS = 500;
 const RHYTHM_OPTIONS = keys(RHYTHM_MODES).map(key => [key, RHYTHM_MODES[key].name] as const);
 
 export function MenuScreen() {
-  const hasRhythm = useGameState(isRhythm);
+  const hasRhythm = useLate(useGameState(isRhythm), DOUBLE_CLICK_MS);
   const best = useGameState(() => game.best);
   return (
     <section className="menu" id="menuScreen" data-shake>
@@ -47,6 +49,16 @@ export function MenuScreen() {
   );
 }
 
+// то же значение, но смена видна с задержкой
+function useLate<T>(value: T, delay: number) {
+  const [late, setLate] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return late;
+}
+
 function PackCard({ pack }: { pack: PackKey }) {
   const { name, music, stars, theme } = PACKS[pack];
   const isSelected = useGameState(() => game.pack === pack);
@@ -65,7 +77,9 @@ function PackCard({ pack }: { pack: PackKey }) {
       data-pack={pack}
       aria-pressed={isSelected}
       style={themeStyle(theme)}
+      title="Двойной клик: играть"
       onClick={() => selectPack(pack)}
+      onDoubleClick={openSelectedPack} // пак уже выбран первым кликом
     >
       <canvas className="pack-view" ref={view} />
       <strong>{name}</strong>

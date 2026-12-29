@@ -67,7 +67,10 @@ function ChoiceCard({ option, index }: { option: ChoiceOption; index: number }) 
       className={rare ? 'card rare' : 'card'}
       type="button"
       disabled={!isAffordable}
-      onClick={() => pickChoice(index)}
+      onClick={e => {
+        // detail: который это клик подряд. Лишний, после двойного клика в меню или на прошлых карточках, не в счёт
+        if (e.detail <= 1) pickChoice(index);
+      }}
     >
       <Picture of={option} />
       <span className="card-kind">{kind}</span>
