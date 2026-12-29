@@ -93,7 +93,7 @@
 - Сделано: `effects/glow` (выключатели, запасной путь) и `effects/glow-scene` (PixiJS, отдельный кусок сборки). Вид одобрен: «Волны и свечение» и «Старый телевизор» включены по умолчанию, выключаются в настройках.
 
 ## Библиотеки
-- **Берём:** Tone.js (ритм), React (интерфейс), PixiJS (свет и ЭЛТ), `@playwright/test` и `fast-check` (проверки), dependency-cruiser, oxlint, Prettier, knip, шрифты из `@fontsource-variable`.
+- **Берём:** Tone.js (ритм), React (интерфейс), PixiJS (свет и ЭЛТ), `@playwright/test` и `fast-check` (проверки), dependency-cruiser, oxlint, Prettier, knip, шрифты Press Start 2P и Golos Text из `@fontsource`.
 - **Отложили:** Three.js, пока не нужно настоящее 3D.
 - **Не берём:** Phaser, GSAP, Motion, Zustand, Zod, mitt. Их работу делает небольшой свой код.
 - **Под будущие идеи:** tweakpane (ползунки баланса), vite-plugin-pwa (игра без сети), peerjs (дуэль с другом).

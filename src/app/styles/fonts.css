@@ -1,0 +1,23 @@
+/* ═══ styles/fonts.css: шрифты лежат в проекте, игра не ходит за ними в сеть ═══ */
+@import '@fontsource-variable/golos-text';
+
+/* Буквы у Press Start 2P вдвое шире обычных, поэтому size-adjust: размеры в остальных стилях обычные.
+   Толщина у него одна. Диапазон 400–900 нужен, чтобы браузер не утолщал пиксели сам. */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-display: swap;
+  font-weight: 400 900;
+  size-adjust: 62%;
+  src: url('@fontsource/press-start-2p/files/press-start-2p-cyrillic-400-normal.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-display: swap;
+  font-weight: 400 900;
+  size-adjust: 62%;
+  src: url('@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2215;
+}

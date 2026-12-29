@@ -30,7 +30,7 @@ npm run dev
 После каждого push те же проверки идут на GitHub (`.github/workflows/ci.yml`). Опубликовать игру на GitHub Pages:
 Actions → «Публикация» → Run workflow. Прогресс хранится в браузере отдельно для каждого адреса.
 
-Шрифты Pixelify Sans и Golos Text входят в сборку, лицензия SIL Open Font License 1.1.
+Шрифты Press Start 2P и Golos Text входят в сборку, лицензия SIL Open Font License 1.1.
 
 - План переноса: [docs/PLAN.md](docs/PLAN.md)
 - Как должна вести себя игра: [docs/BEHAVIOR.md](docs/BEHAVIOR.md)
