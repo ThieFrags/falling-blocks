@@ -1,0 +1,11 @@
+# чужое и генерируемое
+package-lock.json
+dist
+playwright-report
+test-results
+tests/browser/snapshots
+.idea
+.claude
+.agents
+# тексты правим руками: Prettier перевёрстывает таблицы
+*.md

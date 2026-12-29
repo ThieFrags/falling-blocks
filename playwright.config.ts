@@ -24,5 +24,7 @@ export default defineConfig({
       use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
     },
   ],
-  webServer: external ? undefined : { command: 'npx vite --port 5199 --strictPort --bypass-lock', url, reuseExistingServer: true },
+  webServer: external
+    ? undefined
+    : { command: 'npx vite --port 5199 --strictPort --bypass-lock', url, reuseExistingServer: true },
 });

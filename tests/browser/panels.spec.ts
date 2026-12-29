@@ -104,7 +104,9 @@ test('крафт: рецепт собирается мышью и клавиша
   expect(errors).toEqual([]);
 });
 
-test('пауза: клавиша и кнопка, после «Продолжить» пробел роняет фигуру, а не жмёт кнопку', async ({ page }) => {
+test('пауза: клавиша и кнопка, после «Продолжить» пробел роняет фигуру, а не жмёт кнопку', async ({
+  page,
+}) => {
   const errors = await openGame(page);
   await play(page, 'classic');
   await page.keyboard.press('KeyP');

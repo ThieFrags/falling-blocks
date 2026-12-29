@@ -54,12 +54,7 @@ function ChoiceButton({ option, index, children }: ChoiceButtonProps) {
   // в забеге причмочка встаёт рядом с неверным ответом, который она убрала
   const hint = useGameState(() => quiz.hints.find(h => h.option === index));
   return (
-    <button
-      className={hint && 'wrong'}
-      type="button"
-      disabled={!!hint}
-      onClick={() => reply(option)}
-    >
+    <button className={hint && 'wrong'} type="button" disabled={!!hint} onClick={() => reply(option)}>
       <kbd>{index + 1}</kbd>
       {children}
       {hint && (

@@ -79,7 +79,7 @@ test('битва: портреты живые, а холсты не пустые
     const empty = document.createElement('canvas');
     Object.assign(empty, { width: canvas.width, height: canvas.height });
     const seen = new Set([first]);
-    for (const until = performance.now() + 1500; performance.now() < until; ) {
+    for (const until = performance.now() + 1500; performance.now() < until;) {
       await new Promise(requestAnimationFrame);
       seen.add(canvas.toDataURL());
     }
