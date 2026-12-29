@@ -99,38 +99,35 @@ LLLSSL.SJI
 карточки pockets:1 broom:1; реликвии spinner; трофеи clown; сувениры pick
 
 --- 100 с: play
-очки 27472, ряды 61, уровень 2, фигур 197, комбо 1
-фигура 5 x3 y0 s0, дальше 24013, hold 6
-ресурсы S:18 I:18 Y:21, серия 0, замок false
-этаж 2, room combo, жизней 3, ярость 5, рыба 0, пакость null
-карточки pockets:1 broom:1; реликвии spinner forge; трофеи clown; сувениры pick magnet
-.Z....IIII
-Z..SOOTTTT
+очки 28959, ряды 62, уровень 2, фигур 205, комбо 1
+фигура 1 x0 y0 s0, дальше 06324, hold 0
+ресурсы S:17 I:15 Y:23, серия 0, замок false
+этаж 2, room dig, жизней 3, ярость 9, рыба 0, пакость null
+карточки pockets:1 broom:1; реликвии spinner; трофеи clown; сувениры pick
+..J.......
+..JJ*J...J
+TZZL.vv..x
+.ZIIII..Jx
 
 --- 110 с: play
-очки 30564, ряды 69, уровень 2, фигур 225, комбо 0
-фигура 0 lava x5 y-1 s0, дальше 35264, hold 6
-ресурсы S:19 I:17 Y:25, серия 0, замок false
-этаж 2, room combo, жизней 3, ярость 44, рыба 0, пакость null
-карточки pockets:1 broom:1; реликвии spinner forge; трофеи clown; сувениры pick magnet
-OO..T.....
-OOnTTT....
-nnZIIII.L.
-nZZJJJJ.L.
-ZZILIO.TLI
+очки 33075, ряды 72, уровень 2, фигур 234, комбо 1
+фигура 0 x-1 y-1 s1, дальше 43056, hold 1
+ресурсы S:21 I:17 Y:28, серия 0, замок false
+этаж 2, room dig, жизней 3, ярость 57, рыба 0, пакость null
+карточки pockets:1 broom:1; реликвии spinner; трофеи clown; сувениры pick
+.........n
+....JJL.nn
+.ZZLJvLLOx
 
 --- 120 с: play
-очки 34087, ряды 75, уровень 3, фигур 250, комбо 1
-фигура 0 x3 y-1 s0, дальше 34562, hold 0
-ресурсы S:21 I:19 Y:27, серия 0, замок false
-этаж 2, done combo, жизней 3, ярость 71, рыба 0, пакость null
-карточки pockets:1 broom:1; реликвии spinner forge; трофеи clown; сувениры pick magnet
-....n.....
-...nnJJJ..
-JJOOnSSJ..
-.*ZZOOLLLL
-.JZZIIIIT.
-.JZZ.LSTTT
-JO*IIIvSv.
-nOOJJJJ.L.
-nnILIO.TLI
+очки 34509, ряды 73, уровень 2, фигур 235, комбо 2
+фигура 4 x3 y0 s0, дальше 30563, hold 1
+ресурсы S:22 I:19 Y:28, серия 0, замок false
+босс tree 152/152, место 0, летит -
+пакости -
+этаж 2, boss dig, жизней 3, ярость 65, рыба 0, пакость null
+карточки pockets:1 broom:1; реликвии spinner stick; трофеи clown; сувениры pick
+I.........
+I........n
+I...JJL.nn
+x.xxxxxxxx
