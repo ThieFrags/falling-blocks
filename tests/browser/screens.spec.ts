@@ -5,6 +5,16 @@ import { openGame, readSaved } from './open-game';
 
 const stateOf = (page: Page) => page.evaluate(() => window.__game.state.game.state);
 
+// как рукой: между кликами проходит время, и страница успевает измениться
+async function clickTwice(page: Page, x: number, y: number) {
+  await page.mouse.move(x, y);
+  for (const clickCount of [1, 2]) {
+    await page.mouse.down({ clickCount });
+    await page.mouse.up({ clickCount });
+    await page.waitForTimeout(200);
+  }
+}
+
 async function openPack(page: Page, pack: string) {
   await page.click(`[data-pack=${pack}]`);
   await page.click('#play');
@@ -28,6 +38,58 @@ test('меню: выбранный пак запоминается, рекорд
   await expect(page.locator('#rhythmModeText')).toContainText('Только удары песни');
   expect([await readSaved(page, 'pack'), await readSaved(page, 'rhythm-mode')]).toEqual(['rhythm', 'hard']);
   expect(errors).toEqual([]);
+});
+
+// куда ведёт двойной клик: сразу в игру или на экран, где ещё выбирают
+const DOUBLE_CLICKS = {
+  classic: { screen: '#board', state: 'play' },
+  rhythm: { screen: '#board', state: 'play' },
+  boss: { screen: '#bossPlay', state: 'idle' },
+  climb: { screen: '#climbPlay', state: 'idle' },
+  rogue: { screen: '#choiceScreen', state: 'choice' },
+};
+for (const [pack, { screen, state }] of Object.entries(DOUBLE_CLICKS))
+  test(`меню: двойной клик по «${pack}» действует как «Играть»`, async ({ page }) => {
+    const errors = await openGame(page);
+    const card = page.locator(`[data-pack=${pack}]`);
+    await card.click();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(700); // один клик только выбирает
+    expect(await stateOf(page)).toBe('idle');
+    await expect(page.locator('#menuScreen')).toBeVisible();
+    await page.click('[data-pack=hard]');
+    await page.waitForTimeout(700);
+    await card.dblclick();
+    await expect(page.locator('#menuScreen')).toHaveCount(0);
+    await expect(page.locator(screen)).toBeVisible();
+    expect(await stateOf(page)).toBe(state);
+    expect(await readSaved(page, 'pack')).toBe(pack);
+    expect(errors).toEqual([]);
+  });
+
+test('карточки: лишний клик вдогонку к двойному ничего не выбирает', async ({ page }) => {
+  await openGame(page);
+  await page.click('[data-pack=rogue]', { clickCount: 4, delay: 20 });
+  await expect(page.locator('#choiceScreen')).toBeVisible();
+  const title = await page.locator('#choiceTitle').textContent();
+  await page.waitForTimeout(300);
+  await expect(page.locator('#choiceTitle')).toHaveText(title!); // сложность ещё не выбрана
+  await page.locator('#choiceScreen .card').first().click();
+  await expect(page.locator('#choiceTitle')).not.toHaveText(title!);
+});
+
+test('меню: выбор режима ритма не уводит карточку из-под второго клика', async ({ page }) => {
+  await openGame(page);
+  const stateAfter = async (pack: string, side: 'top' | 'bottom') => {
+    const box = (await page.locator(`[data-pack=${pack}]`).boundingBox())!;
+    await clickTwice(page, box.x + box.width / 2, side === 'top' ? box.y + 12 : box.y + box.height - 12);
+    return page.evaluate(() => [window.__game.state.game.pack, window.__game.state.game.state]);
+  };
+  expect(await stateAfter('rhythm', 'bottom')).toEqual(['rhythm', 'play']); // карточки поднялись бы
+  await page.keyboard.press('KeyP');
+  await page.click('#menu');
+  await expect(page.locator('#rhythmMode')).toBeVisible();
+  expect(await stateAfter('classic', 'top')).toEqual(['classic', 'play']); // а здесь опустились бы
 });
 
 test('меню после партии показывает новый рекорд', async ({ page }) => {
