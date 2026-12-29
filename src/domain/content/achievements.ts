@@ -1,34 +1,36 @@
 /** достижения и что они открывают */
 import type { Achievement } from '../types';
+import { plural } from '../common/utils';
+import { ACHIEVEMENT_GOALS } from '../config/shared/achievement-goals';
 
 // Достижения: каждое открывает новую причмочку. Нынешние причмочки открыты всегда.
 // scope: когда счёт начинается заново (game партия, fight бой, shop лавка, total никогда)
 const achievements = {
   spin: {
     name: 'Юла',
-    text: 'Сделай 3 T-spin за одну партию',
-    need: 3,
+    text: `Сделай ${ACHIEVEMENT_GOALS.tSpinsPerMatch} T-spin за одну партию`,
+    need: ACHIEVEMENT_GOALS.tSpinsPerMatch,
     scope: 'game',
     opens: 'patience',
   },
   shopper: {
     name: 'Хороший клиент',
-    text: 'Купи 3 вещи в одной лавке',
-    need: 3,
+    text: `Купи ${plural(ACHIEVEMENT_GOALS.purchasesPerShop, 'вещь', 'вещи', 'вещей')} в одной лавке`,
+    need: ACHIEVEMENT_GOALS.purchasesPerShop,
     scope: 'shop',
     opens: 'discount',
   },
   digger: {
     name: 'Археолог',
-    text: 'Пройди комнату «Раскопки» 3 раза',
-    need: 3,
+    text: `Пройди комнату «Раскопки» ${plural(ACHIEVEMENT_GOALS.digRooms, 'раз', 'раза', 'раз')}`,
+    need: ACHIEVEMENT_GOALS.digRooms,
     scope: 'total',
     opens: 'holey',
   },
   parry: {
     name: 'Теннисист',
-    text: 'Отбей в босса 5 предметов за один бой',
-    need: 5,
+    text: `Отбей в босса ${plural(ACHIEVEMENT_GOALS.deflectsPerFight, 'предмет', 'предмета', 'предметов')} за один бой`,
+    need: ACHIEVEMENT_GOALS.deflectsPerFight,
     scope: 'fight',
     opens: 'echo',
   },
@@ -67,6 +69,12 @@ const achievements = {
     scope: 'game',
     opens: 'sack',
   },
-  combo: { name: 'Без остановки', text: 'Собери комбо ×5', need: 1, scope: 'game', opens: 'runup' },
+  combo: {
+    name: 'Без остановки',
+    text: `Собери комбо ×${ACHIEVEMENT_GOALS.comboMoves}`,
+    need: 1,
+    scope: 'game',
+    opens: 'runup',
+  },
 } satisfies Record<string, Achievement>;
 export const ACHIEVEMENTS: Record<keyof typeof achievements, Achievement> = achievements;

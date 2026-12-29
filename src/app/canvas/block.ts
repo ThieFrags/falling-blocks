@@ -1,6 +1,6 @@
 /** один блок */
 import type { Cell } from '../../domain/types';
-import { isColor } from '../../domain/config/rules';
+import { isColor } from '../../domain/config/shared/piece-shapes';
 import { boss } from '../../domain/state/state';
 import { fx } from './fx';
 import { icon } from './icons';

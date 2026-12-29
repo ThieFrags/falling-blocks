@@ -2,8 +2,9 @@
 import type { Climb, WorkshopId } from '../types';
 import { shuffle } from '../common/random';
 import { keys } from '../common/utils';
+import { SHARDS, WORKSHOP_POWER } from '../config/modes/climb-workshop';
 import { BLUEPRINTS } from '../content/cards';
-import { CLIMB_STEPS, SHARDS } from '../content/climb';
+import { CLIMB_STEPS } from '../content/climb';
 import { loadJson, save } from '../ports/saves';
 import { cat, climb, run } from '../state/state';
 import { workshop, workshopPrice } from '../rules/climb';
@@ -28,7 +29,7 @@ export function selectClimbStep(step: number) {
 
 export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
   if (!run.climb) return;
-  const n = Math.round((SHARDS[kind] + extra) * (1 + SHARDS.perStep * (run.step - 1)));
+  const n = Math.round((SHARDS[kind] + extra) * (1 + SHARDS.stepShare * (run.step - 1)));
   climb.shards += n;
   run.shards += n;
   saveClimb();
@@ -45,9 +46,9 @@ export function buyWorkshop(id: WorkshopId) {
 
 // всё, что мастерская даёт в начале забега
 export function packForClimb(next: () => void) {
-  run.lives += workshop('heart');
-  gainResources(workshop('pouch') * 6);
-  if (workshop('fed')) cat.fish = 3;
+  run.lives += workshop('heart') * WORKSHOP_POWER.heart.hearts;
+  gainResources(workshop('pouch') * WORKSHOP_POWER.pouch.resources);
+  if (workshop('fed')) cat.fish = WORKSHOP_POWER.fed.fish;
   if (workshop('plan')) run.blueprints.push(shuffle(keys(BLUEPRINTS))[0]);
   if (workshop('start')) offerRelics('Стартовая сборка', next);
   else next();

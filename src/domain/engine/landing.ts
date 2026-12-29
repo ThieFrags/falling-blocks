@@ -1,5 +1,7 @@
 /** фигура на опоре: сколько ещё ждать */
-import { LANDING_MOVES, LOCK_DELAY } from '../config/rules';
+import { LANDING_MOVES, LANDING_TIME_MS } from '../config/shared/piece-speed';
+import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
+import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game, landing } from '../state/state';
 import { workshop } from '../rules/climb';
 import { perk } from '../rules/perks';
@@ -11,7 +13,11 @@ import { collides } from './pieces';
 export const isLanded = () => collides(game.piece.m, game.piece.x, game.piece.y + 1);
 
 export const lockDelay = () =>
-  game.state === 'quiz' ? quizPatience() : LOCK_DELAY + 200 * perk('patience') + 100 * workshop('grip');
+  game.state === 'quiz'
+    ? quizPatience()
+    : LANDING_TIME_MS +
+      UPGRADES_POWER.patience.landingMs * perk('patience') +
+      WORKSHOP_POWER.grip.landingMs * workshop('grip');
 
 // новая фигура или новая глубина: счёт с начала
 export function syncLanding() {

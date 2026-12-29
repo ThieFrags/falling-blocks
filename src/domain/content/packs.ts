@@ -1,5 +1,8 @@
 /** паки: вопросы, сложность, музыка, вид */
 import type { Pack } from '../types';
+import { plural } from '../common/utils';
+import { DIFFICULTY_KEYS } from '../config/shared/difficulty-levels';
+import { RUN_FLOORS } from '../config/modes/rogue-floors';
 import { QUESTIONS_HARD } from './questions-hard';
 import { QUESTIONS_NATURE_46 } from './questions-nature-46';
 import { QUESTIONS_NATURE_7 } from './questions-nature-7';
@@ -77,7 +80,7 @@ const packs = {
   },
   boss: {
     name: 'Битва с боссом',
-    info: 'семь боссов, 4 сложности',
+    info: `семь боссов, ${plural(DIFFICULTY_KEYS.length, 'сложность', 'сложности', 'сложностей')}`,
     stars: 4,
     theme: 'circus',
     track: 'circus',
@@ -86,7 +89,7 @@ const packs = {
   },
   rogue: {
     name: 'Рогалик',
-    info: 'забег на 6 этажей',
+    info: `забег на ${plural(RUN_FLOORS, 'этаж', 'этажа', 'этажей')}`,
     stars: 4,
     theme: 'tower',
     track: 'retro',

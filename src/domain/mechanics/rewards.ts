@@ -2,7 +2,17 @@
 import type { BlueprintId, ChoiceOption, RelicId, RewardKind, UpgradeId } from '../types';
 import { dice, shuffle } from '../common/random';
 import { keys } from '../common/utils';
-import { BLUEPRINTS, RELICS, RELIC_LIMIT, RUN_FLOORS, UPGRADES } from '../content/cards';
+import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
+import { RUN_FLOORS } from '../config/modes/rogue-floors';
+import {
+  BLUEPRINT_CHANCE,
+  HEAL_ROWS,
+  RARE_CARD_CHANCE,
+  RELIC_LIMIT,
+  REWARD_CHOICE,
+} from '../config/modes/rogue-rewards';
+import { RELICS_POWER } from '../config/modes/rogue-upgrades';
+import { BLUEPRINTS, RELICS, UPGRADES } from '../content/cards';
 import { run } from '../state/state';
 import { workshop } from '../rules/climb';
 import { hasRelic } from '../rules/perks';
@@ -13,7 +23,7 @@ import { burnBottomRows } from './garbage';
 export function giveReward(kind: RewardKind | null, next: () => void) {
   if (kind === 'relic') offerRelics('Выбери редкую причмочку', next);
   else {
-    if (kind === 'heal') burnBottomRows(4);
+    if (kind === 'heal') burnBottomRows(HEAL_ROWS);
     offerCards('Выбери причмочку', next);
   }
 }
@@ -54,17 +64,26 @@ export function blueprintOption(id: BlueprintId, next: () => void): ChoiceOption
 export const openUpgrades = () =>
   shuffle(
     keys(UPGRADES).filter(
-      id => isUnlocked(id) && (run.cards[id] || 0) < UPGRADES[id].max && (!UPGRADES[id].rare || dice() < 0.4),
+      id =>
+        isUnlocked(id) &&
+        (run.cards[id] || 0) < UPGRADES[id].max &&
+        (!UPGRADES[id].rare || dice() < RARE_CARD_CHANCE),
     ),
   );
 
 export const freeRelics = () =>
   shuffle(keys(RELICS).filter(id => isUnlocked(id) && !run.relics.includes(id)));
 
-export const relicLimit = () => RELIC_LIMIT + (hasRelic('sack') ? 2 : 0) + workshop('slot');
+export const relicLimit = () =>
+  RELIC_LIMIT +
+  (hasRelic('sack') ? RELICS_POWER.sack.slots : 0) +
+  WORKSHOP_POWER.slot.relicSlots * workshop('slot');
 
 export function offerCards(title: string, next: () => void) {
-  const amount = 3 + workshop('fourth') + (run.lucky ? 1 : 0);
+  const amount =
+    REWARD_CHOICE.cards +
+    WORKSHOP_POWER.fourth.cards * workshop('fourth') +
+    (run.lucky ? REWARD_CHOICE.luckyExtra : 0);
   run.lucky = false;
   const roll = () => {
     const upgrades = openUpgrades(),
@@ -72,7 +91,8 @@ export function offerCards(title: string, next: () => void) {
     // то, что уже есть, попадается чаще: так складывается сборка
     upgrades.sort((a, b) => (run.cards[b] ? 1 : 0) * dice() - (run.cards[a] ? 1 : 0) * dice());
     const picks = upgrades.slice(0, amount).map(id => cardOption(id, next));
-    if (prints.length && dice() < 0.35) picks[picks.length - 1] = blueprintOption(prints[0], next);
+    if (prints.length && dice() < BLUEPRINT_CHANCE)
+      picks[picks.length - 1] = blueprintOption(prints[0], next);
     return shuffle(picks);
   };
   openChoice({
@@ -91,7 +111,7 @@ export function offerRelics(
 ) {
   const roll = () =>
     freeRelics()
-      .slice(0, 3)
+      .slice(0, REWARD_CHOICE.relics)
       .map(id => ({
         ...RELICS[id],
         kind: RELICS[id].build,
@@ -107,7 +127,7 @@ export function offerRelics(
 }
 
 export function takeRelic(id: RelicId, next: () => void) {
-  if (run.relics.length < relicLimit() + (id === 'sack' ? 2 : 0)) {
+  if (run.relics.length < relicLimit() + (id === 'sack' ? RELICS_POWER.sack.slots : 0)) {
     run.relics.push(id);
     next();
     return;

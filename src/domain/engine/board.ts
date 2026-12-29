@@ -1,17 +1,19 @@
 /** поле: клетки, группы, столбцы */
 import type { Cell, Point } from '../types';
 import { shuffle } from '../common/random';
-import { COLORS, isColor } from '../config/rules';
+import { BOARD_COLUMNS, BOARD_ROWS } from '../config/shared/board-size';
+import { COLORS, isColor } from '../config/shared/piece-shapes';
+import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game } from '../state/state';
 import { perk } from '../rules/perks';
 
 // убрать клетки: всё, что было над ними в тех же столбцах, падает вниз
 export function removeCells(list: Point[]) {
-  const gone = new Set(list.map(([x, y]) => y * 10 + x));
-  for (let x = 0; x < 10; x++) {
+  const gone = new Set(list.map(([x, y]) => y * BOARD_COLUMNS + x));
+  for (let x = 0; x < BOARD_COLUMNS; x++) {
     const col: Cell[] = [];
-    for (let y = 0; y < 20; y++) if (!gone.has(y * 10 + x)) col.push(game.grid[y][x]);
-    while (col.length < 20) col.unshift(null);
+    for (let y = 0; y < BOARD_ROWS; y++) if (!gone.has(y * BOARD_COLUMNS + x)) col.push(game.grid[y][x]);
+    while (col.length < BOARD_ROWS) col.unshift(null);
     col.forEach((v, y) => (game.grid[y][x] = v));
   }
 }
@@ -20,13 +22,13 @@ export function removeCells(list: Point[]) {
 export function clusters() {
   const seen = new Set<number>(),
     groups: Point[][] = [];
-  for (let y = 0; y < 20; y++)
-    for (let x = 0; x < 10; x++) {
+  for (let y = 0; y < BOARD_ROWS; y++)
+    for (let x = 0; x < BOARD_COLUMNS; x++) {
       const color = game.grid[y][x];
-      if (!isColor(color) || seen.has(y * 10 + x)) continue;
+      if (!isColor(color) || seen.has(y * BOARD_COLUMNS + x)) continue;
       const group: Point[] = [],
         stack: Point[] = [[x, y]];
-      seen.add(y * 10 + x);
+      seen.add(y * BOARD_COLUMNS + x);
       while (stack.length) {
         const [cx, cy] = stack.pop()!;
         group.push([cx, cy]);
@@ -36,8 +38,13 @@ export function clusters() {
           [cx, cy + 1],
           [cx, cy - 1],
         ])
-          if (nx_ >= 0 && nx_ < 10 && game.grid[ny]?.[nx_] === color && !seen.has(ny * 10 + nx_)) {
-            seen.add(ny * 10 + nx_);
+          if (
+            nx_ >= 0 &&
+            nx_ < BOARD_COLUMNS &&
+            game.grid[ny]?.[nx_] === color &&
+            !seen.has(ny * BOARD_COLUMNS + nx_)
+          ) {
+            seen.add(ny * BOARD_COLUMNS + nx_);
             stack.push([nx_, ny]);
           }
       }
@@ -75,20 +82,23 @@ export function withNeighbours(list: Point[]) {
 
 // мусорный ряд с дырками
 export function junkRow() {
-  const holes = shuffle([...Array(10).keys()]).slice(0, 1 + perk('holey'));
-  return Array.from({ length: 10 }, (_, x) => (holes.includes(x) ? null : 'junk'));
+  const holes = shuffle([...Array(BOARD_COLUMNS).keys()]).slice(
+    0,
+    1 + UPGRADES_POWER.holey.holes * perk('holey'),
+  );
+  return Array.from({ length: BOARD_COLUMNS }, (_, x) => (holes.includes(x) ? null : 'junk'));
 }
 
-// верхний занятый ряд, 20 если поле пусто
+// верхний занятый ряд, BOARD_ROWS если поле пусто
 export const topRow = () => {
   const y = game.grid.findIndex(r => r.some(Boolean));
-  return y < 0 ? 20 : y;
+  return y < 0 ? BOARD_ROWS : y;
 };
 
-// верхняя занятая клетка столбца, 20 если он пуст
+// верхняя занятая клетка столбца, BOARD_ROWS если он пуст
 export const topOf = (col: number) => {
   const y = game.grid.findIndex(r => r[col]);
-  return y < 0 ? 20 : y;
+  return y < 0 ? BOARD_ROWS : y;
 };
 
 // положить клетку сверху на столбец

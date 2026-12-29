@@ -1,5 +1,6 @@
 /** что сейчас с боссом */
 import type { BossItem, ThrowKind } from '../types';
+import { BOSS_RAGE } from '../config/modes/boss-fight';
 import { BOSSES } from '../content/bosses';
 import { boss } from '../state/state';
 import { difficulty } from './difficulty';
@@ -11,7 +12,8 @@ export const isHardBoss = () => boss.mode in BOSSES;
 // выбран отдельно, а не в БОСС РАШ или забеге
 export const bossLevel = () => difficulty().boss;
 
-export const isEnraged = () => isBossFight() && (boss.hp <= boss.maxHp / 2 || !!difficulty().rage);
+export const isEnraged = () =>
+  isBossFight() && (boss.hp <= boss.maxHp * BOSS_RAGE.healthShare || !!difficulty().rage);
 
 export const hasCurse = (kind: ThrowKind) => (boss.curses[kind] ?? 0) > 0;
 

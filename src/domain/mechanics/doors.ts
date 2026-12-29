@@ -2,9 +2,10 @@
 import type { RewardKind, RoomType } from '../types';
 import { dice, shuffle } from '../common/random';
 import { keys, resources } from '../common/utils';
+import { CHEST_CHANCE } from '../config/modes/rogue-rooms';
+import { SHOP_DOOR } from '../config/modes/rogue-shop-prices';
 import { BOSSES } from '../content/bosses';
 import { DOOR_REWARDS, FLOOR_CURSES, ROOMS } from '../content/cards';
-import { SHOP_CHANCE, SHOP_PITY } from '../content/shop';
 import { run } from '../state/state';
 import { openChoice } from './choice';
 import { offerRelics } from './rewards';
@@ -15,8 +16,8 @@ import { stockTotal } from './stock';
 
 // за второй дверью иногда лавка или сундук вместо боя
 export function secondDoor(first: RoomType): RoomType {
-  if (++run.shopDry > SHOP_PITY || dice() < SHOP_CHANCE) return 'shop';
-  return dice() < 0.4 ? 'chest' : pickRoomType([run.type, first]);
+  if (++run.shopDry > SHOP_DOOR.maxFloorsWithout || dice() < SHOP_DOOR.chance) return 'shop';
+  return dice() < CHEST_CHANCE ? 'chest' : pickRoomType([run.type, first]);
 }
 
 export function openChest() {

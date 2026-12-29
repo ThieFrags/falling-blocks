@@ -1,6 +1,7 @@
 /** одно действие игрока */
 import type { Action } from '../types';
-import { isToolKey } from '../config/rules';
+import { SCORE_POINTS } from '../config/shared/score-points';
+import { isToolKey } from '../config/shared/tool-prices';
 import { boss, game } from '../state/state';
 import { isLocked } from '../rules/quiz';
 import { isRhythm } from '../rules/rhythm';
@@ -29,7 +30,7 @@ export function performAction(a: Action) {
   else if (a === 'half') rotate180();
   else if (a === 'hold') holdPiece();
   else if (a === 'down') {
-    if (isRhythm() ? stepDown() : fallStep()) game.score++; // фиксирует время на опоре или бит, а не ↓
+    if (isRhythm() ? stepDown() : fallStep()) game.score += SCORE_POINTS.softDropPerCell; // фиксирует время на опоре или бит, а не ↓
     game.fallTime = 0;
-  } else if (a === 'drop') slamPiece(2);
+  } else if (a === 'drop') slamPiece(SCORE_POINTS.hardDropPerCell);
 }

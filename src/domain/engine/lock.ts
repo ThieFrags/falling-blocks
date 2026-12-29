@@ -1,6 +1,8 @@
 /** фиксация фигуры и выход новой */
 import type { Point } from '../types';
-import { isColor } from '../config/rules';
+import { BOARD_ROWS, NEXT_PIECES } from '../config/shared/board-size';
+import { isColor } from '../config/shared/piece-shapes';
+import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { game, input, landing, rhythm } from '../state/state';
 import { hasCurse } from '../rules/boss';
@@ -32,7 +34,7 @@ export function lockPiece() {
   game.piece.m.forEach((r, j) =>
     r.forEach((v, i) => {
       if (v !== 2) return;
-      for (let k = game.piece.y + j + 1; k < 20; k++) {
+      for (let k = game.piece.y + j + 1; k < BOARD_ROWS; k++) {
         const c = game.grid[k]?.[game.piece.x + i];
         if (c) {
           if (isColor(c)) target = c;
@@ -77,7 +79,7 @@ export function spawnPiece() {
     rhythm.lockAt = null;
   }
   game.piece = game.queue.shift()!;
-  while (game.queue.length < 5) game.queue.push(makePiece());
+  while (game.queue.length < NEXT_PIECES) game.queue.push(makePiece());
   game.lastSpin = false;
   hooks.pieceSpawned();
   if (collides(game.piece.m, game.piece.x, game.piece.y)) hooks.toppedOut();
@@ -88,7 +90,7 @@ export function slamPiece(pointsPerCell = 0) {
   const from = game.piece.y;
   while (!collides(game.piece.m, game.piece.x, game.piece.y + 1)) game.piece.y++;
   if (game.piece.y > from) game.lastSpin = false;
-  if (game.piece.y - from >= 8) hooks.pieceSlammed();
+  if (game.piece.y - from >= TROPHIES_POWER.golem.fallCells) hooks.pieceSlammed();
   game.score += (game.piece.y - from) * pointsPerCell; // до фиксации: она может закончить игру
   emit('pieceSlammed', { m: game.piece.m, x: game.piece.x, from, to: game.piece.y });
   lockPiece();

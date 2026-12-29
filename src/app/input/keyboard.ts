@@ -1,6 +1,6 @@
 /** клавиатура */
 import type { Action, Point } from '../../domain/types';
-import { isToolKey } from '../../domain/config/rules';
+import { isToolKey } from '../../domain/config/shared/tool-prices';
 import { game, input, quiz } from '../../domain/state/state';
 import { isRuledOut } from '../../domain/rules/quiz';
 import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/answers';

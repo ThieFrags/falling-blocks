@@ -1,4 +1,9 @@
 /** вагонетка, магнит, часы */
+import { BOARD_COLUMNS, BOARD_ROWS } from '../config/shared/board-size';
+import { SCORE_POINTS } from '../config/shared/score-points';
+import { CART_ROWS, MAGNET, REWIND_MOVES } from '../config/shared/tool-effects';
+import { BOSS_DAMAGE } from '../config/modes/boss-fight';
+import { FURY_GAIN } from '../config/modes/rogue-fury';
 import { emit } from '../events/events';
 import { stage } from '../ports/ports';
 import { cat, game, run } from '../state/state';
@@ -15,7 +20,8 @@ import { payFor } from './stock';
 
 // Предметы по чертежам (только в забеге): вагонетка, магнит и часы.
 export function applyCart() {
-  const rows = [18, 19].filter(y => game.grid[y].some(Boolean));
+  const bottom = Array.from({ length: CART_ROWS }, (_, i) => BOARD_ROWS - CART_ROWS + i);
+  const rows = bottom.filter(y => game.grid[y].some(Boolean));
   if (!rows.length) {
     emit('bonus', 'Сносить пока нечего');
     return;
@@ -23,30 +29,30 @@ export function applyCart() {
   payFor('cart');
   stage.play({ kind: 'cart', rows }, () => {
     noteSmash(cellsWhere((c, x, y) => c && rows.includes(y)).length);
-    game.score += rows.length * 60 * game.level;
+    game.score += rows.length * SCORE_POINTS.cartPerRow * game.level;
     burnBottomRows(rows.length);
-    damageBoss(rows.length * 8);
-    gainFury(12);
+    damageBoss(rows.length * BOSS_DAMAGE.cartPerRow);
+    gainFury(FURY_GAIN.cart);
     resolve();
     unstick();
   });
 }
 
-// все клетки самого частого цвета складываются в кучу на четырёх самых низких столбцах
+// все клетки самого частого цвета складываются в кучу на самых низких столбцах
 export function applyMagnet() {
   const color = commonColor([]),
     cells = cellsWhere(c => c === color);
-  if (cells.length < 2) {
+  if (cells.length < MAGNET.minBlocks) {
     emit('bonus', 'Стягивать нечего');
     return;
   }
   payFor('magnet');
   emit('sparks', cells);
   removeCells(cells);
-  const wide = Math.min(4, Math.ceil(Math.sqrt(cells.length)) + 1);
+  const wide = Math.min(MAGNET.maxPileColumns, Math.ceil(Math.sqrt(cells.length)) + 1);
   let at = 0,
     lowest = -1;
-  for (let x = 0; x + wide <= 10; x++) {
+  for (let x = 0; x + wide <= BOARD_COLUMNS; x++) {
     const depth = Math.min(...Array.from({ length: wide }, (_, i) => topOf(x + i)));
     if (depth > lowest) {
       lowest = depth;
@@ -64,6 +70,10 @@ export function applyMagnet() {
   unstick();
 }
 
+// по этому номеру видно, что снимок из той же комнаты
+const FLOOR_STEP = 10;
+const roomId = () => run.floor * FLOOR_STEP + run.room;
+
 // снимок перед каждой фиксацией фигуры
 export function rememberMove() {
   if (!run.active || game.piece.tnt) return;
@@ -75,14 +85,14 @@ export function rememberMove() {
     element,
     score: game.score,
     lines: game.lines,
-    room: run.floor * 10 + run.room,
+    room: roomId(),
   });
-  if (run.history.length > 3) run.history.shift();
+  if (run.history.length > REWIND_MOVES) run.history.shift();
 }
 
 export function applyRewind() {
   const last = run.history[run.history.length - 1];
-  if (!last || last.room !== run.floor * 10 + run.room) {
+  if (!last || last.room !== roomId()) {
     emit('bonus', 'Отматывать нечего');
     return;
   }

@@ -1,5 +1,6 @@
 /** жизни и конец забега */
-import { RUN_FLOORS } from '../content/cards';
+import { BOARD_ROWS } from '../config/shared/board-size';
+import { HEART_LOSS_BURN, RUN_FLOORS } from '../config/modes/rogue-floors';
 import { emit } from '../events/events';
 import { loadNumber, save } from '../ports/saves';
 import { boss, game, run } from '../state/state';
@@ -20,7 +21,7 @@ export function spendLife() {
   }
   if (run.lives < 1) return false;
   const top = topRow(),
-    cut = Math.max(12, top + Math.ceil((20 - top) / 2)),
+    cut = Math.max(HEART_LOSS_BURN.minRows, top + Math.ceil((BOARD_ROWS - top) * HEART_LOSS_BURN.share)),
     burnt = cellsWhere((c, x, y) => c && y < cut);
   emit('sparks', burnt);
   burnt.forEach(([x, y]) => (game.grid[y][x] = null));

@@ -1,11 +1,16 @@
 /** взрывы: динамит, лазер, ярость */
 import type { Point } from '../types';
-import { BOSS_DAMAGE } from '../content/bosses';
+import { BOARD_COLUMNS, BOARD_ROWS, LAST_ROW } from '../config/shared/board-size';
+import { RESOURCE_INCOME } from '../config/shared/resource-income';
+import { SCORE_POINTS } from '../config/shared/score-points';
+import { BOSS_DAMAGE } from '../config/modes/boss-fight';
+import { FURY, FURY_GAIN } from '../config/modes/rogue-fury';
+import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { stage } from '../ports/ports';
 import { game, run } from '../state/state';
 import { updateLevel } from '../rules/difficulty';
-import { hasRelic, perk } from '../rules/perks';
+import { dynamiteReach, perk } from '../rules/perks';
 import { cellsWhere, removeCells } from '../engine/board';
 import { unstick } from '../engine/movement';
 import { resolve } from '../engine/resolve';
@@ -14,14 +19,15 @@ import { gainFury } from './fury';
 import { noteSmash } from './rooms';
 import { gainResources } from './stock';
 
-// динамит: взрыв 3×3 вокруг блока, на который он упал
+const isOnBoard = (x: number, y: number) => x >= 0 && x < BOARD_COLUMNS && y >= 0 && y < BOARD_ROWS;
+
+// динамит: взрыв вокруг блока, на который он упал
 export function explodeTnt() {
   const area: Point[] = [],
-    cy = Math.min(19, game.piece.y + 1); // центр взрыва: блок под динамитом
-  const reach = hasRelic('shrapnel') ? 2 : 1;
+    cy = Math.min(LAST_ROW, game.piece.y + 1); // центр взрыва: блок под динамитом
+  const reach = dynamiteReach();
   for (let y = cy - reach; y <= cy + reach; y++)
-    for (let x = game.piece.x - reach; x <= game.piece.x + reach; x++)
-      if (x >= 0 && x < 10 && y >= 0 && y < 20) area.push([x, y]);
+    for (let x = game.piece.x - reach; x <= game.piece.x + reach; x++) if (isOnBoard(x, y)) area.push([x, y]);
   const broken = area.filter(([x, y]) => game.grid[y][x]);
   stage.play({
     kind: 'dynamite',
@@ -30,28 +36,28 @@ export function explodeTnt() {
     colors: broken.map(([x, y]) => game.grid[y][x]),
   });
   removeCells(broken);
-  game.score += broken.length * 10 * game.level;
-  damageBoss(broken.length * BOSS_DAMAGE.dynamite);
-  gainFury(broken.length * 2);
+  game.score += broken.length * SCORE_POINTS.dynamitePerCell * game.level;
+  damageBoss(broken.length * BOSS_DAMAGE.dynamitePerCell);
+  gainFury(broken.length * FURY_GAIN.perDynamiteCell);
   noteSmash(broken.length);
-  gainResources(2 * perk('fuse'));
+  gainResources(UPGRADES_POWER.fuse.resources * perk('fuse'));
   emit('bonus', 'Сломано блоков: ' + broken.length);
 }
 
-// серия из 5 ответов: после лазерного шоу сгорает нижний ряд
+// серия верных ответов: после лазерного шоу сгорает нижний ряд
 export function laser() {
   stage.play({ kind: 'laser' }, () => {
-    if (game.grid[19].some(c => c)) {
+    if (game.grid[LAST_ROW].some(c => c)) {
       emit(
         'sparks',
-        cellsWhere((c, x, y) => c && y === 19),
+        cellsWhere((c, x, y) => c && y === LAST_ROW),
       );
       game.grid.pop();
-      game.grid.unshift(Array(10).fill(null));
-      game.score += 100 * game.level;
+      game.grid.unshift(Array(BOARD_COLUMNS).fill(null));
+      game.score += SCORE_POINTS.laser * game.level;
       game.lines++;
       updateLevel();
-      gainResources(3);
+      gainResources(RESOURCE_INCOME.perLaser);
       damageBoss(BOSS_DAMAGE.laser);
       resolve();
       unstick();
@@ -59,27 +65,30 @@ export function laser() {
   });
 }
 
+const FURY_BLAST_SIZE = 2.4; // размер вспышки на экране, на поле не влияет
+
 // в ярости фигура взрывается вместе со всеми клетками вокруг
 export function furyBlast() {
   const p = game.piece,
+    reach = FURY.reachCells,
     area = new Map<number, Point>();
   p.m.forEach((r, j) =>
     r.forEach((v, i) => {
       if (!v) return;
-      for (let b = -1; b <= 1; b++)
-        for (let a = -1; a <= 1; a++) {
+      for (let b = -reach; b <= reach; b++)
+        for (let a = -reach; a <= reach; a++) {
           const x = p.x + i + a,
             y = p.y + j + b;
-          if (x >= 0 && x < 10 && y >= 0 && y < 20) area.set(y * 10 + x, [x, y]);
+          if (isOnBoard(x, y)) area.set(y * BOARD_COLUMNS + x, [x, y]);
         }
     }),
   );
   const broken = [...area.values()].filter(([x, y]) => game.grid[y][x]);
-  stage.play({ kind: 'burst', x: p.x + p.m[0].length / 2, y: p.y + p.m.length / 2, size: 2.4 });
+  stage.play({ kind: 'burst', x: p.x + p.m[0].length / 2, y: p.y + p.m.length / 2, size: FURY_BLAST_SIZE });
   emit('sparks', broken);
   removeCells(broken);
-  game.score += broken.length * 10 * game.level;
-  damageBoss(broken.length * 1.5);
+  game.score += broken.length * SCORE_POINTS.furyPerCell * game.level;
+  damageBoss(broken.length * BOSS_DAMAGE.furyPerCell);
   run.smashed += broken.length;
   emit('blast', 1);
 }

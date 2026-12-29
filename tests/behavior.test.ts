@@ -2,8 +2,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossItem } from '../src/domain/types';
 import { setRandomSource } from '../src/domain/common/random';
-import { FURY, LANDING_MOVES, PARRY_ROW, RETURN_MS } from '../src/domain/config/rules';
-import { SHOP_PITY } from '../src/domain/content/shop';
+import { LANDING_MOVES } from '../src/domain/config/shared/piece-speed';
+import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
+import { FURY } from '../src/domain/config/modes/rogue-fury';
+import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
 import { stage } from '../src/domain/ports/ports';
 import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/domain/state/state';
 import { isBossFight } from '../src/domain/rules/boss';
@@ -172,15 +174,15 @@ describe('отбивание', () => {
     expect(item).toMatchObject({ phase: 'back', hits });
     // «мимо» спасает поле, но урона не даёт
     const before = boss.hp;
-    moveItem(item, RETURN_MS);
+    moveItem(item, BOSS_THROW.returnMs);
     expect(boss.items).toEqual([]);
     expect(filledCells()).toBe(0);
     expect(boss.hp < before).toBe(hits);
   });
 
   it('выше третьего ряда предмет пролетает сквозь фигуру', () => {
-    expect(parry(0, 4, PARRY_ROW - 1).phase).toBe('fall');
-    expect(parry(0, 4, PARRY_ROW).phase).toBe('back');
+    expect(parry(0, 4, PARRY.firstRow - 1).phase).toBe('fall');
+    expect(parry(0, 4, PARRY.firstRow).phase).toBe('back');
   });
 
   it('предметы летят по всей ширине поля', () => {
@@ -263,7 +265,7 @@ describe('рогалик', () => {
   it('лавка обязательно приходит после двух этажей без неё', () => {
     setRandomSource(() => 0.99);
     Object.assign(run, { shopDry: 0 });
-    const doors = Array.from({ length: SHOP_PITY + 1 }, () => secondDoor('rows'));
+    const doors = Array.from({ length: SHOP_DOOR.maxFloorsWithout + 1 }, () => secondDoor('rows'));
     expect(doors.slice(0, -1)).not.toContain('shop');
     expect(doors.at(-1)).toBe('shop');
   });

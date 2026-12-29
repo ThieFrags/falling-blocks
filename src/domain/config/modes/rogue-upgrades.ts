@@ -1,0 +1,45 @@
+/** сила причмочек, редких причмочек и трофеев: рогалик и «Подъём» */
+// Названия, описания и число уровней: content/cards. Описания берут числа отсюда.
+
+// обычные причмочки, прибавка за каждый уровень; доли: 0.35 это +35%
+export const UPGRADES_POWER = {
+  powder: { cheaperByGunpowder: 1 },
+  fuse: { resources: 2 },
+  temper: { furyShare: 0.35 },
+  prism: { fewerCells: 1 },
+  paint: { powerShare: 0.4 },
+  pockets: { resourcesPerRow: 1 },
+  toolbox: { resources: 3 },
+  hint: { wrongOptions: 1 },
+  heavy: { powerShare: 0.3 },
+  rhythm: { emptyPieces: 1 },
+  star: { chanceShare: 1 },
+  fishing: { fewerRows: 1 },
+  feather: { fallPauseShare: 0.12 },
+  broom: { rows: 1 },
+  patience: { landingMs: 200 },
+  discount: { priceShare: 0.2 },
+  holey: { holes: 1 },
+  echo: { damageShare: 0.5 },
+};
+
+// Редкие причмочки. every: каждая какая по счёту.
+// Числа словами («Каждый третий», «сразу три», «на две больше») поправить в content/cards.
+export const RELICS_POWER = {
+  shrapnel: { reachCells: 2 }, // взрыв в обе стороны от центра: 2 это 5×5
+  forge: { every: 3 },
+  stick: { every: 5 },
+  gourmet: { blocks: 3 },
+  tentacle: { every: 3 },
+  friend: { every: 7 },
+  sack: { slots: 2 },
+  runup: { fromCombo: 4 },
+};
+
+// трофеи боссов; «втрое» у барабана поправить в content/cards
+export const TROPHIES_POWER = {
+  tree: { everyRows: 8, resources: 4 },
+  monkey: { comboFury: 3 }, // множитель ярости за комбо
+  golem: { fallCells: 8 }, // с какой высоты сброс ломает мусор
+  robot: { every: 12 },
+};

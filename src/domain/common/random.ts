@@ -11,6 +11,9 @@ export const dice = () => source();
 export const random = (a: number, b: number) => a + dice() * (b - a);
 export const randomInt = (a: number, b: number) => a + Math.floor(dice() * (b - a + 1));
 
+// орёл или решка
+export const coin = () => dice() < 0.5;
+
 export const shuffle = <T>(a: T[]) => {
   for (let i = a.length - 1; i > 0; i--) {
     const j = randomInt(0, i);

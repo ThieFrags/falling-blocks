@@ -1,5 +1,5 @@
 /** окна поверх поля: пауза, проигрыш, победа, итоги забега */
-import { RUN_FLOORS } from '../../domain/content/cards';
+import { RUN_FLOORS } from '../../domain/config/modes/rogue-floors';
 import { boss, game, run } from '../../domain/state/state';
 import { isBossFight } from '../../domain/rules/boss';
 import { difficulty } from '../../domain/rules/difficulty';
@@ -8,10 +8,12 @@ import { notifyUi } from './hooks/use-game-state';
 import { uiState } from './state';
 import type { Overlay } from './state';
 
+const DEFEAT_FLASH = [0.85, 700] as const; // непрозрачность и мс
+
 function show(overlay: Overlay) {
   uiState.overlay = overlay;
   notifyUi();
-  if (overlay.tone === 'dead') flashScreen(0.85, 700); // одна красная вспышка
+  if (overlay.tone === 'dead') flashScreen(...DEFEAT_FLASH); // одна красная вспышка
 }
 
 const score = () => game.score.toLocaleString('ru');

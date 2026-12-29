@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Action, Resource, ToolKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
-import { TOOLS } from '../../../domain/config/rules';
+import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { ITEMS } from '../../../domain/content/recipes';
 import { cat, run, settings, tools } from '../../../domain/state/state';
 import { toolCost, toolKeys } from '../../../domain/rules/perks';

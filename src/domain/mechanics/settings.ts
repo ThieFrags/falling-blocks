@@ -1,9 +1,10 @@
 /** настройки игрока: чтение сохранённого и клавиши */
 import type { Binds } from '../types';
-import { keys } from '../common/utils';
-import { DIFFICULTIES } from '../config/difficulty';
-import { DEFAULT_BINDS } from '../config/keys';
-import { RHYTHM_MODES } from '../config/rules';
+import { keys, shareOf } from '../common/utils';
+import { DIFFICULTIES } from '../config/shared/difficulty-levels';
+import { DEFAULT_BINDS } from '../config/shared/keyboard-keys';
+import { AUDIO_DELAY_MS, VOLUME_PERCENT } from '../config/shared/player-settings';
+import { RHYTHM_MODES } from '../config/modes/rhythm-timing';
 import { BOSSES } from '../content/bosses';
 import { PACKS } from '../content/packs';
 import { load, loadJson, loadNumber, save } from '../ports/saves';
@@ -31,8 +32,8 @@ function mergeBinds(saved: unknown): Binds {
 }
 
 export function loadSettings() {
-  settings.musicVolume = loadNumber('vol', 50) / 100;
-  settings.audioShift = loadNumber('lat', 0);
+  settings.musicVolume = shareOf(loadNumber('vol', VOLUME_PERCENT.start));
+  settings.audioShift = loadNumber('lat', AUDIO_DELAY_MS.start);
   for (const id of TUNING) settings[id] = loadNumber(id, settings[id]);
   settings.binds = mergeBinds(loadJson('keys'));
   settings.music = load('music') !== 'off';
@@ -45,7 +46,7 @@ export function loadSettings() {
   if (bossQuiz === 'none' || isKeyOf(PACKS, bossQuiz)) settings.bossQuiz = bossQuiz;
   if (isKeyOf(DIFFICULTIES, bossLevel)) settings.bossLevel = bossLevel;
   if (bossMode === 'campaign' || isKeyOf(BOSSES, bossMode)) boss.mode = bossMode;
-  // раньше победы хранились списком, без сложности
+  // раньше победы хранились списком, без сложности: считаем, что это была вторая, «Обычный»
   const wins = loadJson('boss-wins') ?? {};
   settings.bossWins = Array.isArray(wins) ? Object.fromEntries(wins.map(key => [key, 2])) : wins;
 }
