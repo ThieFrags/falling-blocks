@@ -78,7 +78,7 @@ test('свечение и ЭЛТ включаются в настройках и
   await page.reload();
   await page.waitForFunction(() => window.__game);
   await startGame(page);
-  await expect(page.locator('#glow canvas').first()).toBeVisible();
+  await expect(page.locator('#glow > canvas')).toBeVisible();
   await expect.poll(() => litPixels(page)).toBeGreaterThan(500); // свет вокруг фигуры
   const glowOnly = await litPixels(page);
 
@@ -134,7 +134,7 @@ test('видеокарта сбросила слой: игра идёт, све�
   await startGame(page);
   await expect.poll(() => litPixels(page)).toBeGreaterThan(500);
   await page.evaluate(() => {
-    const gl = document.querySelector<HTMLCanvasElement>('#glow canvas')!.getContext('webgl2')!;
+    const gl = document.querySelector<HTMLCanvasElement>('#glow > canvas')!.getContext('webgl2')!;
     const reset = gl.getExtension('WEBGL_lose_context')!;
     Object.assign(window, { __restore: () => reset.restoreContext() });
     reset.loseContext();

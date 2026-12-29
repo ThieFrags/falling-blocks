@@ -62,8 +62,8 @@ export async function createGlowScene(host: HTMLElement): Promise<GlowScene> {
     skipExtensionImports: true, // без событий, доступности и фильтров
   });
   const canvas = renderer.canvas;
+  const crt = createCrt(host); // под светом: иначе строки гасят вспышку до серого
   host.append(canvas);
-  const crt = createCrt(host);
 
   const stage = new Container();
   const light = new Container();
