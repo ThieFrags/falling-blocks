@@ -28,29 +28,31 @@ function OpenChoice({ choice: open }: { choice: Choice }) {
   );
   return (
     <section id="choiceScreen" aria-labelledby="choiceTitle">
-      <h2 className="screen-title" id="choiceTitle">
-        {open.title}
-      </h2>
-      <p id="choiceText">{open.text}</p>
-      <div id="choiceCards" data-count={options.length}>
-        {options.map((option, i) => (
-          <ChoiceCard key={i} option={option} index={i} />
-        ))}
-      </div>
-      <div className="menu-actions">
-        <button
-          className="btn"
-          id="choiceReroll"
-          type="button"
-          hidden={!open.reroll}
-          disabled={!isRerollable}
-          onClick={rerollChoice}
-        >
-          {rerollText}
-        </button>
-        <button className="btn" id="choiceSkip" type="button" hidden={!open.skip} onClick={skipChoice}>
-          {open.skipText ?? 'Пропустить'}
-        </button>
+      <div className="choice-board" data-rare={options.every(o => o.rare) || undefined}>
+        <h2 className="screen-title" id="choiceTitle">
+          {open.title}
+        </h2>
+        <p id="choiceText">{open.text}</p>
+        <div id="choiceCards" data-count={options.length}>
+          {options.map((option, i) => (
+            <ChoiceCard key={i} option={option} index={i} />
+          ))}
+        </div>
+        <div className="menu-actions">
+          <button
+            className="btn"
+            id="choiceReroll"
+            type="button"
+            hidden={!open.reroll}
+            disabled={!isRerollable}
+            onClick={rerollChoice}
+          >
+            {rerollText}
+          </button>
+          <button className="btn" id="choiceSkip" type="button" hidden={!open.skip} onClick={skipChoice}>
+            {open.skipText ?? 'Пропустить'}
+          </button>
+        </div>
       </div>
       <div id="choiceBuild" className="build">
         <BuildList />
