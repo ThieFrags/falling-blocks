@@ -8,20 +8,23 @@ async function startGame(page: Page) {
   await page.click('#play');
 }
 
-// сколько точек серого листа изменил слой: свет прибавляет, ЭЛТ затемняет.
+// сколько точек серого листа изменил слой: свет прибавляет, ЭЛТ затемняет. Свет и ЭЛТ на разных холстах.
 // Читать холст WebGL можно только в том кадре, где он нарисован
 const litPixels = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<number>(done =>
         requestAnimationFrame(() => {
-          const source = document.querySelector<HTMLCanvasElement>('#glow canvas')!;
+          const layer = document.getElementById('glow')!.getBoundingClientRect();
           const copy = document.createElement('canvas');
-          Object.assign(copy, { width: source.width, height: source.height });
+          Object.assign(copy, { width: layer.width, height: layer.height });
           const c = copy.getContext('2d')!;
           c.fillStyle = '#808080';
           c.fillRect(0, 0, copy.width, copy.height);
-          c.drawImage(source, 0, 0);
+          for (const source of document.querySelectorAll<HTMLCanvasElement>('#glow canvas')) {
+            const { left, top, width, height } = source.getBoundingClientRect();
+            if (width) c.drawImage(source, left - layer.left, top - layer.top, width, height);
+          }
           const { data } = c.getImageData(0, 0, copy.width, copy.height);
           done(data.filter((value, i) => i % 4 === 0 && Math.abs(value - 128) > 4).length);
         }),
@@ -71,7 +74,7 @@ test('свечение и ЭЛТ включаются в настройках и
   await page.reload();
   await page.waitForFunction(() => window.__game);
   await startGame(page);
-  await expect(page.locator('#glow canvas')).toBeVisible();
+  await expect(page.locator('#glow canvas').first()).toBeVisible();
   await expect.poll(() => litPixels(page)).toBeGreaterThan(500); // свет вокруг фигуры
   const glowOnly = await litPixels(page);
 
@@ -122,7 +125,7 @@ test('библиотека не загрузилась: игра идёт без
 });
 
 test('видеокарта сбросила слой: игра идёт, свет возвращается', async ({ page }) => {
-  const errors = await openGame(page, { crt: 'on' });
+  const errors = await openGame(page, { glow: 'on' });
   test.skip(!(await canUseWebGL(page)), 'в этом браузере нет WebGL');
   await startGame(page);
   await expect.poll(() => litPixels(page)).toBeGreaterThan(500);

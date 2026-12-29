@@ -1,5 +1,5 @@
 /** слой света: сцена PixiJS. Импортировать только лениво, см. effects/glow/glow */
-import { Container, RenderTexture, Sprite, Texture, Ticker, TilingSprite, WebGLRenderer } from 'pixi.js';
+import { Container, Sprite, Texture, Ticker, WebGLRenderer } from 'pixi.js';
 import { boss, game } from '../../../domain/state/state';
 import { hasCurse } from '../../../domain/rules/boss';
 import { reducedMotion } from '../../common/dom';
@@ -7,15 +7,15 @@ import { hexOf } from '../../canvas/field/block';
 import { CELL, boardRect } from '../../canvas/field/canvas';
 import type { Flash } from '../../canvas/field/fx';
 import { fx } from '../../canvas/field/fx';
-import { paintBand, paintEdges, paintGlass, paintHalo, paintScanlines, paintWave } from './glow-textures';
+import { createCrt } from './glow-crt';
+import { paintEdges, paintHalo, paintWave } from './glow-textures';
 
 const W = 300,
   H = 600; // поле в своих единицах, как на его холсте
 const MARGIN = 60; // на столько свет выходит за поле; то же число в styles/glow, как доля ширины
-const LIGHT_DETAIL = 0.25; // свет и так размыт, а точек в 16 раз меньше: взрывов бывает много сразу
+const LIGHT_DETAIL = 0.25; // свет и так размыт: холст вчетверо мельче, а растягивает его браузер
 const RGB = 0b1110; // биты маски: красный, зелёный, синий, непрозрачность
 const FIRE = '#ffbe50';
-const BAND_MS = 7000; // за сколько полоса ЭЛТ проходит поле
 
 export interface GlowScene {
   draw(dt: number, isGlowing: boolean, isCrt: boolean): void;
@@ -40,12 +40,10 @@ function createPool(texture: Texture, parent: Container) {
       sprite.tint = color;
       sprite.alpha = alpha;
     },
-    // остальные с прошлого кадра прячем; отвечает, сколько пятен в этом
+    // остальные с прошлого кадра прячем
     finish() {
       for (let i = used; i < sprites.length; i++) sprites[i].visible = false;
-      const count = used;
       used = 0;
-      return count;
     },
   };
 }
@@ -65,17 +63,14 @@ export async function createGlowScene(host: HTMLElement): Promise<GlowScene> {
   });
   const canvas = renderer.canvas;
   host.append(canvas);
+  const crt = createCrt(host);
 
-  // свет рисуем в свою мелкую картинку, а её и ЭЛТ на холст
   const stage = new Container();
   const light = new Container();
-  const lightTexture = RenderTexture.create({ width: 1, height: 1, resolution: LIGHT_DETAIL });
-  const lightView = new Sprite(lightTexture);
   // на холст пишем цвет без непрозрачности: тогда браузер прибавляет свет к полю, а не закрывает поле им
-  lightView.mask = RGB;
+  light.mask = RGB;
   const halos = new Container();
   const waves = new Container();
-  const crt = new Container();
   const edges = new Sprite({
     texture: Texture.from(paintEdges((W + MARGIN * 2) / 4, (H + MARGIN * 2) / 4, MARGIN / 4)),
     position: { x: -MARGIN, y: -MARGIN },
@@ -84,15 +79,9 @@ export async function createGlowScene(host: HTMLElement): Promise<GlowScene> {
     blendMode: 'erase',
   });
   light.addChild(halos, waves, edges);
-  stage.addChild(lightView, crt);
+  stage.addChild(light);
   const halo = createPool(Texture.from(paintHalo()), halos);
   const wave = createPool(Texture.from(paintWave()), waves);
-
-  const lines = new TilingSprite({ texture: Texture.from(paintScanlines()), width: W, height: H });
-  lines.texture.source.scaleMode = 'nearest';
-  const glass = new Sprite({ texture: Texture.from(paintGlass()), width: W, height: H });
-  const band = new Sprite({ texture: Texture.from(paintBand()), width: W, height: 160, blendMode: 'add' });
-  crt.addChild(lines, glass, band);
 
   // размер узнаём от браузера, а не меряем каждый кадр
   let width = 0;
@@ -103,23 +92,16 @@ export async function createGlowScene(host: HTMLElement): Promise<GlowScene> {
   });
   observer.observe(host);
 
-  function fit(isCrt: boolean) {
-    // строки ЭЛТ должны быть чёткими, а одному свету плотность экрана не нужна
-    const resolution = isCrt ? Math.min(devicePixelRatio, 2) : 1;
-    if (!isResized && renderer.resolution === resolution) return;
+  function fit() {
+    if (!isResized) return;
     isResized = false;
     const scale = width / (W + MARGIN * 2);
-    const height = scale * (H + MARGIN * 2);
-    renderer.resize(width, height, resolution);
-    lightTexture.resize(width, height);
-    for (const layer of [light, crt]) {
-      layer.scale.set(scale);
-      layer.position.set(MARGIN * scale);
-    }
-    lines.tileScale.set(1 / scale); // строка ЭЛТ всегда три точки экрана
+    renderer.resize(width, scale * (H + MARGIN * 2), LIGHT_DETAIL);
+    light.scale.set(scale);
+    light.position.set(MARGIN * scale);
+    crt.resize(W * scale);
   }
 
-  let bandTime = 0;
   let drawnLook = '';
 
   function draw(dt: number, isGlowing: boolean, isCrt: boolean) {
@@ -128,18 +110,14 @@ export async function createGlowScene(host: HTMLElement): Promise<GlowScene> {
     const look = `${isGlowing} ${isCrt}`;
     if (!dt && !isResized && look === drawnLook) return;
     drawnLook = look;
-    fit(isCrt);
-    if (isGlowing) {
-      lightPiece(halo);
-      lightBlasts(halo, wave);
-    }
-    lightView.visible = halo.finish() + wave.finish() > 0;
-    if (lightView.visible)
-      renderer.render({ container: light, target: lightTexture, clear: true, clearColor: [0, 0, 0, 0] });
-    crt.visible = isCrt;
-    band.visible = !reducedMotion();
-    bandTime = (bandTime + dt) % BAND_MS;
-    band.y = -160 + (H + 160) * (bandTime / BAND_MS);
+    fit();
+    crt.draw(dt, isCrt);
+    canvas.hidden = !isGlowing;
+    if (!isGlowing) return;
+    lightPiece(halo);
+    lightBlasts(halo, wave);
+    halo.finish();
+    wave.finish();
     renderer.render(stage);
   }
 
@@ -148,8 +126,8 @@ export async function createGlowScene(host: HTMLElement): Promise<GlowScene> {
     destroy() {
       observer.disconnect();
       canvas.remove();
-      for (const layer of [light, stage])
-        layer.destroy({ children: true, texture: true, textureSource: true });
+      crt.destroy();
+      stage.destroy({ children: true, texture: true, textureSource: true });
       renderer.destroy();
     },
   };
