@@ -22,6 +22,7 @@ function useFlash(
     const animation = box.current!.animate(frames, options);
     return () => animation.cancel();
     // кадры и длительность зависят только от сообщения
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [message]);
 }
 

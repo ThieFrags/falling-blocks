@@ -7,10 +7,10 @@ import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/answers';
 import { feedCat } from '../../domain/mechanics/cat';
 import { pickChoice, rerollChoice } from '../../domain/mechanics/choice';
 import { selectCraftItem } from '../../domain/mechanics/craft';
-import { useFury } from '../../domain/mechanics/fury';
+import { startFury } from '../../domain/mechanics/fury';
 import { togglePause } from '../../domain/mechanics/match';
 import { bindKey } from '../../domain/mechanics/settings';
-import { cancelAim, confirmAim, moveAim, useTool } from '../../domain/mechanics/tools';
+import { cancelAim, confirmAim, moveAim, applyTool } from '../../domain/mechanics/tools';
 import { turnGuide } from '../ui/guide';
 import { actionOf } from '../ui/key-names';
 import { toggleMusic } from '../ui/settings';
@@ -100,9 +100,9 @@ export function gameKey(e: KeyboardEvent) {
   e.preventDefault();
   if (e.repeat) return; // повтор делаем сами, см. autoshift
   if (a === 'pause') togglePause();
-  else if (isToolKey(a)) useTool(a, false, e.timeStamp);
+  else if (isToolKey(a)) applyTool(a, false, e.timeStamp);
   else if (a === 'fish') feedCat();
-  else if (a === 'fury') useFury();
+  else if (a === 'fury') startFury();
   else pressAction(a, e.timeStamp);
 }
 

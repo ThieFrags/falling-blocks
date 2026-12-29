@@ -4,7 +4,7 @@ import { clamp } from '../../../domain/common/utils';
 import { run, settings } from '../../../domain/state/state';
 import { difficulty } from '../../../domain/rules/difficulty';
 import { cellsWhere } from '../../../domain/engine/board';
-import { useFury } from '../../../domain/mechanics/fury';
+import { startFury } from '../../../domain/mechanics/fury';
 import { goalProgress, goalRows } from '../../../domain/mechanics/rooms';
 import { dropFocus } from '../../common/dom';
 import { Bar } from '../common/bar';
@@ -74,7 +74,7 @@ export function FuryPanel() {
       id="furyPanel"
       type="button"
       onClick={() => {
-        useFury();
+        startFury();
         dropFocus();
       }}
     >

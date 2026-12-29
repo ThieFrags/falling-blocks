@@ -20,7 +20,7 @@ export function gainFury(points: number) {
   if (before < 100 && run.fury === 100) emit('furyReady');
 }
 
-export function useFury() {
+export function startFury() {
   if (game.state !== 'play' || isFrozen() || run.fury < 100 || run.furyLeft > 0) return;
   run.furyLeft = furyLength();
   emit('bonus', 'ЯРОСТЬ!');

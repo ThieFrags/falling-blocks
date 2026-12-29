@@ -2,6 +2,7 @@
 import type { Show, ShowData, ShowKind } from '../canvas/fx';
 import { input } from '../../domain/state/state';
 import { $, el, random, reducedMotion, stopAnimations } from '../common/dom';
+import { DISPLAY_FONT } from '../common/fonts';
 import { fx } from '../canvas/fx';
 
 // Большие эффекты на весь экран. Игра идёт дальше и управление остаётся у игрока;
@@ -125,7 +126,7 @@ export function drawTitle(
     size = Math.min(64, W / 8) * (1 + (1 - Math.min(1, t / 220)) * 1.6);
   c.save();
   c.globalAlpha = k;
-  c.font = `900 ${size}px 'Pixelify Sans', system-ui`;
+  c.font = `900 ${size}px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   const wide = c.measureText(text).width;

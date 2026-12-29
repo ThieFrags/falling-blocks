@@ -5,6 +5,7 @@ import { boss, game } from '../../domain/state/state';
 import { bossSide, hasCurse, itemCenter } from '../../domain/rules/boss';
 import { topOf } from '../../domain/engine/board';
 import { $ } from '../common/dom';
+import { DISPLAY_FONT } from '../common/fonts';
 import { CELL, boardRect } from './canvas';
 import { disc } from './scene';
 import { drawSpin } from './voxels';
@@ -57,7 +58,7 @@ export function drawThrows(dt: number) {
   for (const n of boss.numbers) {
     n.t += dt;
     c.globalAlpha = Math.min(1, (1000 - n.t) / 300);
-    c.font = "700 30px 'Pixelify Sans', system-ui";
+    c.font = `700 30px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
     c.lineWidth = 6;
     c.strokeStyle = '#000c';

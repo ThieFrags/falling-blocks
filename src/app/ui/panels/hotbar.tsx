@@ -8,7 +8,7 @@ import { cat, run, settings, tools } from '../../../domain/state/state';
 import { toolCost, toolKeys } from '../../../domain/rules/perks';
 import { feedCat } from '../../../domain/mechanics/cat';
 import { canAfford } from '../../../domain/mechanics/stock';
-import { useTool } from '../../../domain/mechanics/tools';
+import { applyTool } from '../../../domain/mechanics/tools';
 import { dropFocus } from '../../common/dom';
 import { IngredientIcon, PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
@@ -65,10 +65,10 @@ function ToolSlot({ tool }: { tool: ToolKey }) {
       // судим по нажатию, а не по отпусканию: в ритме это важно
       onPointerDown={e => {
         e.preventDefault();
-        useTool(tool, false, e.timeStamp);
+        applyTool(tool, false, e.timeStamp);
       }}
       onClick={e => {
-        if (e.detail === 0) useTool(tool); // нажали с клавиатуры
+        if (e.detail === 0) applyTool(tool); // нажали с клавиатуры
       }}
     >
       <KeyCap action={tool} />

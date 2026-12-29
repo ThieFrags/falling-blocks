@@ -8,7 +8,7 @@ import { fallStep } from '../engine/landing';
 import { holdPiece, slamPiece, stepDown } from '../engine/lock';
 import { movePiece, rotate180, rotatePiece } from '../engine/movement';
 import { openQuiz } from './quiz';
-import { useTool } from './tools';
+import { applyTool } from './tools';
 
 // одно действие игрока: из клавиатуры или после верного ответа
 export function performAction(a: Action) {
@@ -19,7 +19,7 @@ export function performAction(a: Action) {
     return;
   }
   if (isToolKey(a)) {
-    useTool(a, true);
+    applyTool(a, true);
     return;
   }
   if (a === 'left') movePiece(-1);

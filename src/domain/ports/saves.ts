@@ -12,7 +12,7 @@ export function loadNumber(key: string, fallback: number) {
 export function loadJson(key: string): unknown {
   try {
     return JSON.parse(load(key) ?? 'null');
-  } catch (e) {
+  } catch {
     return null;
   }
 }

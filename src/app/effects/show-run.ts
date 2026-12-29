@@ -2,6 +2,7 @@
 import type { Show } from '../canvas/fx';
 import { game } from '../../domain/state/state';
 import { random } from '../common/dom';
+import { TEXT_FONT } from '../common/fonts';
 import { speaker } from '../common/speaker';
 import { boardRect } from '../canvas/canvas';
 import { icon } from '../canvas/icons';
@@ -30,7 +31,7 @@ export function drawBanner(c: CanvasRenderingContext2D, e: Show<'banner'>, W: nu
   c.fillRect(0, y + half, W, 6);
   if (open < 1 && t > 200) return;
   drawTitle(c, title, W, y - 16, Math.min(900, t), accent);
-  c.font = "500 19px 'Golos Text', system-ui";
+  c.font = `500 19px ${TEXT_FONT}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillStyle = '#ffffff';

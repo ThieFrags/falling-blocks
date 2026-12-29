@@ -4,6 +4,7 @@ import { isColor } from '../../domain/config/rules';
 import { boss } from '../../domain/state/state';
 import { fx } from './fx';
 import { icon } from './icons';
+import { DISPLAY_FONT } from '../common/fonts';
 
 export const RAINBOW = ['#ff5d6c', '#ffd166', '#6ee7a0', '#4cc9f0', '#b388ff'];
 export let dynamiteSprite: HTMLCanvasElement | null = null;
@@ -104,7 +105,7 @@ export function drawDebris(c: CanvasRenderingContext2D, X: number, Y: number, ki
     put(3, 6 + flow, 1, 1, '#fff6c8');
   } else {
     c.fillStyle = '#ffffff';
-    c.font = `700 ${s * 0.62}px 'Pixelify Sans', system-ui`;
+    c.font = `700 ${s * 0.62}px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     put(1.5, 1.5, 7, 7);

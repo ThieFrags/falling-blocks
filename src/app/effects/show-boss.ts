@@ -6,6 +6,7 @@ import { boss, run } from '../../domain/state/state';
 import { isHardBoss } from '../../domain/rules/boss';
 import { difficulty } from '../../domain/rules/difficulty';
 import { $, el, random, reducedMotion } from '../common/dom';
+import { DISPLAY_FONT } from '../common/fonts';
 import { speaker } from '../common/speaker';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../canvas/boss-sprites';
 import { THEMES } from '../canvas/themes';
@@ -71,7 +72,7 @@ export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>,
   );
   c.textAlign = 'center';
   c.fillStyle = '#ffffff';
-  c.font = "600 20px 'Pixelify Sans', system-ui";
+  c.font = `600 20px ${DISPLAY_FONT}`;
   c.fillText(round, W / 2, Math.max(40, H * 0.44 - (BOSS_H * scale) / 2 - 26));
   if (t > 800) c.fillText('«' + b.line + '»', W / 2, Math.min(H - 24, below + 96));
   c.globalAlpha = 1;
@@ -79,7 +80,7 @@ export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>,
 
 export function bossDeathShow(next: () => void) {
   const rect = $('bossSprite').getBoundingClientRect();
-  const e = startShow(
+  const show = startShow(
     'bossDeath',
     3000,
     1500,
@@ -104,7 +105,7 @@ export function bossDeathShow(next: () => void) {
     { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: rect.width, h: rect.height },
     true,
   );
-  e.onEnd = () => {
+  show.onEnd = () => {
     $('bossSprite').style.visibility = '';
     next();
   };

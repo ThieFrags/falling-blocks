@@ -3,7 +3,6 @@ import { seededRandom, setRandomSource } from '../../domain/common/random';
 import { sound } from '../../domain/ports/ports';
 import { rhythmMode } from '../../domain/rules/rhythm';
 import { judge } from '../../domain/mechanics/rhythm';
-import { renderSong } from '../../infrastructure/audio/song-band';
 import { audio } from '../../infrastructure/audio/state';
 import { fx } from '../canvas/fx';
 import * as domainState from '../../domain/state/state';

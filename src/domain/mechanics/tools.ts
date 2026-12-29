@@ -11,14 +11,14 @@ import { isRhythm } from '../rules/rhythm';
 import { unstick } from '../engine/movement';
 import { collides, createPiece, tntPiece } from '../engine/pieces';
 import { resolve } from '../engine/resolve';
-import { useCart, useMagnet, useRewind } from './blueprints';
+import { applyCart, applyMagnet, applyRewind } from './blueprints';
 import { openQuiz } from './quiz';
 import { onBeat } from './rhythm';
 import { canAfford, payFor } from './stock';
 
 // answered: действие пришло после верного ответа, ритм и замок повторно не проверяем
 // at: когда нажали клавишу, для оценки в ритме
-export function useTool(k: ToolKey, answered?: boolean, at?: number) {
+export function applyTool(k: ToolKey, answered?: boolean, at?: number) {
   if (game.state === 'aim') {
     if (k === 'pick') cancelAim();
     return;
@@ -32,15 +32,15 @@ export function useTool(k: ToolKey, answered?: boolean, at?: number) {
   if (isRhythm() && !answered && !onBeat(at)) return;
   input.dirs = [];
   input.soft = false;
-  if (k === 'tnt') useDynamite();
+  if (k === 'tnt') applyDynamite();
   else if (k === 'pick') startAim();
-  else if (k === 'bucket') useBucket();
-  else if (k === 'cart') useCart();
-  else if (k === 'magnet') useMagnet();
-  else useRewind();
+  else if (k === 'bucket') applyBucket();
+  else if (k === 'cart') applyCart();
+  else if (k === 'magnet') applyMagnet();
+  else applyRewind();
 }
 
-export function useDynamite() {
+export function applyDynamite() {
   // динамит подменяет фигуру: на замке тоже через вопрос
   if (isLocked()) {
     openQuiz('tnt');
@@ -74,7 +74,7 @@ export function findHoles() {
 
 // вода заполняет до 5 самых глубоких пустот. Пока волна идёт, игра продолжается,
 // поэтому пустоты ищем в тот момент, когда она накрыла поле
-export function useBucket() {
+export function applyBucket() {
   if (!findHoles().length) {
     emit('bonus', 'Пустот нет');
     return;

@@ -14,7 +14,7 @@ import { noteSmash } from './rooms';
 import { payFor } from './stock';
 
 // Предметы по чертежам (только в забеге): вагонетка, магнит и часы.
-export function useCart() {
+export function applyCart() {
   const rows = [18, 19].filter(y => game.grid[y].some(Boolean));
   if (!rows.length) {
     emit('bonus', 'Сносить пока нечего');
@@ -33,7 +33,7 @@ export function useCart() {
 }
 
 // все клетки самого частого цвета складываются в кучу на четырёх самых низких столбцах
-export function useMagnet() {
+export function applyMagnet() {
   const color = commonColor([]),
     cells = cellsWhere(c => c === color);
   if (cells.length < 2) {
@@ -80,7 +80,7 @@ export function rememberMove() {
   if (run.history.length > 3) run.history.shift();
 }
 
-export function useRewind() {
+export function applyRewind() {
   const last = run.history[run.history.length - 1];
   if (!last || last.room !== run.floor * 10 + run.room) {
     emit('bonus', 'Отматывать нечего');

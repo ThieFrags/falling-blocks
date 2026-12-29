@@ -27,6 +27,7 @@ import { icon } from '../../canvas/icons';
 import { drawParryMark } from '../../canvas/throws';
 import { drawSpin } from '../../canvas/voxels';
 import { el } from '../../common/dom';
+import { DISPLAY_FONT } from '../../common/fonts';
 import { InfoRow } from '../common/info-row';
 import { Picture } from '../common/picture';
 import type { Pictured } from '../common/picture';
@@ -47,7 +48,7 @@ function art(c: CanvasRenderingContext2D) {
   const many = (cells: number[][], color: string) => cells.forEach(([x, y]) => block(x, y, color));
   const say = (text: string, x: number, y: number, size = 16, color = '#e8ecff') => {
     c.fillStyle = color;
-    c.font = `700 ${size}px 'Pixelify Sans', system-ui`;
+    c.font = `700 ${size}px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(text, x, y);

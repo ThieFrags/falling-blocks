@@ -13,7 +13,6 @@ declare global {
 
 // ставит свои часы, убирает звук и рисование до загрузки игры
 export async function prepareReplay(page: Page) {
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
   await page.addInitScript(() => {
     localStorage.setItem('blocks-guide', '1');
     let now = 1000;

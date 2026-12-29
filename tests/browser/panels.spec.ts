@@ -31,6 +31,34 @@ test('вся страница живёт в одном корне', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('игра не ходит в сеть: шрифты лежат в проекте', async ({ page, baseURL, browserName }) => {
+  const outside: string[] = [];
+  const fonts: number[] = [];
+  page.on('request', request => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(baseURL!)) outside.push(request.url());
+  });
+  page.on('response', response => {
+    if (response.url().includes('.woff2')) fonts.push(response.status());
+  });
+  const errors = await openGame(page);
+  await expect.poll(() => fonts.length).toBeGreaterThanOrEqual(4); // два шрифта, кириллица и латиница
+  expect(fonts.filter(status => status >= 400)).toEqual([]);
+  // Chromium 161 без окна срывает загрузку любого шрифта с толщиной 500, поэтому итог смотрим в Firefox
+  if (browserName === 'firefox') {
+    const loaded = () =>
+      page.evaluate(() =>
+        [...document.fonts]
+          .filter(f => f.status === 'loaded')
+          .map(f => f.family)
+          .join(),
+      );
+    await expect.poll(loaded).toContain('Pixelify Sans Variable');
+    await expect.poll(loaded).toContain('Golos Text Variable');
+  }
+  expect(outside).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('вопрос: цифра отвечает, серия растёт, Esc закрывает и обнуляет её', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'nature46');

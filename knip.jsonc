@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignoreExportsUsedInFile": true,
+  // подключены в app/styles/index.css, а стили knip не читает
+  "ignoreDependencies": ["@fontsource-variable/.*"],
+}

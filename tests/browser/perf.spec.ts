@@ -33,7 +33,7 @@ for (const [name, { pack, tool }] of Object.entries(SCENES))
     await page.waitForTimeout(500);
     if (pack === 'rogue') for (let i = 0; i < 2; i++) await page.keyboard.press('Digit1');
     await page.waitForTimeout(3000); // выход босса и плашка комнаты
-    const result = await page.evaluate(async useTool => {
+    const result = await page.evaluate(async applyTool => {
       const { game, tools, settings, quiz, run } = window.__game.state;
       const { work, gaps } = (window as unknown as { __frames: { work: number[]; gaps: number[] } }).__frames;
       work.length = gaps.length = 0;
@@ -47,9 +47,9 @@ for (const [name, { pack, tool }] of Object.entries(SCENES))
         quiz.locked = false;
         run.lives = 9;
         if (game.grid[6].some(Boolean)) for (let y = 0; y < 12; y++) game.grid[y] = Array(10).fill(null);
-        if (useTool) {
+        if (applyTool) {
           tools.stock.Y = 9;
-          press(settings.binds[useTool][0]);
+          press(settings.binds[applyTool][0]);
         }
         press(settings.binds.drop[0]);
         await new Promise(done => setTimeout(done, 300));
