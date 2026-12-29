@@ -6,7 +6,6 @@ import { DEFAULT_BINDS } from '../../config/shared/keyboard-keys';
 import { AUDIO_DELAY_MS, VOLUME_PERCENT } from '../../config/shared/player-settings';
 import { RHYTHM_MODES } from '../../config/modes/rhythm-timing';
 import { BOSSES } from '../../content/bosses';
-import { PACKS } from '../../content/packs';
 import { load, loadJson, loadNumber, save } from '../../ports/saves';
 import { boss, input, settings } from '../../state/state';
 
@@ -39,11 +38,11 @@ export function loadSettings() {
   settings.music = load('music') !== 'off';
   settings.sounds = load('sounds') !== 'off';
   const rhythmMode = load('rhythm-mode'),
-    bossQuiz = load('boss-quiz'),
+    quizLevel = load('quiz-level'),
     bossLevel = load('boss-level'),
     bossMode = load('boss-mode');
   if (isKeyOf(RHYTHM_MODES, rhythmMode)) settings.rhythmMode = rhythmMode;
-  if (bossQuiz === 'none' || isKeyOf(PACKS, bossQuiz)) settings.bossQuiz = bossQuiz;
+  if (isKeyOf(DIFFICULTIES, quizLevel)) settings.quizLevel = quizLevel;
   if (isKeyOf(DIFFICULTIES, bossLevel)) settings.bossLevel = bossLevel;
   if (bossMode === 'campaign' || isKeyOf(BOSSES, bossMode)) boss.mode = bossMode;
   // раньше победы хранились списком, без сложности: считаем, что это была вторая, «Обычный»

@@ -2,6 +2,7 @@
 // а результат не зависит от скорости компьютера.
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { openLaunch, pressStart } from './launch';
 
 declare global {
   interface Window {
@@ -52,14 +53,15 @@ export const waitForGame = (page: Page) =>
 export async function playMatch(page: Page, pack: string, seed: number, seconds: number) {
   await page.goto('/');
   await waitForGame(page);
-  await page.click(`[data-pack=${pack}]`);
+  if (!['classic', 'rogue'].includes(pack)) await openLaunch(page, pack);
+  else await page.click(`[data-mode=${pack}]`);
   await page.evaluate(n => {
     window.__game.seed(n);
-    // у ритм-паков одно зерно проверяет мягкий режим, другое хардкор
+    // у «Ритмики» одно зерно проверяет мягкий режим, другое хардкор
     window.__game.state.settings.rhythmMode = n === 7 ? 'soft' : 'hard';
   }, seed);
-  await page.click('#play');
-  for (const start of ['#bossPlay', '#climbPlay']) if (await page.isVisible(start)) await page.click(start);
+  if (await page.isVisible('#play')) await page.click('#play');
+  else await pressStart(page);
   return page.evaluate(runBot, { seed, seconds });
 }
 

@@ -1,5 +1,5 @@
 /** действия настроек: применить и сохранить */
-import type { DifficultyKey, PackKey, RhythmMode } from '../../domain/types';
+import type { DifficultyKey, RhythmMode } from '../../domain/types';
 import type { TUNING } from '../../domain/mechanics/match/settings';
 import { save } from '../../domain/ports/saves';
 import { settings } from '../../domain/state/state';
@@ -40,7 +40,7 @@ export function setBossLevel(level: DifficultyKey) {
   save('boss-level', level);
 }
 
-export function setBossQuiz(quiz: PackKey | 'none') {
-  settings.bossQuiz = quiz;
-  save('boss-quiz', quiz);
+export function setQuizLevel(level: DifficultyKey) {
+  settings.quizLevel = level;
+  save('quiz-level', level);
 }

@@ -1,13 +1,13 @@
 /** партия: старт, пауза, конец */
-import type { PackKey } from '../../types';
 import { BOARD_COLUMNS, BOARD_ROWS, NEXT_PIECES } from '../../config/shared/board-size';
 import { isBossKey } from '../../content/bosses';
-import { PACKS } from '../../content/packs';
+import { MODES } from '../../content/modes';
 import { emit } from '../../events/events';
 import { sound, stage } from '../../ports/ports';
-import { load, save } from '../../ports/saves';
+import { load } from '../../ports/saves';
 import { boss, game, input, quiz, rhythm, run, tools } from '../../state/state';
 import { isBossFight } from '../../rules/boss';
+import { setSpeedBase } from '../../rules/difficulty';
 import { spawnPiece } from '../../engine/lock';
 import { collides, makePiece } from '../../engine/pieces';
 import { resetAchievements } from './achievements';
@@ -16,8 +16,9 @@ import { resetBoss, selectBossMode } from '../bosses/campaign';
 import { closeChoice } from '../rewards/choice';
 import { resetPranks } from '../field/pranks';
 import { closeQuiz } from '../questions/quiz';
+import { drawTopic, selectMode } from './modes';
 import { saveRecord } from './record';
-import { rhythmLoad, rhythmStart, rhythmStop } from '../rhythm';
+import { rhythmStart, rhythmStop } from '../rhythm';
 import { recallPiece } from '../run/rooms';
 import { finishRun, spendLife } from '../run/run-end';
 import { beginRun, resetRun } from '../run/run';
@@ -26,6 +27,7 @@ import { cancelAim } from '../tools/tools';
 export function resetGame() {
   stage.clear();
   emit('matchReset');
+  drawTopic();
   Object.assign(game, {
     grid: Array.from({ length: BOARD_ROWS }, () => Array(BOARD_COLUMNS).fill(null)),
     score: 0,
@@ -50,6 +52,7 @@ export function resetGame() {
   resetAchievements('game');
   resetBoss();
   resetRun();
+  if (!run.active && !isBossFight()) setSpeedBase(1); // у боя и забега своя скорость
   game.queue = Array.from({ length: NEXT_PIECES }, makePiece);
   spawnPiece();
 }
@@ -58,7 +61,6 @@ export function startGame() {
   sound.unlock();
   let fresh = false;
   if (game.state !== 'pause') {
-    sound.setTrack(PACKS[game.pack].track); // музыка с начала
     game.state = 'play';
     resetGame();
     fresh = true;
@@ -113,7 +115,7 @@ export function openMenu() {
   leaveBoss();
   run.active = false;
   closeChoice();
-  selectPack(game.pack);
+  selectMode(game.mode);
   emit('menuOpened');
 }
 
@@ -140,15 +142,23 @@ export function openClimb() {
   run.active = false;
   game.state = 'idle';
   closeChoice();
-  game.theme = PACKS.climb.theme;
+  game.theme = MODES.climb.theme;
   emit('themeChanged');
   emit('climbOpened');
 }
 
-// у битвы и «Подъёма» перед партией свой экран
-export function openSelectedPack() {
-  if (PACKS[game.pack].boss) openBattle();
-  else if (PACKS[game.pack].climb) openClimb();
+// тема вопросов и сложность, вариант ритма
+function openSetup() {
+  stage.clear();
+  game.state = 'idle';
+  emit('setupOpened');
+}
+
+// где есть что выбрать, перед партией свой экран
+export function openSelectedMode() {
+  if (game.mode === 'boss') openBattle();
+  else if (game.mode === 'climb') openClimb();
+  else if (game.mode === 'quiz' || game.mode === 'rhythm') openSetup();
   else startGame();
 }
 
@@ -157,16 +167,4 @@ export function continueGame() {
   if (boss.finished) openBattle();
   else if (run.climb && game.state === 'over') openClimb();
   else startGame();
-}
-
-export function selectPack(key: PackKey) {
-  const pack = PACKS[key];
-  game.pack = key;
-  quiz.enabled = !!pack.pool;
-  quiz.deck = [];
-  sound.setTrack(pack.track);
-  if (pack.rhythm) rhythmLoad();
-  save('pack', key);
-  game.theme = pack.theme;
-  emit('themeChanged');
 }

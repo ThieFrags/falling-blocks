@@ -1,4 +1,4 @@
-/** песня ритм-паков: загрузка, запуск, место */
+/** песня «Ритмики»: загрузка, запуск, место */
 import { BEATS, barInfo } from '../../../domain/content/song';
 import { settings } from '../../../domain/state/state';
 import { heardAt, resetClock, sampleClock } from './heard';

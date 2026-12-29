@@ -2,7 +2,7 @@
 import type { BossKey } from '../../types';
 import { DIFFICULTY_KEYS } from '../../config/shared/difficulty-levels';
 import { BOSSES, BOSS_ORDER } from '../../content/bosses';
-import { PACKS } from '../../content/packs';
+import { MODES } from '../../content/modes';
 import { emit } from '../../events/events';
 import { loadNumber, save } from '../../ports/saves';
 import { boss, game, quiz, settings } from '../../state/state';
@@ -15,15 +15,14 @@ import { saveRecord } from '../match/record';
 export function selectBossMode(mode: 'campaign' | BossKey) {
   boss.mode = mode;
   save('boss-mode', mode);
-  game.theme = mode === 'campaign' ? PACKS.boss.theme : BOSSES[mode].theme;
+  game.theme = mode === 'campaign' ? MODES.boss.theme : BOSSES[mode].theme;
   emit('themeChanged');
 }
 
 // вызывается при каждой новой партии; вне битвы просто всё выключает
 export function resetBoss() {
   leaveBoss();
-  if (!PACKS[game.pack].boss) return;
-  quiz.enabled = settings.bossQuiz !== 'none';
+  if (game.mode !== 'boss') return;
   quiz.deck = [];
   enterBoss(isHardBoss() ? (boss.mode as BossKey) : BOSS_ORDER[boss.round], afterBoss);
 }

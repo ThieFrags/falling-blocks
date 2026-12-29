@@ -1,6 +1,5 @@
-/** ритм-паки: оценка нажатий и падение под музыку */
+/** «Ритмика»: оценка нажатий и падение под музыку */
 import type { RhythmMode } from '../types';
-import { ANSWER_TIME } from '../config/modes/quiz-questions';
 import {
   COMBO_LAYERS,
   HIT_SCORE,
@@ -17,7 +16,7 @@ import { emit } from '../events/events';
 import { clock, sound } from '../ports/ports';
 import { game, quiz, rhythm, settings } from '../state/state';
 import { isFrozen } from '../rules/frozen';
-import { isLocked } from '../rules/quiz';
+import { isLocked, quizPatience } from '../rules/quiz';
 import { isRhythm, rhythmMode } from '../rules/rhythm';
 import { isLanded } from '../engine/landing';
 import { slamPiece, stepDown } from '../engine/lock';
@@ -97,7 +96,7 @@ export function onBeat(at?: number) {
   return false;
 }
 
-// песня тяжёлая: загружаем, как только выбран ритм-пак, чтобы к старту она была готова
+// песня тяжёлая: загружаем, как только выбрана «Ритмика», чтобы к старту она была готова
 export function rhythmLoad() {
   sound.loadSong();
 }
@@ -145,10 +144,10 @@ export function rhythmTick(dt: number) {
   rhythm.pos = pos;
   if (pos === null) return;
 
-  // на вопросе лежащая фигура ждёт столько же, сколько в обычных паках
+  // на вопросе лежащая фигура ждёт столько же, сколько в других режимах
   if (game.state === 'quiz' && isLanded() && !isFrozen()) {
     rhythm.rest += dt;
-    if (rhythm.rest >= ANSWER_TIME.usualMs) {
+    if (rhythm.rest >= quizPatience()) {
       rhythm.rest = 0;
       stepDown();
     }

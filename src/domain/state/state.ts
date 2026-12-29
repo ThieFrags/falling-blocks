@@ -27,7 +27,8 @@ import { AUDIO_DELAY_MS, KEY_HOLD, VOLUME_PERCENT } from '../config/shared/playe
 // партия; state: idle | play | quiz | aim | pause | over
 export const game: Game = {
   state: 'idle',
-  pack: 'nature46',
+  mode: 'quiz',
+  topic: null,
   theme: 'jungle',
   grid: [], // BOARD_ROWS рядов по BOARD_COLUMNS клеток: null, цвет, 'water' или 'rb' + цвет
   piece: null as unknown as Piece, // появляется с первой партией, до неё фигуру никто не читает
@@ -202,7 +203,13 @@ export const settings: Settings = {
   sdf: KEY_HOLD.sdf.start,
   dcd: KEY_HOLD.dcd.start,
   binds: {} as Binds, // заполняет loadSettings
-  bossQuiz: 'nature46', // вопросы в битве: none или ключ пака
+  // вопросы по режимам: включены ли и какая тема; в «Вопросах» включены всегда
+  questions: {
+    quiz: { isOn: true, topic: 'nature46' },
+    rhythm: { isOn: false, topic: 'nature46' },
+    boss: { isOn: true, topic: 'nature46' },
+  },
+  quizLevel: 'normal', // сложность «Вопросов», ключ DIFFICULTIES
   bossLevel: 'normal', // сложность битв, ключ DIFFICULTIES
   bossWins: {}, // побеждённые по отдельности: ключ → номер сложности
 };

@@ -1,6 +1,5 @@
-/** верхняя строка: пак, патчноут, пауза, обучение, настройки */
-import { PACKS } from '../../../domain/content/packs';
-import { game } from '../../../domain/state/state';
+/** верхняя строка: режим и тема, патчноут, пауза, обучение, настройки */
+import { matchTitle } from '../../../domain/rules/mode';
 import { togglePause } from '../../../domain/mechanics/match/match';
 import { dropFocus } from '../../common/dom';
 import { PixelIcon } from '../common/picture';
@@ -11,11 +10,11 @@ import { useGameState } from '../hooks/use-game-state';
 import { uiState } from '../state';
 
 export function TopBar() {
-  const pack = useGameState(() => PACKS[game.pack].name);
+  const title = useGameState(matchTitle);
   const isPlaying = useGameState(() => uiState.screen === 'game');
   return (
     <header className="topbar" data-shake>
-      <span id="packName">{pack}</span>
+      <span id="matchTitle">{title}</span>
       <PatchButton />
       <nav>
         {isPlaying && <PauseButton />}

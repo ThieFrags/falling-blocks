@@ -6,7 +6,7 @@ test('на паузе выход босса ждёт', async ({ page }) => {
   await prepareReplay(page);
   await page.goto('/');
   await waitForGame(page);
-  await page.click('[data-pack=boss]');
+  await page.click('[data-mode=boss]');
   await page.click('#play');
   await page.click('#bossPlay');
   const result = await page.evaluate(() => {
@@ -67,7 +67,7 @@ test('старые сохранения читаются', async ({ page }) => {
       climb: s.climb,
     });
   });
-  expect(game).toMatchObject({ best: 12345, pack: 'craft' });
+  expect(game).toMatchObject({ best: 12345, mode: 'quiz' });
   expect(settings).toMatchObject({
     music: false,
     sounds: false,
@@ -78,7 +78,7 @@ test('старые сохранения читаются', async ({ page }) => {
     sdf: 41,
     dcd: 20,
     bossLevel: 'nightmare',
-    bossQuiz: 'none',
+    questions: { quiz: { isOn: true, topic: 'craft' }, boss: { isOn: false } },
     bossWins: { king: 2 },
   });
   expect(settings.binds.left).toEqual(['KeyA']);

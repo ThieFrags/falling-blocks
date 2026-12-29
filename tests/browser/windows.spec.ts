@@ -74,7 +74,7 @@ test('достижения: полученные отмечены, у остал
 
 test('полученное достижение выезжает карточкой, уезжает само, а счётчик в меню растёт', async ({ page }) => {
   const errors = await openGame(page, { 'achievement-count': `{"${LONG}":${long.need - 1}}` });
-  await page.click('[data-pack=boss]');
+  await page.click('[data-mode=boss]');
   await page.click('#play');
   await page.click('#bossPlay');
   await page.evaluate(async id => {
@@ -232,7 +232,7 @@ for (const [name, open, dialog] of [
 ])
   test(`${name} посреди игры ставят паузу`, async ({ page }) => {
     const errors = await openGame(page);
-    await page.click('[data-pack=classic]');
+    await page.click('[data-mode=classic]');
     await page.click('#play');
     await page.click(open);
     await expect(page.locator(dialog)).toBeVisible();

@@ -1,5 +1,4 @@
 /** сборка игры: подключить порты, окна и ввод, запустить цикл */
-import { isPackKey } from '../../domain/content/packs';
 import { listen } from '../../domain/events/events';
 import { connectPorts } from '../../domain/ports/ports';
 import { load, loadNumber } from '../../domain/ports/saves';
@@ -8,7 +7,8 @@ import { setHooks } from '../../domain/engine/hooks';
 import { loadProgress } from '../../domain/mechanics/match/achievements';
 import { loadClimb } from '../../domain/mechanics/run/climb';
 import { mechanics } from '../../domain/mechanics/match/hooks';
-import { openMenu, resetGame, selectPack, suspendGame } from '../../domain/mechanics/match/match';
+import { openMenu, resetGame, suspendGame } from '../../domain/mechanics/match/match';
+import { loadMode } from '../../domain/mechanics/match/modes';
 import { loadSettings } from '../../domain/mechanics/match/settings';
 import { startMusicLoop } from '../../infrastructure/audio/music/player';
 import { gameSound } from '../../infrastructure/audio/sound';
@@ -19,6 +19,7 @@ import { drawBackground } from '../canvas/scenery/scene';
 import { loadGlow } from '../effects/glow/glow';
 import { showStage } from '../effects/stage';
 import { openGuide } from '../ui/guide';
+import { loadParts } from '../ui/common/lazy-part';
 import { mountUi } from '../ui/mount';
 import { initKeyboard } from '../input/keyboard';
 import { initPointer } from '../input/pointer';
@@ -45,8 +46,7 @@ export function createGame() {
   initKeyboard();
   initPointer();
 
-  const pack = load('pack');
-  selectPack(pack && isPackKey(pack) ? pack : game.pack);
+  loadMode();
   resetGame();
   openMenu();
 
@@ -56,5 +56,6 @@ export function createGame() {
   });
   startMusicLoop();
   requestAnimationFrame(loop);
+  void loadParts();
   if (canStore() && !load('guide')) openGuide(); // в первый раз показываем сами
 }

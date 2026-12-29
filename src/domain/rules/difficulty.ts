@@ -1,16 +1,20 @@
 /** текущая сложность и скорость падения */
-import type { Rules } from '../types';
+import type { DifficultyKey, Rules } from '../types';
 import { decimal, plural, secondsShort } from '../common/utils';
 import { DIFFICULTIES } from '../config/shared/difficulty-levels';
 import { FALL_PAUSE } from '../config/shared/piece-speed';
 import { FIRST_RISING_MS } from '../config/modes/rogue-floors';
-import { PACKS } from '../content/packs';
 import { game, run, settings } from '../state/state';
 
 // Текущая сложность и всё, что из неё следует: скорость падения и подписи.
-export const difficulty = () =>
-  (run.active && run.rules) ||
-  DIFFICULTIES[run.active ? run.level : PACKS[game.pack].boss ? settings.bossLevel : 'normal'];
+export const difficulty = () => (run.active && run.rules) || DIFFICULTIES[chosenLevel()];
+
+function chosenLevel(): DifficultyKey {
+  if (run.active) return run.level;
+  if (game.mode === 'boss') return settings.bossLevel;
+  if (game.mode === 'quiz') return settings.quizLevel;
+  return 'normal';
+}
 
 // с какого уровня скорости начинается бой, этаж или партия; ряды считаются с этого момента
 export function setSpeedBase(level: number) {

@@ -5,10 +5,10 @@ import type { Theme } from './themes';
 import { seededRandom } from '../../../domain/common/random';
 import { clamp } from '../../../domain/common/utils';
 import { game } from '../../../domain/state/state';
-import { $ } from '../../common/dom';
+import { $, el } from '../../common/dom';
 import { THEMES } from './themes';
 
-// Пиксельные пейзажи: фон игры и картинки на карточках паков.
+// Пиксельные пейзажи: фон игры и картинки на карточках режимов и тем.
 // Каждый рисуется в маленький холст w×h, который потом растягивается без сглаживания.
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -429,13 +429,32 @@ export const SCENES: Record<ThemeKey, Scene> = {
   arena: (c, w, h, t, rnd) => SCENES.club(c, w, h, t, rnd),
 };
 
-export function drawScene(canvas: HTMLCanvasElement, w: number, h: number, themeKey: ThemeKey) {
+function paintScene(w: number, h: number, themeKey: ThemeKey) {
+  const canvas = el('canvas');
   canvas.width = w;
   canvas.height = h;
   const c = canvas.getContext('2d')!,
     theme = THEMES[themeKey];
   drawSky(c, w, h, theme.sky);
   SCENES[themeKey](c, w, h, theme, seededRandom(20261 + themeKey.length * 97));
+  return canvas;
+}
+
+// Пейзаж не меняется, поэтому каждый рисуем один раз на размер и дальше копируем.
+const SIZES_KEPT = 2; // карточка и вся страница; размер окна сменился: старый не нужен
+const painted = new Map<string, Map<ThemeKey, HTMLCanvasElement>>();
+
+export function drawScene(canvas: HTMLCanvasElement, w: number, h: number, themeKey: ThemeKey) {
+  const size = `${w}×${h}`;
+  const scenes = painted.get(size) ?? new Map<ThemeKey, HTMLCanvasElement>();
+  // последний использованный размер в конец, самый старый забываем
+  painted.delete(size);
+  painted.set(size, scenes);
+  if (painted.size > SIZES_KEPT) painted.delete(painted.keys().next().value!);
+  if (!scenes.has(themeKey)) scenes.set(themeKey, paintScene(w, h, themeKey));
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d')!.drawImage(scenes.get(themeKey)!, 0, 0);
 }
 
 // фон страницы: один «пиксель» пейзажа это 4–6 пикселей экрана

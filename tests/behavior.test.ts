@@ -1,5 +1,5 @@
 // Поведение из docs/BEHAVIOR.md. Тест упал: игра стала вести себя иначе.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BossItem, DifficultyKey } from '../src/domain/types';
 import { setRandomSource } from '../src/domain/common/random';
 import { DIFFICULTY_KEYS } from '../src/domain/config/shared/difficulty-levels';
@@ -8,9 +8,10 @@ import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
 import { FURY } from '../src/domain/config/modes/rogue-fury';
 import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
-import { stage } from '../src/domain/ports/ports';
-import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/domain/state/state';
+import { stage, storage } from '../src/domain/ports/ports';
+import { boss, climb, game, landing, prank, quiz, run, settings, tools } from '../src/domain/state/state';
 import { isBossFight } from '../src/domain/rules/boss';
+import { chosenTopic } from '../src/domain/rules/mode';
 import { holdPiece, lockPiece, spawnPiece, stepDown, tickLanding } from '../src/domain/engine/lock';
 import { movePiece } from '../src/domain/engine/movement';
 import { performAction } from '../src/domain/mechanics/match/actions';
@@ -20,6 +21,7 @@ import { earnShards, winClimb } from '../src/domain/mechanics/run/climb';
 import { secondDoor } from '../src/domain/mechanics/run/doors';
 import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
 import { gameOver } from '../src/domain/mechanics/match/match';
+import { loadMode } from '../src/domain/mechanics/match/modes';
 import { giantPiece } from '../src/domain/mechanics/field/pranks';
 import { openQuiz } from '../src/domain/mechanics/questions/quiz';
 import { answerTrivia, openTrivia } from '../src/domain/mechanics/run/trivia';
@@ -128,7 +130,7 @@ describe('после победы над боссом', () => {
     expect(game.state).toBe('over');
   });
 
-  it('в другом паке проигрыш засчитывается', () => {
+  it('в другом режиме проигрыш засчитывается', () => {
     startMatch('boss');
     beat();
     startMatch('classic');
@@ -203,7 +205,7 @@ describe('отбивание', () => {
 
 describe('вопросы', () => {
   beforeEach(() => {
-    startMatch('nature46');
+    startMatch('quiz');
     putPiece(T, 3, 5);
     Object.assign(quiz, { locked: true });
     Object.assign(tools, { stock: { S: 0, I: 0, Y: 3 } });
@@ -251,6 +253,66 @@ describe('вопросы', () => {
     openQuiz('rot');
     lockPiece();
     expect(game.state).toBe('play');
+  });
+});
+
+describe('режим, тема и сложность', () => {
+  const open = (saved: Record<string, string>) => {
+    vi.mocked(storage.load).mockImplementation(key => saved[key] ?? null);
+    loadMode();
+    return [game.mode, chosenTopic()];
+  };
+  afterEach(() => {
+    vi.mocked(storage.load).mockReturnValue(null);
+    settings.quizLevel = 'normal';
+    settings.questions = structuredClone(DEFAULT_QUESTIONS);
+  });
+  const DEFAULT_QUESTIONS = structuredClone(settings.questions);
+
+  it.each([
+    ['classic', 'classic', null],
+    ['nature7', 'quiz', 'nature7'],
+    ['craft', 'quiz', 'craft'],
+    ['rhythm', 'rhythm', null],
+    ['rhythmq', 'rhythm', 'nature46'],
+    ['boss', 'boss', 'nature46'],
+    ['climb', 'climb', null],
+    ['чего-то нет', 'classic', null],
+  ])('старый пак %s открывается как режим %s', (pack, mode, topic) => {
+    expect(open({ pack })).toEqual([mode, topic]);
+  });
+
+  it('новый выбор важнее старого пака', () => {
+    expect(open({ pack: 'hard', mode: 'quiz', 'quiz-topic': 'random' })).toEqual(['quiz', 'random']);
+    expect(open({ pack: 'rhythmq', mode: 'rhythm', 'rhythm-quiz': 'none' })).toEqual(['rhythm', null]);
+    expect(open({ mode: 'boss', 'boss-quiz': 'none' })).toEqual(['boss', null]);
+  });
+
+  it('без вопросов у партии нет темы и замков', () => {
+    settings.questions.boss.isOn = false;
+    startMatch('boss');
+    expect([game.topic, quiz.enabled]).toEqual([null, false]);
+    startMatch('quiz');
+    expect([game.topic, quiz.enabled]).toEqual(['nature46', true]);
+  });
+
+  it('сложность «Вопросов» меняет стартовую скорость, но не трогает другие режимы', () => {
+    settings.quizLevel = 'nightmare';
+    startMatch('quiz');
+    expect(game.level).toBe(5);
+    startMatch('classic');
+    expect(game.level).toBe(1);
+  });
+
+  it('вопросы не повторяются и в новой партии на ту же тему', () => {
+    startMatch('quiz');
+    openQuiz('rot');
+    const left = quiz.deck.length;
+    startMatch('quiz');
+    expect(quiz.deck).toHaveLength(left);
+    settings.questions.quiz.topic = 'hard';
+    startMatch('quiz');
+    expect(quiz.deck).toHaveLength(0);
   });
 });
 

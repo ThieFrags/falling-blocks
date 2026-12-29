@@ -6,7 +6,6 @@ import { FIRST_RISING_MS, RUN_FLOORS } from '../../config/modes/rogue-floors';
 import { SURVIVE_ROOM } from '../../config/modes/rogue-rooms';
 import { BOSS_ORDER } from '../../content/bosses';
 import { ROOMS } from '../../content/cards';
-import { PACKS } from '../../content/packs';
 import { emit } from '../../events/events';
 import { clock } from '../../ports/ports';
 import { climb, game, run } from '../../state/state';
@@ -26,7 +25,7 @@ import { openTrivia } from './trivia';
 // Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → викторина → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
 export function resetRun() {
-  const active = !!PACKS[game.pack].rogue;
+  const active = game.mode === 'rogue' || game.mode === 'climb';
   Object.assign(run, {
     active,
     floor: 1,
@@ -48,9 +47,9 @@ export function resetRun() {
     shelf: [],
     shopDry: 0,
     heartsBought: 0,
-    climb: !!PACKS[game.pack].climb,
+    climb: game.mode === 'climb',
     step: climb.step,
-    rules: PACKS[game.pack].climb ? climbRules(climb.step) : null,
+    rules: game.mode === 'climb' ? climbRules(climb.step) : null,
     shards: 0,
     freeRolls: 0,
     breathUsed: false,

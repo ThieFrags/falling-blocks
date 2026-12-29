@@ -10,7 +10,8 @@ import type { BOSSES, THROWABLES } from './content/bosses';
 import type { BLUEPRINTS, DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
 import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
-import type { PACKS } from './content/packs';
+import type { MODES } from './content/modes';
+import type { TOPICS } from './content/topics';
 import type { PATCH_TAGS } from './content/patches';
 import type { PRANKS } from './content/pranks';
 import type { ITEMS } from './content/recipes';
@@ -35,7 +36,10 @@ export type RewardKind = keyof typeof DOOR_REWARDS;
 export type FloorCurse = keyof typeof FLOOR_CURSES;
 export type WorkshopId = keyof typeof WORKSHOP;
 export type IconKey = keyof typeof ICONS;
-export type PackKey = keyof typeof PACKS;
+export type ModeKey = keyof typeof MODES;
+export type QuestionMode = Extract<ModeKey, 'quiz' | 'rhythm' | 'boss'>; // где можно выбрать тему вопросов
+export type TopicKey = keyof typeof TOPICS;
+export type TopicChoice = TopicKey | 'random';
 export type PrankKind = keyof typeof PRANKS;
 export type IngredientKey = keyof typeof ITEMS;
 export type GoodKind = keyof typeof SHOP_GOODS;
@@ -105,19 +109,26 @@ export interface Tool {
 export type Question = string[]; // вопрос, верный ответ, три неверных
 export type Recipe = string[]; // название, ряды сетки, иконка и, если есть, цвет материала
 
-export interface Pack {
+// режим: карточка главного меню
+export interface Mode {
+  name: string;
+  info: string;
+  theme: ThemeKey;
+  themeWithQuestions?: ThemeKey;
+  track: TrackKey;
+  music: string;
+}
+
+// тема вопросов
+export interface Topic {
   name: string;
   info: string;
   stars: number;
   theme: ThemeKey;
   track: TrackKey;
   music: string;
-  pool?: Question[] | Recipe[];
-  title?: string;
-  rhythm?: boolean;
-  boss?: boolean;
-  rogue?: boolean;
-  climb?: boolean;
+  pool: Question[] | Recipe[];
+  title: string; // над вопросом
 }
 
 export interface Boss {
@@ -245,7 +256,8 @@ export interface HeldPiece {
 
 export interface Game {
   state: GameState;
-  pack: PackKey;
+  mode: ModeKey;
+  topic: TopicKey | null; // о чём спрашивают в этой партии; null: вопросов нет
   theme: ThemeKey;
   grid: Grid; // 20 рядов по 10 клеток
   piece: Piece;
@@ -299,7 +311,7 @@ export interface Quiz {
   locked: boolean; // на фигуре замок
   pending: Action | null; // действие, которое ждёт ответа
   deck: (Question | Recipe)[];
-  title: string; // над вопросом: пак или номер в викторине
+  title: string; // над вопросом: тема или номер в викторине
   question: string;
   options: string[];
   hints: Hint[];
@@ -491,7 +503,8 @@ export interface Settings {
   sdf: number;
   dcd: number;
   binds: Binds;
-  bossQuiz: PackKey | 'none'; // вопросы в битве
+  questions: Record<QuestionMode, { isOn: boolean; topic: TopicChoice }>;
+  quizLevel: DifficultyKey; // сложность «Вопросов»
   bossLevel: DifficultyKey; // сложность битв
   bossWins: Partial<Record<BossKey, number>>; // побеждённые по отдельности: ключ → номер сложности
 }

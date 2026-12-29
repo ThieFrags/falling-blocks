@@ -1,6 +1,6 @@
 // Общая подготовка партии для тестов правил.
 import { vi } from 'vitest';
-import type { Cell, PackKey } from '../src/domain/types';
+import type { Cell, ModeKey } from '../src/domain/types';
 import { seededRandom, setRandomSource } from '../src/domain/common/random';
 import { boss, game } from '../src/domain/state/state';
 import { createPiece } from '../src/domain/engine/pieces';
@@ -10,12 +10,12 @@ export const I = 0,
   O = 1,
   T = 2;
 
-// новая партия в выбранном паке; случайность всегда одна и та же
-export function startMatch(pack: PackKey = 'classic') {
+// новая партия в выбранном режиме; случайность всегда одна и та же
+export function startMatch(mode: ModeKey = 'classic') {
   vi.clearAllMocks();
   setRandomSource(seededRandom(1));
   Object.assign(boss, { mode: 'campaign', round: 0 });
-  Object.assign(game, { pack, state: 'play' });
+  Object.assign(game, { mode, state: 'play' });
   resetGame();
 }
 

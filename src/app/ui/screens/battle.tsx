@@ -7,34 +7,22 @@ import { HARD_BOSS } from '../../../domain/config/modes/boss-fight';
 import { BOSSES, BOSS_ORDER, isBossKey } from '../../../domain/content/bosses';
 import { loadNumber } from '../../../domain/ports/saves';
 import { bossLevel } from '../../../domain/rules/boss';
-import { describeSpeed, difficulty } from '../../../domain/rules/difficulty';
 import { boss, settings } from '../../../domain/state/state';
 import { selectBossMode } from '../../../domain/mechanics/bosses/campaign';
 import { openMenu, startBattle } from '../../../domain/mechanics/match/match';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { el } from '../../common/dom';
-import { Chips } from '../common/chips';
+import { DifficultyPicker } from '../common/difficulty-picker';
+import { QuestionPicker } from '../common/question-picker';
 import { ThrowableRow } from '../common/throwable-row';
 import { useGameState } from '../hooks/use-game-state';
 import { useSprite } from '../hooks/use-paint';
-import { setBossLevel, setBossQuiz } from '../settings';
+import { setBossLevel } from '../settings';
 import { themeStyle } from '../theme';
-
-const LEVELS = DIFFICULTY_KEYS.map(key => [key, DIFFICULTIES[key].name] as const);
-
-const QUIZZES = [
-  ['none', 'Без вопросов'],
-  ['nature46', 'Природа 4–6'],
-  ['nature7', 'Природа 7'],
-  ['craft', 'Крафт'],
-  ['hard', 'Хардкор'],
-] as const;
 
 // Экран перед боем: БОСС РАШ (в коде campaign) или отдельный босс, и с какими вопросами.
 export function BattleScreen() {
   const level = useGameState(() => settings.bossLevel);
-  const quiz = useGameState(() => settings.bossQuiz);
-  const speed = useGameState(() => describeSpeed(difficulty()));
   return (
     <section className="menu" id="bossScreen" data-shake>
       <h2 className="screen-title">Битва с боссом</h2>
@@ -45,15 +33,10 @@ export function BattleScreen() {
         ))}
       </div>
       <About />
-      <fieldset className="chips" id="bossLevel">
-        <legend>Сложность</legend>
-        <Chips id="bossLevelList" name="bossLevel" options={LEVELS} current={level} onPick={setBossLevel} />
-        <p id="bossSpeed">{speed}</p>
-      </fieldset>
-      <fieldset className="chips" id="bossQuiz">
-        <legend>Вопросы в бою</legend>
-        <Chips id="bossQuizList" name="bossQuiz" options={QUIZZES} current={quiz} onPick={setBossQuiz} />
-      </fieldset>
+      <div className="options">
+        <DifficultyPicker current={level} onPick={setBossLevel} />
+        <QuestionPicker mode="boss" />
+      </div>
       <div className="menu-actions">
         <button className="btn primary big" id="bossPlay" type="button" onClick={startBattle}>
           В бой
