@@ -78,8 +78,8 @@ test('подвисшие кадры не сбивают песню', async ({ pa
       starts: (window as unknown as { __starts: { at: number; asked: number }[] }).__starts,
     };
     const { songPosition } = (await import(
-      /* @vite-ignore */ '/src/infrastructure/audio/song-player.ts' as string
-    )) as typeof import('../../src/infrastructure/audio/song-player');
+      /* @vite-ignore */ '/src/infrastructure/audio/song/song-player.ts' as string
+    )) as typeof import('../../src/infrastructure/audio/song/song-player');
     const from = starts.length;
     const places: { pos: number; audio: number }[] = [];
     // восемь секунд с подвисанием на 80 мс каждые 200 мс

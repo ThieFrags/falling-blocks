@@ -9,7 +9,7 @@ import {
   rerollChoice,
   rerollPrice,
   skipChoice,
-} from '../../../domain/mechanics/choice';
+} from '../../../domain/mechanics/rewards/choice';
 import { BuildList } from '../common/build-list';
 import { LevelPips } from '../common/level-pips';
 import { Picture } from '../common/picture';

@@ -115,7 +115,7 @@ export const boss: BossFight = {
   inked: false, // попала ли клякса
 };
 
-// забег рогалика, см. mechanics/run
+// забег рогалика, см. mechanics/run/run
 export const run: Run = {
   active: false,
   floor: 1,
@@ -170,7 +170,7 @@ export const cat: Cat = {
   linesAt: 0,
 };
 
-// пакости с фигурами, см. mechanics/pranks: next и warn это предупреждение, left сколько фигур осталось
+// пакости с фигурами, см. mechanics/field/pranks: next и warn это предупреждение, left сколько фигур осталось
 export const prank: PrankState = { next: null, warn: 0, kind: null, left: 0, wait: 0, sway: 0, steps: 0 };
 
 // достижения: done навсегда, count счётчики

@@ -2,10 +2,10 @@
 import type { Listeners } from '../../domain/events/events';
 import { dropFocus } from '../common/dom';
 import { speaker } from '../common/speaker';
-import { fx } from '../canvas/fx';
+import { fx } from '../canvas/field/fx';
 import { bossPose, showBossNumber } from '../effects/boss-fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
-import { flashScreen, shakeScreen } from '../effects/shows';
+import { flashScreen, shakeScreen } from '../effects/shows/shows';
 import { notifyUi } from '../ui/hooks/use-game-state';
 import { keysOf } from '../ui/key-names';
 import { showGameOver, showPause, showRunResult, showVictory } from '../ui/overlay';

@@ -11,16 +11,16 @@ import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/doma
 import { isBossFight } from '../src/domain/rules/boss';
 import { holdPiece, lockPiece, spawnPiece, stepDown, tickLanding } from '../src/domain/engine/lock';
 import { movePiece } from '../src/domain/engine/movement';
-import { performAction } from '../src/domain/mechanics/actions';
-import { answerWrong } from '../src/domain/mechanics/answers';
-import { damageBoss, moveItem, throwItem } from '../src/domain/mechanics/boss';
-import { earnShards, winClimb } from '../src/domain/mechanics/climb';
-import { secondDoor } from '../src/domain/mechanics/doors';
-import { furyLength, gainFury } from '../src/domain/mechanics/fury';
-import { gameOver } from '../src/domain/mechanics/match';
-import { giantPiece } from '../src/domain/mechanics/pranks';
-import { openQuiz } from '../src/domain/mechanics/quiz';
-import { finishRunBoss } from '../src/domain/mechanics/run-boss';
+import { performAction } from '../src/domain/mechanics/match/actions';
+import { answerWrong } from '../src/domain/mechanics/questions/answers';
+import { damageBoss, moveItem, throwItem } from '../src/domain/mechanics/bosses/boss';
+import { earnShards, winClimb } from '../src/domain/mechanics/run/climb';
+import { secondDoor } from '../src/domain/mechanics/run/doors';
+import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
+import { gameOver } from '../src/domain/mechanics/match/match';
+import { giantPiece } from '../src/domain/mechanics/field/pranks';
+import { openQuiz } from '../src/domain/mechanics/questions/quiz';
+import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
 
 beforeEach(() => startMatch());

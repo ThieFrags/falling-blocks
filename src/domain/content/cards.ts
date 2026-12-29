@@ -35,7 +35,7 @@ import {
 } from '../config/modes/rogue-rooms';
 import { RELICS_POWER, TROPHIES_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 
-// Карточки рогалика. icon: картинка из content/icons, spin: вращающийся предмет из canvas/models.
+// Карточки рогалика. icon: картинка из content/icons, spin: вращающийся предмет из canvas/items/models.
 // text получает уровень, который карточка даст после выбора.
 
 // рыба для кота: раз в столько рядов

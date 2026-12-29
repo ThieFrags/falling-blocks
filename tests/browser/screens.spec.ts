@@ -37,7 +37,7 @@ test('меню после партии показывает новый реко�
   await expect(page.locator('#menuScreen')).toHaveCount(0);
   await page.evaluate(async () => {
     window.__game.state.game.score = 777;
-    const path = '/src/domain/mechanics/match.ts';
+    const path = '/src/domain/mechanics/match/match.ts';
     (await import(path)).gameOver();
   });
   await page.click('#menu');
@@ -122,7 +122,7 @@ const offer = (page: Page, freeRolls: number) =>
     window.__game.seed(11);
     Object.assign(tools.stock, { S: 3, I: 0, Y: 0 });
     Object.assign(run, { active: true, floor: 1, cards: { heart: 2 }, freeRolls: rolls });
-    const path = '/src/domain/mechanics/rewards.ts';
+    const path = '/src/domain/mechanics/rewards/rewards.ts';
     (await import(path)).offerCards('Выбери причмочку', () => {});
   }, freeRolls);
 

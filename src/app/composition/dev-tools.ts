@@ -4,7 +4,7 @@ import { sound } from '../../domain/ports/ports';
 import { rhythmMode } from '../../domain/rules/rhythm';
 import { judge } from '../../domain/mechanics/rhythm';
 import { audio } from '../../infrastructure/audio/state';
-import { fx } from '../canvas/fx';
+import { fx } from '../canvas/field/fx';
 import * as domainState from '../../domain/state/state';
 
 const state = { ...domainState, audio, fx };
@@ -16,6 +16,7 @@ window.__game = {
   seed: (n: number) => setRandomSource(seededRandom(n)),
   onMark: () =>
     state.rhythm.pos !== null && judge(state.rhythm.pos, sound.beatMs(), rhythmMode()).grade === 'perfect',
-  renderSong: async (...args: Parameters<typeof import('../../infrastructure/audio/song-band').renderSong>) =>
-    (await import('../../infrastructure/audio/song-band')).renderSong(...args),
+  renderSong: async (
+    ...args: Parameters<typeof import('../../infrastructure/audio/song/song-band').renderSong>
+  ) => (await import('../../infrastructure/audio/song/song-band')).renderSong(...args),
 };

@@ -62,7 +62,7 @@ test('игра не ходит в сеть: шрифты лежат в прое�
 test('вопрос: цифра отвечает, серия растёт, Esc закрывает и обнуляет её', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'nature46');
-  await call(page, 'quiz', 'openQuiz', 'rot');
+  await call(page, 'questions/quiz', 'openQuiz', 'rot');
   await expect(page.locator('#choices button')).toHaveCount(4);
   await expect(page.locator('#qtitle')).toHaveText('Окружающий мир, 4–6 класс');
   await expect(page.locator('body')).toBeFocused(); // пробел не выберет ответ сам
@@ -74,7 +74,7 @@ test('вопрос: цифра отвечает, серия растёт, Esc з
   await expect(page.locator('#quiz')).toHaveCount(0);
   await expect(page.locator('#streak')).toHaveText('1');
   await expect(page.locator('#pips .on')).toHaveCount(1);
-  await call(page, 'quiz', 'openQuiz', 'rot');
+  await call(page, 'questions/quiz', 'openQuiz', 'rot');
   await expect(page.locator('#quiz')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#quiz')).toHaveCount(0);
@@ -85,7 +85,7 @@ test('вопрос: цифра отвечает, серия растёт, Esc з
 test('вопрос: убранный подсказкой вариант не выбрать ни мышью, ни цифрой', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'nature46');
-  await call(page, 'quiz', 'openQuiz', 'rot');
+  await call(page, 'questions/quiz', 'openQuiz', 'rot');
   const wrong = await page.evaluate(() => {
     const { quiz } = window.__game.state;
     const option = quiz.options.findIndex((o: string) => o !== quiz.solution);
@@ -104,7 +104,7 @@ test('крафт: рецепт собирается мышью и клавиша
   const errors = await openGame(page);
   await play(page, 'craft');
   const items = await page.evaluate(async () => {
-    const path = '/src/domain/mechanics/quiz.ts';
+    const path = '/src/domain/mechanics/questions/quiz.ts';
     const { closeQuiz, openQuiz } = await import(path);
     const { game, quiz } = window.__game.state;
     do {
@@ -158,7 +158,7 @@ test('проигрыш: итоги, рекорд и новая партия с �
   await play(page, 'classic');
   await page.evaluate(() => Object.assign(window.__game.state.game, { score: 4321, lines: 12 }));
   await expect(page.locator('#score')).toHaveText(/^4\s321$/);
-  await call(page, 'match', 'gameOver');
+  await call(page, 'match/match', 'gameOver');
   await expect(page.locator('#over')).toHaveClass(/dead/);
   await expect(page.locator('#result')).toContainText('Линии12');
   await expect(page.locator('#result .record')).toHaveText('Новый рекорд!');

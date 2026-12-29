@@ -3,7 +3,7 @@ import { RUN_FLOORS } from '../../domain/config/modes/rogue-floors';
 import { boss, game, run } from '../../domain/state/state';
 import { isBossFight } from '../../domain/rules/boss';
 import { difficulty } from '../../domain/rules/difficulty';
-import { flashScreen } from '../effects/shows';
+import { flashScreen } from '../effects/shows/shows';
 import { notifyUi } from './hooks/use-game-state';
 import { uiState } from './state';
 import type { Overlay } from './state';

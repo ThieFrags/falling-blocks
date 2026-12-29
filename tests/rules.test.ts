@@ -8,8 +8,8 @@ import { clusters, junkRow, removeCells } from '../src/domain/engine/board';
 import { lockDelay } from '../src/domain/engine/landing';
 import { rotatePiece } from '../src/domain/engine/movement';
 import { collides, createPiece } from '../src/domain/engine/pieces';
-import { rollQuizLock } from '../src/domain/mechanics/quiz';
-import { shopPrice } from '../src/domain/mechanics/shop';
+import { rollQuizLock } from '../src/domain/mechanics/questions/quiz';
+import { shopPrice } from '../src/domain/mechanics/rewards/shop';
 
 beforeEach(() => {
   Object.assign(game, {

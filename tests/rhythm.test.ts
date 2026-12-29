@@ -7,8 +7,8 @@ import { BARS, BEATS, SONG, hitsBetween } from '../src/domain/content/song';
 import { sound } from '../src/domain/ports/ports';
 import { game, quiz, rhythm, settings } from '../src/domain/state/state';
 import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/domain/mechanics/rhythm';
-import { delayOf } from '../src/infrastructure/audio/calibration';
-import { createSilentClock } from '../src/infrastructure/audio/song-clock';
+import { delayOf } from '../src/infrastructure/audio/song/calibration';
+import { createSilentClock } from '../src/infrastructure/audio/song/song-clock';
 import { T, piece, putPiece, startMatch } from './helpers';
 
 const LENGTH = SONG.length * BARS * BEATS; // долей в одном круге песни

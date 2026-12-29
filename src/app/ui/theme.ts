@@ -2,8 +2,8 @@
 import type { CSSProperties } from 'react';
 import type { ThemeKey } from '../../domain/types';
 import { game } from '../../domain/state/state';
-import { drawBackground } from '../canvas/scene';
-import { THEMES } from '../canvas/themes';
+import { drawBackground } from '../canvas/scenery/scene';
+import { THEMES } from '../canvas/scenery/themes';
 
 const COLORS = ['bg', 'panel', 'line', 'well', 'fg', 'dim', 'accent'] as const;
 

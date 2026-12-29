@@ -3,12 +3,12 @@ import type { Pack } from '../types';
 import { plural } from '../common/utils';
 import { DIFFICULTY_KEYS } from '../config/shared/difficulty-levels';
 import { RUN_FLOORS } from '../config/modes/rogue-floors';
-import { QUESTIONS_HARD } from './questions-hard';
-import { QUESTIONS_NATURE_46 } from './questions-nature-46';
-import { QUESTIONS_NATURE_7 } from './questions-nature-7';
+import { QUESTIONS_HARD } from './questions/questions-hard';
+import { QUESTIONS_NATURE_46 } from './questions/questions-nature-46';
+import { QUESTIONS_NATURE_7 } from './questions/questions-nature-7';
 import { RECIPES } from './recipes';
 
-// паки: у каждого своя сложность, музыка (audio/tracks) и вид (canvas/themes).
+// паки: у каждого своя сложность, музыка (audio/music/tracks) и вид (canvas/scenery/themes).
 // pool есть только у паков с вопросами, rhythm: true включает ритм-режим
 const packs = {
   classic: {

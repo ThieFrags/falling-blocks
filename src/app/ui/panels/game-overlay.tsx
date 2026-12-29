@@ -1,6 +1,6 @@
 /** окно поверх поля: пауза, проигрыш, победа */
 import { run } from '../../../domain/state/state';
-import { continueGame, openMenu } from '../../../domain/mechanics/match';
+import { continueGame, openMenu } from '../../../domain/mechanics/match/match';
 import { BuildList } from '../common/build-list';
 import { PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';

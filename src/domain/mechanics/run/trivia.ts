@@ -1,0 +1,83 @@
+/** викторина забега */
+import { shuffle } from '../../common/random';
+import { resources } from '../../common/utils';
+import { TRIVIA } from '../../config/modes/rogue-rooms';
+import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
+import { RELICS, UPGRADES } from '../../content/cards';
+import { emit } from '../../events/events';
+import { game, quiz, run } from '../../state/state';
+import { difficulty } from '../../rules/difficulty';
+import { hasRelic, perk } from '../../rules/perks';
+import { closeChoice } from '../rewards/choice';
+import { openDoors } from './doors';
+import { burnBottomRows, raiseGarbage } from '../field/garbage';
+import { nextQuestion, showQuizMistake } from '../questions/quiz';
+import { banner } from './rooms';
+import { gainResources } from '../tools/stock';
+
+export function openTrivia() {
+  closeChoice();
+  banner(
+    'ВИКТОРИНА',
+    `Три вопроса. Ответ: ${resources(TRIVIA.resourcesPerAnswer)}, ошибка: мусорный ряд`,
+    () => {
+      run.phase = 'trivia';
+      run.trivia = { asked: 0, right: 0 };
+      quiz.deck = [];
+      askTrivia();
+    },
+  );
+}
+
+export function askTrivia() {
+  game.state = 'quiz';
+  nextQuestion();
+  if (quiz.options.length) giveHints();
+  emit('quizOpened');
+}
+
+export function answerTrivia(right: boolean) {
+  const t = run.trivia;
+  if (!t) return;
+  t.asked++;
+  if (right) {
+    t.right++;
+    emit('bonus', 'Верно!');
+    if (hasRelic('genius')) burnBottomRows(1);
+  } else showQuizMistake();
+  emit('quizClosed');
+  if (t.asked < TRIVIA.questions) {
+    askTrivia();
+    return;
+  }
+  const wrong = TRIVIA.questions - t.right,
+    earned = t.right * TRIVIA.resourcesPerAnswer;
+  run.trivia = null;
+  run.phase = 'done';
+  game.state = 'play';
+  gainResources(earned);
+  run.lucky = wrong === 0; // без ошибок на следующем выборе карточек больше
+  banner(
+    `ВЕРНО ${t.right} ИЗ ${TRIVIA.questions}`,
+    wrong
+      ? `Плюс ${resources(earned)}, мусорных рядов: ${wrong}`
+      : `Плюс ${resources(earned)}, а следующий выбор из четырёх`,
+    () => {
+      if (wrong)
+        raiseGarbage(
+          wrong * TRIVIA.garbagePerMistake + difficulty().run.garbage + (difficulty().quizGarbage ?? 0),
+        );
+      if (game.state !== 'over') openDoors();
+    },
+  );
+}
+
+// подсказки: каждая причмочка убирает один неверный вариант
+function giveHints() {
+  const helpers = [
+    ...Array.from({ length: UPGRADES_POWER.hint.wrongOptions * perk('hint') }, () => UPGRADES.hint),
+    ...(hasRelic('genius') ? [RELICS.genius] : []),
+  ];
+  const wrong = shuffle(quiz.options.map((o, i) => (o === quiz.solution ? -1 : i)).filter(i => i >= 0));
+  quiz.hints = helpers.slice(0, wrong.length).map((by, k) => ({ option: wrong[k], by }));
+}

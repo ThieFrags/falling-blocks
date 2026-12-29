@@ -10,8 +10,8 @@ import { isLocked } from '../../domain/rules/quiz';
 import { isRhythm } from '../../domain/rules/rhythm';
 import { movePiece } from '../../domain/engine/movement';
 import { collides } from '../../domain/engine/pieces';
-import { performAction } from '../../domain/mechanics/actions';
-import { openQuiz } from '../../domain/mechanics/quiz';
+import { performAction } from '../../domain/mechanics/match/actions';
+import { openQuiz } from '../../domain/mechanics/questions/quiz';
 import { onBeat } from '../../domain/mechanics/rhythm';
 
 // Удержание: DAS, ARR, SDF и DCD считаем сами, а не полагаемся на автоповтор системы.

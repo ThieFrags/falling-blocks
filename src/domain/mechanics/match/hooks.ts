@@ -1,0 +1,85 @@
+/** что механики делают в каждой точке движка и в каком порядке */
+import { ACHIEVEMENT_GOALS } from '../../config/shared/achievement-goals';
+import { PIECE } from '../../config/shared/piece-shapes';
+import { RESOURCE_INCOME } from '../../config/shared/resource-income';
+import { BOSS_DAMAGE } from '../../config/modes/boss-fight';
+import { QUIZ_LOCK } from '../../config/modes/quiz-questions';
+import { FURY_GAIN } from '../../config/modes/rogue-fury';
+import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
+import type { EngineHooks } from '../../engine/hooks';
+import { emit } from '../../events/events';
+import { boss, game, quiz, run } from '../../state/state';
+import { perk } from '../../rules/perks';
+import { collides } from '../../engine/pieces';
+import { achieve } from './achievements';
+import { rememberMove } from '../tools/blueprints';
+import { explodeTnt, furyBlast } from '../tools/bonuses';
+import { damageBoss, onBossPiece } from '../bosses/boss';
+import { catchFish } from '../field/cat';
+import { meltLava, rollElement, settleSand } from '../field/elements';
+import { gainFury } from '../tools/fury';
+import { gameOver } from './match';
+import { scoreMove } from './moves';
+import { dressPiece, settlePrank, shrinkGiant } from '../field/pranks';
+import { closeQuiz, rollQuizLock } from '../questions/quiz';
+import { gainResources } from '../tools/stock';
+import { growAcorn, smashJunk, trophyTnt } from '../rewards/trophies';
+
+// Порядок строк здесь это порядок событий в игре: переставишь, и партия пойдёт иначе (поймает replay).
+export const mechanics: EngineHooks = {
+  rollElement,
+
+  beforeSpawn() {
+    if (game.state === 'quiz') closeQuiz(); // фигура упала, пока решали
+    onBossPiece();
+  },
+
+  pieceSpawned() {
+    // квадрат не крутится, на нём замок не бросаем
+    quiz.locked =
+      quiz.enabled && game.pieces > QUIZ_LOCK.freePieces && game.piece.t !== PIECE.O && rollQuizLock();
+    dressPiece();
+    if (game.piece.prank === 'giant' && collides(game.piece.m, game.piece.x, game.piece.y)) shrinkGiant();
+    trophyTnt();
+  },
+
+  pieceSlammed: smashJunk,
+  tntLanded: explodeTnt,
+  beforeLock: rememberMove,
+
+  pieceLocked(placed) {
+    if (run.furyLeft > 0) furyBlast();
+    else if (game.piece.el === 'lava') meltLava();
+    settleSand();
+    settlePrank(placed);
+  },
+
+  rowsCleared(rows, bombs, heavy) {
+    gainResources(rows * (RESOURCE_INCOME.perRow + UPGRADES_POWER.pockets.resourcesPerRow * perk('pockets')));
+    gainFury(rows * FURY_GAIN.perRow);
+    if (bombs) {
+      boss.bombLeft = 0;
+      emit('bonus', 'Бомба рванула в босса!');
+    }
+    const damage = BOSS_DAMAGE.rows[Math.min(rows, BOSS_DAMAGE.rows.length - 1)];
+    damageBoss(damage * heavy + bombs * BOSS_DAMAGE.bomb);
+  },
+
+  rainbowBurned: cells => damageBoss(cells * BOSS_DAMAGE.rainbowPerCell),
+
+  clusterBurned(cells, chain, paint) {
+    if (chain === ACHIEVEMENT_GOALS.chainBlasts) achieve('chain');
+    damageBoss(cells * BOSS_DAMAGE.clusterPerCell * paint);
+    gainResources(RESOURCE_INCOME.perColorBlast + UPGRADES_POWER.fuse.resources * perk('fuse'));
+    gainFury(cells * FURY_GAIN.perBlastCell);
+    run.smashed += cells;
+  },
+
+  moveFinished(spin) {
+    scoreMove(spin, game.cleared);
+    growAcorn();
+    if (run.active) catchFish();
+  },
+
+  toppedOut: gameOver,
+};
