@@ -11,7 +11,7 @@ import {
 import { BUCKET_HOLES } from '../../config/shared/tool-effects';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
-import { game, input, quiz, tools } from '../../state/state';
+import { game, input, quiz, run, tools } from '../../state/state';
 import { isFrozen } from '../../rules/frozen';
 import { toolKeys } from '../../rules/perks';
 import { isLocked } from '../../rules/quiz';
@@ -19,7 +19,7 @@ import { isRhythm } from '../../rules/rhythm';
 import { unstick } from '../../engine/movement';
 import { collides, createPiece, tntPiece } from '../../engine/pieces';
 import { resolve } from '../../engine/resolve';
-import { applyCart, applyMagnet, applyRewind } from './blueprints';
+import { applyCart, applyMagnet, applyRewind } from './run-tools';
 import { openQuiz } from '../questions/quiz';
 import { onBeat } from '../rhythm';
 import { canAfford, payFor } from './stock';
@@ -32,7 +32,10 @@ export function applyTool(k: ToolKey, answered?: boolean, at?: number) {
     return;
   }
   if (game.state !== 'play' || game.piece.tnt || (isFrozen() && !answered)) return;
-  if (!toolKeys().includes(k)) return;
+  if (!toolKeys().includes(k)) {
+    if (run.active) emit('bonus', 'Такого сувенира пока нет');
+    return;
+  }
   if (!canAfford(k)) {
     emit('bonus', 'Не хватает ресурсов');
     return;

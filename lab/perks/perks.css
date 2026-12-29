@@ -283,7 +283,23 @@ body {
   gap: 12px;
   align-items: center;
 }
-.perk-setup :is(h2, .perk-wide, .perk-start) {
+.perk-souvenirs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.perk-souvenirs button {
+  background: var(--panel);
+  padding: 4px;
+}
+.perk-souvenirs :is(.px, canvas, img) {
+  width: 24px;
+  height: 24px;
+}
+.perk-souvenirs button[aria-pressed='false'] {
+  opacity: 0.35;
+}
+.perk-setup :is(h2, .perk-wide, .perk-start, .perk-souvenirs) {
   grid-column: 1/-1;
 }
 .perk-setup label {
@@ -451,7 +467,7 @@ body.run #root .stage::before,
     justify-content: center;
   }
 }
-@media (max-height: 760px) {
+@media (max-height: 860px) {
   .perk-heading,
   .perk-setup,
   .perk-build {

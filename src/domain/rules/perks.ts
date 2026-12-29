@@ -11,6 +11,9 @@ import { run } from '../state/state';
 // Что сейчас даёт сборка игрока. Вне забега все проверки возвращают ноль или false.
 export const perk = (id: UpgradeId) => (run.active ? run.cards[id] || 0 : 0);
 
+// сила причмочки по списку уровней, без неё ноль
+export const perkPower = (id: UpgradeId, levels: readonly number[]) => levels[perk(id) - 1] ?? 0;
+
 export const hasRelic = (id: RelicId) => run.active && run.relics.includes(id);
 
 export const hasTrophy = (id: BossKey) => run.active && run.trophies.includes(id);
@@ -21,7 +24,19 @@ export const clusterSize = () => COLOR_BLAST.minCells - UPGRADES_POWER.prism.few
 
 // какие предметы крафта доступны и сколько стоят с учётом сборки
 export const toolKeys = () =>
-  keys(TOOLS).filter(k => !TOOLS[k].blueprint || (run.active && (run.blueprints as ToolKey[]).includes(k)));
+  keys(TOOLS).filter(k => (run.active ? run.souvenirs.includes(k) : !TOOLS[k].runOnly));
+
+export const hasCat = () => run.active && run.souvenirs.includes('cat');
+
+// причмочки, от которых без сувенира нет толку: пока его нет, их не предлагаем
+const NEEDS: Partial<Record<UpgradeId | RelicId, () => boolean>> = {
+  powder: () => run.souvenirs.includes('tnt'),
+  shrapnel: () => run.souvenirs.includes('tnt'),
+  fishing: hasCat,
+  gourmet: hasCat,
+  forge: () => toolKeys().length > 0,
+};
+export const isUseful = (id: UpgradeId | RelicId) => NEEDS[id]?.() ?? true;
 
 export function toolCost(k: ToolKey): Cost {
   const { every } = RELICS_POWER.forge;

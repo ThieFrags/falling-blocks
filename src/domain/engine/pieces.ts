@@ -6,7 +6,7 @@ import { RAINBOW_CHANCE_STEP } from '../config/shared/color-blasts';
 import { PIECE, SHAPES } from '../config/shared/piece-shapes';
 import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game, run } from '../state/state';
-import { colorOf, hasRelic, perk } from '../rules/perks';
+import { colorOf, hasRelic, perkPower } from '../rules/perks';
 import { hooks } from './hooks';
 
 const CELLS_IN_PIECE = 4;
@@ -17,7 +17,7 @@ export function makePiece() {
   const t = hasRelic('stick') && run.made % RELICS_POWER.stick.every === 0 ? PIECE.I : game.bag.pop()!;
   let mark = -1; // какая клетка радужная
   if (
-    ++game.rainbowDry * RAINBOW_CHANCE_STEP * (1 + UPGRADES_POWER.star.chanceShare * perk('star')) >
+    ++game.rainbowDry * RAINBOW_CHANCE_STEP * (1 + perkPower('star', UPGRADES_POWER.star.chanceShare)) >
     dice()
   ) {
     game.rainbowDry = 0;

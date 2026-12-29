@@ -19,6 +19,7 @@ import { answerWrong } from '../src/domain/mechanics/questions/answers';
 import { damageBoss, moveItem, throwItem } from '../src/domain/mechanics/bosses/boss';
 import { earnShards, winClimb } from '../src/domain/mechanics/run/climb';
 import { secondDoor } from '../src/domain/mechanics/run/doors';
+import { stockTotal } from '../src/domain/mechanics/tools/stock';
 import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
 import { gameOver } from '../src/domain/mechanics/match/match';
 import { loadMode } from '../src/domain/mechanics/match/modes';
@@ -349,16 +350,15 @@ describe('рогалик', () => {
     expect(furyLength()).toBe(4000);
   });
 
-  it('гигант: 16 клеток, не убирается в Hold, даёт 6 ресурсов', () => {
+  it('гигант: 16 клеток, не убирается в Hold, доход забега меньше', () => {
+    startMatch('rogue');
     const giant = giantPiece(piece());
     expect(giant.m.flat().filter(Boolean)).toHaveLength(16);
     Object.assign(game, { piece: { ...giant, y: 10 }, held: null, canHold: true });
     holdPiece();
     expect(game.held).toBe(null);
-    const total = () => Object.values(tools.stock).reduce((a, b) => a + b, 0);
-    const before = total();
     lockPiece();
-    expect(total() - before).toBe(6);
+    expect(stockTotal() + tools.change).toBeCloseTo(6 / 3.5);
   });
 
   it('гигант, который не влез, становится обычной фигурой', () => {

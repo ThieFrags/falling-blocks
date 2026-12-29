@@ -14,6 +14,7 @@ import { leaveBoss } from '../../src/domain/mechanics/bosses/boss';
 import { raiseGarbage } from '../../src/domain/mechanics/field/garbage';
 import { resetGame } from '../../src/domain/mechanics/match/match';
 import { closeChoice } from '../../src/domain/mechanics/rewards/choice';
+import { takeSouvenir } from '../../src/domain/mechanics/rewards/souvenirs';
 import { PEACEFUL } from '../../src/domain/mechanics/run/doors';
 import { startRoom } from '../../src/domain/mechanics/run/rooms';
 import { startRunBoss } from '../../src/domain/mechanics/run/run-boss';
@@ -76,7 +77,7 @@ export function showCatalog() {
 }
 
 export function startTrial() {
-  const { cards, relics } = run;
+  const { cards, relics, souvenirs } = run;
   stopTrial();
   usedAids.clear();
   setRandomSource(seededRandom(trial.seed));
@@ -91,6 +92,7 @@ export function startTrial() {
     run.floor = trial.floor;
     run.type = null;
     run.relics = relics;
+    souvenirs.forEach(takeSouvenir);
     for (const id of keys(cards)) setPerk(id, cards[id]!);
   });
   $('root').hidden = false;

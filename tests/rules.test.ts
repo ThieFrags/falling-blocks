@@ -104,11 +104,11 @@ describe('поле', () => {
 describe('рогалик и «Подъём»', () => {
   it('цены в лавке растут с этажом', () => {
     Object.assign(run, { active: true });
-    expect(shopPrice('card')).toBe(8);
+    expect(shopPrice('card')).toBe(4);
     run.floor = 4;
-    expect(shopPrice('card')).toBe(32);
+    expect(shopPrice('card')).toBe(16);
     Object.assign(run, { cards: { discount: 2 } });
-    expect(shopPrice('card')).toBe(19);
+    expect(shopPrice('card')).toBe(10);
   });
   it('усложнения ступеней складываются', () => {
     const first = climbRules(1),

@@ -7,7 +7,7 @@ import type { ACTIONS } from './config/shared/keyboard-keys';
 import type { TOOLS } from './config/shared/tool-prices';
 import type { ACHIEVEMENTS } from './content/achievements';
 import type { BOSSES, THROWABLES } from './content/bosses';
-import type { BLUEPRINTS, DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
+import type { DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
 import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
 import type { MODES } from './content/modes';
@@ -42,7 +42,7 @@ export type BossKey = keyof typeof BOSSES;
 export type ThrowKind = keyof typeof THROWABLES;
 export type UpgradeId = keyof typeof UPGRADES;
 export type RelicId = keyof typeof RELICS;
-export type BlueprintId = keyof typeof BLUEPRINTS;
+export type SouvenirId = ToolKey | 'cat';
 export type RoomType = keyof typeof ROOMS;
 export type RewardKind = keyof typeof DOOR_REWARDS;
 export type FloorCurse = keyof typeof FLOOR_CURSES;
@@ -116,7 +116,7 @@ export interface Tool {
   pic: IconKey;
   color?: string;
   cost: Cost;
-  blueprint?: boolean;
+  runOnly?: boolean; // только сувениром в забеге
 }
 
 export type Question = string[]; // вопрос, верный ответ, три неверных
@@ -341,6 +341,7 @@ export interface Quiz {
 
 export interface Tools {
   stock: Record<Resource, number>;
+  change: number; // накопленная дробная часть дохода, 0…1
   bag: Resource[];
   aim: { x: number; y: number } | null;
 }
@@ -436,7 +437,7 @@ export interface Run {
   lives: number;
   bosses: BossKey[];
   cards: Partial<Record<UpgradeId, number>>; // причмочка → уровень
-  blueprints: BlueprintId[];
+  souvenirs: SouvenirId[]; // предметы крафта и кот
   relics: RelicId[];
   trophies: BossKey[];
   curse: FloorCurse | null;

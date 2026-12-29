@@ -7,6 +7,7 @@ import { BOARD_COLUMNS, LAST_ROW } from '../../config/shared/board-size';
 import { SHAPES } from '../../config/shared/piece-shapes';
 import { PRANKS_POWER, PRANK_TIMING } from '../../config/modes/rogue-pranks';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
+import { runIncome } from '../../content/cards';
 import { PRANKS } from '../../content/pranks';
 import { emit } from '../../events/events';
 import { game, input, landing, prank, run } from '../../state/state';
@@ -100,7 +101,7 @@ export function settlePrank(cells: Point[]) {
   const { prank: kind } = game.piece;
   if (kind === 'giant') {
     gainResources(PRANKS.giant.reward!);
-    emit('bonus', 'Гигант уложен! Плюс ' + resources(PRANKS.giant.reward!));
+    emit('bonus', 'Гигант уложен! Плюс ' + resources(runIncome(PRANKS.giant.reward!)));
   }
   if (kind !== 'jelly') return;
   let filled = 0;

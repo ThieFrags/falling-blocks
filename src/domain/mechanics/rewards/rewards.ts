@@ -1,21 +1,15 @@
-/** карточки, чертежи и редкие причмочки на выбор */
-import type { BlueprintId, ChoiceOption, RelicId, RewardKind, UpgradeId } from '../../types';
+/** карточки и редкие причмочки на выбор */
+import type { ChoiceOption, RelicId, RewardKind, UpgradeId } from '../../types';
 import { dice, shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
 import { WORKSHOP_POWER } from '../../config/modes/climb-workshop';
 import { RUN_FLOORS } from '../../config/modes/rogue-floors';
-import {
-  BLUEPRINT_CHANCE,
-  HEAL_ROWS,
-  RARE_CARD_CHANCE,
-  RELIC_LIMIT,
-  REWARD_CHOICE,
-} from '../../config/modes/rogue-rewards';
+import { HEAL_ROWS, RARE_CARD_CHANCE, RELIC_LIMIT, REWARD_CHOICE } from '../../config/modes/rogue-rewards';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
-import { BLUEPRINTS, RELICS, UPGRADES } from '../../content/cards';
+import { RELICS, UPGRADES } from '../../content/cards';
 import { run } from '../../state/state';
 import { workshop } from '../../rules/climb';
-import { hasRelic } from '../../rules/perks';
+import { hasRelic, isUseful } from '../../rules/perks';
 import { isUnlocked } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
@@ -47,32 +41,20 @@ export function cardOption(id: UpgradeId, next: () => void): ChoiceOption {
   };
 }
 
-export function blueprintOption(id: BlueprintId, next: () => void): ChoiceOption {
-  const b = BLUEPRINTS[id];
-  return {
-    ...b,
-    kind: 'Чертёж',
-    rare: true,
-    pick() {
-      run.blueprints.push(id);
-      next();
-    },
-  };
-}
-
 // что ещё можно взять
 export const openUpgrades = () =>
   shuffle(
     keys(UPGRADES).filter(
       id =>
         isUnlocked(id) &&
+        isUseful(id) &&
         (run.cards[id] || 0) < UPGRADES[id].max &&
         (!UPGRADES[id].rare || dice() < RARE_CARD_CHANCE),
     ),
   );
 
 export const freeRelics = () =>
-  shuffle(keys(RELICS).filter(id => isUnlocked(id) && !run.relics.includes(id)));
+  shuffle(keys(RELICS).filter(id => isUnlocked(id) && isUseful(id) && !run.relics.includes(id)));
 
 export const relicLimit = () =>
   RELIC_LIMIT +
@@ -89,14 +71,10 @@ export function offerCards(title: string, next: () => void) {
   const amount = cardsOnChoice();
   run.lucky = false;
   const roll = () => {
-    const upgrades = openUpgrades(),
-      prints = shuffle(keys(BLUEPRINTS).filter(id => !run.blueprints.includes(id)));
+    const upgrades = openUpgrades();
     // то, что уже есть, попадается чаще: так складывается сборка
     upgrades.sort((a, b) => (run.cards[b] ? 1 : 0) * dice() - (run.cards[a] ? 1 : 0) * dice());
-    const picks = upgrades.slice(0, amount).map(id => cardOption(id, next));
-    if (prints.length && dice() < BLUEPRINT_CHANCE)
-      picks[picks.length - 1] = blueprintOption(prints[0], next);
-    return shuffle(picks);
+    return shuffle(upgrades.slice(0, amount).map(id => cardOption(id, next)));
   };
   openChoice({
     title,

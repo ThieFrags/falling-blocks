@@ -6,7 +6,7 @@ import { emit } from '../events/events';
 import { stage } from '../ports/ports';
 import { game } from '../state/state';
 import { updateLevel } from '../rules/difficulty';
-import { clusterSize, hasRelic, perk } from '../rules/perks';
+import { clusterSize, hasRelic, perkPower } from '../rules/perks';
 import { cellsWhere, clusters, commonColor, removeCells, withNeighbours } from './board';
 import { hooks } from './hooks';
 
@@ -25,7 +25,7 @@ export function clearRows(rows: number[]) {
   for (const y of cracked) game.grid[y] = game.grid[y].map(c => (c === 'hard' ? 'crack' : null));
   game.grid = game.grid.filter((_, y) => !rows.includes(y) || cracked.includes(y));
   while (game.grid.length < BOARD_ROWS) game.grid.unshift(Array(BOARD_COLUMNS).fill(null));
-  const heavy = rows.length > 1 ? 1 + UPGRADES_POWER.heavy.powerShare * perk('heavy') : 1;
+  const heavy = rows.length > 1 ? 1 + perkPower('heavy', UPGRADES_POWER.heavy.powerShare) : 1;
   game.cleared += rows.length;
   const rowPoints = SCORE_POINTS.rows[Math.min(rows.length, SCORE_POINTS.rows.length - 1)];
   game.score += Math.round(rowPoints * game.level * heavy);
@@ -63,7 +63,7 @@ export function resolve() {
     emit('sparks', list);
     removeCells(list);
     emit('blast', 2);
-    const paint = 1 + UPGRADES_POWER.paint.powerShare * perk('paint');
+    const paint = 1 + perkPower('paint', UPGRADES_POWER.paint.powerShare);
     game.cleared++;
     game.blasted = true;
     game.score += Math.round(list.length * SCORE_POINTS.colorBlastPerCell * game.level * chain * paint);

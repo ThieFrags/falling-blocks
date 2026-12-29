@@ -6,10 +6,10 @@ const tools = {
   tnt: { name: 'Динамит', pic: 'dynamite', cost: { Y: 3 } },
   pick: { name: 'Кирка', pic: 'pickaxe', color: 'l', cost: { I: 3, S: 2 } },
   bucket: { name: 'Ведро', pic: 'waterbucket', cost: { I: 3 } },
-  // по чертежам в рогалике
-  cart: { name: 'Вагонетка', pic: 'cart', cost: { I: 3, Y: 2 }, blueprint: true },
-  magnet: { name: 'Магнит', pic: 'magnet', cost: { I: 3 }, blueprint: true },
-  rewind: { name: 'Часы', pic: 'clock', cost: { S: 3 }, blueprint: true },
+  // только в забеге, как сувениры
+  cart: { name: 'Вагонетка', pic: 'cart', cost: { I: 3, Y: 2 }, runOnly: true },
+  magnet: { name: 'Магнит', pic: 'magnet', cost: { I: 3 }, runOnly: true },
+  rewind: { name: 'Часы', pic: 'clock', cost: { S: 3 }, runOnly: true },
 } satisfies Record<string, Tool>;
 export const TOOLS: Record<keyof typeof tools, Tool> = tools;
 export const isToolKey = (key: string): key is ToolKey => key in TOOLS;

@@ -11,6 +11,7 @@ import { clock } from '../../ports/ports';
 import { climb, game, run } from '../../state/state';
 import { climbRules } from '../../rules/climb';
 import { describeRun, describeSpeed, difficulty } from '../../rules/difficulty';
+import { hasCat } from '../../rules/perks';
 import { achieve } from '../match/achievements';
 import { resetCat, tickCat } from '../field/cat';
 import { openChoice } from '../rewards/choice';
@@ -18,6 +19,7 @@ import { earnShards, packForClimb } from './climb';
 import { resetFury, tickFury } from '../tools/fury';
 import { raiseGarbage } from '../field/garbage';
 import { giveReward, offerCards } from '../rewards/rewards';
+import { giveStartSouvenirs } from '../rewards/souvenirs';
 import { banner, goalProgress, pickRoomType, setFloorLook, startRoom } from './rooms';
 import { startRunBoss } from './run-boss';
 import { openTrivia } from './trivia';
@@ -34,7 +36,7 @@ export function resetRun(prepareRun?: () => void) {
     level: 'normal',
     lives: DIFFICULTIES.normal.run.lives,
     cards: {},
-    blueprints: [],
+    souvenirs: [],
     relics: [],
     trophies: [],
     crafted: 0,
@@ -76,7 +78,7 @@ export function beginRun() {
   const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType(), 'card'));
   if (run.climb) {
     run.lives = difficulty().run.lives;
-    packForClimb(enter);
+    giveStartSouvenirs(() => packForClimb(enter));
     return;
   }
   openChoice({
@@ -94,7 +96,7 @@ export function beginRun() {
         pick() {
           run.level = key;
           run.lives = d.run.lives;
-          enter();
+          giveStartSouvenirs(enter);
         },
       };
     }),
@@ -103,7 +105,7 @@ export function beginRun() {
 
 export function tickRun(dt: number) {
   tickFury(dt);
-  tickCat(dt);
+  if (hasCat()) tickCat(dt);
   const { rising } = difficulty().run;
   if (
     rising &&

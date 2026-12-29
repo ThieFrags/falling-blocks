@@ -3,7 +3,7 @@ import { shuffle } from '../../common/random';
 import { plural, resources, seconds } from '../../common/utils';
 import { TRIVIA } from '../../config/modes/rogue-rooms';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
-import { RELICS, UPGRADES } from '../../content/cards';
+import { UPGRADES, runIncome } from '../../content/cards';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { game, quiz, run } from '../../state/state';
@@ -27,7 +27,7 @@ export function openTrivia() {
   closeChoice();
   banner(
     'ВИКТОРИНА',
-    `Три вопроса. Ответ: ${resources(TRIVIA.resourcesPerAnswer)}, первая ошибка: ${junkRows(triviaGarbage(1))}` +
+    `Три вопроса. Ответ: ${resources(runIncome(TRIVIA.resourcesPerAnswer))}, первая ошибка: ${junkRows(triviaGarbage(1))}` +
       (difficulty().rage ? '' : '. Ни одного ответа: босс в ярости'),
     () => {
       run.phase = 'trivia';
@@ -62,13 +62,14 @@ export function answerTrivia(right: boolean, isAnswer = true) {
     askTrivia();
     return;
   }
-  const wrong = TRIVIA.questions - t.right,
-    earned = t.right * TRIVIA.resourcesPerAnswer;
+  const wrong = TRIVIA.questions - t.right;
   run.isBossAngry = !t.answered && !difficulty().rage; // на последней ступени «Подъёма» он и так в ярости
   run.trivia = null;
   run.phase = 'done';
   game.state = 'play';
-  gainResources(earned);
+  const income = t.right * TRIVIA.resourcesPerAnswer,
+    earned = resources(runIncome(income));
+  gainResources(income);
   run.lucky = wrong === 0; // без ошибок на следующем выборе карточек больше
   const next = () => {
     if (wrong) raiseGarbage(triviaGarbage(wrong));
@@ -85,8 +86,8 @@ export function answerTrivia(right: boolean, isAnswer = true) {
   banner(
     `ВЕРНО ${t.right} ИЗ ${TRIVIA.questions}`,
     wrong
-      ? `Плюс ${resources(earned)}, снизу ${junkRows(triviaGarbage(wrong))}`
-      : `Плюс ${resources(earned)}, а на следующем выборе карточек: ${cardsOnChoice()}`,
+      ? `Плюс ${earned}, снизу ${junkRows(triviaGarbage(wrong))}`
+      : `Плюс ${earned}, а на следующем выборе карточек: ${cardsOnChoice()}`,
     next,
   );
 }
@@ -96,12 +97,10 @@ const noAnswerEffects = () => [
   ...(run.isBossAngry ? [`Ярость босса этажа: ${seconds(TRIVIA.noAnswerRageMs)}`] : []),
 ];
 
-// подсказки: каждая причмочка убирает один неверный вариант
+// подсказка убирает неверный вариант
 function giveHints() {
-  const helpers = [
-    ...Array.from({ length: UPGRADES_POWER.hint.wrongOptions * perk('hint') }, () => UPGRADES.hint),
-    ...(hasRelic('genius') ? [RELICS.genius] : []),
-  ];
   const wrong = shuffle(quiz.options.map((o, i) => (o === quiz.solution ? -1 : i)).filter(i => i >= 0));
-  quiz.hints = helpers.slice(0, wrong.length).map((by, k) => ({ option: wrong[k], by }));
+  quiz.hints = wrong
+    .slice(0, UPGRADES_POWER.hint.wrongOptions * perk('hint'))
+    .map(option => ({ option, by: UPGRADES.hint }));
 }

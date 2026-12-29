@@ -53,7 +53,7 @@ export function resetGame(prepareRun?: () => void) {
     skipped: 0,
     hasteLeft: 0,
   });
-  Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, bag: [] });
+  Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, change: 0, bag: [] });
   Object.assign(rhythm, { combo: 0, misses: 0, bar: 0, pos: null });
   boss.numbers = [];
   resetPranks();

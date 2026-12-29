@@ -1,7 +1,7 @@
 /** Редактируемый журнал в Markdown. Замер вставляется в момент нажатия, в том числе на паузе. */
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { cardOf } from '../../src/domain/content/cards';
+import { cardOf, SOUVENIRS } from '../../src/domain/content/cards';
 import { BOSSES } from '../../src/domain/content/bosses';
 import { boss, game, run, tools } from '../../src/domain/state/state';
 import { togglePause } from '../../src/domain/mechanics/match/match';
@@ -19,6 +19,7 @@ function snapshot() {
       ? `  - Стенд выдал по ${RESOURCE_PACK} каждого ресурса на старте`
       : '  - Без стартового запаса от стенда',
     `  - ${build.join(', ') || 'Без причмочек'}`,
+    `  - Сувениры: ${run.souvenirs.map(id => SOUVENIRS[id].name.toLowerCase()).join(', ') || 'нет'}`,
   ];
   if (game.state !== 'idle') {
     const { S, I, Y } = tools.stock;

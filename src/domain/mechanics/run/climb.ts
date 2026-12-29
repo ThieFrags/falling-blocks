@@ -1,12 +1,9 @@
 /** «Подъём»: осколки и покупки */
 import type { Climb, WorkshopId } from '../../types';
-import { shuffle } from '../../common/random';
-import { keys } from '../../common/utils';
 import { SHARDS, WORKSHOP_POWER } from '../../config/modes/climb-workshop';
-import { BLUEPRINTS } from '../../content/cards';
 import { CLIMB_STEPS } from '../../content/climb';
 import { loadJson, save } from '../../ports/saves';
-import { cat, climb, run } from '../../state/state';
+import { climb, run } from '../../state/state';
 import { workshop, workshopPrice } from '../../rules/climb';
 import { offerRelics } from '../rewards/rewards';
 import { gainResources } from '../tools/stock';
@@ -44,12 +41,10 @@ export function buyWorkshop(id: WorkshopId) {
   return true;
 }
 
-// всё, что мастерская даёт в начале забега
+// что мастерская даёт в начале забега; рыбу и второй сувенир выдаёт rewards/souvenirs
 export function packForClimb(next: () => void) {
   run.lives += workshop('heart') * WORKSHOP_POWER.heart.hearts;
   gainResources(workshop('pouch') * WORKSHOP_POWER.pouch.resources);
-  if (workshop('fed')) cat.fish = WORKSHOP_POWER.fed.fish;
-  if (workshop('plan')) run.blueprints.push(shuffle(keys(BLUEPRINTS))[0]);
   if (workshop('start')) offerRelics('Стартовая сборка', next);
   else next();
 }

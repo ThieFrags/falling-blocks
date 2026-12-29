@@ -18,7 +18,7 @@ import { burnBottomRows } from '../field/garbage';
 import { noteSmash } from '../run/rooms';
 import { payFor } from './stock';
 
-// Предметы по чертежам (только в забеге): вагонетка, магнит и часы.
+// Предметы, которые бывают только сувенирами в забеге: вагонетка, магнит и часы.
 export function applyCart() {
   const bottom = Array.from({ length: CART_ROWS }, (_, i) => BOARD_ROWS - CART_ROWS + i);
   const rows = bottom.filter(y => game.grid[y].some(Boolean));

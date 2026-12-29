@@ -9,7 +9,7 @@ import { SHOP_GOODS } from '../../content/shop';
 import { cat, run } from '../../state/state';
 import { workshop } from '../../rules/climb';
 import { difficulty } from '../../rules/difficulty';
-import { perk } from '../../rules/perks';
+import { hasCat, perk } from '../../rules/perks';
 import { achieve, resetAchievements } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
@@ -37,7 +37,7 @@ export function openShop() {
     ...(relic ? [{ kind: 'relic' as const, id: relic, price: shopPrice('relic') }] : []),
     { kind: 'heart', price: shopPrice('heart') },
     { kind: 'burn', price: shopPrice('burn') },
-    { kind: 'fish', price: shopPrice('fish') },
+    ...(hasCat() ? [{ kind: 'fish' as const, price: shopPrice('fish') }] : []),
   ];
   showShelf();
 }

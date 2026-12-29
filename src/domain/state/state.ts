@@ -77,7 +77,7 @@ export const quiz: Quiz = {
 };
 
 // инвентарь крафтера
-export const tools: Tools = { stock: { S: 0, I: 0, Y: 0 }, bag: [], aim: null };
+export const tools: Tools = { stock: { S: 0, I: 0, Y: 0 }, change: 0, bag: [], aim: null };
 
 // ритм-режим; все места в песне считаются в долях от её начала
 export const rhythm: Rhythm = {
@@ -134,7 +134,7 @@ export const run: Run = {
   lives: 0,
   bosses: [],
   cards: {}, // причмочка → уровень
-  blueprints: [],
+  souvenirs: [],
   relics: [],
   trophies: [],
   curse: null,

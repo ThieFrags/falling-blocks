@@ -1,9 +1,9 @@
 /** игровое поле */
 import type { Piece, Point } from '../../../domain/types';
 import { COLOR_BLAST } from '../../../domain/config/shared/color-blasts';
-import { boss, game, landing, run, tools } from '../../../domain/state/state';
+import { boss, game, landing, tools } from '../../../domain/state/state';
 import { isBossFight } from '../../../domain/rules/boss';
-import { clusterSize, dynamiteReach } from '../../../domain/rules/perks';
+import { clusterSize, dynamiteReach, hasCat } from '../../../domain/rules/perks';
 import { clusters } from '../../../domain/engine/board';
 import { lockDelay } from '../../../domain/engine/landing';
 import { collides } from '../../../domain/engine/pieces';
@@ -21,7 +21,7 @@ export function drawGame() {
   c.setTransform(2, 0, 0, 2, 0, 0);
   drawField(c);
   if (isBossFight()) drawThreats(c);
-  if (run.active) drawCat(c);
+  if (hasCat()) drawCat(c);
   if (game.state !== 'over' && !boss.dying) drawActivePiece(c);
   if (tools.aim) drawAim(c);
   if (isBossFight()) drawCurses(c);

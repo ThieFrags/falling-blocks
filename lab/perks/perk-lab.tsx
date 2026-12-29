@@ -10,6 +10,7 @@ import { openScreen } from '../../src/app/ui/state';
 import { themeStyle } from '../../src/app/ui/theme';
 import { Build, Catalog } from './catalog';
 import { Journal } from './journal';
+import { SOUVENIR_IDS } from './loadout';
 import { TrialControls, TrialSetup } from './trial-controls';
 
 function Heading() {
@@ -54,6 +55,7 @@ createGame({
   save: (key, value) => saves.set(key, value),
 });
 run.active = true; // лимит редких нужен ещё при сборке в каталоге
+run.souvenirs = [...SOUVENIR_IDS];
 openScreen('game');
 const panel = $('perks');
 // Поиск и журнал не должны управлять полем. После клика пробел снова сбрасывает фигуру.

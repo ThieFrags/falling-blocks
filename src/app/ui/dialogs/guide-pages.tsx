@@ -13,18 +13,19 @@ import { BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
-import { HEAL_ROWS, RELIC_LIMIT } from '../../../domain/config/modes/rogue-rewards';
+import { HEAL_ROWS, RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
 import {
-  BLUEPRINTS,
   DOOR_REWARDS,
   FLOOR_CURSES,
   RELICS,
   ROOMS,
+  SOUVENIRS,
   UPGRADES,
   cardOf,
+  runIncome,
 } from '../../../domain/content/cards';
 import { CLIMB_STEPS } from '../../../domain/content/climb';
 import { PRANKS } from '../../../domain/content/pranks';
@@ -210,7 +211,7 @@ export const GUIDE: GuidePage[] = [
   {
     group: 'Бонусы',
     title: 'Бонус: крафт',
-    rows: () => toolRows(keys(TOOLS).filter(tool => !TOOLS[tool].blueprint)),
+    rows: () => toolRows(keys(TOOLS).filter(tool => !TOOLS[tool].runOnly)),
     text: () => [
       `За каждый убранный ряд выпадают ${resources(RESOURCE_INCOME.perRow)}: палки, железо или порох. За цветной взрыв тоже ${RESOURCE_INCOME.perColorBlast}.`,
       'Предметы лежат в панели под полем. Хватает ресурсов: предмет загорается. Нажми его или клавишу, и он сразу в деле.',
@@ -449,7 +450,7 @@ export const GUIDE: GuidePage[] = [
     },
     text: () => [
       `Кот гуляет по блокам и иногда скидывает верхний. Дай ему рыбу (${keysOf('fish')}), и он съест самый мешающий.`,
-      'Рыбу дают за собранные ряды.',
+      'Кот приходит сувениром. Рыбу дают за собранные ряды.',
       `Ярость копится от рядов и взрывов. Полная шкала (${keysOf('fury')}) даёт ${seconds(FURY.durationMs)}, когда каждая фигура взрывается.`,
       'Со второго этажа попадаются живые фигуры: лёд скользит до стены, песок осыпается в щели, лава прожигает блок под собой.',
     ],
@@ -465,12 +466,13 @@ export const GUIDE: GuidePage[] = [
   },
   {
     group: 'Рогалик',
-    title: 'Рогалик: чертежи',
+    title: 'Рогалик: сувениры',
     text: () => [
-      'Чертёж иногда выпадает среди причмочек. Он до конца забега добавляет новый предмет в панель под полем.',
-      'Дальше всё как с динамитом: хватает ресурсов, жми клавишу.',
+      `Предметы крафта и кот в забеге это сувениры. В начале выпадает один случайный: ${START_SOUVENIRS.map(id => SOUVENIRS[id].name.toLowerCase()).join(', ')}.`,
+      'За каждого босса, кроме последнего, выбираешь ещё один. Сувенир остаётся до конца забега.',
+      `Ресурсов здесь меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}, остаток копится. Трать с умом.`,
     ],
-    rows: () => toolRows(keys(BLUEPRINTS)),
+    rows: () => toolRows(keys(TOOLS).filter(tool => TOOLS[tool].runOnly)),
   },
   {
     group: 'Рогалик',

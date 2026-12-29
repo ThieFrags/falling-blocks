@@ -4,6 +4,7 @@ import { percent, resources, seconds, secondsShort } from '../common/utils';
 import { CLIMB_STEP_POWER } from '../config/modes/climb-steps';
 import { FIRST_RISING_MS } from '../config/modes/rogue-floors';
 import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
+import { runIncome } from './cards';
 
 // «Подъём»: рогалик с постоянной прокачкой. Усложнения ступеней складываются: на пятой действуют все первые пять.
 // change меняет правила забега (копию CLIMB_RULES из config/modes/climb-steps)
@@ -56,7 +57,7 @@ const workshop = {
     name: 'Запас в дорогу',
     icon: 'gunpowder',
     cost: WORKSHOP_POWER.pouch.prices,
-    text: n => `В начале забега ${resources(n * WORKSHOP_POWER.pouch.resources)}`,
+    text: n => `В начале забега ${resources(runIncome(n * WORKSHOP_POWER.pouch.resources))}`,
   },
   grip: {
     name: 'Цепкие пальцы',
@@ -68,7 +69,7 @@ const workshop = {
     name: 'Сытый кот',
     icon: 'cat',
     cost: WORKSHOP_POWER.fed.prices,
-    text: () => 'Забег начинается с трёх рыб',
+    text: () => 'Кот приходит сразу с тремя рыбами',
   },
   deck: {
     name: 'Щедрая колода',
@@ -80,7 +81,7 @@ const workshop = {
     name: 'Старый чертёж',
     icon: 'clock',
     cost: WORKSHOP_POWER.plan.prices,
-    text: () => 'Один случайный чертёж сразу',
+    text: () => 'Ещё один случайный сувенир в начале забега',
   },
   friend: {
     name: 'Друг лавочника',

@@ -8,7 +8,7 @@ export const WORKSHOP_POWER = {
   heart: { prices: [20, 50], hearts: 1 },
   pouch: { prices: [8, 16, 28], resources: 6 },
   grip: { prices: [12, 24], landingMs: 100 },
-  fed: { prices: [10], fish: 3 }, // столько рыб в начале забега вместо обычного числа
+  fed: { prices: [10], fish: 3 }, // столько рыб приносит кот вместо обычного числа
   deck: { prices: [15, 30], freeRerolls: 1 },
   plan: { prices: [25] },
   friend: { prices: [30], priceShare: 0.15 },

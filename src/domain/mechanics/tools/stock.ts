@@ -3,6 +3,7 @@ import type { Resource, ToolKey } from '../../types';
 import { shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
 import { RESOURCE_BAG_COPIES } from '../../config/shared/resource-income';
+import { RUN_INCOME_SHARE } from '../../config/modes/rogue-resource-income';
 import { run, tools } from '../../state/state';
 import { toolCost, toolKeys } from '../../rules/perks';
 
@@ -16,11 +17,18 @@ export const payFor = (k: ToolKey) => {
   run.crafted++;
 };
 
+const ROUNDING = 1e-9; // семь раз по 1/7 это ровно один ресурс, а не 0,999…
+
 const RESOURCES: Resource[] = ['S', 'I', 'Y'];
 const fullBag = () => RESOURCES.flatMap(r => Array<Resource>(RESOURCE_BAG_COPIES).fill(r));
 
-export function gainResources(n: number) {
-  while (n--) {
+// base: обычный доход, забегу достаётся только его доля; extra: прибавка причмочек, целиком.
+// Дробная часть ждёт следующего раза.
+export function gainResources(base: number, extra = 0) {
+  tools.change += base * (run.active ? RUN_INCOME_SHARE : 1) + extra;
+  const whole = Math.floor(tools.change + ROUNDING);
+  tools.change = Math.max(0, tools.change - whole);
+  for (let i = 0; i < whole; i++) {
     if (!tools.bag.length) tools.bag = shuffle(fullBag());
     tools.stock[tools.bag.pop()!]++;
   }

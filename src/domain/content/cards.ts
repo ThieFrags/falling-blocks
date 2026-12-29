@@ -5,6 +5,7 @@ import type {
   Relic,
   RelicId,
   Room,
+  SouvenirId,
   ThemeKey,
   TrackKey,
   Trophy,
@@ -13,7 +14,6 @@ import type {
 } from '../types';
 import {
   bottomRows,
-  decimal,
   percent,
   plural,
   resources,
@@ -23,6 +23,7 @@ import {
   squareText,
 } from '../common/utils';
 import { COLOR_BLAST } from '../config/shared/color-blasts';
+import { BUCKET_HOLES, CART_ROWS, DYNAMITE_REACH_CELLS } from '../config/shared/tool-effects';
 import { CAT_FISH } from '../config/modes/rogue-cat';
 import { FURY } from '../config/modes/rogue-fury';
 import { HEAL_ROWS } from '../config/modes/rogue-rewards';
@@ -34,10 +35,14 @@ import {
   SMASHED_CELLS_PER_ROW,
   SURVIVE_ROOM,
 } from '../config/modes/rogue-rooms';
+import { BLAST_REWARD_CELLS, RUN_INCOME_SHARE } from '../config/modes/rogue-resource-income';
 import { RELICS_POWER, TROPHIES_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 
 // Карточки рогалика. icon: картинка из content/icons, spin: вращающийся предмет из canvas/items/models.
 // text получает уровень, который карточка даст после выбора.
+
+// сколько ресурсов на самом деле даст забег, для описаний: с точностью до десятой
+export const runIncome = (n: number) => Math.round(n * RUN_INCOME_SHARE * 10) / 10;
 
 // рыба для кота: раз в столько рядов
 export const fishEvery = (level: number) => CAT_FISH.everyRows - level * UPGRADES_POWER.fishing.fewerRows;
@@ -61,14 +66,15 @@ const upgrades = {
     build: 'Взрывник',
     icon: 'dynamite',
     max: 3,
-    text: n => `Динамит и цветной взрыв дают ещё ${resources(n * UPGRADES_POWER.fuse.resources)}`,
+    text: n =>
+      `Динамит и цветной взрыв от ${BLAST_REWARD_CELLS} блоков: ещё ${resources(UPGRADES_POWER.fuse.resources[n - 1])}`,
   },
   temper: {
     name: 'Вспыльчивость',
     build: 'Взрывник',
     icon: 'flame',
     max: 3,
-    text: n => `Ярость копится быстрее на ${percent(n * UPGRADES_POWER.temper.furyShare)}%`,
+    text: n => `Ярость копится быстрее на ${percent(UPGRADES_POWER.temper.furyShare[n - 1])}%`,
   },
   prism: {
     name: 'Призма',
@@ -83,27 +89,27 @@ const upgrades = {
     build: 'Цветной',
     icon: 'paint',
     max: 3,
-    text: n => `Цветной взрыв: очки и урон боссу +${percent(n * UPGRADES_POWER.paint.powerShare)}%`,
+    text: n => `Цветной взрыв: очки и урон боссу +${percent(UPGRADES_POWER.paint.powerShare[n - 1])}%`,
   },
   pockets: {
     name: 'Глубокие карманы',
     build: 'Крафтер',
     icon: 'chest',
     max: 3,
-    text: n => `Каждый ряд даёт ещё ${resources(n * UPGRADES_POWER.pockets.resourcesPerRow)}`,
+    text: n => `Каждый ряд даёт ещё ${resources(UPGRADES_POWER.pockets.resourcesPerRow[n - 1])}`,
   },
   toolbox: {
     name: 'Ящик с припасами',
     build: 'Крафтер',
     icon: 'table',
     max: 3,
-    text: n => `В начале комнаты: ${resources(n * UPGRADES_POWER.toolbox.resources)}`,
+    text: n => `В начале комнаты: ${resources(runIncome(n * UPGRADES_POWER.toolbox.resources))}`,
   },
   hint: {
     name: 'Подсказка',
     build: 'Умник',
     icon: 'book',
-    max: 2,
+    max: 1,
     text: n => `В викторине подсвечивает неверные ответы: ${n * UPGRADES_POWER.hint.wrongOptions}`,
   },
   heavy: {
@@ -111,7 +117,7 @@ const upgrades = {
     build: 'Мастер рядов',
     icon: 'ironblock',
     max: 3,
-    text: n => `От 2 рядов сразу: очки и урон боссу +${percent(n * UPGRADES_POWER.heavy.powerShare)}%`,
+    text: n => `От 2 рядов сразу: очки и урон боссу +${percent(UPGRADES_POWER.heavy.powerShare[n - 1])}%`,
   },
   rhythm: {
     name: 'Разогрев',
@@ -126,7 +132,7 @@ const upgrades = {
     build: 'Радужный',
     icon: 'star',
     max: 3,
-    text: n => `Радужная клетка выпадает чаще: ×${decimal(1 + n * UPGRADES_POWER.star.chanceShare)}`,
+    text: n => `Радужная клетка выпадает чаще на ${percent(UPGRADES_POWER.star.chanceShare[n - 1])}%`,
   },
   fishing: {
     name: 'Рыбалка',
@@ -190,17 +196,20 @@ const upgrades = {
 } satisfies Record<string, Upgrade>;
 export const UPGRADES: Record<keyof typeof upgrades, Upgrade> = upgrades;
 
-// чертежи: открывают новые предметы в панели крафта
-const blueprints = {
-  cart: { name: 'Чертёж: вагонетка', icon: 'cart', text: 'ТНТ-вагонетка сносит два нижних ряда' },
-  magnet: {
-    name: 'Чертёж: магнит',
-    icon: 'magnet',
-    text: 'Стягивает блоки самого частого цвета в одну кучу',
+// сувениры: предметы крафта и кот; в забеге есть только те, что собрал
+export const SOUVENIRS: Record<SouvenirId, Good> = {
+  tnt: {
+    name: 'Динамит',
+    icon: 'dynamite',
+    text: `Взрывает ${squareText(DYNAMITE_REACH_CELLS)} там, где упал`,
   },
-  rewind: { name: 'Чертёж: часы', icon: 'clock', text: 'Отматывают последний ход' },
-} satisfies Record<string, Good>;
-export const BLUEPRINTS: Record<keyof typeof blueprints, Good> = blueprints;
+  pick: { name: 'Кирка', icon: 'pickaxe', text: 'Ломает любой блок на выбор' },
+  bucket: { name: 'Ведро', icon: 'waterbucket', text: `Волна заливает пустоты, до ${BUCKET_HOLES} сразу` },
+  cat: { name: 'Кот', icon: 'cat', text: 'Гуляет по блокам, а за рыбу съедает самый мешающий' },
+  cart: { name: 'Вагонетка', icon: 'cart', text: `Сносит ${bottomRows(CART_ROWS)}` },
+  magnet: { name: 'Магнит', icon: 'magnet', text: 'Стягивает блоки самого частого цвета в одну кучу' },
+  rewind: { name: 'Часы', icon: 'clock', text: 'Отматывают последний ход' },
+};
 
 // редкие причмочки (в коде relics): меняют правила, с собой не больше RELIC_LIMIT
 const relics = {
@@ -226,7 +235,7 @@ const relics = {
     name: 'Диплом гения',
     build: 'Умник',
     icon: 'diploma',
-    text: 'В викторине подсвечивает неверный ответ, а верный сжигает нижний ряд',
+    text: 'Верный ответ в викторине сжигает нижний ряд',
   },
   stick: {
     name: 'Заначка палок',
@@ -316,7 +325,7 @@ export const TROPHIES: Record<BossKey, Trophy> = {
   tree: {
     name: 'Вечный жёлудь',
     spin: 'coconut',
-    text: `Каждые ${plural(TROPHIES_POWER.tree.everyRows, 'ряд', 'ряда', 'рядов')} вырастают ${resources(TROPHIES_POWER.tree.resources)}`,
+    text: `Каждые ${plural(TROPHIES_POWER.tree.everyRows, 'ряд', 'ряда', 'рядов')} вырастает ${resources(runIncome(TROPHIES_POWER.tree.resources))}`,
   },
   monkey: { name: 'Барабан Бабиздюли', spin: 'bongo', text: 'Комбо копит ярость втрое быстрее' },
   octopus: { name: 'Повязка Спрута', spin: 'ink', text: 'Чернила и темнота не действуют' },

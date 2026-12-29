@@ -1,19 +1,20 @@
 /** сила причмочек, редких причмочек и трофеев: рогалик и «Подъём» */
 // Названия, описания и число уровней: content/cards. Описания берут числа отсюда.
 
-// обычные причмочки, прибавка за каждый уровень; доли: 0.35 это +35%
+// Обычные причмочки. Список: сила первого, второго и третьего уровня; одно число: прибавка за каждый уровень.
+// Доли: 0.35 это +35%
 export const UPGRADES_POWER = {
   powder: { cheaperByGunpowder: 1 },
-  fuse: { resources: 2 },
-  temper: { furyShare: 0.35 },
+  fuse: { resources: [0.5, 0.75, 1] },
+  temper: { furyShare: [0.2, 0.4, 0.6] },
   prism: { fewerCells: 1 },
-  paint: { powerShare: 0.4 },
-  pockets: { resourcesPerRow: 1 },
+  paint: { powerShare: [0.2, 0.4, 0.6] },
+  pockets: { resourcesPerRow: [0.25, 0.5, 0.75] },
   toolbox: { resources: 3 },
   hint: { wrongOptions: 1 },
-  heavy: { powerShare: 0.3 },
+  heavy: { powerShare: [0.1, 0.15, 0.25] },
   rhythm: { emptyPieces: 1 },
-  star: { chanceShare: 1 },
+  star: { chanceShare: [0.4, 0.7, 1] },
   fishing: { fewerRows: 1 },
   feather: { fallPauseShare: 0.12 },
   broom: { rows: 1 },

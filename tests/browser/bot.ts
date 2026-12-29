@@ -227,7 +227,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
     if (run.active)
       lines.push(
         `этаж ${run.floor}, ${run.phase} ${run.type}, жизней ${run.lives}, ярость ${Math.round(run.fury)}, рыба ${cat.fish}, пакость ${prank.kind}`,
-        `карточки ${list(run.cards)}; реликвии ${run.relics.join(' ') || '-'}; трофеи ${run.trophies.join(' ') || '-'}; чертежи ${run.blueprints.join(' ') || '-'}`,
+        `карточки ${list(run.cards)}; реликвии ${run.relics.join(' ') || '-'}; трофеи ${run.trophies.join(' ') || '-'}; сувениры ${run.souvenirs.join(' ') || '-'}`,
       );
     if (run.climb) lines.push(`подъём: ступень ${climb.step}, осколков ${climb.shards}`);
     const rows = game.grid.map((r: (string | null)[]) => r.map(letter).join(''));

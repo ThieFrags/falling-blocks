@@ -3,20 +3,43 @@ import { keys } from '../../src/domain/common/utils';
 import { ELEMENT_PIECES } from '../../src/domain/config/modes/rogue-elements';
 import { RUN_FLOORS } from '../../src/domain/config/modes/rogue-floors';
 import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../src/domain/config/shared/difficulty-levels';
+import { SOUVENIRS } from '../../src/domain/content/cards';
 import { CLIMB_STEPS } from '../../src/domain/content/climb';
 import { game, run } from '../../src/domain/state/state';
 import { isFrozen } from '../../src/domain/rules/frozen';
 import { relicLimit } from '../../src/domain/mechanics/rewards/rewards';
 import { stockTotal } from '../../src/domain/mechanics/tools/stock';
-import { PixelIcon } from '../../src/app/ui/common/picture';
+import { Picture, PixelIcon } from '../../src/app/ui/common/picture';
 import { useGameState } from '../../src/app/ui/hooks/use-game-state';
-import { buildKey, editingBlocked } from './loadout';
+import { buildKey, editingBlocked, SOUVENIR_IDS, toggleSouvenir } from './loadout';
 import { aidNames, applyAid, modeName, RESOURCE_PACK, SCENES, showCatalog, startTrial, trial } from './trial';
 
 const scenes = keys(SCENES);
 const levels = [...DIFFICULTY_KEYS, ...CLIMB_STEPS.map((_, i) => i + 1)];
 const floors = Array.from({ length: RUN_FLOORS }, (_, i) => i + 1);
 const MAX_SEED = 2147483646; // период seededRandom
+
+function Souvenirs() {
+  useGameState(buildKey);
+  const blocked = useGameState(editingBlocked);
+  return (
+    <div className="perk-souvenirs" role="group" aria-label="Сувениры">
+      {SOUVENIR_IDS.map(id => (
+        <button
+          type="button"
+          key={id}
+          title={`${SOUVENIRS[id].name}. ${SOUVENIRS[id].text}`}
+          aria-label={SOUVENIRS[id].name}
+          aria-pressed={run.souvenirs.includes(id)}
+          disabled={blocked}
+          onClick={() => toggleSouvenir(id)}
+        >
+          <Picture of={SOUVENIRS[id]} />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function TrialSetup() {
   const living = useGameState(() => trial.scene === 'living');
@@ -97,6 +120,7 @@ export function TrialSetup() {
         />
         По {RESOURCE_PACK} каждого ресурса на старте
       </label>
+      <Souvenirs />
       <button className="perk-start" type="submit">
         <PixelIcon name="play" />
         Запустить тест
@@ -130,6 +154,7 @@ export function TrialControls() {
           {run.relics.length}/{relicLimit()}
         </b>
       </p>
+      <Souvenirs />
       <div className="perk-aids">
         {aidNames.map(label => (
           <button type="button" key={label} disabled={!canAct} onClick={() => applyAid(label)}>

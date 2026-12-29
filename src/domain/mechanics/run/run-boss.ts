@@ -14,6 +14,7 @@ import { enterBoss, leaveBoss } from '../bosses/boss';
 import { closeChoice } from '../rewards/choice';
 import { earnShards } from './climb';
 import { offerRelics } from '../rewards/rewards';
+import { offerSouvenirs } from '../rewards/souvenirs';
 import { banner, pickRoomType, recallPiece, resumeRun, setFloorLook, startRoom } from './rooms';
 import { finishRun } from './run-end';
 
@@ -51,10 +52,12 @@ export function finishRunBoss() {
     return;
   }
   spawnPiece();
-  offerRelics(
-    'Добыча с босса',
-    nextFloor,
-    `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+  offerSouvenirs('Сувенир с босса', () =>
+    offerRelics(
+      'Добыча с босса',
+      nextFloor,
+      `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+    ),
   );
 }
 

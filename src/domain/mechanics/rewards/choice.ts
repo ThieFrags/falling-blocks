@@ -22,7 +22,7 @@ export function closeChoice() {
 export const affordable = (o: ChoiceOption) => !o.price || stockTotal() >= o.price;
 
 // ресурсы копятся быстрее с каждым этажом, поэтому и цены растут вместе с ним
-export const rerollPrice = () => (run.freeRolls ? 0 : REROLL_PRICE * run.floor);
+export const rerollPrice = () => (run.freeRolls ? 0 : Math.ceil(REROLL_PRICE * run.floor));
 export const canReroll = () => stockTotal() >= rerollPrice();
 
 export function pickChoice(i: number) {

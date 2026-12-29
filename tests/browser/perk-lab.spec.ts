@@ -3,10 +3,15 @@ import { type Page, expect, test } from '@playwright/test';
 import { keys, resources } from '../../src/domain/common/utils';
 import { DIFFICULTIES } from '../../src/domain/config/shared/difficulty-levels';
 import { TOOLS } from '../../src/domain/config/shared/tool-prices';
+import { RUN_INCOME_SHARE } from '../../src/domain/config/modes/rogue-resource-income';
 import { RELIC_LIMIT } from '../../src/domain/config/modes/rogue-rewards';
 import { SHOP_PRICES } from '../../src/domain/config/modes/rogue-shop-prices';
 import { RELICS_POWER, UPGRADES_POWER } from '../../src/domain/config/modes/rogue-upgrades';
 import { RELICS, UPGRADES } from '../../src/domain/content/cards';
+
+// «Ящик с припасами»: дробная часть остаётся на потом
+const income = (level: number) =>
+  String(Math.floor(level * UPGRADES_POWER.toolbox.resources * RUN_INCOME_SHARE));
 
 function lab(page: Page) {
   const card = (id: string) => page.locator(`[data-perk="${id}"]`);
@@ -80,7 +85,7 @@ test('в забеге цена меняется сразу, бонус вход�
   await click('Запустить тест');
   const total = page.locator('.perk-trial p b').first();
   const next = () => page.locator('#next').evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
-  await expect(total).toHaveText(String(UPGRADES_POWER.toolbox.resources));
+  await expect(total).toHaveText(income(1));
   const queue = await next();
   const lives = DIFFICULTIES.normal.run.lives;
   await expect(page.locator('#runLives .px')).toHaveCount(lives + 1);
@@ -99,9 +104,9 @@ test('в забеге цена меняется сразу, бонус вход�
   await expect(page.locator('#score')).not.toHaveText('0');
   await remove('powder');
   await expect(dynamite).toHaveAccessibleName(`Динамит: порох ${cost}`);
-  await level('toolbox', 2);
+  await level('toolbox', 3);
   await click('Повторить');
-  await expect(total).toHaveText(String(2 * UPGRADES_POWER.toolbox.resources));
+  await expect(total).toHaveText(income(3));
   expect(await next()).toBe(queue);
   await expect(page.locator('#score')).toHaveText('0');
   await search.pressSequentially('test 1');
@@ -111,13 +116,12 @@ test('в забеге цена меняется сразу, бонус вход�
   await expect(page.locator('#board')).toBeHidden();
 });
 
-test('викторина учитывает обе подсказки, лавка — скидку, босс — ступень и этаж', async ({ page }) => {
+test('викторина учитывает подсказку, лавка — скидку, босс — ступень и этаж', async ({ page }) => {
   const { take, click, scene, card } = lab(page);
   await take('hint');
-  await take('genius');
   await scene('trivia');
   await click('Запустить тест');
-  await expect(page.locator('#choices button:disabled')).toHaveCount(2);
+  await expect(page.locator('#choices button:disabled')).toHaveCount(UPGRADES_POWER.hint.wrongOptions);
   await click('← В каталог');
   await take('discount');
   await scene('shop');
@@ -146,11 +150,15 @@ test('журнал сохраняет замер между визитами, п
   });
   await page.reload();
   await take('pockets');
+  await click('Кот');
   await click('Запустить тест');
+  await expect(page.locator('#tool-tnt')).toBeVisible();
+  await expect(page.locator('#tool-fish')).toBeHidden();
   await click('Журнал тестов');
   await click('Добавить замер');
   const journal = page.getByLabel('Записи');
   await expect(journal).toHaveValue(/Глубокие карманы ур. 1/);
+  await expect(journal).toHaveValue(/Сувениры: динамит(?!.*кот)/);
   await journal.fill((await journal.inputValue()) + 'Сравнить доход');
   await page.reload();
   await click('Журнал тестов');

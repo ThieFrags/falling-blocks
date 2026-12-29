@@ -4,8 +4,8 @@ import type { Action, Resource, ToolKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { ITEMS } from '../../../domain/content/recipes';
-import { cat, run, settings, tools } from '../../../domain/state/state';
-import { toolCost, toolKeys } from '../../../domain/rules/perks';
+import { cat, settings, tools } from '../../../domain/state/state';
+import { hasCat, toolCost, toolKeys } from '../../../domain/rules/perks';
 import { feedCat } from '../../../domain/mechanics/field/cat';
 import { canAfford } from '../../../domain/mechanics/tools/stock';
 import { applyTool } from '../../../domain/mechanics/tools/tools';
@@ -15,7 +15,7 @@ import { useGameState } from '../hooks/use-game-state';
 import { keyName } from '../key-names';
 
 export function Hotbar() {
-  const count = useGameState(() => toolKeys().length + (run.active ? 1 : 0));
+  const count = useGameState(() => toolKeys().length + (hasCat() ? 1 : 0));
   return (
     <div className="hotbar" role="group" aria-label="Крафт">
       <div id="res">
@@ -113,14 +113,14 @@ function Need({ tool, resource }: { tool: ToolKey; resource: Resource }) {
 
 // кот: рыба вместо ресурсов
 function CatSlot() {
-  const isRun = useGameState(() => run.active);
+  const isShown = useGameState(hasCat);
   const fish = useGameState(() => cat.fish);
   return (
     <button
       className="tool-slot"
       id="tool-fish"
       type="button"
-      hidden={!isRun}
+      hidden={!isShown}
       disabled={!fish}
       onClick={() => {
         feedCat();

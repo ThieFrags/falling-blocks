@@ -8,13 +8,13 @@ import {
   LAST_ROW,
   MIDDLE_COLUMN,
 } from '../../config/shared/board-size';
-import { CAT_FISH, CAT_MEAL, CAT_MISCHIEF, CAT_WALK } from '../../config/modes/rogue-cat';
+import { CAT_MEAL, CAT_MISCHIEF, CAT_WALK } from '../../config/modes/rogue-cat';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
 import { fishEvery } from '../../content/cards';
 import { emit } from '../../events/events';
 import { cat, game, run } from '../../state/state';
 import { isFrozen } from '../../rules/frozen';
-import { hasRelic, perk } from '../../rules/perks';
+import { hasCat, hasRelic, perk } from '../../rules/perks';
 import { cellsWhere, dropCell, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
@@ -28,7 +28,7 @@ export function resetCat() {
     moodLeft: CAT_WALK.firstWalkMs,
     step: 0,
     mischief: CAT_MISCHIEF.firstMs,
-    fish: run.active ? CAT_FISH.start : 0,
+    fish: 0,
     linesAt: 0,
   });
 }
@@ -103,6 +103,10 @@ export function annoyingBlocks(n: number) {
 
 export function feedCat() {
   if (!run.active || game.state !== 'play' || isFrozen()) return;
+  if (!hasCat()) {
+    emit('bonus', 'Кота пока нет');
+    return;
+  }
   if (!cat.fish) {
     emit('bonus', 'Рыбы нет');
     return;

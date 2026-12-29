@@ -9,11 +9,11 @@ import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import type { EngineHooks } from '../../engine/hooks';
 import { emit } from '../../events/events';
 import { boss, game, quiz, run } from '../../state/state';
-import { perk } from '../../rules/perks';
+import { hasCat, perkPower } from '../../rules/perks';
 import { collides } from '../../engine/pieces';
 import { achieve } from './achievements';
-import { rememberMove } from '../tools/blueprints';
-import { explodeTnt, furyBlast } from '../tools/bonuses';
+import { rememberMove } from '../tools/run-tools';
+import { blastReward, explodeTnt, furyBlast } from '../tools/bonuses';
 import { damageBoss, onBossPiece } from '../bosses/boss';
 import { catchFish } from '../field/cat';
 import { meltLava, rollElement, settleSand } from '../field/elements';
@@ -58,7 +58,10 @@ export const mechanics: EngineHooks = {
   },
 
   rowsCleared(rows, bombs, heavy) {
-    gainResources(rows * (RESOURCE_INCOME.perRow + UPGRADES_POWER.pockets.resourcesPerRow * perk('pockets')));
+    gainResources(
+      rows * RESOURCE_INCOME.perRow,
+      rows * perkPower('pockets', UPGRADES_POWER.pockets.resourcesPerRow),
+    );
     gainFury(rows * FURY_GAIN.perRow);
     if (bombs) {
       boss.bombLeft = 0;
@@ -73,7 +76,7 @@ export const mechanics: EngineHooks = {
   clusterBurned(cells, chain, paint) {
     if (chain === ACHIEVEMENT_GOALS.chainBlasts) achieve('chain');
     damageBoss(cells * BOSS_DAMAGE.clusterPerCell * paint);
-    gainResources(RESOURCE_INCOME.perColorBlast + UPGRADES_POWER.fuse.resources * perk('fuse'));
+    gainResources(RESOURCE_INCOME.perColorBlast, blastReward(cells));
     gainFury(cells * FURY_GAIN.perBlastCell);
     run.smashed += cells;
   },
@@ -81,7 +84,7 @@ export const mechanics: EngineHooks = {
   moveFinished(spin) {
     scoreMove(spin, game.cleared);
     growAcorn();
-    if (run.active) catchFish();
+    if (hasCat()) catchFish();
   },
 
   toppedOut: gameOver,

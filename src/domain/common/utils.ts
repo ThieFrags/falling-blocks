@@ -28,4 +28,6 @@ export const squareText = (reach: number) => `${2 * reach + 1}×${2 * reach + 1}
 export const bottomRows = (n: number) => plural(n, 'нижний ряд', 'нижних ряда', 'нижних рядов');
 // 2 → «2», 1.5 → «1,5»
 export const decimal = (n: number) => String(n).replace('.', ',');
-export const resources = (n: number) => plural(n, 'ресурс', 'ресурса', 'ресурсов');
+// 3 → «3 ресурса», 0.5 → «0,5 ресурса»
+export const resources = (n: number) =>
+  Number.isInteger(n) ? plural(n, 'ресурс', 'ресурса', 'ресурсов') : decimal(n) + ' ресурса';

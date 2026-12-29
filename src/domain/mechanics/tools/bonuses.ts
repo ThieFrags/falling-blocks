@@ -5,12 +5,13 @@ import { RESOURCE_INCOME } from '../../config/shared/resource-income';
 import { SCORE_POINTS } from '../../config/shared/score-points';
 import { BOSS_DAMAGE } from '../../config/modes/boss-fight';
 import { FURY, FURY_GAIN } from '../../config/modes/rogue-fury';
+import { BLAST_REWARD_CELLS } from '../../config/modes/rogue-resource-income';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { game, run } from '../../state/state';
 import { updateLevel } from '../../rules/difficulty';
-import { dynamiteReach, perk } from '../../rules/perks';
+import { dynamiteReach, perkPower } from '../../rules/perks';
 import { cellsWhere, removeCells } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
@@ -20,6 +21,10 @@ import { noteSmash } from '../run/rooms';
 import { gainResources } from './stock';
 
 const isOnBoard = (x: number, y: number) => x >= 0 && x < BOARD_COLUMNS && y >= 0 && y < BOARD_ROWS;
+
+// «Трофеи взрыва»: взрыв приносит ресурсы, если сломал достаточно
+export const blastReward = (cells: number) =>
+  cells >= BLAST_REWARD_CELLS ? perkPower('fuse', UPGRADES_POWER.fuse.resources) : 0;
 
 // динамит: взрыв вокруг блока, на который он упал
 export function explodeTnt() {
@@ -40,7 +45,7 @@ export function explodeTnt() {
   damageBoss(broken.length * BOSS_DAMAGE.dynamitePerCell);
   gainFury(broken.length * FURY_GAIN.perDynamiteCell);
   noteSmash(broken.length);
-  gainResources(UPGRADES_POWER.fuse.resources * perk('fuse'));
+  gainResources(0, blastReward(broken.length));
   emit('bonus', 'Сломано блоков: ' + broken.length);
 }
 
