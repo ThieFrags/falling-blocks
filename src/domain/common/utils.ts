@@ -15,4 +15,19 @@ export const seconds = (ms: number) =>
   ms % 1000
     ? String(ms / 1000).replace('.', ',') + ' секунды'
     : plural(ms / 1000, 'секунду', 'секунды', 'секунд');
-export const resources = (n: number) => plural(n, 'ресурс', 'ресурса', 'ресурсов');
+// 0.35 → 35, 1.05 → 105
+export const percent = (share: number) => Math.round(share * 100);
+// пауза между шагами умножена на k: на какую долю изменилась скорость. Пауза ×0,75 это на 33% быстрее, а не на 25%
+export const speedChange = (k: number) => Math.abs(1 / k - 1);
+export const shareOf = (percents: number) => percents / 100;
+// 200 → «0,2»
+export const secondsShort = (ms: number) => decimal(ms / 1000);
+// взрыв на 1 клетку во все стороны → «3×3»
+export const squareText = (reach: number) => `${2 * reach + 1}×${2 * reach + 1}`;
+// 4 → «4 нижних ряда»
+export const bottomRows = (n: number) => plural(n, 'нижний ряд', 'нижних ряда', 'нижних рядов');
+// 2 → «2», 1.5 → «1,5»
+export const decimal = (n: number) => String(n).replace('.', ',');
+// 3 → «3 ресурса», 0.5 → «0,5 ресурса»
+export const resources = (n: number) =>
+  Number.isInteger(n) ? plural(n, 'ресурс', 'ресурса', 'ресурсов') : decimal(n) + ' ресурса';

@@ -1,32 +1,42 @@
 /** страницы обучения */
 import type { ReactNode } from 'react';
 import type { ToolKey } from '../../../domain/types';
-import { keys, seconds } from '../../../domain/common/utils';
-import { DIFFICULTIES } from '../../../domain/config/difficulty';
-import { COLORS, FURY, TOOLS } from '../../../domain/config/rules';
+import { bottomRows, decimal, keys, percent, plural, resources, seconds } from '../../../domain/common/utils';
+import { COLOR_BLAST } from '../../../domain/config/shared/color-blasts';
+import { DIFFICULTIES } from '../../../domain/config/shared/difficulty-levels';
+import { COLORS } from '../../../domain/config/shared/piece-shapes';
+import { RESOURCE_INCOME } from '../../../domain/config/shared/resource-income';
+import { TOOLS } from '../../../domain/config/shared/tool-prices';
+import { QUIZ_STREAK, SKIP_PENALTY } from '../../../domain/config/modes/quiz-questions';
+import { COMBO_LAYERS, RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
+import { BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
+import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
+import { FURY } from '../../../domain/config/modes/rogue-fury';
+import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
+import { HEAL_ROWS, RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
+import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
 import {
-  BLUEPRINTS,
   DOOR_REWARDS,
   FLOOR_CURSES,
   RELICS,
-  RELIC_LIMIT,
   ROOMS,
-  RUN_FLOORS,
+  SOUVENIRS,
   UPGRADES,
   cardOf,
+  runIncome,
 } from '../../../domain/content/cards';
 import { CLIMB_STEPS } from '../../../domain/content/climb';
 import { PRANKS } from '../../../domain/content/pranks';
-import { SHOP_PRICES } from '../../../domain/content/shop';
 import { describeSpeed } from '../../../domain/rules/difficulty';
-import { drawBlock } from '../../canvas/block';
-import { drawBossSprite } from '../../canvas/boss-sprites';
-import { icon } from '../../canvas/icons';
-import { drawParryMark } from '../../canvas/throws';
-import { drawSpin } from '../../canvas/voxels';
+import { drawBlock } from '../../canvas/field/block';
+import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
+import { icon } from '../../canvas/sprites/icons';
+import { drawParryMark } from '../../canvas/field/throws';
+import { drawSpin } from '../../canvas/items/voxels';
 import { el } from '../../common/dom';
+import { DISPLAY_FONT } from '../../common/fonts';
 import { InfoRow } from '../common/info-row';
 import { Picture } from '../common/picture';
 import type { Pictured } from '../common/picture';
@@ -47,7 +57,7 @@ function art(c: CanvasRenderingContext2D) {
   const many = (cells: number[][], color: string) => cells.forEach(([x, y]) => block(x, y, color));
   const say = (text: string, x: number, y: number, size = 16, color = '#e8ecff') => {
     c.fillStyle = color;
-    c.font = `700 ${size}px 'Pixelify Sans', system-ui`;
+    c.font = `700 ${size}px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(text, x, y);
@@ -78,6 +88,9 @@ function BuildRow({ build }: { build: string }) {
     />
   );
 }
+
+// «8, 16 и 32»
+const LAYERS = new Intl.ListFormat('ru').format(COMBO_LAYERS.map(String));
 
 const toolRows = (tools: ToolKey[]) => tools.map(tool => <ToolHelp key={tool} tool={tool} />);
 
@@ -125,7 +138,7 @@ export const GUIDE: GuidePage[] = [
   },
   {
     group: 'Основы',
-    title: 'Паки и вопросы',
+    title: 'Режимы и вопросы',
     draw(c) {
       const { many, say } = art(c);
       many(
@@ -142,10 +155,13 @@ export const GUIDE: GuidePage[] = [
       say('?', 210, 50, 54, '#ffd166');
     },
     text: () => [
-      'Перед стартом выбери пак: природа, крафт, хардкор или игру без вопросов.',
+      'Классика без вопросов. В режиме «Вопросы» перед стартом выбери тему и сложность. Случайная тема выпадает на каждую партию.',
+      'В «Ритмике» и битве с боссом вопросы можно включить или выключить.',
       'Иногда на фигуре замок 🔒. Чтобы повернуть её, уронить, отложить или заменить динамитом, сначала ответь на вопрос.',
       'Отвечай клавишами 1–4 или нажатием. Фигура в это время продолжает падать.',
       'Верный ответ выполняет действие. Ошибка сразу роняет фигуру как есть.',
+      `Фигура легла, а ответа не было: это пропуск. Получишь знак «STOP» и штраф: снизу поднимется мусор, за пропуски подряд ${SKIP_PENALTY.rows.join(', ')} ряда, и ${seconds(SKIP_PENALTY.hasteMs)} всё падает в ${decimal(SKIP_PENALTY.haste)} раза быстрее.`,
+      `В битве пропуск лечит босса на ${percent(BOSS_SKIP_PENALTY.healShare)}% и злит его на ${seconds(BOSS_SKIP_PENALTY.rageMs)}. Любой ответ, даже неверный, пропуском не считается.`,
     ],
   },
   {
@@ -181,23 +197,23 @@ export const GUIDE: GuidePage[] = [
       const list: number[][] = [];
       for (let x = 0; x < 4; x++) for (let y = 2; y < 5; y++) list.push([x + 1, y]);
       many(list, COLORS[5]);
-      say('12', 60, 20, 22, '#ffd166');
+      say(String(COLOR_BLAST.minCells), 60, 20, 22, '#ffd166');
       say('→', 145, 70, 26);
       say('💥', 220, 65, 46);
     },
     text: () => [
-      'Собери рядом 12 или больше клеток одного цвета: они взорвутся. Это примерно три фигуры.',
+      `Собери рядом ${COLOR_BLAST.minCells} или больше клеток одного цвета: они взорвутся. Это примерно три фигуры.`,
       'Касаться клетки должны боками, по диагонали не считается.',
-      'Когда в группе уже 8 клеток, на них появляются белые рамки.',
+      `Когда в группе уже ${plural(COLOR_BLAST.minCells - COLOR_BLAST.highlightBefore, 'клетка', 'клетки', 'клеток')}, на них появляются белые рамки.`,
       'Блоки сверху падают вниз и могут устроить цепную реакцию: чем длиннее цепь, тем больше очков.',
     ],
   },
   {
     group: 'Бонусы',
     title: 'Бонус: крафт',
-    rows: () => toolRows(keys(TOOLS).filter(tool => !TOOLS[tool].blueprint)),
+    rows: () => toolRows(keys(TOOLS).filter(tool => !TOOLS[tool].runOnly)),
     text: () => [
-      'За каждый убранный ряд выпадают 3 ресурса: палки, железо или порох. За цветной взрыв тоже 3.',
+      `За каждый убранный ряд выпадают ${resources(RESOURCE_INCOME.perRow)}: палки, железо или порох. За цветной взрыв тоже ${RESOURCE_INCOME.perColorBlast}.`,
       'Предметы лежат в панели под полем. Хватает ресурсов: предмет загорается. Нажми его или клавишу, и он сразу в деле.',
     ],
   },
@@ -215,9 +231,9 @@ export const GUIDE: GuidePage[] = [
     },
     text: () => [
       'Отвечай верно несколько раз подряд.',
-      '3 подряд: падение замедляется на 20 секунд.',
-      '5 подряд: лазерный залп со всех сторон сжигает нижний ряд, и серия начинается заново.',
-      'Ошибка, «Отмена» или упавшая во время вопроса фигура обнуляют серию. Счётчик «Серия» виден сбоку.',
+      `${QUIZ_STREAK.slowdownAt} подряд: падение замедляется на ${seconds(QUIZ_STREAK.slowdownMs)}.`,
+      `${QUIZ_STREAK.laserAt} подряд: лазерный залп со всех сторон сжигает нижний ряд, и серия начинается заново.`,
+      'Ошибка, «Отмена» или пропущенный вопрос обнуляют серию. Счётчик «Серия» виден сбоку.',
     ],
   },
   {
@@ -246,7 +262,7 @@ export const GUIDE: GuidePage[] = [
   },
   {
     group: 'Режимы',
-    title: 'Режим: ритм',
+    title: 'Режим: ритмика',
     draw(c) {
       const { say } = art(c);
       c.fillStyle = '#0c1020';
@@ -265,11 +281,11 @@ export const GUIDE: GuidePage[] = [
       say('жми, когда сошлись', 140, 85, 13, '#8b93b8');
     },
     text: () => [
-      'Два пака: «Ритм» без вопросов и «Ритм + вопросы» с замками 🔒 и всеми бонусами.',
+      'Режим «Ритмика»: без вопросов или с ними, тогда на фигурах бывают замки 🔒.',
       'Метки летят к центру. Жми, когда они в подсвеченной зоне. Большая метка это удар, маленькая это середина между ударами.',
       'Мягкий режим: жми на любую метку. Фигура падает после трёх промахов подряд, их видно под полосой.',
-      'Хардкор: только удары песни, промах роняет фигуру сразу. Зато очки за попадания ×2.',
-      '«Точно» даёт вдвое больше очков, чем «Хорошо». С комбо 8, 16 и 32 в песню вступают новые инструменты.',
+      `Хардкор: только удары песни, промах роняет фигуру сразу. Зато очки за попадания ×${RHYTHM_MODES.hard.score}.`,
+      `«Точно» даёт вдвое больше очков, чем «Хорошо». С комбо ${LAYERS} в песню вступают новые инструменты.`,
       'Попал в такт стрелкой: удерживай её, и фигура поедет дальше. На вопрос можно отвечать без ритма.',
       'Жмёшь в такт, а пишет «Мимо»? Настройки, «Звук», «Настроить на слух».',
     ],
@@ -361,7 +377,7 @@ export const GUIDE: GuidePage[] = [
     group: 'Режимы',
     title: 'Сложность',
     text: () => [
-      'Выбирается перед битвой с боссом и перед забегом. Решает, с какой скорости падают фигуры и как быстро они разгоняются.',
+      'Выбирается в «Вопросах», перед битвой с боссом и перед забегом. Решает, с какой скорости падают фигуры и как быстро они разгоняются.',
       'Ещё от неё зависят здоровье и броски боссов, а в забеге сердца, мусор снизу и очки.',
     ],
     rows: () =>
@@ -396,7 +412,7 @@ export const GUIDE: GuidePage[] = [
       'За первой дверью обычная комната с наградой. За второй бывает лавка или сундук: там боя нет.',
       `Награда за дверью: ${Object.values(DOOR_REWARDS)
         .map(r => r.name)
-        .join(', ')}. Передышка сжигает 4 нижних ряда.`,
+        .join(', ')}. Передышка сжигает ${bottomRows(HEAL_ROWS)}.`,
       `Проклятие из сундука держится до конца этажа: ${Object.values(FLOOR_CURSES).join('; ')}.`,
       'Цели ниже для первого этажа, дальше они растут.',
     ],
@@ -434,8 +450,8 @@ export const GUIDE: GuidePage[] = [
     },
     text: () => [
       `Кот гуляет по блокам и иногда скидывает верхний. Дай ему рыбу (${keysOf('fish')}), и он съест самый мешающий.`,
-      'Рыбу дают за собранные ряды.',
-      `Ярость копится от рядов и взрывов. Полная шкала (${keysOf('fury')}) даёт ${seconds(FURY.ms)}, когда каждая фигура взрывается.`,
+      'Кот приходит сувениром. Рыбу дают за собранные ряды.',
+      `Ярость копится от рядов и взрывов. Полная шкала (${keysOf('fury')}) даёт ${seconds(FURY.durationMs)}, когда каждая фигура взрывается.`,
       'Со второго этажа попадаются живые фигуры: лёд скользит до стены, песок осыпается в щели, лава прожигает блок под собой.',
     ],
   },
@@ -444,18 +460,19 @@ export const GUIDE: GuidePage[] = [
     title: 'Рогалик: лавка и пакости',
     text: () => [
       `В лавке платишь любыми ресурсами. На первом этаже причмочка стоит ${SHOP_PRICES.card}, редкая ${SHOP_PRICES.relic}, сердце ${SHOP_PRICES.heart}. Чем выше этаж, тем дороже.`,
-      'Со второго этажа в комнатах случаются пакости. За 2 секунды над полем появляется предупреждение. Ещё их прячет подарок Гада.',
+      `Со второго этажа в комнатах случаются пакости. За ${seconds(PRANK_TIMING.warningMs)} над полем появляется предупреждение. Ещё их прячет подарок Гада.`,
     ],
     rows: () => Object.values(PRANKS).map(p => <Row key={p.name} of={p} name={p.name} text={p.text} />),
   },
   {
     group: 'Рогалик',
-    title: 'Рогалик: чертежи',
+    title: 'Рогалик: сувениры',
     text: () => [
-      'Чертёж иногда выпадает среди причмочек. Он до конца забега добавляет новый предмет в панель под полем.',
-      'Дальше всё как с динамитом: хватает ресурсов, жми клавишу.',
+      `Предметы крафта и кот в забеге это сувениры. В начале выпадает один случайный: ${START_SOUVENIRS.map(id => SOUVENIRS[id].name.toLowerCase()).join(', ')}.`,
+      'За каждого босса, кроме последнего, выбираешь ещё один. Сувенир остаётся до конца забега.',
+      `Ресурсов здесь меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}, остаток копится. Трать с умом.`,
     ],
-    rows: () => toolRows(keys(BLUEPRINTS)),
+    rows: () => toolRows(keys(TOOLS).filter(tool => TOOLS[tool].runOnly)),
   },
   {
     group: 'Рогалик',
@@ -476,7 +493,7 @@ export const GUIDE: GuidePage[] = [
     title: 'Достижения',
     text: () => [
       `За ${Object.keys(ACHIEVEMENTS).length} достижений открываются новые причмочки. Список лежит в меню, кнопка «Достижения».`,
-      'Многие можно получить в любом паке, например за комбо или T-spin.',
+      'Многие можно получить в любом режиме, например за комбо или T-spin.',
     ],
     rows: () =>
       Object.values(ACHIEVEMENTS).map(a => (

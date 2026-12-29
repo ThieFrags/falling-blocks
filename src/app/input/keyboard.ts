@@ -1,18 +1,18 @@
 /** клавиатура */
 import type { Action, Point } from '../../domain/types';
-import { isToolKey } from '../../domain/config/rules';
+import { isToolKey } from '../../domain/config/shared/tool-prices';
 import { game, input, quiz } from '../../domain/state/state';
-import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/answers';
-import { feedCat } from '../../domain/mechanics/cat';
-import { pickChoice, rerollChoice } from '../../domain/mechanics/choice';
-import { useFury } from '../../domain/mechanics/fury';
-import { togglePause } from '../../domain/mechanics/match';
-import { cancelAim, confirmAim, moveAim, useTool } from '../../domain/mechanics/tools';
-import { $ } from '../common/dom';
-import { turnGuide } from '../ui/guide';
+import { isRuledOut } from '../../domain/rules/quiz';
+import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/questions/answers';
+import { feedCat } from '../../domain/mechanics/field/cat';
+import { pickChoice, rerollChoice } from '../../domain/mechanics/rewards/choice';
+import { selectCraftItem } from '../../domain/mechanics/questions/craft';
+import { startFury } from '../../domain/mechanics/tools/fury';
+import { togglePause } from '../../domain/mechanics/match/match';
+import { bindKey } from '../../domain/mechanics/match/settings';
+import { cancelAim, confirmAim, moveAim, applyTool } from '../../domain/mechanics/tools/tools';
 import { actionOf } from '../ui/key-names';
-import { pickCraftItem } from '../ui/quiz-panel';
-import { assignKey, toggleMusic } from '../ui/settings';
+import { toggleMusic } from '../ui/settings';
 import { uiState } from '../ui/state';
 import { pressAction, releaseAction } from './autoshift';
 
@@ -20,25 +20,19 @@ export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code
 
 // клавиши работают по-разному в зависимости от того, что сейчас открыто
 export function onKeyDown(e: KeyboardEvent) {
-  if (uiState.dialog === 'patchNotes' || uiState.dialog === 'awards') return; // окно само закрывается по Esc
-  if (uiState.dialog === 'guide') guideKey(e);
-  else if (uiState.dialog === 'settings') settingsKey(e);
+  if (uiState.dialog === 'settings') settingsKey(e);
+  else if (uiState.dialog)
+    return; // остальные окна разбираются с клавишами сами
   else if (game.state === 'quiz') quizKey(e);
   else if (game.state === 'aim') aimKey(e);
   else if (game.state === 'choice') choiceKey(e);
   else gameKey(e);
 }
 
-export function guideKey(e: KeyboardEvent) {
-  if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
-  e.preventDefault();
-  turnGuide(e.code === 'ArrowLeft' ? -1 : 1);
-}
-
 export function settingsKey(e: KeyboardEvent) {
   if (!input.waitingFor || e.code === 'Tab') return;
   e.preventDefault();
-  assignKey(e.code);
+  bindKey(e.code);
 }
 
 // тест: цифры 1–4 отвечают; крафт: цифры выбирают предмет, Enter крафтит
@@ -49,9 +43,8 @@ export function quizKey(e: KeyboardEvent) {
   if (e.code === 'Escape') {
     cancelQuiz();
   } else if (choosing && n >= 1 && n <= 4) {
-    if (!e.repeat && !($('choices').children[n - 1] as HTMLButtonElement | undefined)?.disabled)
-      reply(quiz.options[n - 1]);
-  } else if (!choosing && n) pickCraftItem(n - 1);
+    if (!e.repeat && !isRuledOut(n - 1)) reply(quiz.options[n - 1]);
+  } else if (!choosing && n) selectCraftItem(n - 1);
   else if (!choosing && enter) {
     if (!e.repeat) submitCraft();
   } else if (e.code !== 'Space') return;
@@ -100,9 +93,9 @@ export function gameKey(e: KeyboardEvent) {
   e.preventDefault();
   if (e.repeat) return; // повтор делаем сами, см. autoshift
   if (a === 'pause') togglePause();
-  else if (isToolKey(a)) useTool(a, false, e.timeStamp);
+  else if (isToolKey(a)) applyTool(a, false, e.timeStamp);
   else if (a === 'fish') feedCat();
-  else if (a === 'fury') useFury();
+  else if (a === 'fury') startFury();
   else pressAction(a, e.timeStamp);
 }
 

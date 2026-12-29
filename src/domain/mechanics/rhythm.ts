@@ -1,20 +1,34 @@
-/** ритм-паки: оценка нажатий и падение под музыку */
+/** «Ритмика»: оценка нажатий и падение под музыку */
 import type { RhythmMode } from '../types';
-import { COMBO_LAYERS, HIT_GOOD, HIT_PERFECT, HIT_SHARE, RHYTHM_MODES } from '../config/rules';
+import {
+  COMBO_LAYERS,
+  HIT_SCORE,
+  HIT_WINDOW_MS,
+  HIT_WINDOW_SHARE,
+  MUTE_AFTER_DROP_BEATS,
+  RHYTHM_FALL_BEATS,
+  RHYTHM_MODES,
+  RHYTHM_TEMPO,
+  STALE_PRESS_MS,
+} from '../config/modes/rhythm-timing';
 import { BEATS, hitsBetween } from '../content/song';
 import { emit } from '../events/events';
 import { clock, sound } from '../ports/ports';
 import { game, quiz, rhythm, settings } from '../state/state';
 import { isFrozen } from '../rules/frozen';
-import { isLocked } from '../rules/quiz';
+import { isLocked, quizPatience } from '../rules/quiz';
 import { isRhythm, rhythmMode } from '../rules/rhythm';
 import { isLanded } from '../engine/landing';
 import { slamPiece, stepDown } from '../engine/lock';
 
+const SEARCH_BEATS = 3, // на сколько долей вокруг нажатия искать метку
+  JUST_BEFORE = 0.01; // чуть раньше доли, чтобы удар ровно на ней тоже попал в промежуток
+
 export type Grade = 'perfect' | 'good' | 'miss';
 
 // темп растёт с уровнем
-export const tempo = () => Math.min(140, 96 + (game.level - 1) * 4);
+export const tempo = () =>
+  Math.min(RHYTHM_TEMPO.maxBpm, RHYTHM_TEMPO.startBpm + (game.level - 1) * RHYTHM_TEMPO.perLevelBpm);
 
 // метки, на которых можно действовать: в мягком режиме каждая восьмая, в хардкоре только удары
 export function marksBetween(from: number, to: number, mode: RhythmMode) {
@@ -25,28 +39,29 @@ export function marksBetween(from: number, to: number, mode: RhythmMode) {
 }
 
 // окно «Хорошо» с той стороны, где ближайшая соседняя метка в gap долях
-export const goodWindow = (gap: number, beat: number) => Math.min(HIT_GOOD, gap * HIT_SHARE * beat);
+export const goodWindow = (gap: number, beat: number) =>
+  Math.min(HIT_WINDOW_MS.good, gap * HIT_WINDOW_SHARE * beat);
 
 // pos: место в песне, beat: длина доли в мс
 export function judge(pos: number, beat: number, mode: RhythmMode): { grade: Grade; mark: number | null } {
-  const marks = marksBetween(pos - 3, pos + 3, mode);
+  const marks = marksBetween(pos - SEARCH_BEATS, pos + SEARCH_BEATS, mode);
   if (!marks.length) return { grade: 'miss', mark: null };
   const mark = marks.reduce((a, b) => (Math.abs(b - pos) < Math.abs(a - pos) ? b : a));
   const neighbour = marks[marks.indexOf(mark) + (pos < mark ? -1 : 1)];
   const away = Math.abs(pos - mark) * beat;
   if (away > goodWindow(neighbour === undefined ? BEATS : Math.abs(neighbour - mark), beat))
     return { grade: 'miss', mark };
-  return { grade: away <= HIT_PERFECT ? 'perfect' : 'good', mark };
+  return { grade: away <= HIT_WINDOW_MS.perfect ? 'perfect' : 'good', mark };
 }
 
 // Можно ли сейчас действовать. at: когда нажали клавишу (event.timeStamp), а не когда до неё дошёл код.
 export function onBeat(at?: number) {
   const now = clock.now();
-  const pressed = at !== undefined && at <= now && now - at < 500 ? at : now;
+  const pressed = at !== undefined && at <= now && now - at < STALE_PRESS_MS ? at : now;
   const pos = sound.songPosition(pressed - settings.audioShift);
   if (pos === null || pos < rhythm.mute) return false;
   const beat = sound.beatMs();
-  if (pos < rhythm.bar * BEATS - HIT_GOOD / beat) return false; // отсчёт ничего не штрафует
+  if (pos < rhythm.bar * BEATS - HIT_WINDOW_MS.good / beat) return false; // отсчёт ничего не штрафует
 
   const rules = RHYTHM_MODES[rhythmMode()];
   const { grade, mark } = judge(pos, beat, rhythmMode());
@@ -56,7 +71,10 @@ export function onBeat(at?: number) {
     if (mark === rhythm.scored) return true;
     rhythm.scored = mark;
     rhythm.combo++;
-    game.score += Math.min(rhythm.combo, 20) * rules.score * (grade === 'perfect' ? 2 : 1);
+    game.score +=
+      Math.min(rhythm.combo, HIT_SCORE.comboLimit) *
+      rules.score *
+      (grade === 'perfect' ? HIT_SCORE.perfect : 1);
     emit('judge', { text: (grade === 'perfect' ? 'Точно! ×' : 'Хорошо ×') + rhythm.combo, good: true });
     return true;
   }
@@ -72,13 +90,13 @@ export function onBeat(at?: number) {
   emit('judge', { text: left ? 'Мимо! До падения: ' + left : 'Мимо ритма!', good: false });
   if (left) return false;
   rhythm.misses = 0;
-  rhythm.mute = pos + 0.8; // чтобы одна ошибка не роняла сразу две фигуры
+  rhythm.mute = pos + MUTE_AFTER_DROP_BEATS; // чтобы одна ошибка не роняла сразу две фигуры
   slamPiece();
   emit('rhythmDropped');
   return false;
 }
 
-// песня тяжёлая: загружаем, как только выбран ритм-пак, чтобы к старту она была готова
+// песня тяжёлая: загружаем, как только выбрана «Ритмика», чтобы к старту она была готова
 export function rhythmLoad() {
   sound.loadSong();
 }
@@ -90,7 +108,7 @@ export function rhythmStart() {
   Object.assign(rhythm, {
     pos: null,
     scored: null,
-    seen: start - 0.01,
+    seen: start - JUST_BEFORE,
     lastFall: start - 1,
     lockAt: null,
     mute: start - BEATS,
@@ -108,14 +126,22 @@ export function rhythmStop() {
 // фигура шагает ровно в удар, примерно по клетке за долю; на вопросе и при замедлении вдвое реже
 function fallOnHit(hit: number) {
   const slow = game.state === 'quiz' || quiz.slowLeft > 0;
-  if (game.state === 'aim' || isFrozen() || hit - rhythm.lastFall < (slow ? 1.9 : 0.9)) return;
+  const minStep = slow ? RHYTHM_FALL_BEATS.slowMinStep : RHYTHM_FALL_BEATS.minStep;
+  if (game.state === 'aim' || isFrozen() || hit - rhythm.lastFall < minStep) return;
   rhythm.lastFall = hit;
   if (!isLanded()) stepDown();
   // лежит: закрепляем посередине между метками, когда нажать в такт уже нельзя
   else if (game.state === 'play') {
     const next = hitsBetween(hit, hit + 2)[0];
-    rhythm.lockAt = hit + (rhythmMode() === 'soft' ? 0.75 : (next - hit) / 2);
+    rhythm.lockAt = hit + (rhythmMode() === 'soft' ? RHYTHM_FALL_BEATS.softLock : (next - hit) / 2);
   }
+}
+
+// ускорение за пропущенный вопрос: раз в такт лишний шаг, опору и закрепление не трогает
+function extraStep(from: number, to: number) {
+  if (!quiz.hasteLeft || game.state !== 'play' || isFrozen() || isLanded()) return;
+  const passed = (pos: number) => Math.floor((pos - RHYTHM_FALL_BEATS.extraStepAt) / BEATS);
+  if (passed(to) > passed(from)) stepDown();
 }
 
 export function rhythmTick(dt: number) {
@@ -125,18 +151,19 @@ export function rhythmTick(dt: number) {
   rhythm.pos = pos;
   if (pos === null) return;
 
-  // на вопросе лежащая фигура ждёт 5 секунд
+  // на вопросе лежащая фигура ждёт столько же, сколько в других режимах
   if (game.state === 'quiz' && isLanded() && !isFrozen()) {
     rhythm.rest += dt;
-    if (rhythm.rest >= 5000) {
+    if (rhythm.rest >= quizPatience()) {
       rhythm.rest = 0;
       stepDown();
     }
   } else rhythm.rest = 0;
 
   // вкладка надолго замерла: пропущенные удары не догоняем
-  if (pos - rhythm.seen > 1) rhythm.seen = pos - 0.01;
+  if (pos - rhythm.seen > 1) rhythm.seen = pos - JUST_BEFORE;
   for (const hit of hitsBetween(rhythm.seen, pos)) fallOnHit(hit);
+  extraStep(rhythm.seen, pos);
   rhythm.seen = Math.max(rhythm.seen, pos);
 
   if (rhythm.lockAt !== null && pos >= rhythm.lockAt) {

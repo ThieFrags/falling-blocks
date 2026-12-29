@@ -5,6 +5,7 @@ import type { Boss, Cell, TrackKey } from '../types';
 // оно сработает в свой момент (плашка закрылась, лазер ударил, волна накрыла поле).
 export type Cue =
   | { kind: 'banner'; title: string; text: string }
+  | { kind: 'stop'; title: string; effects: string[]; isLong: boolean } // знак за пропущенный вопрос
   | { kind: 'bossIntro'; boss: Boss }
   | { kind: 'bossDeath' }
   | { kind: 'laser' }
@@ -25,7 +26,7 @@ export interface Stage {
 export interface Sound {
   unlock(): void; // браузер разрешает звук только после нажатия
   setTrack(track: TrackKey): void; // фоновая музыка с начала
-  // песня ритм-паков; места в долях, время по часам clock
+  // песня «Ритмики»; места в долях, время по часам clock
   loadSong(): void;
   startSong(bar: number, bpm: number): void;
   stopSong(): void;

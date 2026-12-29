@@ -2,7 +2,7 @@
 import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Cell } from '../src/domain/types';
-import { COLORS } from '../src/domain/config/rules';
+import { COLORS } from '../src/domain/config/shared/piece-shapes';
 import { game } from '../src/domain/state/state';
 import { removeCells } from '../src/domain/engine/board';
 import { movePiece, rotate180, rotatePiece } from '../src/domain/engine/movement';

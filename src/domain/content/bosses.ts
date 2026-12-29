@@ -1,5 +1,7 @@
-/** боссы, их предметы, урон, сложность */
+/** боссы и их предметы */
 import type { Boss, BossKey, Throwable } from '../types';
+import { plural } from '../common/utils';
+import { BOSS_ITEMS } from '../config/modes/boss-items';
 
 // Боссы в порядке БОСС РАШ. every: пауза между бросками в мс, items: что кидает (см. THROWABLES).
 const bosses = {
@@ -69,48 +71,45 @@ const bosses = {
 } satisfies Record<string, Boss>;
 export const BOSSES: Record<keyof typeof bosses, Boss> = bosses;
 export const BOSS_ORDER = Object.keys(BOSSES) as BossKey[];
+export const isBossKey = (key: string): key is BossKey => Object.hasOwn(BOSSES, key);
 
 // ms: сколько действует пакость, wide: сколько столбцов занимает
 const throwables = {
   ball: { name: 'Мяч', text: 'Скачет по верхушкам и перекидывает блоки на соседние столбцы' },
-  cake: { name: 'Торт', text: 'Залепляет кремом три столбца', wide: 3 },
+  cake: { name: 'Торт', text: 'Залепляет кремом три столбца', wide: BOSS_ITEMS.cake.columns },
   gift: { name: 'Подарок', text: 'Внутри случайная пакость любого босса' },
-  coconut: { name: 'Кокос', text: 'Раскалывается на два твёрдых блока', wide: 2 },
+  coconut: { name: 'Кокос', text: 'Раскалывается на два твёрдых блока', wide: BOSS_ITEMS.coconut.blocks },
   banana: { name: 'Банан', text: 'Две фигуры скользят до самой стены' },
-  hive: { name: 'Улей', text: 'Пчёлы закрывают очередь «Дальше»', ms: 12000 },
+  hive: { name: 'Улей', text: 'Пчёлы закрывают очередь «Дальше»', ms: BOSS_ITEMS.hive.durationMs },
   slipper: { name: 'Тапок', text: 'Шлепок сдвигает всё поле на клетку вбок' },
   pineapple: { name: 'Ананас', text: 'Разлетается тремя колючками по полю' },
-  bongo: { name: 'Бонго', text: 'Фигура сама приплясывает влево и вправо', ms: 8000 },
+  bongo: { name: 'Бонго', text: 'Фигура сама приплясывает влево и вправо', ms: BOSS_ITEMS.bongo.durationMs },
   anchor: { name: 'Якорь', text: 'Пробивает столбец на пять блоков вниз' },
-  puffer: { name: 'Рыба-ёж', text: 'Раздувается до мусора 2×2', wide: 2 },
-  ink: { name: 'Чернила', text: 'Клякса закрывает часть поля, музыка глохнет', ms: 9000 },
+  puffer: {
+    name: 'Рыба-ёж',
+    text: `Раздувается до мусора ${BOSS_ITEMS.puffer.side}×${BOSS_ITEMS.puffer.side}`,
+    wide: BOSS_ITEMS.puffer.side,
+  },
+  ink: {
+    name: 'Чернила',
+    text: 'Клякса закрывает часть поля, музыка глохнет',
+    ms: BOSS_ITEMS.ink.durationMs,
+  },
   rock: { name: 'Валун', text: 'Снизу поднимается ряд с одной дыркой' },
   crystal: { name: 'Кристалл', text: 'Исчезает, только если собрать ряд с ним дважды' },
-  lamp: { name: 'Фонарь', text: 'Свет гаснет, видно только вокруг фигуры', ms: 9000 },
+  lamp: { name: 'Фонарь', text: 'Свет гаснет, видно только вокруг фигуры', ms: BOSS_ITEMS.lamp.durationMs },
   vinyl: {
     name: 'Пластинка',
     text: 'Влево и вправо меняются местами, музыка играет задом наперёд',
-    ms: 8000,
+    ms: BOSS_ITEMS.vinyl.durationMs,
   },
   disco: { name: 'Диско-шар', text: 'Перекрашивает все блоки' },
-  mic: { name: 'Микрофон', text: 'Крик ускоряет падение и музыку', ms: 8000 },
-  bomb: { name: 'Бомба', text: 'Собери ряд с ней за 6 фигур, и она рванёт в босса. Не успеешь: вылечит его' },
-  lock: { name: 'Замок', text: 'Запирает Hold', ms: 14000 },
+  mic: { name: 'Микрофон', text: 'Крик ускоряет падение и музыку', ms: BOSS_ITEMS.mic.durationMs },
+  bomb: {
+    name: 'Бомба',
+    text: `Собери ряд с ней за ${plural(BOSS_ITEMS.bomb.pieces, 'фигуру', 'фигуры', 'фигур')}, и она рванёт в босса. Не успеешь: вылечит его`,
+  },
+  lock: { name: 'Замок', text: 'Запирает Hold', ms: BOSS_ITEMS.lock.durationMs },
   fire: { name: 'Огненный шар', text: 'Прожигает дырки в блоках' },
 } satisfies Record<string, Throwable>;
 export const THROWABLES: Record<keyof typeof throwables, Throwable> = throwables;
-
-// урон боссу и лечение
-export const BOSS_DAMAGE = {
-  rows: [0, 10, 24, 42, 70],
-  cluster: 1.2,
-  rainbow: 1.5,
-  dynamite: 2.5,
-  answer: 14,
-  deflect: 16,
-  laser: 30,
-  bomb: 28,
-};
-export const BOSS_HEAL = { mistake: 10, bomb: 22 };
-// босс, выбранный отдельно, сильнее, чем в БОСС РАШ
-export const HARD_BOSS = { hp: 1.4, pace: 0.8, speed: 1.15 };

@@ -1,0 +1,105 @@
+/** забег сбоку от поля: этаж, жизни, цель комнаты, ярость, сборка */
+import { FURY } from '../../../domain/config/modes/rogue-fury';
+import { FLOOR_CURSES } from '../../../domain/content/cards';
+import { clamp } from '../../../domain/common/utils';
+import { run, settings } from '../../../domain/state/state';
+import { difficulty } from '../../../domain/rules/difficulty';
+import { cellsWhere } from '../../../domain/engine/board';
+import { startFury } from '../../../domain/mechanics/tools/fury';
+import { goalProgress, goalRows } from '../../../domain/mechanics/run/rooms';
+import { dropFocus } from '../../common/dom';
+import { Bar } from '../common/bar';
+import { BuildList } from '../common/build-list';
+import { PixelIcon } from '../common/picture';
+import { useGameState } from '../hooks/use-game-state';
+import { keyName } from '../key-names';
+
+export function RunPanel() {
+  const floor = useGameState(() => run.floor);
+  const lives = useGameState(() => run.lives);
+  const shards = useGameState(() => (run.climb ? run.shards : null));
+  const curse = useGameState(() => run.curse);
+  const isBoss = useGameState(() => run.phase === 'boss');
+  const about = useGameState(() =>
+    run.climb ? `Подъём, ступень ${run.step}` : 'Сложность: ' + difficulty().name,
+  );
+  return (
+    <div className="panel" id="runPanel" title={about}>
+      <h2 id="runFloor">Этаж {floor}</h2>
+      <div id="runLives" role="img" aria-label={`Жизней: ${lives}`}>
+        {Array.from({ length: lives }, (_, i) => (
+          <PixelIcon key={i} name="heart" />
+        ))}
+      </div>
+      {shards !== null && (
+        <div id="runShards" title="Осколки за этот забег">
+          <PixelIcon name="shard" />
+          {shards}
+        </div>
+      )}
+      {!isBoss && <Goal />}
+      <p id="runCurse">{curse && FLOOR_CURSES[curse]}</p>
+    </div>
+  );
+}
+
+function Goal() {
+  const name = useGameState(() => run.goal?.label);
+  const value = useGameState(goalText);
+  return (
+    <div id="runGoalBox">
+      <span id="runGoalName">{name}</span>
+      <b id="runGoalValue">{value}</b>
+      <div className="bar-line">
+        <Bar id="runGoalBar" percent={() => clamp(goalProgress(), 0, 1) * 100} />
+      </div>
+    </div>
+  );
+}
+
+function goalText() {
+  const { goal, type } = run;
+  if (!goal) return '';
+  if (type === 'survive') return Math.ceil((goal.left ?? 0) / 1000) + ' с';
+  if (type === 'dig') return 'ещё ' + cellsWhere(cell => cell === 'junk').length;
+  if (type === 'combo') return `${goal.done} / ${goal.need}`;
+  return `${Math.max(0, goalRows())} / ${goal.need}`;
+}
+
+export function FuryPanel() {
+  const isReady = useGameState(() => run.fury >= FURY.full || run.furyLeft > 0);
+  const text = useGameState(furyText);
+  return (
+    <button
+      className={isReady ? 'panel ready' : 'panel'}
+      id="furyPanel"
+      type="button"
+      onClick={() => {
+        startFury();
+        dropFocus();
+      }}
+    >
+      <span className="fury-name">Ярость</span>
+      <span className="bar-line">
+        <Bar id="furyBar" percent={() => (run.fury / FURY.full) * 100} />
+      </span>
+      <b id="furyText">{text}</b>
+    </button>
+  );
+}
+
+function furyText() {
+  if (run.furyLeft > 0) return Math.ceil(run.furyLeft / 1000) + ' с';
+  if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') + ': в бой!';
+  return Math.round((run.fury / FURY.full) * 100) + '%';
+}
+
+// видна только на широком экране, см. styles/boss
+export const RunBuild = () => (
+  <aside className="panel" id="runBuild">
+    <h2>Сборка</h2>
+    <div id="runBuildList" className="build">
+      <BuildList />
+    </div>
+  </aside>
+);

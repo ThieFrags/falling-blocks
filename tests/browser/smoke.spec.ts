@@ -1,19 +1,19 @@
-// Каждый пак запускается и играется в настоящем времени без ошибок в консоли.
+// Каждый режим и тема запускаются и играются в настоящем времени без ошибок в консоли.
 import { expect, test } from '@playwright/test';
-import { PACKS } from '../../src/domain/content/packs';
+import { LAUNCHES, launch } from './launch';
 
 const KEYS = ['ArrowLeft', 'ArrowUp', 'Space', 'KeyC', 'ArrowRight', 'Digit2', 'KeyZ', 'Space'];
 
-for (const pack of Object.keys(PACKS))
-  test(`пак ${pack} запускается и играется`, async ({ page }) => {
+for (const pack of Object.keys(LAUNCHES))
+  test(`${pack}: запускается и играется`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.stack ?? e.message));
-    await page.addInitScript(() => localStorage.setItem('blocks-guide', '1')); // без обучения при первом заходе
+    await page.addInitScript(() => {
+      localStorage.setItem('blocks-guide', '1'); // без обучения при первом заходе
+      for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'on'); // сами они выключены
+    });
     await page.goto('/');
-    await page.click(`[data-pack=${pack}]`);
-    await page.click('#play');
-    // у битвы и «Подъёма» перед игрой свой экран
-    for (const start of ['#bossPlay', '#climbPlay']) if (await page.isVisible(start)) await page.click(start);
+    await launch(page, pack);
     await page.waitForTimeout(400);
     for (let i = 0; i < 80; i++) {
       await page.keyboard.press(KEYS[i % KEYS.length]);

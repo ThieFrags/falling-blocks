@@ -1,0 +1,34 @@
+/** ступени «Подъёма»: общие правила и сила каждого усложнения */
+import type { Rules } from '../../types';
+
+// Основа для всех ступеней, поля как у DIFFICULTIES в shared/difficulty-levels.
+//   prankPace   множитель паузы между пакостями
+//   shop        множитель цен в лавке
+//   quizGarbage лишние ряды за ошибки в викторине
+//   steal, cursed, rage  босс кидает чужое, проклятие на каждом этаже, ярость боссов сразу
+export const CLIMB_RULES: Required<Rules> = {
+  name: 'Подъём',
+  icon: 'flag',
+  startLevel: 1,
+  rowsPerLevel: 8,
+  accel: 0.83,
+  boss: { hp: 1.2, pace: 0.8, speed: 1.15, twin: 0.4 },
+  run: { lives: 1, garbage: 1, rising: 0, score: 1.5 },
+  prankPace: 1,
+  shop: 1,
+  quizGarbage: 0,
+  steal: false,
+  cursed: false,
+  rage: false,
+};
+
+// усложнения ступеней по порядку, со второй; что именно они меняют, написано в content/climb.
+// Слова «вдвое» и «в полтора раза» в описаниях ступеней поправить там же, если поменялись prankPace и shop
+export const CLIMB_STEP_POWER = {
+  risingMs: 20000, // раз в столько поднимается мусорный ряд
+  prankPace: 0.5, // множитель паузы между пакостями
+  bossHealth: 1.2, // множитель здоровья боссов
+  quizGarbageRows: 1, // лишние ряды за викторину с ошибками
+  startLevels: 1, // прибавка к стартовому уровню скорости
+  shopPrices: 1.5, // множитель цен в лавке
+};

@@ -21,7 +21,7 @@ export interface Speaker {
   setMusic(on: boolean): void;
   setSounds(on: boolean): void;
   setMusicVolume(volume: number): void;
-  whySilent(): 'failed' | 'off' | null; // почему не слышно песню ритм-пака
+  whySilent(): 'failed' | 'off' | null; // почему не слышно песню «Ритмики»
   calibrate(onListen: (left: number) => void, onDone: (delay: number | null) => void): Calibration | null;
 }
 

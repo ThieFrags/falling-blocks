@@ -59,10 +59,6 @@ kbd {
   image-rendering: pixelated;
   transition: opacity 0.4s;
 }
-/* место для кнопки из React внутри старой разметки: само в раскладке не участвует */
-.react-slot {
-  display: contents;
-}
 body[data-screen='game'] #scene {
   opacity: 0.42;
 }
@@ -75,14 +71,13 @@ body[data-screen='game'] #scene {
 .panel,
 .btn,
 .icon-btn,
-.pack,
+.scene-card,
 .tool-slot,
 .stockbox,
 .well > #board,
 dialog,
 #beatbar,
-#toast,
-#pop {
+.message {
   --edge: var(--line);
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--edge),

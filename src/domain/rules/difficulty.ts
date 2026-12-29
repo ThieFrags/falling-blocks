@@ -1,14 +1,20 @@
 /** текущая сложность и скорость падения */
-import type { Rules } from '../types';
-import { plural } from '../common/utils';
-import { DIFFICULTIES } from '../config/difficulty';
-import { PACKS } from '../content/packs';
+import type { DifficultyKey, Rules } from '../types';
+import { decimal, plural, secondsShort } from '../common/utils';
+import { DIFFICULTIES } from '../config/shared/difficulty-levels';
+import { FALL_PAUSE } from '../config/shared/piece-speed';
+import { FIRST_RISING_MS } from '../config/modes/rogue-floors';
 import { game, run, settings } from '../state/state';
 
 // Текущая сложность и всё, что из неё следует: скорость падения и подписи.
-export const difficulty = () =>
-  (run.active && run.rules) ||
-  DIFFICULTIES[run.active ? run.level : PACKS[game.pack].boss ? settings.bossLevel : 'normal'];
+export const difficulty = () => (run.active && run.rules) || DIFFICULTIES[chosenLevel()];
+
+function chosenLevel(): DifficultyKey {
+  if (run.active) return run.level;
+  if (game.mode === 'boss') return settings.bossLevel;
+  if (game.mode === 'quiz') return settings.quizLevel;
+  return 'normal';
+}
 
 // с какого уровня скорости начинается бой, этаж или партия; ряды считаются с этого момента
 export function setSpeedBase(level: number) {
@@ -23,22 +29,21 @@ export function updateLevel() {
 }
 
 // пауза между шагами фигуры в мс на уровне level
-export const FALL_START = 800,
-  FALL_MIN = 80;
-
 export const fallInterval = (level = game.level, accel = difficulty().accel) =>
-  Math.max(FALL_MIN, FALL_START * accel ** (level - 1));
+  Math.max(FALL_PAUSE.fastestMs, FALL_PAUSE.firstLevelMs * accel ** (level - 1));
 
 // подпись о скорости, одинаковая для битв и рогалика
 export function describeSpeed(d: Rules) {
-  const start = FALL_START / fallInterval(1 + d.startLevel, d.accel);
+  const start = FALL_PAUSE.firstLevelMs / fallInterval(1 + d.startLevel, d.accel);
   return `Старт ×${start.toFixed(1).replace('.', ',')}, ускорение каждые ${plural(d.rowsPerLevel, 'ряд', 'ряда', 'рядов')}`;
 }
 
 export function describeRun({ run: r }: Rules) {
   return [
     plural(r.lives, 'сердце', 'сердца', 'сердец'),
-    r.rising ? `мусор снизу каждые ${r.rising / 1000} с` : 'без лишнего мусора',
-    `очки ×${String(r.score).replace('.', ',')}`,
+    r.rising
+      ? `мусор снизу каждые ${secondsShort(r.rising)} с (первый через ${secondsShort(FIRST_RISING_MS)})`
+      : 'без лишнего мусора',
+    `очки ×${decimal(r.score)}`,
   ].join(', ');
 }

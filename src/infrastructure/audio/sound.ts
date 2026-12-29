@@ -1,6 +1,6 @@
 /** порт sound: музыка, песня и её часы */
 import type { Sound } from '../../domain/ports/ports';
-import { beatMs, loadSong, songPosition, startSong, stopSong, updateSong } from './song-player';
+import { beatMs, loadSong, songPosition, startSong, stopSong, updateSong } from './song/song-player';
 import { audio } from './state';
 import { initAudio } from './synth';
 

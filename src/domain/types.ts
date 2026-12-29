@@ -1,15 +1,18 @@
 /** типы предметной области */
 // Здесь только типы: ключи таблиц выводятся из самих таблиц, поэтому новый босс или причмочка
 // сразу попадают в проверку.
-import type { DIFFICULTIES } from './config/difficulty';
-import type { ACTIONS } from './config/keys';
-import type { RHYTHM_MODES, TOOLS } from './config/rules';
+import type { RHYTHM_MODES } from './config/modes/rhythm-timing';
+import type { DIFFICULTIES } from './config/shared/difficulty-levels';
+import type { ACTIONS } from './config/shared/keyboard-keys';
+import type { TOOLS } from './config/shared/tool-prices';
 import type { ACHIEVEMENTS } from './content/achievements';
 import type { BOSSES, THROWABLES } from './content/bosses';
-import type { BLUEPRINTS, DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
+import type { DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
 import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
-import type { PACKS } from './content/packs';
+import type { MODES } from './content/modes';
+import type { TOPICS } from './content/topics';
+import type { NATURE } from './content/questions/nature';
 import type { PATCH_TAGS } from './content/patches';
 import type { PRANKS } from './content/pranks';
 import type { ITEMS } from './content/recipes';
@@ -21,20 +24,35 @@ export type DifficultyKey = keyof typeof DIFFICULTIES;
 export type RhythmMode = keyof typeof RHYTHM_MODES;
 export type ToolKey = keyof typeof TOOLS;
 export type ThemeKey =
-  'circus' | 'city' | 'jungle' | 'island' | 'tower' | 'ocean' | 'cave' | 'castle' | 'club' | 'arena' | 'peak'; // цвета в app/canvas/themes
+  | 'circus'
+  | 'city'
+  | 'jungle'
+  | 'island'
+  | 'tower'
+  | 'ocean'
+  | 'cave'
+  | 'castle'
+  | 'club'
+  | 'arena'
+  | 'peak'
+  | 'editor'; // цвета в app/canvas/scenery/themes
 export type PatchTag = keyof typeof PATCH_TAGS;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 export type BossKey = keyof typeof BOSSES;
 export type ThrowKind = keyof typeof THROWABLES;
 export type UpgradeId = keyof typeof UPGRADES;
 export type RelicId = keyof typeof RELICS;
-export type BlueprintId = keyof typeof BLUEPRINTS;
+export type SouvenirId = ToolKey | 'cat';
 export type RoomType = keyof typeof ROOMS;
 export type RewardKind = keyof typeof DOOR_REWARDS;
 export type FloorCurse = keyof typeof FLOOR_CURSES;
 export type WorkshopId = keyof typeof WORKSHOP;
 export type IconKey = keyof typeof ICONS;
-export type PackKey = keyof typeof PACKS;
+export type ModeKey = keyof typeof MODES;
+export type QuestionMode = Extract<ModeKey, 'quiz' | 'rhythm' | 'boss'>; // где можно выбрать тему вопросов
+export type TopicKey = keyof typeof TOPICS;
+export type NatureGrades = keyof typeof NATURE;
+export type TopicChoice = TopicKey | 'random';
 export type PrankKind = keyof typeof PRANKS;
 export type IngredientKey = keyof typeof ITEMS;
 export type GoodKind = keyof typeof SHOP_GOODS;
@@ -98,25 +116,32 @@ export interface Tool {
   pic: IconKey;
   color?: string;
   cost: Cost;
-  blueprint?: boolean;
+  runOnly?: boolean; // только сувениром в забеге
 }
 
 export type Question = string[]; // вопрос, верный ответ, три неверных
 export type Recipe = string[]; // название, ряды сетки, иконка и, если есть, цвет материала
 
-export interface Pack {
+// режим: карточка главного меню
+export interface Mode {
+  name: string;
+  info: string;
+  theme: ThemeKey;
+  themeWithQuestions?: ThemeKey;
+  track: TrackKey;
+  music: string;
+}
+
+// тема вопросов
+export interface Topic {
   name: string;
   info: string;
   stars: number;
   theme: ThemeKey;
   track: TrackKey;
   music: string;
-  pool?: Question[] | Recipe[];
-  title?: string;
-  rhythm?: boolean;
-  boss?: boolean;
-  rogue?: boolean;
-  climb?: boolean;
+  pool: Question[] | Recipe[];
+  title: string; // над вопросом
 }
 
 export interface Boss {
@@ -244,7 +269,8 @@ export interface HeldPiece {
 
 export interface Game {
   state: GameState;
-  pack: PackKey;
+  mode: ModeKey;
+  topic: TopicKey | null; // о чём спрашивают в этой партии; null: вопросов нет
   theme: ThemeKey;
   grid: Grid; // 20 рядов по 10 клеток
   piece: Piece;
@@ -298,16 +324,24 @@ export interface Quiz {
   locked: boolean; // на фигуре замок
   pending: Action | null; // действие, которое ждёт ответа
   deck: (Question | Recipe)[];
+  title: string; // над вопросом: тема или номер в викторине
+  question: string;
   options: string[];
+  hints: Hint[];
   solution: string | null;
   craft: Craft | null;
   dry: number;
   streak: number;
   slowLeft: number; // мс замедления за серию
+  missed: boolean; // фигура только что легла с замком, штраф перед новой
+  skipsInRow: number; // пропусков подряд, любой ответ обнуляет
+  skipped: number; // пропусков за партию
+  hasteLeft: number; // мс ускорения за пропуск
 }
 
 export interface Tools {
   stock: Record<Resource, number>;
+  change: number; // накопленная дробная часть дохода, 0…1
   bag: Resource[];
   aim: { x: number; y: number } | null;
 }
@@ -362,6 +396,7 @@ export interface BossFight {
   x: number; // где стоит: −1 слева, 0 по центру, 1 справа
   lane: number; // куда идёт
   laneLeft: number;
+  rageLeft: number; // мс ярости за пропущенный вопрос
   shake: number;
   springReady: boolean;
   dying: boolean;
@@ -402,11 +437,12 @@ export interface Run {
   lives: number;
   bosses: BossKey[];
   cards: Partial<Record<UpgradeId, number>>; // причмочка → уровень
-  blueprints: BlueprintId[];
+  souvenirs: SouvenirId[]; // предметы крафта и кот
   relics: RelicId[];
   trophies: BossKey[];
   curse: FloorCurse | null;
-  trivia: { asked: number; right: number } | null;
+  trivia: { asked: number; right: number; answered: number } | null;
+  isBossAngry: boolean; // викторина без единого ответа: босс этажа начнёт бой в ярости
   lucky: boolean;
   crafted: number; // сколько предметов потрачено, для кузни
   made: number; // сколько фигур выдано, для заначки палок
@@ -487,7 +523,8 @@ export interface Settings {
   sdf: number;
   dcd: number;
   binds: Binds;
-  bossQuiz: PackKey | 'none'; // вопросы в битве
+  questions: Record<QuestionMode, { isOn: boolean; topic: TopicChoice }>;
+  quizLevel: DifficultyKey; // сложность «Вопросов»
   bossLevel: DifficultyKey; // сложность битв
   bossWins: Partial<Record<BossKey, number>>; // побеждённые по отдельности: ключ → номер сложности
 }

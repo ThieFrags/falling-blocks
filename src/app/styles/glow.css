@@ -1,0 +1,20 @@
+/* ═══ styles/glow.css: слой света над полем, шире поля на 60 его единиц из 300 ═══ */
+#glow {
+  position: absolute;
+  inset: calc(var(--bw) * -0.2);
+  pointer-events: none;
+}
+#glow canvas {
+  position: absolute;
+  inset: 0;
+}
+.crt {
+  position: absolute;
+  inset: calc(var(--bw) * 0.2); /* ровно над полем */
+  overflow: hidden;
+}
+.crt canvas + canvas {
+  width: 100%;
+  height: calc(100% * 160 / 600);
+  will-change: transform;
+}

@@ -66,10 +66,10 @@
   .menu h1 {
     font-size: 2.4rem;
   }
-  #packs {
+  .scene-cards {
     gap: 12px;
   }
-  .pack-view {
+  .scene-view {
     height: 46px;
     aspect-ratio: auto;
     object-fit: cover;

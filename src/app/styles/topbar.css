@@ -11,13 +11,14 @@
   margin-left: auto;
   margin-right: var(--px);
 }
-#packName {
+#matchTitle {
   font: 500 1.1rem var(--display);
   text-shadow: 0 2px 0 #0008;
 }
-body[data-screen='menu'] #packName,
-body[data-screen='boss'] #packName,
-body[data-screen='climb'] #packName,
-body.boss #packName {
+body[data-screen='menu'] #matchTitle,
+body[data-screen='setup'] #matchTitle,
+body[data-screen='boss'] #matchTitle,
+body[data-screen='climb'] #matchTitle,
+body.boss #matchTitle {
   visibility: hidden;
 }

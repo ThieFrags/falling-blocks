@@ -1,6 +1,6 @@
 // Правила, которые можно проверить без браузера. Если тест упал при переносе, поведение изменилось.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { COLORS } from '../src/domain/config/rules';
+import { COLORS } from '../src/domain/config/shared/piece-shapes';
 import { climb, game, landing, quiz, run } from '../src/domain/state/state';
 import { climbRules } from '../src/domain/rules/climb';
 import { fallInterval, setSpeedBase, updateLevel } from '../src/domain/rules/difficulty';
@@ -8,13 +8,13 @@ import { clusters, junkRow, removeCells } from '../src/domain/engine/board';
 import { lockDelay } from '../src/domain/engine/landing';
 import { rotatePiece } from '../src/domain/engine/movement';
 import { collides, createPiece } from '../src/domain/engine/pieces';
-import { rollQuizLock } from '../src/domain/mechanics/quiz';
-import { shopPrice } from '../src/domain/mechanics/shop';
+import { rollQuizLock } from '../src/domain/mechanics/questions/quiz';
+import { shopPrice } from '../src/domain/mechanics/rewards/shop';
 
 beforeEach(() => {
   Object.assign(game, {
     state: 'play',
-    pack: 'classic',
+    mode: 'classic',
     lines: 0,
     grid: Array.from({ length: 20 }, () => Array(10).fill(null)),
   });
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 describe('скорость', () => {
-  it('в обычном паке растёт каждые 10 рядов', () => {
+  it('без выбора сложности растёт каждые 10 рядов', () => {
     setSpeedBase(1);
     const speeds = [0, 10, 20, 30].map(lines => {
       game.lines = lines;
@@ -104,11 +104,11 @@ describe('поле', () => {
 describe('рогалик и «Подъём»', () => {
   it('цены в лавке растут с этажом', () => {
     Object.assign(run, { active: true });
-    expect(shopPrice('card')).toBe(8);
+    expect(shopPrice('card')).toBe(4);
     run.floor = 4;
-    expect(shopPrice('card')).toBe(32);
+    expect(shopPrice('card')).toBe(16);
     Object.assign(run, { cards: { discount: 2 } });
-    expect(shopPrice('card')).toBe(19);
+    expect(shopPrice('card')).toBe(10);
   });
   it('усложнения ступеней складываются', () => {
     const first = climbRules(1),

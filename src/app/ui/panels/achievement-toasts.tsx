@@ -7,6 +7,7 @@ import { useGameState } from '../hooks/use-game-state';
 import { removeToast, uiState } from '../state';
 import type { Toast } from '../state';
 
+const TOAST_MS = 6000;
 const SLIDE = [
   { transform: 'translateX(120%)' },
   { transform: 'none', offset: 0.06 },
@@ -30,7 +31,7 @@ function AchievementToast({ toast: { id, achievement } }: { toast: Toast }) {
   const card = cardOf(achievement.opens);
 
   useLayoutEffect(() => {
-    const slide = box.current!.animate(SLIDE, { duration: 6000, easing: 'ease-out' });
+    const slide = box.current!.animate(SLIDE, { duration: TOAST_MS, easing: 'ease-out' });
     slide.onfinish = () => removeToast(id);
     return () => slide.cancel();
   }, [id]);

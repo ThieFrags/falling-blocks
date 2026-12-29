@@ -1,40 +1,40 @@
 /** кто откликается на события логики: картинка, звук, окна */
 import type { Listeners } from '../../domain/events/events';
-import { game } from '../../domain/state/state';
+import { dropFocus } from '../common/dom';
 import { speaker } from '../common/speaker';
-import { fx } from '../canvas/fx';
+import { fx } from '../canvas/field/fx';
+import { bossPose, showBossNumber } from '../effects/boss-fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
-import { flashScreen, shakeScreen } from '../effects/shows';
-import { announceAchievement } from '../ui/state';
-import { showJudge } from '../ui/beat-bar';
-import { bossPose, renderBossPanel, showBossNumber } from '../ui/boss-panel';
-import { hideChoice, renderChoice, showChoice } from '../ui/choice-screen';
-import { renderInventory } from '../ui/hotbar';
+import { flashScreen, shakeScreen } from '../effects/shows/shows';
+import { notifyUi } from '../ui/hooks/use-game-state';
 import { keysOf } from '../ui/key-names';
-import { clearMessages, hideAimHint, showAimHint, showBonus, showMistake } from '../ui/messages';
-import {
-  hideQuizPanel,
-  markWrongChoices,
-  renderCraftQuestion,
-  renderQuestion,
-  showQuizPanel,
-} from '../ui/quiz-panel';
-import { renderRunPanel, showRunResult } from '../ui/run-panel';
-import {
-  renderSelectedPack,
-  showGameOver,
-  showGameScreen,
-  showMenu,
-  showPause,
-  showVictory,
-} from '../ui/screens';
+import { showGameOver, showPause, showRunResult, showVictory } from '../ui/overlay';
+import { announceAchievement, openScreen, showMessage, uiState } from '../ui/state';
 import { applyTheme } from '../ui/theme';
+
+// вспышка: непрозрачность и мс, тряска: мс и сила
+const FURY_FLASH = [0.5, 500] as const,
+  FURY_SHAKE = [400, 10] as const,
+  HEART_LOST_FLASH = [0.7, 600] as const,
+  HEART_LOST_SHAKE = [600, 14] as const,
+  MISS_FLASH = [0.45, 300] as const; // промах в ритме уронил фигуру
+
+const clearMessages = () => Object.assign(uiState, { messages: [], verdict: null });
+
+// обновить панели до следующего кадра и не оставить фокус на том, что исчезло
+function refresh() {
+  notifyUi();
+  dropFocus();
+}
 
 export const LISTENERS: Listeners = {
   // надписи
-  bonus: showBonus,
-  mistake: ({ text, cells }) => showMistake(text, cells),
-  judge: ({ text, good }) => showJudge(text, good),
+  bonus: text => showMessage(text),
+  mistake: ({ text, cells }) => showMessage(text, { isMistake: true, cells }),
+  penalty: ({ title, effects }) => showMessage(title, { isMistake: true, effects }),
+  judge: verdict => {
+    uiState.verdict = { ...verdict };
+  },
   achievement: announceAchievement,
 
   // поле
@@ -52,23 +52,21 @@ export const LISTENERS: Listeners = {
 
   // забег и ритм
   furyReady: () => {
-    showBonus('Ярость готова: ' + keysOf('fury'));
+    showMessage('Ярость готова: ' + keysOf('fury'));
     speaker.play('fury');
   },
   furyStarted: () => {
-    flashScreen(0.5, 500);
-    shakeScreen(400, 10);
+    flashScreen(...FURY_FLASH);
+    shakeScreen(...FURY_SHAKE);
     speaker.play('boom');
   },
   heartLost: () => {
-    flashScreen(0.7, 600);
+    flashScreen(...HEART_LOST_FLASH);
     speaker.play('boom');
-    shakeScreen(600, 14);
+    shakeScreen(...HEART_LOST_SHAKE);
   },
-  rhythmDropped: () => flashScreen(0.45, 300),
-  runChanged: renderRunPanel,
+  rhythmDropped: () => flashScreen(...MISS_FLASH),
   runFinished: ({ won, record }) => showRunResult(won, record),
-  inventoryChanged: renderInventory,
 
   // босс
   bossMood: mood => {
@@ -76,39 +74,40 @@ export const LISTENERS: Listeners = {
     speaker.voice(mood);
   },
   bossNumber: ({ text, color }) => showBossNumber(text, color),
-  bossChanged: renderBossPanel,
   itemLanded: kind => speaker.item(kind),
 
-  // вопросы, прицел, карточки
-  questionAsked: ({ title, text }) => renderQuestion(title, text),
-  craftAsked: renderCraftQuestion,
-  hintsGiven: markWrongChoices,
-  quizOpened: showQuizPanel,
-  quizClosed: hideQuizPanel,
-  aimStarted: showAimHint,
-  aimEnded: hideAimHint,
+  // вопросы, карточки: пробел не должен случайно выбрать ответ
+  quizOpened: refresh,
+  quizClosed: dropFocus,
   choiceOpened: () => {
-    showChoice();
+    notifyUi();
     speaker.play('click');
   },
   choiceChanged: () => {
-    renderChoice();
+    notifyUi();
     speaker.play('click');
   },
-  choiceClosed: hideChoice,
+  choiceClosed: refresh,
 
   // партия
   matchReset: () => {
     fx.particles = [];
     clearMessages();
-    hideQuizPanel();
-    hideAimHint();
   },
-  matchStarted: showGameScreen,
+  matchStarted: () => {
+    uiState.verdict = null; // после паузы снова отсчёт, старая оценка не нужна
+    openScreen('game');
+    dropFocus();
+  },
   paused: showPause,
   gameOver: ({ record }) => showGameOver(record),
   victory: showVictory,
-  menuOpened: showMenu,
-  packSelected: renderSelectedPack,
-  themeChanged: () => applyTheme(game.theme),
+  menuOpened: () => {
+    clearMessages();
+    openScreen('menu');
+  },
+  setupOpened: () => openScreen('setup'),
+  battleOpened: () => openScreen('boss'),
+  climbOpened: () => openScreen('climb'),
+  themeChanged: applyTheme,
 };

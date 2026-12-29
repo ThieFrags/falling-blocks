@@ -7,7 +7,7 @@ export const STORAGE_PREFIX = 'blocks-';
 export function canStore() {
   try {
     return !!localStorage;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -16,13 +16,13 @@ export const browserStorage: Storage = {
   load(key) {
     try {
       return localStorage.getItem(STORAGE_PREFIX + key);
-    } catch (e) {
+    } catch {
       return null;
     }
   },
   save(key, value) {
     try {
       localStorage.setItem(STORAGE_PREFIX + key, value);
-    } catch (e) {}
+    } catch {}
   },
 };

@@ -6,14 +6,15 @@ interface InfoRowProps {
   name: string;
   text: string;
   className?: string;
+  title?: string;
   note?: ReactNode; // ещё строка под описанием
   children?: ReactNode; // справа от слов
   ref?: Ref<HTMLDivElement>;
 }
 
-export function InfoRow({ picture, name, text, className = '', note, children, ref }: InfoRowProps) {
+export function InfoRow({ picture, name, text, className = '', title, note, children, ref }: InfoRowProps) {
   return (
-    <div className={`info-row ${className}`} ref={ref}>
+    <div className={`info-row ${className}`} title={title} ref={ref}>
       {picture}
       <div>
         <b>{name}</b>

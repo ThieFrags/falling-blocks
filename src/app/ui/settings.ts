@@ -1,20 +1,9 @@
 /** действия настроек: применить и сохранить */
-import { bindKey, resetBinds } from '../../domain/mechanics/settings';
-import type { TUNING } from '../../domain/mechanics/settings';
+import type { DifficultyKey, RhythmMode } from '../../domain/types';
+import type { TUNING } from '../../domain/mechanics/match/settings';
 import { save } from '../../domain/ports/saves';
 import { settings } from '../../domain/state/state';
 import { speaker } from '../common/speaker';
-import { renderHotbarKeys } from './hotbar';
-
-export function assignKey(code: string) {
-  bindKey(code);
-  renderHotbarKeys();
-}
-
-export function resetKeys() {
-  resetBinds();
-  renderHotbarKeys();
-}
 
 export function toggleMusic() {
   speaker.setMusic(!settings.music);
@@ -39,4 +28,19 @@ export function setAudioShift(ms: number) {
 export function setTuning(id: (typeof TUNING)[number], value: number) {
   settings[id] = value;
   save(id, value);
+}
+
+export function setRhythmMode(mode: RhythmMode) {
+  settings.rhythmMode = mode;
+  save('rhythm-mode', mode);
+}
+
+export function setBossLevel(level: DifficultyKey) {
+  settings.bossLevel = level;
+  save('boss-level', level);
+}
+
+export function setQuizLevel(level: DifficultyKey) {
+  settings.quizLevel = level;
+  save('quiz-level', level);
 }

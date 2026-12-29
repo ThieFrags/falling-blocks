@@ -17,6 +17,9 @@ import type {
   Settings,
   Tools,
 } from '../types';
+import { shareOf } from '../common/utils';
+import { MIDDLE_COLUMN } from '../config/shared/board-size';
+import { AUDIO_DELAY_MS, KEY_HOLD, VOLUME_PERCENT } from '../config/shared/player-settings';
 
 // Всё изменяемое состояние. Блоки меняют поля этих объектов, а сами объекты не заменяют,
 // поэтому каждый можно без правок вынести в свой модуль или стор.
@@ -24,9 +27,10 @@ import type {
 // партия; state: idle | play | quiz | aim | pause | over
 export const game: Game = {
   state: 'idle',
-  pack: 'nature46',
+  mode: 'quiz',
+  topic: null,
   theme: 'jungle',
-  grid: [], // 20 рядов по 10 клеток: null, цвет, 'water' или 'rb' + цвет
+  grid: [], // BOARD_ROWS рядов по BOARD_COLUMNS клеток: null, цвет, 'water' или 'rb' + цвет
   piece: null as unknown as Piece, // появляется с первой партией, до неё фигуру никто не читает
   queue: [],
   bag: [],
@@ -57,16 +61,23 @@ export const quiz: Quiz = {
   locked: false, // на фигуре замок
   pending: null, // действие, которое ждёт ответа
   deck: [],
+  title: '',
+  question: '',
   options: [],
+  hints: [], // какие варианты убрали причмочки
   solution: null,
   craft: null,
   dry: 0,
   streak: 0,
   slowLeft: 0, // мс замедления за серию
+  missed: false, // фигура только что легла с замком, штраф перед новой
+  skipsInRow: 0,
+  skipped: 0, // за партию
+  hasteLeft: 0, // мс ускорения за пропуск
 };
 
 // инвентарь крафтера
-export const tools: Tools = { stock: { S: 0, I: 0, Y: 0 }, bag: [], aim: null };
+export const tools: Tools = { stock: { S: 0, I: 0, Y: 0 }, change: 0, bag: [], aim: null };
 
 // ритм-режим; все места в песне считаются в долях от её начала
 export const rhythm: Rhythm = {
@@ -92,7 +103,7 @@ export const boss: BossFight = {
   timer: 0, // мс до броска
   items: [], // летящие предметы: { kind, col, wide, y, phase, t, turn }
   lastItem: null,
-  lastCol: -9,
+  lastCol: -9, // далеко от любого столбца: первый бросок куда угодно
   curses: {}, // пакости на время: вид → сколько мс осталось
   slippery: 0, // сколько фигур ещё скользят
   bombLeft: 0, // сколько фигур до взрыва
@@ -100,6 +111,7 @@ export const boss: BossFight = {
   x: 0, // где стоит: −1 слева, 0 по центру, 1 справа
   lane: 0, // куда идёт
   laneLeft: 0,
+  rageLeft: 0, // мс ярости за пропущенный вопрос
   shake: 0,
   springReady: false,
   dying: false,
@@ -109,7 +121,7 @@ export const boss: BossFight = {
   inked: false, // попала ли клякса
 };
 
-// забег рогалика, см. mechanics/run
+// забег рогалика, см. mechanics/run/run
 export const run: Run = {
   active: false,
   floor: 1,
@@ -122,11 +134,12 @@ export const run: Run = {
   lives: 0,
   bosses: [],
   cards: {}, // причмочка → уровень
-  blueprints: [],
+  souvenirs: [],
   relics: [],
   trophies: [],
   curse: null,
   trivia: null,
+  isBossAngry: false,
   lucky: false,
   crafted: 0, // сколько предметов потрачено, для кузни
   made: 0, // сколько фигур выдано, для заначки палок
@@ -154,7 +167,7 @@ export const run: Run = {
 export const choice: { open: Choice | null } = { open: null };
 
 export const cat: Cat = {
-  x: 4,
+  x: MIDDLE_COLUMN,
   dir: 1,
   mood: 'walk',
   moodLeft: 0,
@@ -164,7 +177,7 @@ export const cat: Cat = {
   linesAt: 0,
 };
 
-// пакости с фигурами, см. mechanics/pranks: next и warn это предупреждение, left сколько фигур осталось
+// пакости с фигурами, см. mechanics/field/pranks: next и warn это предупреждение, left сколько фигур осталось
 export const prank: PrankState = { next: null, warn: 0, kind: null, left: 0, wait: 0, sway: 0, steps: 0 };
 
 // достижения: done навсегда, count счётчики
@@ -188,15 +201,21 @@ export const input: Input = {
 export const settings: Settings = {
   music: true,
   sounds: true,
-  musicVolume: 0.5,
-  audioShift: 0,
+  musicVolume: shareOf(VOLUME_PERCENT.start),
+  audioShift: AUDIO_DELAY_MS.start,
   rhythmMode: 'soft', // ключ RHYTHM_MODES
-  das: 150,
-  arr: 30,
-  sdf: 20,
-  dcd: 0,
+  das: KEY_HOLD.das.start,
+  arr: KEY_HOLD.arr.start,
+  sdf: KEY_HOLD.sdf.start,
+  dcd: KEY_HOLD.dcd.start,
   binds: {} as Binds, // заполняет loadSettings
-  bossQuiz: 'nature46', // вопросы в битве: none или ключ пака
+  // вопросы по режимам: включены ли и какая тема; в «Вопросах» включены всегда
+  questions: {
+    quiz: { isOn: true, topic: 'nature' },
+    rhythm: { isOn: false, topic: 'nature' },
+    boss: { isOn: true, topic: 'nature' },
+  },
+  quizLevel: 'normal', // сложность «Вопросов», ключ DIFFICULTIES
   bossLevel: 'normal', // сложность битв, ключ DIFFICULTIES
   bossWins: {}, // побеждённые по отдельности: ключ → номер сложности
 };

@@ -1,6 +1,7 @@
 /** окно поверх игры */
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import { dropFocus } from '../../common/dom';
 import { closeDialog } from '../state';
 
 interface DialogProps {
@@ -41,7 +42,7 @@ export function Dialog({
   // По Esc окно закрывает сам браузер и возвращает фокус на кнопку, которая его открыла:
   // без blur пробел нажал бы её снова.
   const handleClose = () => {
-    (document.activeElement as HTMLElement | null)?.blur();
+    dropFocus();
     closeDialog();
   };
 

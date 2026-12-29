@@ -1,0 +1,85 @@
+/** меню: выбор режима */
+import { useState } from 'react';
+import type { ModeKey } from '../../../domain/types';
+import { keys } from '../../../domain/common/utils';
+import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
+import { MODES } from '../../../domain/content/modes';
+import { loadNumber } from '../../../domain/ports/saves';
+import { climb, game } from '../../../domain/state/state';
+import { openSelectedMode } from '../../../domain/mechanics/match/match';
+import { selectMode } from '../../../domain/mechanics/match/modes';
+import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
+import { el } from '../../common/dom';
+import { SceneCard } from '../common/scene-card';
+import { AchievementsButton } from '../dialogs/achievements';
+import { openGuide } from '../guide';
+import { useGameState } from '../hooks/use-game-state';
+
+export function MenuScreen() {
+  const best = useGameState(() => game.best);
+  return (
+    <section className="menu" id="menuScreen" data-shake>
+      <h1>Падающие блоки</h1>
+      <div className="scene-cards" id="modes" role="group" aria-label="Режим игры">
+        {keys(MODES).map(key => (
+          <ModeCard key={key} mode={key} />
+        ))}
+      </div>
+      <div className="menu-actions">
+        <button className="btn primary big" id="play" type="button" onClick={openSelectedMode}>
+          Играть
+        </button>
+        <button className="btn" id="help2" type="button" onClick={openGuide}>
+          Как играть и бонусы
+        </button>
+        <AchievementsButton />
+      </div>
+      <p id="menuBest">{best > 0 && 'Рекорд ' + best.toLocaleString('ru')}</p>
+    </section>
+  );
+}
+
+function ModeCard({ mode }: { mode: ModeKey }) {
+  const { name, music, theme } = MODES[mode];
+  const isSelected = useGameState(() => game.mode === mode);
+  const [info] = useState(() => modeInfo(mode)); // меню открывается заново после каждой партии
+  return (
+    <SceneCard
+      data-mode={mode}
+      name={name}
+      info={info}
+      music={music}
+      theme={theme}
+      isSelected={isSelected}
+      paint={mode === 'boss' ? drawBossCrowd : undefined}
+      onClick={() => selectMode(mode)}
+      onDoubleClick={openSelectedMode} // режим уже выбран первым кликом
+    />
+  );
+}
+
+// лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
+function modeInfo(mode: ModeKey) {
+  if (mode === 'rogue') {
+    const best = loadNumber('run-best', 0);
+    if (best > RUN_FLOORS) return 'забег пройден!';
+    if (best) return `лучший этаж: ${best} из ${RUN_FLOORS}`;
+  }
+  if (mode === 'climb' && (climb.best || climb.shards))
+    return `ступень ${climb.open}, осколков: ${climb.shards}`;
+  return MODES[mode].info;
+}
+
+// боссы на карточке битвы
+function drawBossCrowd(view: HTMLCanvasElement) {
+  const c = view.getContext('2d')!,
+    sprite = el('canvas');
+  for (const [look, x] of [
+    ['octopus', -16],
+    ['king', 56],
+    ['clown', 20],
+  ] as const) {
+    drawBossSprite(sprite, look, 900);
+    c.drawImage(sprite, x, 0);
+  }
+}

@@ -1,13 +1,13 @@
-// Контрольный прогон: бот играет каждый пак с одним и тем же зерном, а ход партии сверяется со снимком.
+// Контрольный прогон: бот играет каждый режим и тему с одним и тем же зерном, а ход партии сверяется со снимком.
 // Снимок изменился, хотя правила не трогали: порядок вызовов в логике стал другим, это ошибка.
 // Правила изменили намеренно: npm run replay -- --update-snapshots
 import { expect, test } from '@playwright/test';
-import { PACKS } from '../../src/domain/content/packs';
 import { playMatch, prepareReplay } from './bot';
+import { LAUNCHES } from './launch';
 
 const SECONDS = 120;
 
-for (const pack of Object.keys(PACKS))
+for (const pack of Object.keys(LAUNCHES))
   for (const seed of [7, 2026])
     test(`${pack}, зерно ${seed}`, async ({ page }) => {
       const errors: string[] = [];

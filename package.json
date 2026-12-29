@@ -1,18 +1,23 @@
 {
   "name": "falling-blocks",
   "private": true,
-  "version": "3.0.7",
+  "version": "3.0.29",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.domain.json",
-    "layers": "depcruise src",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "layers": "depcruise src lab",
+    "unused": "knip",
     "test": "vitest run",
-    "smoke": "playwright test smoke behavior windows rhythm",
+    "smoke": "playwright test smoke behavior panels screens windows glow rhythm sound-lab perk-lab",
     "replay": "playwright test replay",
-    "perf": "playwright test perf --workers=1"
+    "perf": "playwright test perf --workers=1",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run layers && npm run unused && npm run test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -21,11 +26,17 @@
     "@vitejs/plugin-react": "^6.4.0",
     "dependency-cruiser": "^18.9.1",
     "fast-check": "^5.0.1",
+    "knip": "^6.59.0",
+    "oxlint": "^1.100.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^6.0.0",
+    "@fontsource/press-start-2p": "^6.0.0",
+    "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tone": "^15.1.22"

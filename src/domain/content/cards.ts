@@ -2,21 +2,55 @@
 import type {
   BossKey,
   Good,
-  PackKey,
   Relic,
   RelicId,
   Room,
+  SouvenirId,
   ThemeKey,
   TrackKey,
   Trophy,
   Upgrade,
   UpgradeId,
 } from '../types';
-import { plural, resources, seconds } from '../common/utils';
-import { FURY } from '../config/rules';
+import {
+  bottomRows,
+  percent,
+  plural,
+  resources,
+  seconds,
+  secondsShort,
+  speedChange,
+  squareText,
+} from '../common/utils';
+import { COLOR_BLAST } from '../config/shared/color-blasts';
+import { BUCKET_HOLES, CART_ROWS, DYNAMITE_REACH_CELLS } from '../config/shared/tool-effects';
+import { CAT_FISH } from '../config/modes/rogue-cat';
+import { FURY } from '../config/modes/rogue-fury';
+import { HEAL_ROWS } from '../config/modes/rogue-rewards';
+import {
+  COMBO_ROOM,
+  HASTE_CURSE_SHARE,
+  LIVING_ROOM,
+  ROWS_ROOM,
+  SMASHED_CELLS_PER_ROW,
+  SURVIVE_ROOM,
+} from '../config/modes/rogue-rooms';
+import { BLAST_REWARD_CELLS, RUN_INCOME_SHARE } from '../config/modes/rogue-resource-income';
+import { RELICS_POWER, TROPHIES_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 
-// Карточки рогалика. icon: картинка из content/icons, spin: вращающийся предмет из canvas/models.
+// Карточки рогалика. icon: картинка из content/icons, spin: вращающийся предмет из canvas/items/models.
 // text получает уровень, который карточка даст после выбора.
+
+// сколько ресурсов на самом деле даст забег, для описаний: с точностью до десятой
+export const runIncome = (n: number) => Math.round(n * RUN_INCOME_SHARE * 10) / 10;
+
+// рыба для кота: раз в столько рядов
+export const fishEvery = (level: number) => CAT_FISH.everyRows - level * UPGRADES_POWER.fishing.fewerRows;
+
+// цели комнат на этаже f
+export const rowsRoomRows = (f: number) => ROWS_ROOM.first + f;
+export const livingRoomRows = (f: number) => LIVING_ROOM.first + f;
+export const comboRoomMoves = (f: number) => COMBO_ROOM.first + Math.floor(f / COMBO_ROOM.floorsPerExtra);
 
 // причмочки (в коде upgrades): копятся до max уровней
 const upgrades = {
@@ -25,98 +59,102 @@ const upgrades = {
     build: 'Взрывник',
     icon: 'gunpowder',
     max: 2,
-    text: n => `Динамит дешевле: порох −${n}`,
+    text: n => `Динамит дешевле: порох −${n * UPGRADES_POWER.powder.cheaperByGunpowder}`,
   },
   fuse: {
     name: 'Трофеи взрыва',
     build: 'Взрывник',
     icon: 'dynamite',
     max: 3,
-    text: n => `Динамит и цветной взрыв дают ещё ${resources(n * 2)}`,
+    text: n =>
+      `Динамит и цветной взрыв от ${BLAST_REWARD_CELLS} блоков: ещё ${resources(UPGRADES_POWER.fuse.resources[n - 1])}`,
   },
   temper: {
     name: 'Вспыльчивость',
     build: 'Взрывник',
     icon: 'flame',
     max: 3,
-    text: n => `Ярость копится быстрее на ${n * 35}%`,
+    text: n => `Ярость копится быстрее на ${percent(UPGRADES_POWER.temper.furyShare[n - 1])}%`,
   },
   prism: {
     name: 'Призма',
     build: 'Цветной',
     icon: 'prism',
     max: 3,
-    text: n => `Для цветного взрыва хватает ${plural(12 - n, 'клетки', 'клеток', 'клеток')}`,
+    text: n =>
+      `Для цветного взрыва хватает ${plural(COLOR_BLAST.minCells - n * UPGRADES_POWER.prism.fewerCells, 'клетки', 'клеток', 'клеток')}`,
   },
   paint: {
     name: 'Едкая краска',
     build: 'Цветной',
     icon: 'paint',
     max: 3,
-    text: n => `Цветной взрыв: очки и урон боссу +${n * 40}%`,
+    text: n => `Цветной взрыв: очки и урон боссу +${percent(UPGRADES_POWER.paint.powerShare[n - 1])}%`,
   },
   pockets: {
     name: 'Глубокие карманы',
     build: 'Крафтер',
     icon: 'chest',
     max: 3,
-    text: n => `Каждый ряд даёт ещё ${resources(n)}`,
+    text: n => `Каждый ряд даёт ещё ${resources(UPGRADES_POWER.pockets.resourcesPerRow[n - 1])}`,
   },
   toolbox: {
     name: 'Ящик с припасами',
     build: 'Крафтер',
     icon: 'table',
     max: 3,
-    text: n => `В начале комнаты: ${resources(n * 3)}`,
+    text: n => `В начале комнаты: ${resources(runIncome(n * UPGRADES_POWER.toolbox.resources))}`,
   },
   hint: {
     name: 'Подсказка',
     build: 'Умник',
     icon: 'book',
-    max: 2,
-    text: n => `В викторине подсвечивает неверные ответы: ${n}`,
+    max: 1,
+    text: n => `В викторине подсвечивает неверные ответы: ${n * UPGRADES_POWER.hint.wrongOptions}`,
   },
   heavy: {
     name: 'Тяжёлые ряды',
     build: 'Мастер рядов',
     icon: 'ironblock',
     max: 3,
-    text: n => `От 2 рядов сразу: очки и урон боссу +${n * 30}%`,
+    text: n => `От 2 рядов сразу: очки и урон боссу +${percent(UPGRADES_POWER.heavy.powerShare[n - 1])}%`,
   },
   rhythm: {
     name: 'Разогрев',
     build: 'Мастер рядов',
     icon: 'bolt',
     max: 2,
-    text: n => `Комбо не сбивается после ${plural(n, 'пустой фигуры', 'пустых фигур', 'пустых фигур')}`,
+    text: n =>
+      `Комбо не сбивается после ${plural(n * UPGRADES_POWER.rhythm.emptyPieces, 'пустой фигуры', 'пустых фигур', 'пустых фигур')}`,
   },
   star: {
     name: 'Звездочёт',
     build: 'Радужный',
     icon: 'star',
     max: 3,
-    text: n => `Радужная клетка выпадает чаще: ×${1 + n}`,
+    text: n => `Радужная клетка выпадает чаще на ${percent(UPGRADES_POWER.star.chanceShare[n - 1])}%`,
   },
   fishing: {
     name: 'Рыбалка',
     build: 'Кошатник',
     icon: 'fish',
     max: 3,
-    text: n => `Рыба за каждые ${5 - n} ряда`,
+    text: n => `Рыба за каждые ${fishEvery(n)} ряда`,
   },
   feather: {
     name: 'Лёгкое перо',
     build: 'Защита',
     icon: 'feather',
     max: 3,
-    text: n => `Фигуры падают медленнее на ${n * 12}%`,
+    text: n =>
+      `Фигуры падают медленнее на ${percent(speedChange(1 + n * UPGRADES_POWER.feather.fallPauseShare))}%`,
   },
   broom: {
     name: 'Метла',
     build: 'Защита',
     icon: 'broom',
     max: 2,
-    text: n => `В начале комнаты сгорают нижние ряды: ${n}`,
+    text: n => `В начале комнаты сгорают нижние ряды: ${n * UPGRADES_POWER.broom.rows}`,
   },
   // открываются за достижения, см. content/achievements
   patience: {
@@ -124,28 +162,28 @@ const upgrades = {
     build: 'Защита',
     icon: 'hourglass',
     max: 3,
-    text: n => `На дне у фигуры на 0,${n * 2} с больше`,
+    text: n => `На дне у фигуры на ${secondsShort(n * UPGRADES_POWER.patience.landingMs)} с больше`,
   },
   discount: {
     name: 'Скидочная карта',
     build: 'Крафтер',
     icon: 'coin',
     max: 2,
-    text: n => `В лавке всё дешевле на ${n * 20}%`,
+    text: n => `В лавке всё дешевле на ${percent(n * UPGRADES_POWER.discount.priceShare)}%`,
   },
   holey: {
     name: 'Моль',
     build: 'Защита',
     icon: 'moth',
     max: 2,
-    text: n => `В мусорных рядах дырок больше на ${n}`,
+    text: n => `В мусорных рядах дырок больше на ${n * UPGRADES_POWER.holey.holes}`,
   },
   echo: {
     name: 'Тяжёлая рука',
     build: 'Защита',
     icon: 'glove',
     max: 3,
-    text: n => `Отбитый предмет бьёт босса сильнее на ${n * 50}%`,
+    text: n => `Отбитый предмет бьёт босса сильнее на ${percent(n * UPGRADES_POWER.echo.damageShare)}%`,
   },
   heart: {
     name: 'Запасное сердце',
@@ -158,22 +196,29 @@ const upgrades = {
 } satisfies Record<string, Upgrade>;
 export const UPGRADES: Record<keyof typeof upgrades, Upgrade> = upgrades;
 
-// чертежи: открывают новые предметы в панели крафта
-const blueprints = {
-  cart: { name: 'Чертёж: вагонетка', icon: 'cart', text: 'ТНТ-вагонетка сносит два нижних ряда' },
-  magnet: {
-    name: 'Чертёж: магнит',
-    icon: 'magnet',
-    text: 'Стягивает блоки самого частого цвета в одну кучу',
+// сувениры: предметы крафта и кот; в забеге есть только те, что собрал
+export const SOUVENIRS: Record<SouvenirId, Good> = {
+  tnt: {
+    name: 'Динамит',
+    icon: 'dynamite',
+    text: `Взрывает ${squareText(DYNAMITE_REACH_CELLS)} там, где упал`,
   },
-  rewind: { name: 'Чертёж: часы', icon: 'clock', text: 'Отматывают последний ход' },
-} satisfies Record<string, Good>;
-export const BLUEPRINTS: Record<keyof typeof blueprints, Good> = blueprints;
+  pick: { name: 'Кирка', icon: 'pickaxe', text: 'Ломает любой блок на выбор' },
+  bucket: { name: 'Ведро', icon: 'waterbucket', text: `Волна заливает пустоты, до ${BUCKET_HOLES} сразу` },
+  cat: { name: 'Кот', icon: 'cat', text: 'Гуляет по блокам, а за рыбу съедает самый мешающий' },
+  cart: { name: 'Вагонетка', icon: 'cart', text: `Сносит ${bottomRows(CART_ROWS)}` },
+  magnet: { name: 'Магнит', icon: 'magnet', text: 'Стягивает блоки самого частого цвета в одну кучу' },
+  rewind: { name: 'Часы', icon: 'clock', text: 'Отматывают последний ход' },
+};
 
 // редкие причмочки (в коде relics): меняют правила, с собой не больше RELIC_LIMIT
-export const RELIC_LIMIT = 5;
 const relics = {
-  shrapnel: { name: 'Мегазаряд', build: 'Взрывник', icon: 'dynamite', text: 'Динамит взрывает 5×5' },
+  shrapnel: {
+    name: 'Мегазаряд',
+    build: 'Взрывник',
+    icon: 'dynamite',
+    text: `Динамит взрывает ${squareText(RELICS_POWER.shrapnel.reachCells)}`,
+  },
   palette: {
     name: 'Бедная палитра',
     build: 'Цветной',
@@ -190,7 +235,7 @@ const relics = {
     name: 'Диплом гения',
     build: 'Умник',
     icon: 'diploma',
-    text: 'В викторине подсвечивает неверный ответ, а верный сжигает нижний ряд',
+    text: 'Верный ответ в викторине сжигает нижний ряд',
   },
   stick: {
     name: 'Заначка палок',
@@ -257,14 +302,14 @@ const relics = {
     name: 'Разгон',
     build: 'Мастер рядов',
     icon: 'boot',
-    text: 'Комбо от ×4 каждый раз сжигает нижний ряд',
+    text: `Комбо от ×${RELICS_POWER.runup.fromCombo} каждый раз сжигает нижний ряд`,
   },
   berserk: {
     name: 'Кровь кипит',
     build: 'Взрывник',
     icon: 'flame',
     get text() {
-      return `Ярость длится ${seconds(FURY.relicMs)}, а не ${seconds(FURY.ms)}`;
+      return `Ярость длится ${seconds(FURY.relicDurationMs)}, а не ${seconds(FURY.durationMs)}`;
     },
   },
 } satisfies Record<string, Relic>;
@@ -277,15 +322,23 @@ export const cardOf = (id: UpgradeId | RelicId): Upgrade | Relic =>
 // трофеи боссов: действуют до конца забега
 export const TROPHIES: Record<BossKey, Trophy> = {
   clown: { name: 'Пружина Гада', spin: 'gift', text: 'Первый предмет каждого босса отскакивает сам' },
-  tree: { name: 'Вечный жёлудь', spin: 'coconut', text: 'Каждые 8 рядов вырастают 4 ресурса' },
+  tree: {
+    name: 'Вечный жёлудь',
+    spin: 'coconut',
+    text: `Каждые ${plural(TROPHIES_POWER.tree.everyRows, 'ряд', 'ряда', 'рядов')} вырастает ${resources(runIncome(TROPHIES_POWER.tree.resources))}`,
+  },
   monkey: { name: 'Барабан Бабиздюли', spin: 'bongo', text: 'Комбо копит ярость втрое быстрее' },
   octopus: { name: 'Повязка Спрута', spin: 'ink', text: 'Чернила и темнота не действуют' },
   golem: {
     name: 'Каменный кулак',
     spin: 'rock',
-    text: 'Сброс с высоты от 8 клеток ломает мусор под фигурой',
+    text: `Сброс с высоты от ${plural(TROPHIES_POWER.golem.fallCells, 'клетки', 'клеток', 'клеток')} ломает мусор под фигурой`,
   },
-  robot: { name: 'Вечный дроп', spin: 'vinyl', text: 'Каждые 12 фигур одна падает динамитом' },
+  robot: {
+    name: 'Вечный дроп',
+    spin: 'vinyl',
+    text: `Каждые ${plural(TROPHIES_POWER.robot.every, 'фигуру', 'фигуры', 'фигур')} одна падает динамитом`,
+  },
   king: { name: 'Корона Черепана', spin: 'lock', text: 'Забег пройден' },
 };
 
@@ -294,24 +347,25 @@ const rooms = {
   rows: {
     name: 'Чистка',
     icon: 'broom',
-    text: f => `Собери ${plural(5 + f, 'ряд', 'ряда', 'рядов')}. 10 взорванных клеток тоже идут за ряд`,
+    text: f =>
+      `Собери ${plural(rowsRoomRows(f), 'ряд', 'ряда', 'рядов')}. ${plural(SMASHED_CELLS_PER_ROW, 'взорванная клетка', 'взорванные клетки', 'взорванных клеток')} тоже идут за ряд`,
   },
   dig: { name: 'Раскопки', icon: 'pickaxe', text: () => 'Снизу поднимется мусор. Убери его весь' },
   survive: {
     name: 'Осада',
     icon: 'shield',
-    text: () => 'Продержись 50 секунд, пока снизу лезут мусорные ряды',
+    text: () => `Продержись ${seconds(SURVIVE_ROOM.durationMs)}, пока снизу лезут мусорные ряды`,
   },
   living: {
     name: 'Живые блоки',
     icon: 'lava',
-    text: f => `Собери ${plural(3 + f, 'ряд', 'ряда', 'рядов')}. Фигуры изо льда, песка и лавы`,
+    text: f => `Собери ${plural(livingRoomRows(f), 'ряд', 'ряда', 'рядов')}. Фигуры изо льда, песка и лавы`,
   },
   combo: {
     name: 'Разминка',
     icon: 'bolt',
     text: f =>
-      `Сделай ${plural(3 + (f >> 2), 'особый ход', 'особых хода', 'особых ходов')}: 2 ряда сразу, комбо, T-spin или взрыв`,
+      `Сделай ${plural(comboRoomMoves(f), 'особый ход', 'особых хода', 'особых ходов')}: 2 ряда сразу, комбо, T-spin или взрыв`,
   },
   shop: {
     name: 'Лавка',
@@ -332,26 +386,22 @@ export const ROOMS: Record<keyof typeof rooms, Room> = rooms;
 export const DOOR_REWARDS = {
   card: { name: 'причмочка', text: 'Причмочка на выбор' },
   relic: { name: 'редкая причмочка', text: 'Редкая причмочка на выбор' },
-  heal: { name: 'передышка', text: 'Сгорят 4 нижних ряда, и ещё причмочка' },
+  heal: { name: 'передышка', text: `Сгорят ${bottomRows(HEAL_ROWS)}, и ещё причмочка` },
 };
 
 export const FLOOR_CURSES = {
   hold: 'Hold закрыт',
   blind: '«Дальше» показывает одну фигуру',
-  haste: 'Фигуры падают на 25% быстрее',
+  haste: `Фигуры падают на ${percent(speedChange(1 - HASTE_CURSE_SHARE))}% быстрее`,
 };
 
-export const RUN_FLOORS = 6,
-  RUN_BOSS_HP = [150, 190, 235, 285, 340, 420],
-  RUN_SPEED = [1, 2, 4, 5, 7, 8], // уровень скорости на этаже, к нему прибавляется startLevel сложности
-  // вопросы викторины сложнее с каждым этажом
-  RUN_QUIZ: PackKey[] = ['nature46', 'nature46', 'nature7', 'nature7', 'craft', 'hard'],
-  RUN_TRACKS: Partial<Record<ThemeKey, TrackKey>> = {
-    circus: 'retro',
-    jungle: 'jungle',
-    island: 'jungle',
-    ocean: 'sea',
-    cave: 'mine',
-    club: 'retro',
-    castle: 'boss',
-  };
+// музыка этажа по виду босса
+export const RUN_TRACKS: Partial<Record<ThemeKey, TrackKey>> = {
+  circus: 'retro',
+  jungle: 'jungle',
+  island: 'jungle',
+  ocean: 'sea',
+  cave: 'mine',
+  club: 'retro',
+  castle: 'boss',
+};

@@ -5,7 +5,7 @@
   padding: 6px 10px;
   text-align: left;
 }
-body[data-screen='menu'] #packName {
+body[data-screen='menu'] #matchTitle {
   display: none;
 }
 body[data-screen='menu'] #patchOpen {

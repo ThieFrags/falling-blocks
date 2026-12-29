@@ -1,7 +1,6 @@
-/** идёт ли ритм-пак и какой режим */
-import { PACKS } from '../content/packs';
+/** идёт ли «Ритмика» и какой режим */
 import { game, settings } from '../state/state';
 
-export const isRhythm = () => !!PACKS[game.pack].rhythm;
+export const isRhythm = () => game.mode === 'rhythm';
 
 export const rhythmMode = () => settings.rhythmMode;

@@ -1,15 +1,17 @@
 /** события игры: о чём логика сообщает картинке, звуку и окнам */
-import type { Achievement, CraftCell, Hint, Matrix, Point, ThrowKind, VoiceMood } from '../types';
+import type { Achievement, CraftCell, Matrix, Point, ThrowKind, VoiceMood } from '../types';
 
 export type SoundCue =
   'thud' | 'boom' | 'doom' | 'prank' | 'deflect' | 'win' | 'magnet' | 'hiss' | 'purr' | 'click' | 'pick';
 
 // Только последствия: кто слушает и слушает ли вообще, на ход партии не влияет.
 // Очки, урон и проигрыш вызываются напрямую, там важен порядок.
+// Чтобы обновить панели, событие не нужно: интерфейс сам перечитывает состояние каждый кадр.
 // Обработчики работают сразу, внутри emit: клетки, которые вот-вот исчезнут, ещё на поле.
 export interface GameEvents {
   // надписи
   bonus: string;
+  penalty: { title: string; effects: string[] }; // ярость босса за викторину без ответов
   mistake: { text: string; cells: CraftCell[] | null };
   judge: { text: string; good: boolean };
   achievement: Achievement;
@@ -24,22 +26,14 @@ export interface GameEvents {
   furyStarted: void;
   heartLost: void;
   rhythmDropped: void;
-  runChanged: void;
   runFinished: { won: boolean; record: boolean };
-  inventoryChanged: void;
   // босс
   bossMood: VoiceMood;
   bossNumber: { text: string; color: string };
-  bossChanged: void;
   itemLanded: ThrowKind;
-  // вопросы, прицел, карточки
-  questionAsked: { title: string; text: string };
-  craftAsked: void;
-  hintsGiven: Hint[];
+  // вопросы, карточки
   quizOpened: void;
   quizClosed: void;
-  aimStarted: void;
-  aimEnded: void;
   choiceOpened: void;
   choiceChanged: void;
   choiceClosed: void;
@@ -50,7 +44,9 @@ export interface GameEvents {
   gameOver: { record: boolean };
   victory: string;
   menuOpened: void;
-  packSelected: void;
+  setupOpened: void;
+  battleOpened: void;
+  climbOpened: void;
   themeChanged: void;
 }
 

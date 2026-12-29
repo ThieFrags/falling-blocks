@@ -32,6 +32,53 @@ dialog::backdrop {
 #close {
   flex: 1;
 }
+/* Обучение листают, не двигая мышь: высота окна одна на все страницы, заголовок и кнопки закреплены.
+   Прокручивается всё окно, а не один текст, поэтому колёсико работает и над кнопкой. */
+#guide {
+  display: flex;
+  flex-direction: column;
+  height: min(660px, calc(100% - 38px));
+  padding-block: 0;
+  scrollbar-gutter: stable;
+}
+#guide .dialog-head,
+#guide .dialog-foot {
+  position: sticky;
+  z-index: 1;
+  flex: none;
+  background: var(--panel);
+}
+#guide .dialog-head {
+  top: 0;
+  margin-bottom: 0;
+  padding: 18px 0 12px;
+}
+#guide .dialog-foot {
+  bottom: 0;
+  margin-top: 0;
+  padding: 6px 0 18px;
+}
+/* строки у кнопок тают: видно, что текст продолжается */
+#guide .dialog-foot::before {
+  content: '';
+  position: absolute;
+  inset: -20px 0 100%;
+  background: linear-gradient(transparent, var(--panel));
+  pointer-events: none;
+}
+#guide .dialog-foot .btn {
+  /* «Дальше» и «Понятно» одного размера */
+  min-width: 124px;
+  height: 42px;
+}
+#guide .tabs,
+#guideArt {
+  flex: none;
+}
+#guideBody {
+  flex: 1 0 auto;
+  padding-bottom: 20px;
+}
 #guideStep {
   color: var(--dim);
   font-size: 0.85rem;

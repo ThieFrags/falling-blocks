@@ -1,39 +1,36 @@
 /** сборка игры: подключить порты, окна и ввод, запустить цикл */
-import { isPackKey } from '../../domain/content/packs';
 import { listen } from '../../domain/events/events';
 import { connectPorts } from '../../domain/ports/ports';
 import { load, loadNumber } from '../../domain/ports/saves';
 import { game } from '../../domain/state/state';
 import { setHooks } from '../../domain/engine/hooks';
-import { loadProgress } from '../../domain/mechanics/achievements';
-import { loadClimb } from '../../domain/mechanics/climb';
-import { mechanics } from '../../domain/mechanics/hooks';
-import { openMenu, resetGame, selectPack, suspendGame } from '../../domain/mechanics/match';
-import { loadSettings } from '../../domain/mechanics/settings';
-import { startMusicLoop } from '../../infrastructure/audio/player';
+import { loadProgress } from '../../domain/mechanics/match/achievements';
+import { loadClimb } from '../../domain/mechanics/run/climb';
+import { mechanics } from '../../domain/mechanics/match/hooks';
+import { openMenu, resetGame, suspendGame } from '../../domain/mechanics/match/match';
+import { loadMode } from '../../domain/mechanics/match/modes';
+import { loadSettings } from '../../domain/mechanics/match/settings';
+import { startMusicLoop } from '../../infrastructure/audio/music/player';
 import { gameSound } from '../../infrastructure/audio/sound';
 import { gameSpeaker } from '../../infrastructure/audio/speaker';
 import { browserStorage, canStore } from '../../infrastructure/storage/local-storage';
-import { $ } from '../common/dom';
 import { connectSpeaker } from '../common/speaker';
-import { icon } from '../canvas/icons';
-import { drawBackground } from '../canvas/scene';
+import { drawBackground } from '../canvas/scenery/scene';
+import { loadGlow } from '../effects/glow/glow';
 import { showStage } from '../effects/stage';
-import { buildBeatBar } from '../ui/beat-bar';
 import { openGuide } from '../ui/guide';
-import { buildHotbar, renderHotbarKeys } from '../ui/hotbar';
+import { loadParts } from '../ui/common/lazy-part';
 import { mountUi } from '../ui/mount';
-import { initScreens } from '../ui/screens';
 import { initKeyboard } from '../input/keyboard';
 import { initPointer } from '../input/pointer';
 import { LISTENERS } from './listeners';
 import { loop } from './loop';
 
-export function createGame() {
+export function createGame(storage = browserStorage) {
   connectPorts({
     stage: showStage,
     sound: gameSound,
-    storage: browserStorage,
+    storage,
     clock: { now: () => performance.now() },
   });
   connectSpeaker(gameSpeaker);
@@ -45,17 +42,11 @@ export function createGame() {
   loadClimb();
   game.best = loadNumber('best', 0);
   mountUi();
-  buildHotbar();
-  renderHotbarKeys();
-  buildBeatBar();
-  $('pause').append(icon('pause'));
-  $('badge').prepend(icon('lock'));
-  initScreens();
+  loadGlow();
   initKeyboard();
   initPointer();
 
-  const pack = load('pack');
-  selectPack(pack && isPackKey(pack) ? pack : game.pack);
+  loadMode();
   resetGame();
   openMenu();
 
@@ -65,5 +56,6 @@ export function createGame() {
   });
   startMusicLoop();
   requestAnimationFrame(loop);
+  void loadParts();
   if (canStore() && !load('guide')) openGuide(); // в первый раз показываем сами
 }

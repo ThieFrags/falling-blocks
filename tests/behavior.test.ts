@@ -1,24 +1,32 @@
 // Поведение из docs/BEHAVIOR.md. Тест упал: игра стала вести себя иначе.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BossItem } from '../src/domain/types';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BossItem, DifficultyKey } from '../src/domain/types';
 import { setRandomSource } from '../src/domain/common/random';
-import { FURY, LANDING_MOVES, PARRY_ROW, RETURN_MS } from '../src/domain/config/rules';
-import { SHOP_PITY } from '../src/domain/content/shop';
-import { stage } from '../src/domain/ports/ports';
-import { boss, climb, game, landing, prank, quiz, run, tools } from '../src/domain/state/state';
+import { DIFFICULTY_KEYS } from '../src/domain/config/shared/difficulty-levels';
+import { LANDING_MOVES } from '../src/domain/config/shared/piece-speed';
+import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
+import { FURY } from '../src/domain/config/modes/rogue-fury';
+import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
+import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
+import { stage, storage } from '../src/domain/ports/ports';
+import { boss, climb, game, landing, prank, quiz, run, settings, tools } from '../src/domain/state/state';
 import { isBossFight } from '../src/domain/rules/boss';
+import { chosenTopic } from '../src/domain/rules/mode';
 import { holdPiece, lockPiece, spawnPiece, stepDown, tickLanding } from '../src/domain/engine/lock';
 import { movePiece } from '../src/domain/engine/movement';
-import { performAction } from '../src/domain/mechanics/actions';
-import { answerWrong } from '../src/domain/mechanics/answers';
-import { damageBoss, moveItem, throwItem } from '../src/domain/mechanics/boss';
-import { earnShards, winClimb } from '../src/domain/mechanics/climb';
-import { secondDoor } from '../src/domain/mechanics/doors';
-import { furyLength, gainFury } from '../src/domain/mechanics/fury';
-import { gameOver } from '../src/domain/mechanics/match';
-import { giantPiece } from '../src/domain/mechanics/pranks';
-import { openQuiz } from '../src/domain/mechanics/quiz';
-import { finishRunBoss } from '../src/domain/mechanics/run-boss';
+import { performAction } from '../src/domain/mechanics/match/actions';
+import { answerWrong } from '../src/domain/mechanics/questions/answers';
+import { damageBoss, moveItem, throwItem } from '../src/domain/mechanics/bosses/boss';
+import { earnShards, winClimb } from '../src/domain/mechanics/run/climb';
+import { secondDoor } from '../src/domain/mechanics/run/doors';
+import { stockTotal } from '../src/domain/mechanics/tools/stock';
+import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
+import { gameOver } from '../src/domain/mechanics/match/match';
+import { loadMode } from '../src/domain/mechanics/match/modes';
+import { giantPiece } from '../src/domain/mechanics/field/pranks';
+import { openQuiz } from '../src/domain/mechanics/questions/quiz';
+import { answerTrivia, openTrivia } from '../src/domain/mechanics/run/trivia';
+import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
 
 beforeEach(() => startMatch());
@@ -123,7 +131,7 @@ describe('после победы над боссом', () => {
     expect(game.state).toBe('over');
   });
 
-  it('в другом паке проигрыш засчитывается', () => {
+  it('в другом режиме проигрыш засчитывается', () => {
     startMatch('boss');
     beat();
     startMatch('classic');
@@ -172,15 +180,15 @@ describe('отбивание', () => {
     expect(item).toMatchObject({ phase: 'back', hits });
     // «мимо» спасает поле, но урона не даёт
     const before = boss.hp;
-    moveItem(item, RETURN_MS);
+    moveItem(item, BOSS_THROW.returnMs);
     expect(boss.items).toEqual([]);
     expect(filledCells()).toBe(0);
     expect(boss.hp < before).toBe(hits);
   });
 
   it('выше третьего ряда предмет пролетает сквозь фигуру', () => {
-    expect(parry(0, 4, PARRY_ROW - 1).phase).toBe('fall');
-    expect(parry(0, 4, PARRY_ROW).phase).toBe('back');
+    expect(parry(0, 4, PARRY.firstRow - 1).phase).toBe('fall');
+    expect(parry(0, 4, PARRY.firstRow).phase).toBe('back');
   });
 
   it('предметы летят по всей ширине поля', () => {
@@ -198,7 +206,7 @@ describe('отбивание', () => {
 
 describe('вопросы', () => {
   beforeEach(() => {
-    startMatch('nature46');
+    startMatch('quiz');
     putPiece(T, 3, 5);
     Object.assign(quiz, { locked: true });
     Object.assign(tools, { stock: { S: 0, I: 0, Y: 3 } });
@@ -249,6 +257,72 @@ describe('вопросы', () => {
   });
 });
 
+describe('режим, тема и сложность', () => {
+  const open = (saved: Record<string, string>) => {
+    vi.mocked(storage.load).mockImplementation(key => saved[key] ?? null);
+    loadMode();
+    return [game.mode, chosenTopic()];
+  };
+  afterEach(() => {
+    vi.mocked(storage.load).mockReturnValue(null);
+    settings.quizLevel = 'normal';
+    settings.questions = structuredClone(DEFAULT_QUESTIONS);
+  });
+  const DEFAULT_QUESTIONS = structuredClone(settings.questions);
+
+  it.each([
+    ['classic', 'classic', null],
+    ['nature46', 'quiz', 'nature'],
+    ['nature7', 'quiz', 'nature'],
+    ['craft', 'quiz', 'craft'],
+    ['rhythm', 'rhythm', null],
+    ['rhythmq', 'rhythm', 'nature'],
+    ['boss', 'boss', 'nature'],
+    ['climb', 'climb', null],
+    ['чего-то нет', 'classic', null],
+  ])('старый пак %s открывается как режим %s', (pack, mode, topic) => {
+    expect(open({ pack })).toEqual([mode, topic]);
+  });
+
+  it('новый выбор важнее старого пака', () => {
+    expect(open({ pack: 'hard', mode: 'quiz', 'quiz-topic': 'random' })).toEqual(['quiz', 'random']);
+    expect(open({ pack: 'rhythmq', mode: 'rhythm', 'rhythm-quiz': 'none' })).toEqual(['rhythm', null]);
+    expect(open({ mode: 'boss', 'boss-quiz': 'none' })).toEqual(['boss', null]);
+  });
+
+  it('две прежние «Природы» в сохранениях становятся одной', () => {
+    expect(open({ mode: 'quiz', 'quiz-topic': 'nature7' })).toEqual(['quiz', 'nature']);
+    expect(open({ mode: 'boss', 'boss-quiz': 'nature46' })).toEqual(['boss', 'nature']);
+  });
+
+  it('без вопросов у партии нет темы и замков', () => {
+    settings.questions.boss.isOn = false;
+    startMatch('boss');
+    expect([game.topic, quiz.enabled]).toEqual([null, false]);
+    startMatch('quiz');
+    expect([game.topic, quiz.enabled]).toEqual(['nature', true]);
+  });
+
+  it('сложность «Вопросов» меняет стартовую скорость, но не трогает другие режимы', () => {
+    settings.quizLevel = 'nightmare';
+    startMatch('quiz');
+    expect(game.level).toBe(5);
+    startMatch('classic');
+    expect(game.level).toBe(1);
+  });
+
+  it('вопросы не повторяются и в новой партии на ту же тему', () => {
+    startMatch('quiz');
+    openQuiz('rot');
+    const left = quiz.deck.length;
+    startMatch('quiz');
+    expect(quiz.deck).toHaveLength(left);
+    settings.questions.quiz.topic = 'hard';
+    startMatch('quiz');
+    expect(quiz.deck).toHaveLength(0);
+  });
+});
+
 describe('рогалик', () => {
   beforeEach(() => startMatch('rogue'));
 
@@ -263,7 +337,7 @@ describe('рогалик', () => {
   it('лавка обязательно приходит после двух этажей без неё', () => {
     setRandomSource(() => 0.99);
     Object.assign(run, { shopDry: 0 });
-    const doors = Array.from({ length: SHOP_PITY + 1 }, () => secondDoor('rows'));
+    const doors = Array.from({ length: SHOP_DOOR.maxFloorsWithout + 1 }, () => secondDoor('rows'));
     expect(doors.slice(0, -1)).not.toContain('shop');
     expect(doors.at(-1)).toBe('shop');
   });
@@ -276,16 +350,15 @@ describe('рогалик', () => {
     expect(furyLength()).toBe(4000);
   });
 
-  it('гигант: 16 клеток, не убирается в Hold, даёт 6 ресурсов', () => {
+  it('гигант: 16 клеток, не убирается в Hold, доход забега меньше', () => {
+    startMatch('rogue');
     const giant = giantPiece(piece());
     expect(giant.m.flat().filter(Boolean)).toHaveLength(16);
     Object.assign(game, { piece: { ...giant, y: 10 }, held: null, canHold: true });
     holdPiece();
     expect(game.held).toBe(null);
-    const total = () => Object.values(tools.stock).reduce((a, b) => a + b, 0);
-    const before = total();
     lockPiece();
-    expect(total() - before).toBe(6);
+    expect(stockTotal() + tools.change).toBeCloseTo(6 / 3.5);
   });
 
   it('гигант, который не влез, становится обычной фигурой', () => {
@@ -314,6 +387,47 @@ describe('рогалик', () => {
     expect(piece().prank).toBe('jelly');
     spawnPiece();
     expect(piece().prank).toBeUndefined();
+  });
+});
+
+describe('викторина', () => {
+  const lastBanner = () =>
+    vi
+      .mocked(stage.play)
+      .mock.calls.filter(([cue]) => cue.kind === 'banner')
+      .at(-1)!;
+  const bannerText = () => (lastBanner()[0] as { text: string }).text;
+
+  function playTrivia(wrong: number) {
+    startMatch('rogue');
+    run.level = level;
+    openTrivia();
+    lastBanner()[1]!();
+    const promise = bannerText();
+    for (let i = 0; i < TRIVIA.questions; i++) answerTrivia(i >= wrong);
+    const summary = bannerText();
+    game.grid = game.grid.map(r => r.map(() => null));
+    lastBanner()[1]!();
+    return { promise, summary, raised: field().filter(r => r.includes('junk')).length };
+  }
+
+  let level: DifficultyKey = 'normal';
+  for (const key of DIFFICULTY_KEYS)
+    it(`обещает и поднимает одинаковый мусор: ${key}`, () => {
+      level = key;
+      const one = playTrivia(1);
+      expect(one.promise).toContain(`первая ошибка: ${one.raised} мусорн`);
+      expect(one.summary).toContain(`снизу ${one.raised} мусорн`);
+      const all = playTrivia(3);
+      expect(all.summary).toContain(`снизу ${all.raised} мусорн`);
+      expect(all.raised).toBe(one.raised + 2);
+    });
+
+  it('без ошибок обещает столько карточек, сколько будет', () => {
+    level = 'normal';
+    const { summary, raised } = playTrivia(0);
+    expect(raised).toBe(0);
+    expect(summary).toContain('карточек: 4');
   });
 });
 

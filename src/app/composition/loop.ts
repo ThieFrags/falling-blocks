@@ -1,7 +1,15 @@
 /** игровой цикл */
 import type { GameState } from '../../domain/types';
-import { sound } from '../../domain/ports/ports';
-import { game, quiz, rhythm, run } from '../../domain/state/state';
+import { FALL_PAUSE, FALL_PAUSE_UNDER_EFFECT } from '../../domain/config/shared/piece-speed';
+import { BOSS_ITEMS } from '../../domain/config/modes/boss-items';
+import {
+  FULL_CRAFT_FALL_PAUSE_MS,
+  QUIZ_STREAK,
+  SKIP_PENALTY,
+} from '../../domain/config/modes/quiz-questions';
+import { HASTE_CURSE_SHARE } from '../../domain/config/modes/rogue-rooms';
+import { UPGRADES_POWER } from '../../domain/config/modes/rogue-upgrades';
+import { game, quiz, run } from '../../domain/state/state';
 import { hasCurse, isBossFight } from '../../domain/rules/boss';
 import { fallInterval } from '../../domain/rules/difficulty';
 import { isFrozen } from '../../domain/rules/frozen';
@@ -9,31 +17,30 @@ import { floorCurse, perk } from '../../domain/rules/perks';
 import { isRhythm } from '../../domain/rules/rhythm';
 import { fallStep } from '../../domain/engine/landing';
 import { tickLanding } from '../../domain/engine/lock';
-import { tickBoss } from '../../domain/mechanics/boss';
-import { tickPranks } from '../../domain/mechanics/pranks';
+import { tickBoss } from '../../domain/mechanics/bosses/boss';
+import { tickPranks } from '../../domain/mechanics/field/pranks';
 import { rhythmTick } from '../../domain/mechanics/rhythm';
-import { tickRun } from '../../domain/mechanics/run';
-import { drawGame } from '../canvas/board';
-import { fx } from '../canvas/fx';
-import { drawThrows } from '../canvas/throws';
+import { tickRun } from '../../domain/mechanics/run/run';
+import { drawGame } from '../canvas/field/board';
+import { fx } from '../canvas/field/fx';
+import { drawThrows } from '../canvas/field/throws';
+import { tickGlow } from '../effects/glow/glow';
 import { tickParticles } from '../effects/particles';
 import { tickShows } from '../effects/stage';
-import { renderBeatBar } from '../ui/beat-bar';
-import { tickBossUi } from '../ui/boss-frame';
-import { placeBoss } from '../ui/boss-panel';
 import { notifyUi } from '../ui/hooks/use-game-state';
-import { renderHud, renderStreak } from '../ui/hud';
-import { renderPrank } from '../ui/prank-badge';
-import { renderRunGoal } from '../ui/run-panel';
+import { tickPainters } from '../ui/hooks/use-paint';
 import { autoShift } from '../input/autoshift';
+
+const MAX_FRAME_MS = 100; // вкладка подвисла: игра не перескакивает больше, чем на столько
 
 export let lastFrame = 0;
 
 export function loop(time: number) {
-  const dt = Math.min(time - lastFrame, 100),
+  const dt = Math.min(time - lastFrame, MAX_FRAME_MS),
     running = game.state === 'play' || game.state === 'quiz';
   lastFrame = time;
   if (running) quiz.slowLeft = Math.max(0, quiz.slowLeft - dt);
+  if (game.state === 'play' && !isFrozen()) quiz.hasteLeft = Math.max(0, quiz.hasteLeft - dt); // на вопросе и под знаком «STOP» ускорение ждёт
   tickShows();
   if (isRhythm()) rhythmTick(dt);
   if (!isFrozen()) {
@@ -45,7 +52,6 @@ export function loop(time: number) {
   }
   if (fx.particles.length && game.state !== 'pause') tickParticles(dt);
   drawFrame(time, dt);
-  notifyUi();
   requestAnimationFrame(loop);
 }
 
@@ -54,18 +60,12 @@ let drawnState: GameState = 'idle';
 // Поле рисуем каждый кадр, логика об этом не просит. На паузе картинка замирает: хватает одного раза.
 function drawFrame(time: number, dt: number) {
   const still = game.state === 'idle' || game.state === 'pause';
-  if (!still || game.state !== drawnState) {
-    drawGame();
-    renderHud();
-  }
+  if (!still || game.state !== drawnState) drawGame();
   drawnState = game.state;
-  if (isRhythm() && rhythm.pos !== null) renderBeatBar(rhythm.pos, sound.beatMs());
-  if (run.active) renderRunGoal();
-  else renderStreak();
-  renderPrank();
-  tickBossUi(time);
-  placeBoss();
-  drawThrows(dt);
+  notifyUi(); // панели обновляются в том же кадре, что и поле
+  tickPainters(time);
+  tickGlow(dt);
+  drawThrows(dt); // после панелей: предметы летят из рук босса, а его место уже новое
 }
 
 // обычное падение по таймеру; в ритме фигура шагает под музыку, см. rhythmTick
@@ -83,11 +83,12 @@ export function gravityTick(dt: number) {
 export function fallDelay() {
   const normal =
     fallInterval() *
-    (quiz.slowLeft ? 2.5 : 1) *
-    (fx.shows.length ? 1.5 : 1) * // за анимацией хуже видно, поэтому чуть медленнее
-    (hasCurse('mic') ? 0.5 : 1) *
-    (1 + 0.12 * perk('feather')) *
-    (floorCurse('haste') ? 0.75 : 1);
+    (quiz.slowLeft ? QUIZ_STREAK.slowdownFallPause : 1) *
+    (fx.shows.length ? FALL_PAUSE_UNDER_EFFECT : 1) * // за анимацией хуже видно, поэтому чуть медленнее
+    (hasCurse('mic') ? BOSS_ITEMS.mic.fallPause : 1) *
+    (1 + UPGRADES_POWER.feather.fallPauseShare * perk('feather')) *
+    (floorCurse('haste') ? 1 - HASTE_CURSE_SHARE : 1);
   // пока решаем: не быстрее 1-го уровня
-  return game.state === 'quiz' ? Math.max(normal, quiz.craft?.mode === 'full' ? 1500 : 800) : normal;
+  if (game.state !== 'quiz') return quiz.hasteLeft ? normal / SKIP_PENALTY.haste : normal;
+  return Math.max(normal, quiz.craft?.mode === 'full' ? FULL_CRAFT_FALL_PAUSE_MS : FALL_PAUSE.firstLevelMs);
 }

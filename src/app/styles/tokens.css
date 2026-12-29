@@ -1,4 +1,4 @@
-/* ═══ styles/tokens.css: цвета приходят из canvas/themes, здесь значения до запуска ═══ */
+/* ═══ styles/tokens.css: цвета приходят из canvas/scenery/themes, здесь значения до запуска ═══ */
 :root {
   --bg: #0b2320;
   --panel: #10302a;
@@ -9,8 +9,9 @@
   --accent: #ffb52e;
   --ink: #1a1208;
   --danger: #c4203a;
-  --display: 'Pixelify Sans', 'Golos Text', system-ui, sans-serif;
-  --text: 'Golos Text', system-ui, sans-serif;
+  --display: 'Press Start 2P', 'Golos Text Variable', system-ui, sans-serif;
+  --text: 'Golos Text Variable', system-ui, sans-serif;
+  --code: ui-monospace, Consolas, Menlo, 'DejaVu Sans Mono', monospace;
   --px: 3px; /* толщина пиксельной рамки */
   --gap: 14px;
   --side: clamp(56px, 15vw, 132px); /* боковые колонки */

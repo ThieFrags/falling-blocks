@@ -1,11 +1,9 @@
 /** кнопка в меню и окно патчноута */
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { Patch, PatchTag } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { PATCHES, PATCH_TAGS } from '../../../domain/content/patches';
 import { load, save } from '../../../domain/ports/saves';
-import { $ } from '../../common/dom';
 import { Dialog } from '../common/dialog';
 import { useGameState } from '../hooks/use-game-state';
 import { openDialog, uiState } from '../state';
@@ -14,6 +12,21 @@ const LATEST = PATCHES[0];
 
 export function PatchNotes() {
   const isOpen = useGameState(() => uiState.dialog === 'patchNotes');
+  return (
+    isOpen && (
+      <Dialog id="patchNotes" title="Что нового" closeLabel="Закрыть патчноут">
+        <div id="patchList">
+          {PATCHES.map(patch => (
+            <PatchEntry key={patch.version} patch={patch} />
+          ))}
+        </div>
+      </Dialog>
+    )
+  );
+}
+
+// видна только в меню, см. styles/patch-notes
+export function PatchButton() {
   const [isSeen, setSeen] = useState(() => load('patch-seen') === LATEST.version);
 
   const open = () => {
@@ -23,24 +36,7 @@ export function PatchNotes() {
   };
 
   return (
-    <>
-      {createPortal(<PatchButton isSeen={isSeen} onClick={open} />, $('patchSlot'))}
-      {isOpen && (
-        <Dialog id="patchNotes" title="Что нового" closeLabel="Закрыть патчноут">
-          <div id="patchList">
-            {PATCHES.map(patch => (
-              <PatchEntry key={patch.version} patch={patch} />
-            ))}
-          </div>
-        </Dialog>
-      )}
-    </>
-  );
-}
-
-function PatchButton({ isSeen, onClick }: { isSeen: boolean; onClick: () => void }) {
-  return (
-    <button className="btn" id="patchOpen" type="button" title="Что нового" onClick={onClick}>
+    <button className="btn" id="patchOpen" type="button" title="Что нового" onClick={open}>
       <span className="patch-head">
         <b>Патч {LATEST.version}</b>
         <span>{LATEST.title}</span>

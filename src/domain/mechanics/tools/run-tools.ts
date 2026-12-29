@@ -1,0 +1,112 @@
+/** вагонетка, магнит, часы */
+import { BOARD_COLUMNS, BOARD_ROWS } from '../../config/shared/board-size';
+import { SCORE_POINTS } from '../../config/shared/score-points';
+import { CART_ROWS, MAGNET, REWIND_MOVES } from '../../config/shared/tool-effects';
+import { BOSS_DAMAGE } from '../../config/modes/boss-fight';
+import { FURY_GAIN } from '../../config/modes/rogue-fury';
+import { emit } from '../../events/events';
+import { stage } from '../../ports/ports';
+import { cat, game, run } from '../../state/state';
+import { updateLevel } from '../../rules/difficulty';
+import { cellsWhere, commonColor, dropCell, removeCells, topOf } from '../../engine/board';
+import { unstick } from '../../engine/movement';
+import { createPiece } from '../../engine/pieces';
+import { resolve } from '../../engine/resolve';
+import { damageBoss } from '../bosses/boss';
+import { gainFury } from './fury';
+import { burnBottomRows } from '../field/garbage';
+import { noteSmash } from '../run/rooms';
+import { payFor } from './stock';
+
+// Предметы, которые бывают только сувенирами в забеге: вагонетка, магнит и часы.
+export function applyCart() {
+  const bottom = Array.from({ length: CART_ROWS }, (_, i) => BOARD_ROWS - CART_ROWS + i);
+  const rows = bottom.filter(y => game.grid[y].some(Boolean));
+  if (!rows.length) {
+    emit('bonus', 'Сносить пока нечего');
+    return;
+  }
+  payFor('cart');
+  stage.play({ kind: 'cart', rows }, () => {
+    noteSmash(cellsWhere((c, x, y) => c && rows.includes(y)).length);
+    game.score += rows.length * SCORE_POINTS.cartPerRow * game.level;
+    burnBottomRows(rows.length);
+    damageBoss(rows.length * BOSS_DAMAGE.cartPerRow);
+    gainFury(FURY_GAIN.cart);
+    resolve();
+    unstick();
+  });
+}
+
+// все клетки самого частого цвета складываются в кучу на самых низких столбцах
+export function applyMagnet() {
+  const color = commonColor([]),
+    cells = cellsWhere(c => c === color);
+  if (cells.length < MAGNET.minBlocks) {
+    emit('bonus', 'Стягивать нечего');
+    return;
+  }
+  payFor('magnet');
+  emit('sparks', cells);
+  removeCells(cells);
+  const wide = Math.min(MAGNET.maxPileColumns, Math.ceil(Math.sqrt(cells.length)) + 1);
+  let at = 0,
+    lowest = -1;
+  for (let x = 0; x + wide <= BOARD_COLUMNS; x++) {
+    const depth = Math.min(...Array.from({ length: wide }, (_, i) => topOf(x + i)));
+    if (depth > lowest) {
+      lowest = depth;
+      at = x;
+    }
+  }
+  // кладём по одной на самый низкий столбец кучи, чтобы получилось ровно
+  for (let i = 0; i < cells.length; i++) {
+    const x = [...Array(wide).keys()].map(k => at + k).sort((a, b) => topOf(b) - topOf(a))[0];
+    dropCell(x, color);
+  }
+  emit('bonus', 'Магнит стянул блоков: ' + cells.length);
+  emit('sound', 'magnet');
+  resolve();
+  unstick();
+}
+
+// по этому номеру видно, что снимок из той же комнаты
+const FLOOR_STEP = 10;
+const roomId = () => run.floor * FLOOR_STEP + run.room;
+
+// снимок перед каждой фиксацией фигуры
+export function rememberMove() {
+  if (!run.active || game.piece.tnt) return;
+  const { t, mark, el: element } = game.piece;
+  run.history.push({
+    grid: game.grid.map(r => [...r]),
+    t,
+    mark,
+    element,
+    score: game.score,
+    lines: game.lines,
+    room: roomId(),
+  });
+  if (run.history.length > REWIND_MOVES) run.history.shift();
+}
+
+export function applyRewind() {
+  const last = run.history[run.history.length - 1];
+  if (!last || last.room !== roomId()) {
+    emit('bonus', 'Отматывать нечего');
+    return;
+  }
+  payFor('rewind');
+  run.history.pop();
+  const { t, mark, el: element } = game.piece;
+  game.queue.unshift(createPiece(t, mark, element));
+  game.grid = last.grid;
+  game.score = last.score;
+  game.lines = last.lines;
+  cat.linesAt = Math.min(cat.linesAt, game.lines);
+  run.linesAt = Math.min(run.linesAt, game.lines);
+  game.piece = createPiece(last.t, last.mark, last.element);
+  updateLevel();
+  emit('bonus', 'Ход отмотан');
+  stage.play({ kind: 'rewind' });
+}

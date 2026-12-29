@@ -1,40 +1,107 @@
-/* ═══ styles/messages.css: плашки поверх поля ═══ */
-#badge:not([hidden]) {
+/* ═══ styles/messages.css: плашки о событиях, сбоку от поля ═══ */
+.side {
+  position: relative;
+}
+/* Узкое высокое окно: в левой колонке под панелями. Высоты не занимает, иначе сдвинула бы крафт */
+.messages {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+#messages {
   position: absolute;
-  top: 16%;
-  left: 50%;
-  transform: translateX(-50%);
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+/* Слева от колонки есть хотя бы 110 пикселей: место там. Поле тем шире, чем выше окно,
+   поэтому порог зависит от высоты. Первое условие для полных колонок, второе для сжатых */
+@media (min-width: calc(486px + 50vh)), (min-width: calc(317px + 71.5vh)) {
+  .messages {
+    position: absolute;
+    top: 0;
+    right: calc(100% + var(--gap));
+    width: min(224px, calc((100vw - 32px - var(--bw)) / 2 - var(--side) - 2 * var(--gap)));
+  }
+}
+/* сверху слева здоровье босса: в маленьком окне подпись в несколько строк, в широком она большая */
+@media (max-width: 860px) {
+  body.boss .messages {
+    top: 40px;
+  }
+}
+@media (min-width: 1120px) {
+  body.boss .messages {
+    top: 150px;
+  }
+}
+.message,
+#badge,
+#penalty,
+#prank,
+#aim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 9px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: 600 0.9rem/1.25 var(--display);
+}
+#messages > [hidden] {
+  display: none;
+}
+.message {
+  --edge: #0008;
+  flex-direction: column;
+  background: var(--accent);
+  color: var(--ink);
+}
+.message.mistake {
+  background: var(--danger);
+  color: #fff;
+}
+#badge {
+  flex-direction: column;
+  background: var(--accent);
+  color: var(--ink);
+}
+#badge strong {
   display: flex;
   align-items: center;
   gap: 6px;
-  white-space: nowrap;
-  background: var(--accent);
-  color: var(--ink);
-  font: 600 0.85rem/1 var(--display);
-  padding: 5px 9px;
-  pointer-events: none;
+  font-weight: inherit;
+}
+#penalty {
+  background: var(--danger);
+  color: #fff;
+}
+/* что будет или уже применено за пропуск: обычным шрифтом, строк бывает несколько */
+#messages .effect {
+  font: 600 0.88rem/1.25 var(--text);
+}
+/* в низком окне три сообщения вместе с замком дошли бы до крафта: старые прячем */
+@media (max-height: 680px) {
+  #badge ~ .message ~ .message,
+  .message:has(.effect) ~ .message {
+    display: none;
+  }
 }
 #badge .px {
+  flex: none;
   width: 14px;
   height: 14px;
 }
-#prank:not([hidden]) {
-  position: absolute;
-  z-index: 2;
-  top: -13px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
+#prank {
   background: #6a4ab0;
   color: #fff;
-  font: 600 0.85rem/1 var(--display);
-  padding: 5px 9px;
-  pointer-events: none;
 }
 #prank .px {
+  flex: none;
   width: 18px;
   height: 18px;
 }
@@ -42,59 +109,7 @@
   background: var(--danger);
   animation: ready 0.3s steps(2) infinite alternate;
 }
-#toast,
-#pop {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  opacity: 0;
-  pointer-events: none;
-  text-align: center;
-  font: 600 1rem/1.3 var(--display);
-  padding: 9px;
-}
-#toast {
-  --edge: #0008;
-  top: 38px;
-  background: var(--danger);
-  color: #fff;
-}
-#pop {
-  --edge: #0008;
-  top: 42%;
-  background: var(--accent);
-  color: var(--ink);
-}
 #aim {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  text-align: center;
-  font-size: 0.8rem;
   background: var(--panel);
-  padding: 8px;
-}
-#judge:empty {
-  display: none;
-}
-#judge {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 12px;
-  white-space: nowrap;
-  padding: 4px 12px;
-  background: color-mix(in srgb, var(--well) 82%, transparent);
-  text-align: center;
-  font: 600 1.25rem var(--display);
-  pointer-events: none;
-  text-shadow: 0 2px 0 #000;
-}
-#judge.good {
-  color: var(--accent);
-}
-#judge.bad {
-  color: #ff7a88;
+  font: 400 0.85rem/1.3 var(--text);
 }

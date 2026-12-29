@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ACHIEVEMENTS } from '../../src/domain/content/achievements';
 import { PATCHES } from '../../src/domain/content/patches';
+import { openGame, readSaved } from './open-game';
 
+const GUIDE_PAGES = 19;
 const TOTAL = Object.keys(ACHIEVEMENTS).length;
 
 // Esc закрывает окно сам браузер, а фокус с кнопки игра снимает чуть позже
@@ -11,21 +13,6 @@ async function closeByEsc(page: Page, dialog: string) {
   await page.keyboard.press('Escape');
   await expect(page.locator(dialog)).toBeHidden();
   await expect(page.locator('body')).toBeFocused();
-}
-
-async function openGame(page: Page, saved: Record<string, string> = {}) {
-  const errors: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => m.type() === 'error' && /React|Warning/.test(m.text()) && errors.push(m.text()));
-  await page.addInitScript(
-    values => {
-      for (const [key, value] of Object.entries(values)) localStorage.setItem('blocks-' + key, value);
-    },
-    { guide: '1', ...saved },
-  );
-  await page.goto('/');
-  await page.waitForFunction(() => window.__game);
-  return errors;
 }
 
 test('патчноут: метка «новое» пропадает после открытия и не возвращается', async ({ page }) => {
@@ -87,29 +74,29 @@ test('достижения: полученные отмечены, у остал
 
 test('полученное достижение выезжает карточкой, уезжает само, а счётчик в меню растёт', async ({ page }) => {
   const errors = await openGame(page, { 'achievement-count': `{"${LONG}":${long.need - 1}}` });
-  await page.click('[data-pack=boss]');
+  await page.click('[data-mode=boss]');
   await page.click('#play');
   await page.click('#bossPlay');
   await page.evaluate(async id => {
-    const path = '/src/domain/mechanics/achievements.ts';
+    const path = '/src/domain/mechanics/match/achievements.ts';
     (await import(path)).achieve(id);
   }, LONG);
   const toast = page.locator('.award-toast');
   await expect(toast).toHaveCount(1);
   await expect(toast).toContainText(`Достижение: ${long.name}`);
-  await expect(page.locator('#awardsOpen')).toHaveText(`Достижения 1 / ${TOTAL}`);
   await expect(toast).toHaveCount(0, { timeout: 9000 });
+  await page.keyboard.press('KeyP');
+  await page.click('#menu');
+  await expect(page.locator('#awardsOpen')).toHaveText(`Достижения 1 / ${TOTAL}`);
   expect(errors).toEqual([]);
 });
-
-const saved = (page: Page, key: string) => page.evaluate(k => localStorage.getItem('blocks-' + k), key);
 
 test('обучение: в первый раз открывается само, листается стрелками и кнопками', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('#guide')).toBeVisible();
-  expect(await saved(page, 'guide')).toBe('1');
+  expect(await readSaved(page, 'guide')).toBe('1');
   const step = page.locator('#guideStep');
   await expect(step).toHaveText(/^1 из \d+$/);
   await expect(page.locator('#guidePrev')).toBeDisabled();
@@ -137,6 +124,50 @@ test('обучение: в первый раз открывается само, 
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [
+  [1300, 800],
+  [1000, 560],
+])
+  test(`обучение листается, не двигая мышь: окно ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await page.click('#help');
+    const guide = page.locator('#guide');
+    const next = page.locator('#guideNext');
+    const place = await next.boundingBox();
+    expect(place!.y + place!.height).toBeLessThan(height);
+    await page.mouse.move(place!.x + place!.width / 2, place!.y + place!.height / 2);
+
+    const expectSamePlace = async () => {
+      const now = await next.boundingBox();
+      // Chromium прокручивает на доли пикселя
+      for (const side of ['x', 'y', 'width', 'height'] as const)
+        expect(Math.abs(now![side] - place![side])).toBeLessThan(1);
+    };
+
+    let longPages = 0;
+    for (let number = 1; number <= GUIDE_PAGES; number++) {
+      await expect(page.locator('#guideStep')).toHaveText(`${number} из ${GUIDE_PAGES}`);
+      await expectSamePlace();
+      expect(await guide.evaluate(e => e.scrollTop)).toBe(0); // новая страница открыта с начала
+      const hidden = await guide.evaluate(e => e.scrollHeight - e.clientHeight);
+      if (hidden > 1) {
+        longPages++;
+        await page.mouse.wheel(0, 5000);
+        await expect.poll(() => guide.evaluate(e => e.scrollTop)).toBeGreaterThan(hidden - 2);
+        await expectSamePlace();
+        // последняя строка не спрятана под кнопками
+        const end = await page.locator('#guideBody > :last-child').boundingBox();
+        expect(end!.y + end!.height).toBeLessThan(place!.y + 1);
+      }
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    expect(longPages).toBeGreaterThan(0);
+    await expect(guide).toBeHidden(); // последней была «Понятно»
+    expect(errors).toEqual([]);
+  });
+
 test('клавиши: новая клавиша уходит от старого действия, видна в панели и сохраняется', async ({ page }) => {
   const errors = await openGame(page);
   await page.click('#open');
@@ -146,7 +177,7 @@ test('клавиши: новая клавиша уходит от старого
   await expect(page.locator('#key-tnt')).toHaveText('X');
   await expect(page.locator('#key-rot')).toHaveText('↑');
   await expect(page.locator('#tool-tnt kbd')).toHaveText('X');
-  expect(JSON.parse((await saved(page, 'keys'))!)).toMatchObject({ tnt: ['KeyX'], rot: ['ArrowUp'] });
+  expect(JSON.parse((await readSaved(page, 'keys'))!)).toMatchObject({ tnt: ['KeyX'], rot: ['ArrowUp'] });
   // Esc отменяет ожидание, а окно остаётся
   await page.click('#key-left');
   await page.keyboard.press('Escape');
@@ -201,7 +232,7 @@ for (const [name, open, dialog] of [
 ])
   test(`${name} посреди игры ставят паузу`, async ({ page }) => {
     const errors = await openGame(page);
-    await page.click('[data-pack=classic]');
+    await page.click('[data-mode=classic]');
     await page.click('#play');
     await page.click(open);
     await expect(page.locator(dialog)).toBeVisible();

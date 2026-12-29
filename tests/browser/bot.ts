@@ -2,6 +2,7 @@
 // а результат не зависит от скорости компьютера.
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { openLaunch, pressStart } from './launch';
 
 declare global {
   interface Window {
@@ -13,9 +14,9 @@ declare global {
 
 // ставит свои часы, убирает звук и рисование до загрузки игры
 export async function prepareReplay(page: Page) {
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
   await page.addInitScript(() => {
     localStorage.setItem('blocks-guide', '1');
+    for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'off');
     let now = 1000;
     let waiting: FrameRequestCallback[] = [];
     performance.now = () => now;
@@ -52,14 +53,15 @@ export const waitForGame = (page: Page) =>
 export async function playMatch(page: Page, pack: string, seed: number, seconds: number) {
   await page.goto('/');
   await waitForGame(page);
-  await page.click(`[data-pack=${pack}]`);
+  if (!['classic', 'rogue'].includes(pack)) await openLaunch(page, pack);
+  else await page.click(`[data-mode=${pack}]`);
   await page.evaluate(n => {
     window.__game.seed(n);
-    // у ритм-паков одно зерно проверяет мягкий режим, другое хардкор
+    // у «Ритмики» одно зерно проверяет мягкий режим, другое хардкор
     window.__game.state.settings.rhythmMode = n === 7 ? 'soft' : 'hard';
   }, seed);
-  await page.click('#play');
-  for (const start of ['#bossPlay', '#climbPlay']) if (await page.isVisible(start)) await page.click(start);
+  if (await page.isVisible('#play')) await page.click('#play');
+  else await pressStart(page);
   return page.evaluate(runBot, { seed, seconds });
 }
 
@@ -225,7 +227,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
     if (run.active)
       lines.push(
         `этаж ${run.floor}, ${run.phase} ${run.type}, жизней ${run.lives}, ярость ${Math.round(run.fury)}, рыба ${cat.fish}, пакость ${prank.kind}`,
-        `карточки ${list(run.cards)}; реликвии ${run.relics.join(' ') || '-'}; трофеи ${run.trophies.join(' ') || '-'}; чертежи ${run.blueprints.join(' ') || '-'}`,
+        `карточки ${list(run.cards)}; реликвии ${run.relics.join(' ') || '-'}; трофеи ${run.trophies.join(' ') || '-'}; сувениры ${run.souvenirs.join(' ') || '-'}`,
       );
     if (run.climb) lines.push(`подъём: ступень ${climb.step}, осколков ${climb.shards}`);
     const rows = game.grid.map((r: (string | null)[]) => r.map(letter).join(''));
@@ -247,10 +249,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
         log.push(describe(Math.round((n * 16) / 1000)));
         document.getElementById('start')!.click();
         // у битвы и «Подъёма» кнопка ведёт на свой экран
-        for (const id of ['bossPlay', 'climbPlay']) {
-          const button = document.getElementById(id)!;
-          if (button.offsetParent) button.click();
-        }
+        for (const id of ['bossPlay', 'climbPlay']) document.getElementById(id)?.click();
       }
     }
     if (n % 625 === 0) log.push(describe((n * 16) / 1000));
