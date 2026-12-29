@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { PRANKS } from '../../../domain/content/pranks';
 import { game, prank } from '../../../domain/state/state';
 import { isLocked } from '../../../domain/rules/quiz';
+import { CodeText } from '../common/code-text';
 import { PixelIcon } from '../common/picture';
 import { RecipeGrid } from '../common/recipe-grid';
 import { useGameState } from '../hooks/use-game-state';
@@ -49,7 +50,7 @@ function EventMessage({ message: { id, text, isMistake, cells } }: { message: Me
 
   return (
     <div className={isMistake ? 'message mistake' : 'message'} ref={box}>
-      {text}
+      <CodeText text={text} />
       {cells && <RecipeGrid cells={cells} isMini />}
     </div>
   );

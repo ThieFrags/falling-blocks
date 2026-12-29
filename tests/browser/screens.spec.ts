@@ -41,7 +41,7 @@ test('вопросы: тема и сложность запоминаются и
   const errors = await openGame(page);
   await page.click('[data-mode=quiz]');
   await page.click('#play');
-  await expect(page.locator('[data-topic]')).toHaveCount(4);
+  await expect(page.locator('[data-topic]')).toHaveCount(5);
   await expect(page.locator('[data-topic=nature]')).toHaveAttribute('aria-pressed', 'true');
   const places = await placesOf(page, `.scene-card, .chip-row label, ${START_BUTTONS}`);
   await page.click('[data-topic=hard]');
@@ -75,7 +75,12 @@ test('вопросы: случайная тема выпадает на кажд
     });
     seen.add(`${topic} ${theme} ${title}`);
   }
-  expect([...seen].sort()).toEqual(['craft cave Крафт', 'hard castle Хардкор', 'nature jungle Природа']);
+  expect([...seen].sort()).toEqual([
+    'craft cave Крафт',
+    'hard castle Хардкор',
+    'javascript editor JavaScript',
+    'nature jungle Природа',
+  ]);
 });
 
 test('ритмика: вопросы включаются отдельно от режима ритма, ничего не прыгает', async ({ page }) => {

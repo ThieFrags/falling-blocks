@@ -425,6 +425,54 @@ export const SCENES: Record<ThemeKey, Scene> = {
       }
     }
   },
+  // окна редактора со строками кода: слева два поменьше, справа большое, внизу терминал
+  editor(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+    const words = [t.light, t.accent, '#ffb86b', '#e58fd0', '#b9c6da'];
+    const codeWindow = (left: number, top: number, wide: number, tall: number) => {
+      const x = Math.round(w * left),
+        y = Math.round(h * top),
+        W = Math.round(w * wide),
+        H = Math.round(h * tall);
+      c.fillStyle = t.far;
+      c.fillRect(x - 1, y - 1, W + 2, H + 2);
+      c.fillStyle = t.near;
+      c.fillRect(x, y + 4, W, H - 4);
+      ['#ff6b5e', '#ffcf4a', '#6fdc7a'].forEach((color, i) => {
+        c.fillStyle = color;
+        c.fillRect(x + 2 + i * 3, y + 1, 2, 2);
+      });
+      // отступ растёт и уменьшается на шаг, как у вложенных блоков
+      let indent = 0;
+      for (let row = y + 7; row < y + H - 2; row += 3) {
+        c.fillStyle = t.far;
+        c.fillRect(x + 2, row, 2, 1);
+        if (rnd() < 0.12) continue;
+        let at = x + 6 + indent * 3;
+        const end = at + (x + W - 3 - at) * rnd(0.3, 1);
+        while (at < end - 2) {
+          const word = Math.min(Math.round(rnd(2, 9)), Math.round(end - at));
+          c.fillStyle = words[Math.floor(rnd(words.length))];
+          c.fillRect(at, row, word, 1);
+          at += word + 1;
+        }
+        indent = clamp(indent + Math.round(rnd(-1.4, 1.4)), 0, 3);
+      }
+    };
+    codeWindow(0.05, 0.12, 0.3, 0.42);
+    codeWindow(0.12, 0.44, 0.26, 0.34);
+    codeWindow(0.46, 0.18, 0.48, 0.58);
+    // терминал: приглашение и курсор
+    const top = Math.round(h * 0.86),
+      s = Math.max(1, Math.round(h * 0.014)),
+      y = h - 6 * s;
+    c.fillStyle = t.near;
+    c.fillRect(0, top, w, h);
+    c.fillStyle = t.far;
+    c.fillRect(0, top - 1, w, 1);
+    c.fillStyle = t.accent;
+    for (const [i, j] of [0, 1, 2, 1, 0].entries()) c.fillRect((3 + j) * s, y + i * s, s, s);
+    c.fillRect(8 * s, y, 3 * s, 5 * s);
+  },
   // арена это тот же клуб в своих цветах
   arena: (c, w, h, t, rnd) => SCENES.club(c, w, h, t, rnd),
 };

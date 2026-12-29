@@ -10,6 +10,7 @@ export const LAUNCHES: Record<string, Launch> = {
   classic: { mode: 'classic' },
   nature: { mode: 'quiz', topic: 'nature' },
   craft: { mode: 'quiz', topic: 'craft' },
+  javascript: { mode: 'quiz', topic: 'javascript' },
   hard: { mode: 'quiz', topic: 'hard' },
   rhythm: { mode: 'rhythm' },
   rhythmq: { mode: 'rhythm', topic: 'nature' },

@@ -11,6 +11,7 @@
   --danger: #c4203a;
   --display: 'Press Start 2P', 'Golos Text Variable', system-ui, sans-serif;
   --text: 'Golos Text Variable', system-ui, sans-serif;
+  --code: ui-monospace, Consolas, Menlo, 'DejaVu Sans Mono', monospace;
   --px: 3px; /* толщина пиксельной рамки */
   --gap: 14px;
   --side: clamp(56px, 15vw, 132px); /* боковые колонки */

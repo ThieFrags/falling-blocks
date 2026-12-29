@@ -5,6 +5,7 @@ import { ITEMS } from '../../../domain/content/recipes';
 import { game, quiz } from '../../../domain/state/state';
 import { cancelQuiz, reply, submitCraft } from '../../../domain/mechanics/questions/answers';
 import { clearCraftCell, placeCraftItem, selectCraftItem } from '../../../domain/mechanics/questions/craft';
+import { CodeText } from '../common/code-text';
 import { IngredientIcon, Picture, PixelIcon } from '../common/picture';
 import { RecipeGrid } from '../common/recipe-grid';
 import { useGameState } from '../hooks/use-game-state';
@@ -26,14 +27,18 @@ function OpenQuiz() {
       ) : (
         <>
           <div id="qtitle">{title}</div>
-          <div id="question">{question}</div>
+          <div id="question">
+            <CodeText text={question} />
+          </div>
         </>
       )}
       <div id="choices">
         {options.map((option, i) => (
           <ChoiceButton key={option} option={option} index={i}>
             {craft?.mode === 'missing' && <IngredientIcon of={craft.choices[i]} />}
-            <span>{option}</span>
+            <span>
+              <CodeText text={option} />
+            </span>
           </ChoiceButton>
         ))}
       </div>
