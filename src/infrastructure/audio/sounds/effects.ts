@@ -18,7 +18,7 @@ export function blast(n: number) {
     len = 0.55 + n * 0.18;
   hiss(t, 1400, 1, len, audio.sfxBus, 'lowpass');
   tone(t, 130, 'sine', 1, len, 28, audio.sfxBus);
-  // в ритм-паке перебор начинается с ближайшей восьмой и в тональности песни
+  // в «Ритмике» перебор начинается с ближайшей восьмой и в тональности песни
   const song = nextEighth();
   (song ? [24, 31, 36, 43, 48, 55].map(m => song.root + m) : [69, 73, 76, 81, 85, 88])
     .slice(0, 2 + n)

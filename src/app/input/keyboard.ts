@@ -11,7 +11,6 @@ import { startFury } from '../../domain/mechanics/tools/fury';
 import { togglePause } from '../../domain/mechanics/match/match';
 import { bindKey } from '../../domain/mechanics/match/settings';
 import { cancelAim, confirmAim, moveAim, applyTool } from '../../domain/mechanics/tools/tools';
-import { turnGuide } from '../ui/guide';
 import { actionOf } from '../ui/key-names';
 import { toggleMusic } from '../ui/settings';
 import { uiState } from '../ui/state';
@@ -21,19 +20,13 @@ export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code
 
 // клавиши работают по-разному в зависимости от того, что сейчас открыто
 export function onKeyDown(e: KeyboardEvent) {
-  if (uiState.dialog === 'patchNotes' || uiState.dialog === 'awards') return; // окно само закрывается по Esc
-  if (uiState.dialog === 'guide') guideKey(e);
-  else if (uiState.dialog === 'settings') settingsKey(e);
+  if (uiState.dialog === 'settings') settingsKey(e);
+  else if (uiState.dialog)
+    return; // остальные окна разбираются с клавишами сами
   else if (game.state === 'quiz') quizKey(e);
   else if (game.state === 'aim') aimKey(e);
   else if (game.state === 'choice') choiceKey(e);
   else gameKey(e);
-}
-
-export function guideKey(e: KeyboardEvent) {
-  if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
-  e.preventDefault();
-  turnGuide(e.code === 'ArrowLeft' ? -1 : 1);
 }
 
 export function settingsKey(e: KeyboardEvent) {

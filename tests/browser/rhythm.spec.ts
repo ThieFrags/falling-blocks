@@ -1,5 +1,6 @@
 // Песня на настоящем звуке браузера: сетка ударов, подвисания, пауза и настройка на слух.
 import { type Page, expect, test } from '@playwright/test';
+import { openLaunch } from './launch';
 
 async function openRhythm(page: Page) {
   await page.addInitScript(() => {
@@ -16,7 +17,7 @@ async function openRhythm(page: Page) {
   });
   await page.goto('/');
   await page.waitForFunction(() => window.__game);
-  await page.click('[data-pack=rhythm]');
+  await openLaunch(page, 'rhythm');
 }
 
 const place = (page: Page) => page.evaluate(() => window.__game.state.rhythm.pos as number | null);
@@ -71,7 +72,7 @@ test('громкость ровная и без перегрузки, с ком�
 
 test('подвисшие кадры не сбивают песню', async ({ page }) => {
   await openRhythm(page);
-  await page.click('#play');
+  await page.click('#setupPlay');
   await expect.poll(() => place(page), { timeout: 8000 }).toBeGreaterThan(-3);
   const result = await page.evaluate(async () => {
     const { starts } = {
@@ -132,7 +133,7 @@ for (const mode of ['soft', 'hard'])
     });
     await openRhythm(page);
     await page.click(`label:has(#rhythm-mode-${mode})`);
-    await page.click('#play');
+    await page.click('#setupPlay');
     await expect.poll(() => place(page), { timeout: 8000 }).toBeGreaterThan(0);
     expect(await loudness(page)).toBeGreaterThan(0.2);
     await expect(page.locator('#beatname')).toContainText('♪');
@@ -141,7 +142,7 @@ for (const mode of ['soft', 'hard'])
 test('если песни не слышно, полоса ритма говорит почему', async ({ page }) => {
   await page.route(/song-band/, route => route.abort());
   await openRhythm(page);
-  await page.click('#play');
+  await page.click('#setupPlay');
   await expect(page.locator('#beatname')).toContainText('не загрузилась', { timeout: 6000 });
 });
 
@@ -149,7 +150,7 @@ test('страница замерла дольше запаса нот: песн
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await openRhythm(page);
-  await page.click('#play');
+  await page.click('#setupPlay');
   const started = () => page.evaluate(() => (window as unknown as { __starts: unknown[] }).__starts.length);
   await expect.poll(started, { timeout: 10_000 }).toBeGreaterThan(20); // отсчёт прошёл, играет ансамбль
   for (let i = 0; i < 3; i++) {
@@ -166,7 +167,7 @@ test('страница замерла дольше запаса нот: песн
 
 test('выключенную музыку видно на полосе, а клавиша возвращает её', async ({ page }) => {
   await openRhythm(page);
-  await page.click('#play');
+  await page.click('#setupPlay');
   await expect.poll(() => place(page), { timeout: 8000 }).toBeGreaterThan(-2);
   await page.keyboard.press('KeyM');
   await expect(page.locator('#beatname')).toContainText('Музыка выключена');
@@ -179,7 +180,7 @@ test('выключенную музыку видно на полосе, а кл�
 
 test('на паузе песня молчит, потом продолжается с начала такта', async ({ page }) => {
   await openRhythm(page);
-  await page.click('#play');
+  await page.click('#setupPlay');
   await expect.poll(() => place(page), { timeout: 12000 }).toBeGreaterThan(5);
   const zone = () => page.locator('#zone').evaluate(e => e.getBoundingClientRect().width);
   const wide = await zone();
@@ -204,8 +205,9 @@ test('нажатия в такт дают комбо, режим запомин�
   await page.click('label:has(#rhythm-mode-hard)');
   await page.reload();
   await page.waitForFunction(() => window.__game);
-  await expect(page.locator('#rhythm-mode-hard')).toBeChecked();
   await page.click('#play');
+  await expect(page.locator('#rhythm-mode-hard')).toBeChecked();
+  await page.click('#setupPlay');
   await expect.poll(() => place(page), { timeout: 8000 }).toBeGreaterThan(-2);
   const combo = await page.evaluate(async () => {
     const { rhythm } = window.__game.state;

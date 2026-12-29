@@ -1,5 +1,6 @@
 // Замер, а не проверка: сколько времени занимает кадр в спокойной и в тяжёлой сцене. Запуск: npm run perf
 import { test } from '@playwright/test';
+import { launch } from './launch';
 
 const SCENES = {
   'спокойно, классика': { pack: 'classic', tool: '' },
@@ -34,9 +35,7 @@ for (const { name, pack, tool, isLit } of RUNS)
     }, isLit);
     await page.goto('/');
     await page.waitForFunction(() => window.__game);
-    await page.click(`[data-pack=${pack}]`);
-    await page.click('#play');
-    if (await page.isVisible('#bossPlay')) await page.click('#bossPlay');
+    await launch(page, pack);
     await page.waitForTimeout(500);
     if (pack === 'rogue') for (let i = 0; i < 2; i++) await page.keyboard.press('Digit1');
     await page.waitForTimeout(3000); // выход босса и плашка комнаты

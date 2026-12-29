@@ -40,7 +40,7 @@ export function GameOverlay() {
         {button}
       </button>
       <button className="btn" id="menu" type="button" onClick={openMenu}>
-        Сменить пак
+        В меню
       </button>
     </div>
   );

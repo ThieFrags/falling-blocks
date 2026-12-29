@@ -1,12 +1,11 @@
 // Игровой экран: вопросы, крафт, пауза, итоги, бой и забег. Панели показывают состояние и слушаются мыши и клавиш.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { launch } from './launch';
 import { openGame } from './open-game';
 
 async function play(page: Page, pack: string) {
-  await page.click(`[data-pack=${pack}]`);
-  await page.click('#play');
-  if (await page.isVisible('#bossPlay')) await page.click('#bossPlay');
+  await launch(page, pack);
   await expect(page.locator('#gameScreen')).toBeVisible();
 }
 
@@ -229,7 +228,7 @@ for (const [width, height] of [
     await page.evaluate(() => {
       const { game, prank, quiz } = window.__game.state;
       Object.assign(prank, { next: 'giant', warn: 2500 });
-      game.piece.t = 2; // на палку вопрос не вешают
+      game.piece.t = 2; // на квадрат вопрос не вешают
       quiz.locked = true;
     });
     await expect(messages).toHaveCount(3);

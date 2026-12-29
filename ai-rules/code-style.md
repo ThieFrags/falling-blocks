@@ -11,10 +11,10 @@
 
 ## Типы
 
-- Имена без приставок `I` и `T`: `Piece`, `PackKey`.
+- Имена без приставок `I` и `T`: `Piece`, `ModeKey`.
 - `interface` для объектов, `type` для объединений и производных типов.
 - Таблицы через `satisfies`, ключи выводить: `type UpgradeId = keyof typeof UPGRADES`. `enum` не используем.
-- Таблица с необязательными полями: `const packs = {…} satisfies Record<string, Pack>` и `export const PACKS: Record<keyof typeof packs, Pack> = packs`. Ключи точные, а поля читаются без приведений. Обход ключей: `keys()` из `domain/common/utils`.
+- Таблица с необязательными полями: `const topics = {…} satisfies Record<string, Topic>` и `export const TOPICS: Record<keyof typeof topics, Topic> = topics`. Ключи точные, а поля читаются без приведений. Обход ключей: `keys()` из `domain/common/utils`.
 - Состояния это объединения строк: `'idle' | 'play' | 'quiz'`.
 - Отсутствие значения в состоянии это `null`.
 - `any` только с пояснением рядом. Данные из localStorage приходят как `unknown` и проверяются.

@@ -1,4 +1,4 @@
-/** мелодии паков */
+/** мелодии режимов и тем */
 import type { TrackKey } from '../../../domain/types';
 import { audio } from '../state';
 import { hiss, noteToHz, tone } from '../synth';
@@ -130,7 +130,7 @@ export function fury(t: number, i: number, dur: number) {
 
 // темп (уд/мин) и функция; время, номер шестнадцатой, её длина, ярость босса
 export type Track = [bpm: number, play: (t: number, i: number, dur: number, rage: boolean) => void];
-// у ритм-паков своя музыка, см. audio/song/song-player
+// у «Ритмики» своя музыка, см. audio/song/song-player
 export const TRACKS: Partial<Record<TrackKey, Track>> = {
   retro: [124, retro],
   jungle: [108, jungle],

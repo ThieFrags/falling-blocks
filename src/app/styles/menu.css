@@ -18,14 +18,14 @@
     0 4px 0 #0009,
     0 8px 0 #0004;
 }
-#packs {
+.scene-cards {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 18px;
   max-width: 1060px;
 }
-.pack {
+.scene-card {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0 8px;
@@ -36,10 +36,10 @@
   padding-bottom: 8px;
   transition: transform 0.12s;
 }
-.pack > :not(canvas) {
+.scene-card > :not(canvas) {
   padding-inline: 10px;
 }
-.pack-view {
+.scene-view {
   grid-column: 1/-1;
   width: 100%;
   height: auto;
@@ -47,39 +47,39 @@
   image-rendering: pixelated;
   margin-bottom: 8px;
 }
-.pack strong {
+.scene-card strong {
   grid-column: 1/-1;
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.2;
 }
-.pack-info,
-.pack-music {
+.scene-info,
+.scene-music {
   font: 400 0.8rem/1.5 var(--text);
   color: var(--dim);
 }
-.pack-info {
+.scene-info {
   grid-column: 1/-1;
 }
-.pack .stars {
+.scene-card .stars {
   font: 400 0.8rem/1.5 var(--text);
   color: var(--accent);
   white-space: nowrap;
 }
-.pack-music {
+.scene-music {
   text-align: right;
   white-space: nowrap;
 }
-.pack .stars {
+.scene-card .stars {
   padding-right: 0;
 }
-.pack-music {
+.scene-music {
   padding-left: 0;
 }
-.pack:hover {
+.scene-card:hover {
   transform: translateY(-3px);
 }
-.pack[aria-pressed='true'] {
+.scene-card[aria-pressed='true'] {
   --edge: var(--accent);
   transform: translateY(-5px);
 }
@@ -95,9 +95,48 @@
   text-shadow: 0 2px 0 #000a;
   min-height: 1.45em;
 }
-#rhythmModeText {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 6px 12px;
+/* в меню два ряда по три карточки */
+#modes {
+  max-width: 660px;
+}
+/* настройки партии: ширина не зависит от текста, иначе при выборе всё сдвигалось бы */
+.options {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 700px);
+}
+.options .chips {
+  min-width: 0;
+  padding: 8px 12px 12px;
   background: var(--panel);
+}
+/* иначе браузер ставит заголовок на край панели */
+.options legend {
+  float: left;
+}
+.options .chip-row {
+  clear: both;
+}
+.options .chip-row label {
+  background: var(--well);
+}
+.options .chip-row label:has(:checked) {
+  background: var(--accent);
+}
+.options p {
+  margin-top: 8px;
+  font-size: 0.88rem;
+}
+.topic-row {
+  margin-top: 8px;
+}
+/* место остаётся: выбор режима ритма и кнопки не прыгают */
+.topic-row.off {
+  visibility: hidden;
+}
+@media (min-width: 900px) {
+  #bossScreen .options {
+    grid-template-columns: 2fr 3fr;
+    width: min(100%, 980px);
+  }
 }

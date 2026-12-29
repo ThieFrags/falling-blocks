@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { openGame, readSaved } from './open-game';
 
 async function startGame(page: Page) {
-  await page.click('[data-pack=classic]');
+  await page.click('[data-mode=classic]');
   await page.click('#play');
 }
 

@@ -105,6 +105,7 @@ export const LISTENERS: Listeners = {
     clearMessages();
     openScreen('menu');
   },
+  setupOpened: () => openScreen('setup'),
   battleOpened: () => openScreen('boss'),
   climbOpened: () => openScreen('climb'),
   themeChanged: applyTheme,

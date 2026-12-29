@@ -1,75 +1,175 @@
 // Экраны вокруг партии: меню, выбор босса, «Подъём», карточки. Показывают сохранённое и слушаются клавиш.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { launch, openLaunch } from './launch';
 import { openGame, readSaved } from './open-game';
 
 const stateOf = (page: Page) => page.evaluate(() => window.__game.state.game.state);
 
-// как рукой: между кликами проходит время, и страница успевает измениться
-async function clickTwice(page: Page, x: number, y: number) {
-  await page.mouse.move(x, y);
-  for (const clickCount of [1, 2]) {
-    await page.mouse.down({ clickCount });
-    await page.mouse.up({ clickCount });
-    await page.waitForTimeout(200);
-  }
-}
+// где стоят элементы: смена выбора не должна ничего сдвигать
+const placesOf = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .evaluateAll(all => all.map(e => [(e as HTMLElement).offsetLeft, (e as HTMLElement).offsetTop]));
 
-async function openPack(page: Page, pack: string) {
-  await page.click(`[data-pack=${pack}]`);
-  await page.click('#play');
-}
+const START_BUTTONS = '.menu-actions .btn';
 
-test('меню: выбранный пак запоминается, рекорды видны на карточках', async ({ page }) => {
+test('меню: выбранный режим запоминается, рекорды видны на карточках', async ({ page }) => {
   const errors = await openGame(page, {
     best: '12345',
     'run-best': '4',
     climb: '{"shards":60,"open":4,"step":3,"best":3,"levels":{}}',
   });
   await expect(page.locator('#menuBest')).toHaveText(/^Рекорд 12\s345$/);
-  await expect(page.locator('[data-pack=rogue] .pack-info')).toHaveText('лучший этаж: 4 из 6');
-  await expect(page.locator('[data-pack=climb] .pack-info')).toHaveText('ступень 4, осколков: 60');
-  await expect(page.locator('#rhythmMode')).toHaveCount(0);
-  await page.click('[data-pack=rhythm]');
-  await expect(page.locator('[data-pack=rhythm]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.pack[aria-pressed=true]')).toHaveCount(1);
+  await expect(page.locator('#modes .scene-card')).toHaveCount(6);
+  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 6');
+  await expect(page.locator('[data-mode=climb] .scene-info')).toHaveText('ступень 4, осколков: 60');
+  const places = await placesOf(page, `#modes .scene-card, ${START_BUTTONS}`);
+  for (const mode of ['classic', 'quiz', 'boss', 'rogue', 'climb', 'rhythm']) {
+    await page.click(`[data-mode=${mode}]`);
+    await expect(page.locator(`[data-mode=${mode}]`)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.scene-card[aria-pressed=true]')).toHaveCount(1);
+    expect(await placesOf(page, `#modes .scene-card, ${START_BUTTONS}`)).toEqual(places);
+  }
+  expect(await readSaved(page, 'mode')).toBe('rhythm');
+  await page.reload();
+  await expect(page.locator('[data-mode=rhythm]')).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('вопросы: тема и сложность запоминаются и попадают в партию', async ({ page }) => {
+  const errors = await openGame(page);
+  await page.click('[data-mode=quiz]');
+  await page.click('#play');
+  await expect(page.locator('[data-topic]')).toHaveCount(5);
+  await expect(page.locator('[data-topic=nature46]')).toHaveAttribute('aria-pressed', 'true');
+  const places = await placesOf(page, `.scene-card, .chip-row label, ${START_BUTTONS}`);
+  await page.click('[data-topic=hard]');
+  await page.click('label:has(#level-nightmare)');
+  await expect(page.locator('#levelSpeed')).toContainText('каждые 5 рядов');
+  expect(await placesOf(page, `.scene-card, .chip-row label, ${START_BUTTONS}`)).toEqual(places);
+  await page.reload();
+  await page.click('#play');
+  await expect(page.locator('[data-topic=hard]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#level-nightmare')).toBeChecked();
+  await page.dblclick('[data-topic=craft]');
+  await expect(page.locator('#matchTitle')).toHaveText('Крафт');
+  await expect(page.locator('#level')).toHaveText('5'); // кошмар начинается на четыре уровня быстрее
+  expect(errors).toEqual([]);
+});
+
+test('вопросы: случайная тема выпадает на каждую партию и меняет вид', async ({ page }) => {
+  await openGame(page, { mode: 'quiz', 'quiz-topic': 'random' });
+  await page.click('#play');
+  await expect(page.locator('[data-topic=random]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#setupPlay');
+  const seen = new Set<string>();
+  for (let i = 0; i < 30; i++) {
+    const [topic, theme, title] = await page.evaluate(async () => {
+      const { game } = window.__game.state;
+      const path = '/src/domain/mechanics/match/match.ts';
+      const { startGame } = await import(path);
+      game.state = 'over';
+      startGame();
+      return [game.topic, game.theme, document.getElementById('matchTitle')!.textContent!];
+    });
+    seen.add(`${topic} ${theme} ${title}`);
+  }
+  expect([...seen].sort()).toEqual([
+    'craft cave Крафт',
+    'hard castle Хардкор',
+    'nature46 jungle Природа 4–6',
+    'nature7 ocean Природа 7',
+  ]);
+});
+
+test('ритмика: вопросы включаются отдельно от режима ритма, ничего не прыгает', async ({ page }) => {
+  const errors = await openGame(page);
+  await page.click('[data-mode=rhythm]');
+  await page.click('#play');
+  await expect(page.locator('#questions-off')).toBeChecked();
+  await expect(page.locator('#topicList')).toBeHidden();
+  const places = await placesOf(page, `.chip-row label, ${START_BUTTONS}`);
   await page.click('label:has(#rhythm-mode-hard)');
-  await expect(page.locator('#rhythm-mode-hard')).toBeChecked();
   await expect(page.locator('#rhythmModeText')).toContainText('Только удары песни');
-  expect([await readSaved(page, 'pack'), await readSaved(page, 'rhythm-mode')]).toEqual(['rhythm', 'hard']);
+  await page.click('label:has(#questions-on)');
+  await expect(page.locator('#topicList')).toBeVisible();
+  await page.click('label:has(#topic-craft)');
+  expect(await placesOf(page, `.chip-row label, ${START_BUTTONS}`)).toEqual(places);
+  expect([await readSaved(page, 'rhythm-quiz'), await readSaved(page, 'rhythm-mode')]).toEqual([
+    'craft',
+    'hard',
+  ]);
+  const match = () =>
+    page.evaluate(() => {
+      const { game, quiz } = window.__game.state;
+      return [game.topic, quiz.enabled, quiz.deck.length];
+    });
+  await page.click('#setupPlay');
+  await expect(page.locator('#matchTitle')).toHaveText('Ритмика: Крафт');
+  expect((await match()).slice(0, 2)).toEqual(['craft', true]);
+  await page.keyboard.press('KeyP');
+  await page.click('#menu');
+  await page.click('#play');
+  await page.click('label:has(#questions-off)');
+  await page.click('#setupPlay');
+  await expect(page.locator('#matchTitle')).toHaveText('Ритмика');
+  expect(await match()).toEqual([null, false, 0]); // от прошлой партии ничего не осталось
   expect(errors).toEqual([]);
 });
 
 // куда ведёт двойной клик: сразу в игру или на экран, где ещё выбирают
 const DOUBLE_CLICKS = {
   classic: { screen: '#board', state: 'play' },
-  rhythm: { screen: '#board', state: 'play' },
+  quiz: { screen: '#topics', state: 'idle' },
+  rhythm: { screen: '#rhythmMode', state: 'idle' },
   boss: { screen: '#bossPlay', state: 'idle' },
   climb: { screen: '#climbPlay', state: 'idle' },
   rogue: { screen: '#choiceScreen', state: 'choice' },
 };
-for (const [pack, { screen, state }] of Object.entries(DOUBLE_CLICKS))
-  test(`меню: двойной клик по «${pack}» действует как «Играть»`, async ({ page }) => {
+for (const [mode, { screen, state }] of Object.entries(DOUBLE_CLICKS))
+  test(`меню: двойной клик по «${mode}» действует как «Играть»`, async ({ page }) => {
     const errors = await openGame(page);
-    const card = page.locator(`[data-pack=${pack}]`);
+    const card = page.locator(`[data-mode=${mode}]`);
     await card.click();
-    await expect(card).toHaveAttribute('aria-pressed', 'true');
     await page.waitForTimeout(700); // один клик только выбирает
     expect(await stateOf(page)).toBe('idle');
     await expect(page.locator('#menuScreen')).toBeVisible();
-    await page.click('[data-pack=hard]');
-    await page.waitForTimeout(700);
     await card.dblclick();
     await expect(page.locator('#menuScreen')).toHaveCount(0);
     await expect(page.locator(screen)).toBeVisible();
     expect(await stateOf(page)).toBe(state);
-    expect(await readSaved(page, 'pack')).toBe(pack);
     expect(errors).toEqual([]);
   });
 
+test('меню: лишние клики вдогонку к двойному не начинают партию', async ({ page }) => {
+  await openGame(page);
+  const { x, y, width, height } = (await page.locator('[data-mode=quiz]').boundingBox())!;
+  await page.mouse.click(x + width / 2, y + height / 2, { clickCount: 4, delay: 20 });
+  await page.waitForTimeout(300);
+  await expect(page.locator('#setupScreen')).toBeVisible();
+  expect(await stateOf(page)).toBe('idle');
+});
+
+test('экран, который ещё не загрузился, появляется сам', async ({ page }) => {
+  let release = () => {};
+  const waiting = new Promise<void>(resolve => (release = resolve));
+  await page.route(/screens\/battle/, async route => {
+    await waiting;
+    await route.continue();
+  });
+  await page.addInitScript(() => localStorage.setItem('blocks-guide', '1'));
+  await page.goto('/', { waitUntil: 'commit' }); // событие load ждёт и этот файл
+  await page.dblclick('[data-mode=boss]');
+  await expect(page.locator('#menuScreen')).toHaveCount(0);
+  await expect(page.locator('#bossScreen')).toHaveCount(0);
+  release();
+  await expect(page.locator('#bossScreen')).toBeVisible();
+});
+
 test('карточки: лишний клик вдогонку к двойному ничего не выбирает', async ({ page }) => {
   await openGame(page);
-  await page.click('[data-pack=rogue]', { clickCount: 4, delay: 20 });
+  await page.click('[data-mode=rogue]', { clickCount: 4, delay: 20 });
   await expect(page.locator('#choiceScreen')).toBeVisible();
   const title = await page.locator('#choiceTitle').textContent();
   await page.waitForTimeout(300);
@@ -78,24 +178,10 @@ test('карточки: лишний клик вдогонку к двойном
   await expect(page.locator('#choiceTitle')).not.toHaveText(title!);
 });
 
-test('меню: выбор режима ритма не уводит карточку из-под второго клика', async ({ page }) => {
-  await openGame(page);
-  const stateAfter = async (pack: string, side: 'top' | 'bottom') => {
-    const box = (await page.locator(`[data-pack=${pack}]`).boundingBox())!;
-    await clickTwice(page, box.x + box.width / 2, side === 'top' ? box.y + 12 : box.y + box.height - 12);
-    return page.evaluate(() => [window.__game.state.game.pack, window.__game.state.game.state]);
-  };
-  expect(await stateAfter('rhythm', 'bottom')).toEqual(['rhythm', 'play']); // карточки поднялись бы
-  await page.keyboard.press('KeyP');
-  await page.click('#menu');
-  await expect(page.locator('#rhythmMode')).toBeVisible();
-  expect(await stateAfter('classic', 'top')).toEqual(['classic', 'play']); // а здесь опустились бы
-});
-
 test('меню после партии показывает новый рекорд', async ({ page }) => {
   const errors = await openGame(page);
   await expect(page.locator('#menuBest')).toBeEmpty();
-  await openPack(page, 'classic');
+  await launch(page, 'classic');
   await expect(page.locator('#menuScreen')).toHaveCount(0);
   await page.evaluate(async () => {
     window.__game.state.game.score = 777;
@@ -109,7 +195,7 @@ test('меню после партии показывает новый реко�
 
 test('битва: выбор босса, сложности и вопросов сохраняется и попадает в бой', async ({ page }) => {
   const errors = await openGame(page, { 'boss-campaign': '2', 'boss-wins': '{"king":4}' });
-  await openPack(page, 'boss');
+  await openLaunch(page, 'boss');
   await expect(page.locator('[data-mode=campaign]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-mode=campaign]')).toHaveAttribute('data-won', '★ обычный');
   await expect(page.locator('.boss-card.won')).toHaveCount(2);
@@ -117,15 +203,15 @@ test('битва: выбор босса, сложности и вопросов 
   await page.click('[data-mode=king]');
   await expect(page.locator('#bossAboutText')).toContainText('616 здоровья');
   await expect(page.locator('#bossAboutItems .throwable')).toHaveCount(3);
-  await page.click('label:has(#bossLevel-nightmare)');
+  await page.click('label:has(#level-nightmare)');
   await expect(page.locator('#bossAboutText')).toContainText('1109 здоровья');
-  await page.click('label:has(#bossQuiz-none)');
+  await page.click('label:has(#questions-off)');
   await page.click('#bossBack');
   await expect(page.locator('#menuScreen')).toBeVisible();
   await page.click('#play');
   await expect(page.locator('[data-mode=king]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#bossLevel-nightmare')).toBeChecked();
-  await expect(page.locator('#bossQuiz-none')).toBeChecked();
+  await expect(page.locator('#level-nightmare')).toBeChecked();
+  await expect(page.locator('#questions-off')).toBeChecked();
   await page.click('#bossPlay');
   await expect(page.locator('#bossHpText')).toHaveText('1109 / 1109');
   expect(errors).toEqual([]);
@@ -133,7 +219,7 @@ test('битва: выбор босса, сложности и вопросов 
 
 test('битва: портреты живые, а холсты не пустые сразу после открытия', async ({ page }) => {
   await openGame(page);
-  await page.click('[data-pack=boss]');
+  await page.click('[data-mode=boss]');
   const frames = await page.evaluate(async () => {
     document.getElementById('play')!.click();
     const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-boss=clown]')!;
@@ -155,7 +241,7 @@ test('«Подъём»: закрытые ступени не выбрать, п�
   const errors = await openGame(page, {
     climb: '{"shards":60,"open":3,"step":3,"best":2,"levels":{}}',
   });
-  await openPack(page, 'climb');
+  await openLaunch(page, 'climb');
   await expect(page.locator('.climb-step:disabled')).toHaveCount(7);
   await expect(page.locator('.climb-step.active')).toHaveCount(3);
   await page.click('.climb-step:nth-child(2)');
@@ -190,7 +276,7 @@ const offer = (page: Page, freeRolls: number) =>
 
 test('карточки: сменить можно, пока есть чем платить, цифра выбирает', async ({ page }) => {
   const errors = await openGame(page);
-  await openPack(page, 'classic');
+  await launch(page, 'classic');
   await offer(page, 1);
   const reroll = page.locator('#choiceReroll');
   await expect(page.locator('#choiceCards .card')).toHaveCount(3);
@@ -211,7 +297,7 @@ test('карточки: сменить можно, пока есть чем пл
 
 test('карточки: «Пропустить» закрывает выбор, и пробел снова роняет фигуру', async ({ page }) => {
   const errors = await openGame(page);
-  await openPack(page, 'classic');
+  await launch(page, 'classic');
   await offer(page, 0);
   await page.click('#choiceSkip');
   await expect(page.locator('#choiceScreen')).toHaveCount(0);

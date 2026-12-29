@@ -1,4 +1,4 @@
-// Ритм-паки: какие нажатия попадают в такт и что бывает за промах.
+// «Ритмика»: какие нажатия попадают в такт и что бывает за промах.
 import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RhythmMode } from '../src/domain/types';

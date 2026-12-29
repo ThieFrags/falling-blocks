@@ -43,6 +43,7 @@ export interface GameEvents {
   gameOver: { record: boolean };
   victory: string;
   menuOpened: void;
+  setupOpened: void;
   battleOpened: void;
   climbOpened: void;
   themeChanged: void;

@@ -14,7 +14,7 @@ import { shopPrice } from '../src/domain/mechanics/rewards/shop';
 beforeEach(() => {
   Object.assign(game, {
     state: 'play',
-    pack: 'classic',
+    mode: 'classic',
     lines: 0,
     grid: Array.from({ length: 20 }, () => Array(10).fill(null)),
   });
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 describe('скорость', () => {
-  it('в обычном паке растёт каждые 10 рядов', () => {
+  it('без выбора сложности растёт каждые 10 рядов', () => {
     setSpeedBase(1);
     const speeds = [0, 10, 20, 30].map(lines => {
       game.lines = lines;

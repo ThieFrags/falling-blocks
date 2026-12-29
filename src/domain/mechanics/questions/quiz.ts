@@ -1,23 +1,21 @@
 /** вопросы: колода, окно, серия */
-import type { Action, PackKey } from '../../types';
+import type { Action } from '../../types';
 import { dice, shuffle } from '../../common/random';
 import { QUIZ_LOCK } from '../../config/modes/quiz-questions';
 import { RUN_QUIZ } from '../../config/modes/rogue-floors';
 import { TRIVIA } from '../../config/modes/rogue-rooms';
-import { PACKS } from '../../content/packs';
+import { TOPICS } from '../../content/topics';
 import { emit } from '../../events/events';
-import { game, input, landing, quiz, run, settings } from '../../state/state';
-import { isBossFight } from '../../rules/boss';
+import { game, input, landing, quiz, run } from '../../state/state';
 import { fallInterval } from '../../rules/difficulty';
 import { makeCraftQuestion } from './craft';
 
-// откуда берём вопросы: в битве их выбирают отдельно
-export const quizPack = () =>
-  PACKS[run.active ? RUN_QUIZ[run.floor - 1] : isBossFight() ? (settings.bossQuiz as PackKey) : game.pack];
+// тема партии, а в забеге у каждого этажа своя
+const quizTopic = () => TOPICS[run.active ? RUN_QUIZ[run.floor - 1] : game.topic!];
 
 // вопросы без повторов, пока не пройдут все
 export const drawQuestion = () => {
-  if (!quiz.deck.length) quiz.deck = shuffle([...quizPack().pool!]);
+  if (!quiz.deck.length) quiz.deck = shuffle([...quizTopic().pool]);
   return quiz.deck.pop()!;
 };
 
@@ -32,14 +30,14 @@ export function rollQuizLock() {
 
 export function nextQuestion() {
   Object.assign(quiz, { options: [], craft: null, hints: [] });
-  if (quizPack() === PACKS.craft) {
+  if (quizTopic() === TOPICS.craft) {
     makeCraftQuestion(drawQuestion());
     return;
   }
   const [question, right, ...wrong] = drawQuestion();
   quiz.solution = right;
   quiz.options = shuffle([right, ...wrong]);
-  quiz.title = quizTitle(quizPack().title) ?? '';
+  quiz.title = quizTitle(quizTopic().title);
   quiz.question = question;
 }
 
@@ -61,7 +59,7 @@ export function closeQuiz(answered?: boolean) {
   game.state = 'play';
 }
 
-export const quizTitle = (text?: string) =>
+export const quizTitle = (text: string) =>
   run.trivia ? `Викторина, вопрос ${run.trivia.asked + 1} из ${TRIVIA.questions}` : text;
 
 export function showQuizMistake() {
