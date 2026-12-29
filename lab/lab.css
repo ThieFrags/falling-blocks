@@ -1,0 +1,341 @@
+/* ═══ lab/lab.css: звуковой стенд; цвета, шрифты и кнопки те же, что в игре ═══ */
+@import '../src/app/styles/fonts.css';
+@import '../src/app/styles/reset.css';
+@import '../src/app/styles/tokens.css';
+@import '../src/app/styles/base.css';
+@import '../src/app/styles/buttons.css';
+@import '../src/app/styles/dialogs.css';
+@import '../src/app/styles/boss-screen.css';
+
+.lab {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 290px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  height: 100vh;
+  padding: 14px;
+  font-size: 0.9rem;
+}
+.lab h1 {
+  font-size: 1.15rem;
+}
+.lab h2 {
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+/* подписей много и они мелкие: пиксельный шрифт только у крупного */
+.lab button:not(.primary),
+.lab .chip-row label,
+.lab-track b,
+.lab-scale span,
+.lab .slider span,
+.lab .slider output {
+  font-family: var(--text);
+}
+.lab .btn {
+  font-size: 0.85rem;
+  padding: 7px 10px;
+}
+.lab [aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--ink);
+}
+.lab em {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+.lab [aria-pressed='true'] em {
+  color: inherit;
+}
+
+/* колонки прокручиваются сами: плеер и замечания всегда на виду */
+.lab-tracks,
+.lab-notes,
+.lab-board {
+  overflow: auto;
+}
+.lab-tracks section {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.lab-track {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 6px 8px;
+  background: var(--panel);
+  text-align: left;
+}
+.lab-track b {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.lab-track code {
+  font-size: 0.75rem;
+}
+.lab-track small,
+.lab-track em {
+  grid-column: 1/-1;
+  font-family: var(--text);
+  font-size: 0.75rem;
+}
+.lab-track:hover:not([aria-pressed='true']),
+.lab-sounds button:hover {
+  background: var(--line);
+}
+
+.lab-center {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.lab .panel {
+  margin: var(--px);
+  padding: 12px;
+  background: var(--panel);
+}
+.lab-player {
+  display: grid;
+  gap: 10px;
+}
+.lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.lab-head .btn {
+  min-width: 100px;
+}
+#place {
+  min-width: 250px;
+  color: var(--accent);
+  font-size: 1.6rem;
+}
+.lab-head p {
+  flex: 1;
+  min-width: 180px;
+}
+.lab-head p > * {
+  display: block;
+}
+.lab-head span,
+.lab-hint {
+  color: var(--dim);
+  font-size: 0.82rem;
+}
+.lab-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.lab .slider {
+  margin-top: 0;
+}
+.lab .slider span,
+.lab .slider output {
+  font-size: 0.85rem;
+}
+
+/* шкала: такты (или части песни), в каждом по четыре деления */
+.lab-scale {
+  display: flex;
+  gap: 4px;
+}
+.lab-scale > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  min-width: 0;
+}
+.lab-scale span {
+  grid-column: 1/-1;
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-scale button {
+  height: 34px;
+  background: var(--line);
+}
+.lab-scale button:hover {
+  background: var(--dim);
+}
+.lab-scale .out {
+  opacity: 0.4;
+}
+.lab-scale .on,
+.lab-scale .on:hover {
+  background: var(--accent);
+}
+
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.lab .chip-row {
+  justify-content: flex-start;
+  gap: 4px;
+}
+.lab .chip-row label {
+  padding: 5px 9px;
+  background: var(--well);
+  font-size: 0.82rem;
+}
+.lab .chip-row label:has(:checked) {
+  background: var(--accent);
+}
+.lab select,
+.lab textarea {
+  background: var(--well);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  padding: 4px 6px;
+  font: inherit;
+}
+
+.lab-meter {
+  display: grid;
+  gap: 6px;
+}
+.lab-meter canvas {
+  width: 100%;
+  height: 56px;
+  background: var(--well);
+}
+.lab-level {
+  height: 12px;
+  /* черта: 0 дБ */
+  background: linear-gradient(var(--fg), var(--fg)) var(--zero) 0 / 2px 100% no-repeat var(--well);
+}
+.lab-level i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.8;
+}
+.lab-level .over {
+  background: var(--danger);
+}
+.lab-meter p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 34px;
+}
+.lab-meter small {
+  flex: 1;
+  color: var(--dim);
+}
+.lab-meter .btn {
+  margin-left: auto;
+}
+#overload {
+  padding: 2px 8px;
+  background: var(--danger);
+}
+
+.lab-board {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.lab-sounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.lab-sounds button {
+  padding: 6px 9px;
+  background: var(--well);
+  font-size: 0.82rem;
+}
+.lab-sounds .last {
+  outline: 2px solid var(--accent);
+}
+.lab-voices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+.lab-voices .lab-sounds {
+  margin-top: 3px;
+}
+
+.lab-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lab-notes > * {
+  flex: none;
+}
+#marked,
+#noteList small {
+  color: var(--dim);
+  font-size: 0.8rem;
+}
+#noteList {
+  display: grid;
+  flex: 1 0 auto;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#noteList li {
+  position: relative;
+  display: grid;
+  padding: 6px 30px 6px 8px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+}
+#noteList button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+}
+#noteList button:hover {
+  background: var(--danger);
+}
+
+/* узкое или низкое окно: страница прокручивается целиком */
+@media (max-width: 1100px), (max-height: 700px) {
+  .lab {
+    height: auto;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: none;
+    align-items: start;
+  }
+  .lab-tracks {
+    grid-row: 1 / 4;
+  }
+  .lab-center {
+    display: contents;
+  }
+  .lab-player,
+  .lab-notes,
+  .lab-board {
+    grid-column: 2;
+  }
+  .lab-notes {
+    grid-row: 2;
+  }
+  .lab-board {
+    grid-row: 3;
+  }
+}

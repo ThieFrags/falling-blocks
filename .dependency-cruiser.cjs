@@ -41,6 +41,13 @@ module.exports = {
       from: { path: '^src/', pathNot: root('app/ui') },
       to: { path: 'node_modules/(@types/)?react' },
     },
+    {
+      name: 'game-does-not-import-lab',
+      comment: 'Стенд для музыки (sound.html) пользуется игрой, а в саму игру не попадает.',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: '^lab/' },
+    },
     ...downward('domain', DOMAIN),
     ...downward('app', APP),
     {

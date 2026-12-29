@@ -22,7 +22,7 @@ export default defineConfig({
       name: 'firefox',
       // Firefox на Linux изредка замирает, когда игра спрашивает задержку звука, см. ai-rules/project.md
       retries: 1,
-      testMatch: /(glow|panels|rhythm|screens|windows)\.spec\.ts/,
+      testMatch: /(glow|panels|rhythm|screens|sound-lab|windows)\.spec\.ts/,
       use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
     },
   ],

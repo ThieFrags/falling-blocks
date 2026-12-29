@@ -10,8 +10,9 @@ const TICK_MS = 25, // как часто готовим ноты
   AHEAD_SECONDS = 0.12, // и на сколько вперёд
   START_DELAY_SECONDS = 0.05,
   MAX_BPM = 190,
-  BPM_PER_LEVEL = 4,
-  STEPS = 128; // шестнадцатых в круге
+  BPM_PER_LEVEL = 4;
+
+export const STEPS = 128; // шестнадцатых в круге
 
 // срез высоких частот, Гц: под водой и в темноте музыка глуше
 const FILTER_HZ = { ink: 420, lamp: 1500, open: 20000 };
