@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ACHIEVEMENTS } from '../../src/domain/content/achievements';
 import { PATCHES } from '../../src/domain/content/patches';
+import { openGame, readSaved } from './open-game';
 
 const TOTAL = Object.keys(ACHIEVEMENTS).length;
 
@@ -11,21 +12,6 @@ async function closeByEsc(page: Page, dialog: string) {
   await page.keyboard.press('Escape');
   await expect(page.locator(dialog)).toBeHidden();
   await expect(page.locator('body')).toBeFocused();
-}
-
-async function openGame(page: Page, saved: Record<string, string> = {}) {
-  const errors: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => m.type() === 'error' && /React|Warning/.test(m.text()) && errors.push(m.text()));
-  await page.addInitScript(
-    values => {
-      for (const [key, value] of Object.entries(values)) localStorage.setItem('blocks-' + key, value);
-    },
-    { guide: '1', ...saved },
-  );
-  await page.goto('/');
-  await page.waitForFunction(() => window.__game);
-  return errors;
 }
 
 test('патчноут: метка «новое» пропадает после открытия и не возвращается', async ({ page }) => {
@@ -97,19 +83,19 @@ test('полученное достижение выезжает карточк�
   const toast = page.locator('.award-toast');
   await expect(toast).toHaveCount(1);
   await expect(toast).toContainText(`Достижение: ${long.name}`);
-  await expect(page.locator('#awardsOpen')).toHaveText(`Достижения 1 / ${TOTAL}`);
   await expect(toast).toHaveCount(0, { timeout: 9000 });
+  await page.keyboard.press('KeyP');
+  await page.click('#menu');
+  await expect(page.locator('#awardsOpen')).toHaveText(`Достижения 1 / ${TOTAL}`);
   expect(errors).toEqual([]);
 });
-
-const saved = (page: Page, key: string) => page.evaluate(k => localStorage.getItem('blocks-' + k), key);
 
 test('обучение: в первый раз открывается само, листается стрелками и кнопками', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('#guide')).toBeVisible();
-  expect(await saved(page, 'guide')).toBe('1');
+  expect(await readSaved(page, 'guide')).toBe('1');
   const step = page.locator('#guideStep');
   await expect(step).toHaveText(/^1 из \d+$/);
   await expect(page.locator('#guidePrev')).toBeDisabled();
@@ -146,7 +132,7 @@ test('клавиши: новая клавиша уходит от старого
   await expect(page.locator('#key-tnt')).toHaveText('X');
   await expect(page.locator('#key-rot')).toHaveText('↑');
   await expect(page.locator('#tool-tnt kbd')).toHaveText('X');
-  expect(JSON.parse((await saved(page, 'keys'))!)).toMatchObject({ tnt: ['KeyX'], rot: ['ArrowUp'] });
+  expect(JSON.parse((await readSaved(page, 'keys'))!)).toMatchObject({ tnt: ['KeyX'], rot: ['ArrowUp'] });
   // Esc отменяет ожидание, а окно остаётся
   await page.click('#key-left');
   await page.keyboard.press('Escape');

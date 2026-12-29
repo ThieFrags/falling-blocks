@@ -1,11 +1,9 @@
 /** кнопка в меню и окно достижений */
-import { createPortal } from 'react-dom';
 import type { AchievementId } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { cardOf } from '../../../domain/content/cards';
 import { progress } from '../../../domain/state/state';
-import { $ } from '../../common/dom';
 import { Dialog } from '../common/dialog';
 import { InfoRow } from '../common/info-row';
 import { Picture, PixelIcon } from '../common/picture';
@@ -16,29 +14,28 @@ const IDS = keys(ACHIEVEMENTS);
 
 export function Achievements() {
   const isOpen = useGameState(() => uiState.dialog === 'awards');
-  const done = useGameState(() => Object.keys(progress.done).length);
-
   return (
-    <>
-      {createPortal(
-        <button className="btn" id="awardsOpen" type="button" onClick={() => openDialog('awards')}>
-          Достижения {done} / {IDS.length}
-        </button>,
-        $('awardsSlot'),
-      )}
-      {isOpen && (
-        <Dialog id="awards" title="Достижения" closeLabel="Закрыть достижения">
-          <p className="note">
-            Каждое открывает новую причмочку: она начнёт попадаться в рогалике и в «Подъёме».
-          </p>
-          <div id="awardList">
-            {IDS.map(id => (
-              <AchievementRow key={id} id={id} />
-            ))}
-          </div>
-        </Dialog>
-      )}
-    </>
+    isOpen && (
+      <Dialog id="awards" title="Достижения" closeLabel="Закрыть достижения">
+        <p className="note">
+          Каждое открывает новую причмочку: она начнёт попадаться в рогалике и в «Подъёме».
+        </p>
+        <div id="awardList">
+          {IDS.map(id => (
+            <AchievementRow key={id} id={id} />
+          ))}
+        </div>
+      </Dialog>
+    )
+  );
+}
+
+export function AchievementsButton() {
+  const done = useGameState(() => Object.keys(progress.done).length);
+  return (
+    <button className="btn" id="awardsOpen" type="button" onClick={() => openDialog('awards')}>
+      Достижения {done} / {IDS.length}
+    </button>
   );
 }
 

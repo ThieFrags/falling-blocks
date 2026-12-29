@@ -1,6 +1,5 @@
 /** кто откликается на события логики: картинка, звук, окна */
 import type { Listeners } from '../../domain/events/events';
-import { game } from '../../domain/state/state';
 import { speaker } from '../common/speaker';
 import { fx } from '../canvas/fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
@@ -8,7 +7,7 @@ import { flashScreen, shakeScreen } from '../effects/shows';
 import { announceAchievement } from '../ui/state';
 import { showJudge } from '../ui/beat-bar';
 import { bossPose, renderBossPanel, showBossNumber } from '../ui/boss-panel';
-import { hideChoice, renderChoice, showChoice } from '../ui/choice-screen';
+import { hideChoice, showChoice } from '../ui/choice';
 import { renderInventory } from '../ui/hotbar';
 import { keysOf } from '../ui/key-names';
 import { clearMessages, hideAimHint, showAimHint, showBonus, showMistake } from '../ui/messages';
@@ -27,7 +26,8 @@ import {
   showMenu,
   showPause,
   showVictory,
-} from '../ui/screens';
+} from '../ui/game-screen';
+import { showScreen } from '../ui/overlay';
 import { applyTheme } from '../ui/theme';
 
 export const LISTENERS: Listeners = {
@@ -92,7 +92,7 @@ export const LISTENERS: Listeners = {
     speaker.play('click');
   },
   choiceChanged: () => {
-    renderChoice();
+    showChoice();
     speaker.play('click');
   },
   choiceClosed: hideChoice,
@@ -109,6 +109,8 @@ export const LISTENERS: Listeners = {
   gameOver: ({ record }) => showGameOver(record),
   victory: showVictory,
   menuOpened: showMenu,
+  battleOpened: () => showScreen('boss'),
+  climbOpened: () => showScreen('climb'),
   packSelected: renderSelectedPack,
-  themeChanged: () => applyTheme(game.theme),
+  themeChanged: applyTheme,
 };

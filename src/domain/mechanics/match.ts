@@ -1,16 +1,17 @@
 /** партия: старт, пауза, конец */
 import type { PackKey } from '../types';
+import { isBossKey } from '../content/bosses';
 import { PACKS } from '../content/packs';
 import { emit } from '../events/events';
 import { sound, stage } from '../ports/ports';
-import { save } from '../ports/saves';
+import { load, save } from '../ports/saves';
 import { boss, game, input, quiz, rhythm, run, tools } from '../state/state';
 import { isBossFight } from '../rules/boss';
 import { spawnPiece } from '../engine/lock';
 import { collides, makePiece } from '../engine/pieces';
 import { resetAchievements } from './achievements';
 import { leaveBoss } from './boss';
-import { resetBoss } from './campaign';
+import { resetBoss, selectBossMode } from './campaign';
 import { closeChoice } from './choice';
 import { resetPranks } from './pranks';
 import { closeQuiz } from './quiz';
@@ -117,6 +118,44 @@ export function openMenu() {
   emit('inventoryChanged');
   selectPack(game.pack);
   emit('menuOpened');
+}
+
+// экран перед битвой: с кем драться и с какими вопросами
+export function openBattle() {
+  stage.clear();
+  game.state = 'idle';
+  leaveBoss();
+  emit('bossChanged');
+  const saved = load('boss-mode'); // в boss.mode мог остаться босс из забега
+  selectBossMode(saved && isBossKey(saved) ? saved : 'campaign');
+  emit('battleOpened');
+}
+
+// выбранный бой всегда с первого босса; после проигрыша startGame продолжает с того же
+export function startBattle() {
+  boss.round = 0;
+  startGame();
+}
+
+// ступени «Подъёма» и мастерская
+export function openClimb() {
+  stage.clear();
+  leaveBoss();
+  run.active = false;
+  game.state = 'idle';
+  closeChoice();
+  emit('bossChanged');
+  emit('runChanged');
+  game.theme = PACKS.climb.theme;
+  emit('themeChanged');
+  emit('climbOpened');
+}
+
+// у битвы и «Подъёма» перед партией свой экран
+export function openSelectedPack() {
+  if (PACKS[game.pack].boss) openBattle();
+  else if (PACKS[game.pack].climb) openClimb();
+  else startGame();
 }
 
 export function selectPack(key: PackKey) {

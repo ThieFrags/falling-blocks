@@ -23,44 +23,8 @@
         </nav>
       </header>
 
-      <!-- ▼ MenuScreen: выбор пака -->
-      <section class="menu" id="menuScreen" data-shake>
-        <h1>Падающие блоки</h1>
-        <div id="packs" role="group" aria-label="Пак вопросов"></div>
-        <fieldset class="chips" id="rhythmMode" hidden><legend>Режим ритма</legend><div id="rhythmModeList"></div><p id="rhythmModeText"></p></fieldset>
-        <div class="menu-actions">
-          <button class="btn primary big" id="play" type="button" data-start>Играть</button>
-          <div id="menuHelpSlot" class="react-slot"></div>
-          <div id="awardsSlot" class="react-slot"></div>
-        </div>
-        <p id="menuBest"></p>
-      </section>
-
-      <!-- ▼ BossScreen: выбор босса и вопросов -->
-      <section class="menu" id="bossScreen" data-shake hidden>
-        <h2 class="screen-title">Битва с боссом</h2>
-        <div id="bossCards" role="group" aria-label="С кем драться"></div>
-        <div class="panel" id="bossAbout"><p id="bossAboutText"></p><div id="bossAboutItems"></div></div>
-        <fieldset class="chips" id="bossLevel"><legend>Сложность</legend><div id="bossLevelList"></div><p id="bossSpeed"></p></fieldset>
-        <fieldset class="chips" id="bossQuiz"><legend>Вопросы в бою</legend><div id="bossQuizList"></div></fieldset>
-        <div class="menu-actions">
-          <button class="btn primary big" id="bossPlay" type="button">В бой</button>
-          <button class="btn" id="bossBack" type="button">Назад</button>
-        </div>
-      </section>
-
-      <!-- ▼ ClimbScreen: ступени «Подъёма» и мастерская -->
-      <section class="menu" id="climbScreen" data-shake hidden>
-        <h2 class="screen-title">Подъём</h2>
-        <div class="climb">
-          <div class="panel climb-side"><h2>Ступени</h2><div id="climbSteps" role="group" aria-label="Ступень"></div><p id="climbSpeed"></p></div>
-          <div class="panel climb-side"><h2 id="climbHead"><b id="climbShards">0</b><span>Мастерская</span></h2><div id="climbShop"></div><p>Осколки дают комнаты и боссы. При проигрыше они остаются.</p></div>
-        </div>
-        <div class="menu-actions">
-          <button class="btn primary big" id="climbPlay" type="button">В забег</button>
-          <button class="btn" id="climbBack" type="button">Назад</button>
-        </div>
-      </section>
+      <!-- ▼ Меню, битва и «Подъём»: app/ui/screens -->
+      <div id="screenSlot" class="react-slot"></div>
 
       <!-- ▼ GameScreen -->
       <section class="game" id="gameScreen" data-shake hidden>
@@ -112,7 +76,7 @@
             <div id="msg"></div>
             <dl id="result" hidden></dl>
             <div id="pauseBuild" class="build" hidden></div>
-            <button class="btn primary" id="start" type="button" data-start>Продолжить</button>
+            <button class="btn primary" id="start" type="button">Продолжить</button>
             <button class="btn" id="menu" type="button">Сменить пак</button>
           </div>
         </div>
@@ -142,21 +106,12 @@
       </section>
     </main>
 
-    <!-- ▼ ChoiceScreen: карточки и двери рогалика -->
-    <section id="choiceScreen" aria-labelledby="choiceTitle" hidden>
-      <h2 class="screen-title" id="choiceTitle"></h2>
-      <p id="choiceText"></p>
-      <div id="choiceCards"></div>
-      <div class="menu-actions"><button class="btn" id="choiceReroll" type="button"></button><button class="btn" id="choiceSkip" type="button">Пропустить</button></div>
-      <div id="choiceBuild" class="build"></div>
-    </section>
-
     <!-- ▼ Слои эффектов -->
     <div id="flash" aria-hidden="true"></div>
     <canvas id="throws" aria-hidden="true" hidden></canvas>
     <canvas id="epic" aria-hidden="true"></canvas>
 
-    <!-- ▼ Интерфейс на React: все окна, см. app/ui/app -->
+    <!-- ▼ Интерфейс на React: окна, карточки и двери, см. app/ui/app -->
     <div id="root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

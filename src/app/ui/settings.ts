@@ -1,4 +1,5 @@
 /** действия настроек: применить и сохранить */
+import type { DifficultyKey, PackKey, RhythmMode } from '../../domain/types';
 import { bindKey, resetBinds } from '../../domain/mechanics/settings';
 import type { TUNING } from '../../domain/mechanics/settings';
 import { save } from '../../domain/ports/saves';
@@ -39,4 +40,19 @@ export function setAudioShift(ms: number) {
 export function setTuning(id: (typeof TUNING)[number], value: number) {
   settings[id] = value;
   save(id, value);
+}
+
+export function setRhythmMode(mode: RhythmMode) {
+  settings.rhythmMode = mode;
+  save('rhythm-mode', mode);
+}
+
+export function setBossLevel(level: DifficultyKey) {
+  settings.bossLevel = level;
+  save('boss-level', level);
+}
+
+export function setBossQuiz(quiz: PackKey | 'none') {
+  settings.bossQuiz = quiz;
+  save('boss-quiz', quiz);
 }

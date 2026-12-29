@@ -247,10 +247,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
         log.push(describe(Math.round((n * 16) / 1000)));
         document.getElementById('start')!.click();
         // у битвы и «Подъёма» кнопка ведёт на свой экран
-        for (const id of ['bossPlay', 'climbPlay']) {
-          const button = document.getElementById(id)!;
-          if (button.offsetParent) button.click();
-        }
+        for (const id of ['bossPlay', 'climbPlay']) document.getElementById(id)?.click();
       }
     }
     if (n % 625 === 0) log.push(describe((n * 16) / 1000));

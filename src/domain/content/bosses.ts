@@ -69,6 +69,7 @@ const bosses = {
 } satisfies Record<string, Boss>;
 export const BOSSES: Record<keyof typeof bosses, Boss> = bosses;
 export const BOSS_ORDER = Object.keys(BOSSES) as BossKey[];
+export const isBossKey = (key: string): key is BossKey => Object.hasOwn(BOSSES, key);
 
 // ms: сколько действует пакость, wide: сколько столбцов занимает
 const throwables = {

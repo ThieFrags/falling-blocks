@@ -13,14 +13,14 @@ export default defineConfig({
   // снимки одинаковы на всех системах: внутри текст, а не картинки
   snapshotPathTemplate: 'tests/browser/snapshots/{arg}{ext}',
   use: { baseURL: url, viewport: { width: 1300, height: 800 } },
-  // ритм и окна проверяем и в Firefox: Web Audio там другой, песня уже ломалась только в нём
+  // ритм, экраны и окна проверяем и в Firefox: Web Audio там другой, песня уже ломалась только в нём
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     {
       name: 'firefox',
       // Firefox на Linux изредка замирает, когда игра спрашивает задержку звука, см. ai-rules/project.md
       retries: 1,
-      testMatch: /(rhythm|windows)\.spec\.ts/,
+      testMatch: /(rhythm|screens|windows)\.spec\.ts/,
       use: { browserName: 'firefox', launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
     },
   ],

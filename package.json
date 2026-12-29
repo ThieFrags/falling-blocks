@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.domain.json",
     "layers": "depcruise src",
     "test": "vitest run",
-    "smoke": "playwright test smoke behavior windows rhythm",
+    "smoke": "playwright test smoke behavior screens windows rhythm",
     "replay": "playwright test replay",
     "perf": "playwright test perf --workers=1"
   },

@@ -1,4 +1,4 @@
-/** кнопки и окно обучения */
+/** кнопка и окно обучения */
 import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { $ } from '../../common/dom';
@@ -29,12 +29,6 @@ export function Guide() {
           <PixelIcon name="question" />
         </button>,
         $('helpSlot'),
-      )}
-      {createPortal(
-        <button className="btn" id="help2" type="button" onClick={openGuide}>
-          Как играть и бонусы
-        </button>,
-        $('menuHelpSlot'),
       )}
       {isOpen && <GuideDialog />}
     </>

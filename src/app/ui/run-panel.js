@@ -1,6 +1,6 @@
 /** забег сбоку от поля и итоги */
 import { clamp } from '../../domain/common/utils';
-import { FLOOR_CURSES, RELICS, RUN_FLOORS, TROPHIES, UPGRADES } from '../../domain/content/cards';
+import { FLOOR_CURSES, RUN_FLOORS } from '../../domain/content/cards';
 import { cat, game, run, settings } from '../../domain/state/state';
 import { difficulty } from '../../domain/rules/difficulty';
 import { cellsWhere } from '../../domain/engine/board';
@@ -8,6 +8,7 @@ import { goalProgress, goalRows } from '../../domain/mechanics/rooms';
 import { $, el } from '../common/dom';
 import { icon } from '../canvas/icons';
 import { flashScreen } from '../effects/shows';
+import { collectBuild } from './build';
 import { infoRow, pictureOf } from './components';
 import { setText } from './hud';
 import { keyName } from './key-names';
@@ -63,15 +64,10 @@ export function renderRunGoal() {
   setText('fishCount', cat.fish);
 }
 
-// всё, что собрано: реликвии и трофеи первыми
+// всё, что собрано
 export function buildIcons() {
-  const entries = [
-    ...run.relics.map(id => [RELICS[id], 'relic', RELICS[id].text]),
-    ...run.trophies.map(id => [TROPHIES[id], 'trophy', TROPHIES[id].text]),
-    ...Object.entries(run.cards).map(([id, n]) => [UPGRADES[id], '', UPGRADES[id].text(n), n]),
-  ];
-  return entries.map(([item, cls, text, level]) => {
-    const box = infoRow(pictureOf(item), item.name, text, 'build-item ' + cls);
+  return collectBuild().map(({ item, kind, text, level }) => {
+    const box = infoRow(pictureOf(item), item.name, text, 'build-item ' + kind);
     box.title = item.name + ': ' + text;
     if (level > 1) box.append(el('i', '', level));
     return box;

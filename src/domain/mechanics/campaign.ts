@@ -11,6 +11,14 @@ import { spawnPiece } from '../engine/lock';
 import { enterBoss, leaveBoss } from './boss';
 import { saveRecord } from './record';
 
+// с кем драться: БОСС РАШ или отдельный босс
+export function selectBossMode(mode: 'campaign' | BossKey) {
+  boss.mode = mode;
+  save('boss-mode', mode);
+  game.theme = mode === 'campaign' ? PACKS.boss.theme : BOSSES[mode].theme;
+  emit('themeChanged');
+}
+
 // вызывается при каждой новой партии; вне битвы просто всё выключает
 export function resetBoss() {
   leaveBoss();

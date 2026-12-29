@@ -22,6 +22,11 @@ export function loadClimb() {
 
 export const saveClimb = () => save('climb', JSON.stringify(climb));
 
+export function selectClimbStep(step: number) {
+  climb.step = step;
+  saveClimb();
+}
+
 export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
   if (!run.climb) return;
   const n = Math.round((SHARDS[kind] + extra) * (1 + SHARDS.perStep * (run.step - 1)));

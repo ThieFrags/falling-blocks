@@ -20,10 +20,10 @@ import { icon } from '../canvas/icons';
 import { drawBackground } from '../canvas/scene';
 import { showStage } from '../effects/stage';
 import { buildBeatBar } from '../ui/beat-bar';
+import { initGameScreen } from '../ui/game-screen';
 import { openGuide } from '../ui/guide';
 import { buildHotbar, renderHotbarKeys } from '../ui/hotbar';
 import { mountUi } from '../ui/mount';
-import { initScreens } from '../ui/screens';
 import { initKeyboard } from '../input/keyboard';
 import { initPointer } from '../input/pointer';
 import { LISTENERS } from './listeners';
@@ -50,7 +50,7 @@ export function createGame() {
   buildBeatBar();
   $('pause').append(icon('pause'));
   $('badge').prepend(icon('lock'));
-  initScreens();
+  initGameScreen();
   initKeyboard();
   initPointer();
 

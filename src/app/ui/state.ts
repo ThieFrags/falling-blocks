@@ -5,12 +5,15 @@ import { notifyUi } from './hooks/use-game-state';
 
 export type DialogName = 'patchNotes' | 'awards' | 'guide' | 'settings';
 
+export type ScreenName = 'menu' | 'boss' | 'climb' | 'game';
+
 export interface Toast {
   id: number;
   achievement: Achievement;
 }
 
 export const uiState = {
+  screen: null as ScreenName | null, // что на странице; null только до первого меню
   dialog: null as DialogName | null, // окно поверх игры, всегда не больше одного
   guidePage: 0,
   toasts: [] as Toast[], // заменяем целиком, чтобы useGameState заметил перемену

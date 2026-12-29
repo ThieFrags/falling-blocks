@@ -1,14 +1,15 @@
 /** переключение экранов и окно поверх поля */
 import { $, el } from '../common/dom';
+import { notifyUi } from './hooks/use-game-state';
+import { uiState } from './state';
 
 export function showScreen(name) {
   document.body.dataset.screen = name;
-  $('menuScreen').hidden = name !== 'menu';
-  $('bossScreen').hidden = name !== 'boss';
-  $('climbScreen').hidden = name !== 'climb';
   $('gameScreen').hidden = name !== 'game';
   $('pause').hidden = name !== 'game';
   $('over').hidden = true;
+  uiState.screen = name;
+  notifyUi();
 }
 
 // окно поверх поля: пауза или проигрыш
