@@ -4,7 +4,7 @@ import type { Cell, PackKey } from '../src/domain/types';
 import { seededRandom, setRandomSource } from '../src/domain/common/random';
 import { boss, game } from '../src/domain/state/state';
 import { createPiece } from '../src/domain/engine/pieces';
-import { resetGame } from '../src/domain/mechanics/match';
+import { resetGame } from '../src/domain/mechanics/match/match';
 
 export const I = 0,
   O = 1,

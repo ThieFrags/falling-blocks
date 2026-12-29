@@ -1,6 +1,6 @@
 /** действия настроек: применить и сохранить */
 import type { DifficultyKey, PackKey, RhythmMode } from '../../domain/types';
-import type { TUNING } from '../../domain/mechanics/settings';
+import type { TUNING } from '../../domain/mechanics/match/settings';
 import { save } from '../../domain/ports/saves';
 import { settings } from '../../domain/state/state';
 import { speaker } from '../common/speaker';

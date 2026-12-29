@@ -44,6 +44,13 @@ module.exports = {
     ...downward('domain', DOMAIN),
     ...downward('app', APP),
     {
+      name: 'canvas-pictures-do-not-know-field',
+      comment: 'Спрайты, предметы и пейзажи рисуют себя сами, а поле собирает их вместе.',
+      severity: 'error',
+      from: { path: '^src/app/canvas/(sprites|items|scenery)/' },
+      to: { path: root('app/canvas/field') },
+    },
+    {
       name: 'no-circular',
       comment:
         'Круг из одних типов не мешает: types.ts выводит ключи из таблиц, а таблицы берут из него типы.',

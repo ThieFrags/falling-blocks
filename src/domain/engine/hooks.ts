@@ -2,7 +2,7 @@
 import type { ElementKind, Point } from '../types';
 
 // Движок не знает о боссах, забеге и вопросах, он только зовёт эти точки в нужный момент.
-// Что в каждой происходит и в каком порядке, написано в одном месте: mechanics/hooks.
+// Что в каждой происходит и в каком порядке, написано в одном месте: mechanics/match/hooks.
 export interface EngineHooks {
   rollElement(): ElementKind | null; // из чего новая фигура
   beforeSpawn(): void; // прошлая фигура закончена, следующей ещё нет

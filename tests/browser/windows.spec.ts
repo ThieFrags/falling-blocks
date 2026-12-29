@@ -77,7 +77,7 @@ test('полученное достижение выезжает карточк�
   await page.click('#play');
   await page.click('#bossPlay');
   await page.evaluate(async id => {
-    const path = '/src/domain/mechanics/achievements.ts';
+    const path = '/src/domain/mechanics/match/achievements.ts';
     (await import(path)).achieve(id);
   }, LONG);
   const toast = page.locator('.award-toast');

@@ -22,7 +22,7 @@ export type DifficultyKey = keyof typeof DIFFICULTIES;
 export type RhythmMode = keyof typeof RHYTHM_MODES;
 export type ToolKey = keyof typeof TOOLS;
 export type ThemeKey =
-  'circus' | 'city' | 'jungle' | 'island' | 'tower' | 'ocean' | 'cave' | 'castle' | 'club' | 'arena' | 'peak'; // цвета в app/canvas/themes
+  'circus' | 'city' | 'jungle' | 'island' | 'tower' | 'ocean' | 'cave' | 'castle' | 'club' | 'arena' | 'peak'; // цвета в app/canvas/scenery/themes
 export type PatchTag = keyof typeof PATCH_TAGS;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 export type BossKey = keyof typeof BOSSES;

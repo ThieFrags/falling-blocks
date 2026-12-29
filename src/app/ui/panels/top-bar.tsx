@@ -1,7 +1,7 @@
 /** верхняя строка: пак, патчноут, пауза, обучение, настройки */
 import { PACKS } from '../../../domain/content/packs';
 import { game } from '../../../domain/state/state';
-import { togglePause } from '../../../domain/mechanics/match';
+import { togglePause } from '../../../domain/mechanics/match/match';
 import { dropFocus } from '../../common/dom';
 import { PixelIcon } from '../common/picture';
 import { GuideButton } from '../dialogs/guide';

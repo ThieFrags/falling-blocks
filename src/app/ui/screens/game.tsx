@@ -65,7 +65,7 @@ const Well = () => (
   </div>
 );
 
-// рисует canvas/board, клики киркой слушает input/pointer
+// рисует canvas/field/board, клики киркой слушает input/pointer
 function Board() {
   const isHit = useGameState(isOnHit);
   return (

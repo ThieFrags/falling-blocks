@@ -9,11 +9,11 @@ import {
   SDF_LIMIT,
   VOLUME_PERCENT,
 } from '../../../domain/config/shared/player-settings';
-import { suspendGame } from '../../../domain/mechanics/match';
-import { resetBinds } from '../../../domain/mechanics/settings';
-import type { TUNING } from '../../../domain/mechanics/settings';
+import { suspendGame } from '../../../domain/mechanics/match/match';
+import { resetBinds } from '../../../domain/mechanics/match/settings';
+import type { TUNING } from '../../../domain/mechanics/match/settings';
 import { input, settings } from '../../../domain/state/state';
-import { glow, toggleCrt, toggleGlow } from '../../effects/glow';
+import { glow, toggleCrt, toggleGlow } from '../../effects/glow/glow';
 import { Dialog } from '../common/dialog';
 import { PixelIcon } from '../common/picture';
 import { Slider } from '../common/slider';

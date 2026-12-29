@@ -1,6 +1,6 @@
 /** звук для окон и эффектов: что за каким именем */
-import { bossVoice, deflectSound, itemSound, winSound } from './boss-tracks';
-import { startCalibration } from './calibration';
+import { bossVoice, deflectSound, itemSound, winSound } from './music/boss-tracks';
+import { startCalibration } from './song/calibration';
 import {
   bigBoom,
   blast,
@@ -13,10 +13,10 @@ import {
   prankSound,
   thud,
   waterRoar,
-} from './effects';
-import { setMusic, setMusicVolume, setSounds } from './player';
-import { cartSound, laserCharge, laserHit, rainbowSound, rewindSound } from './show-sounds';
-import { whySilent } from './song-player';
+} from './sounds/effects';
+import { setMusic, setMusicVolume, setSounds } from './music/player';
+import { cartSound, laserCharge, laserHit, rainbowSound, rewindSound } from './sounds/show-sounds';
+import { whySilent } from './song/song-player';
 
 const SOUNDS = {
   thud,

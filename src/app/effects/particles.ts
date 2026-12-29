@@ -2,8 +2,8 @@
 import type { Matrix, Point } from '../../domain/types';
 import { game } from '../../domain/state/state';
 import { $, random, reducedMotion, rgb } from '../common/dom';
-import { hexOf } from '../canvas/block';
-import { fx } from '../canvas/fx';
+import { hexOf } from '../canvas/field/block';
+import { fx } from '../canvas/field/fx';
 
 // поле дрожит вместе со слоем света над ним
 function shakeField(frames: Keyframe[], options: KeyframeAnimationOptions) {

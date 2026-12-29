@@ -2,7 +2,7 @@
 import { vi } from 'vitest';
 import { connectPorts } from '../src/domain/ports/ports';
 import { setHooks } from '../src/domain/engine/hooks';
-import { mechanics } from '../src/domain/mechanics/hooks';
+import { mechanics } from '../src/domain/mechanics/match/hooks';
 
 connectPorts({
   stage: { play: vi.fn(), isBlocking: vi.fn(() => false), clear: vi.fn() },

@@ -1,17 +1,17 @@
 /** сцена: запускает и рисует большие эффекты */
 import type { Stage } from '../../domain/ports/ports';
-import type { Show, ShowKind } from '../canvas/fx';
+import type { Show, ShowKind } from '../canvas/field/fx';
 import { game } from '../../domain/state/state';
 import { isFrozen } from '../../domain/rules/frozen';
 import { $ } from '../common/dom';
-import { drawActivePiece } from '../canvas/board';
-import { boardRect } from '../canvas/canvas';
-import { fx } from '../canvas/fx';
-import { bossDeathShow, bossIntroShow, drawBossDeath, drawBossIntro } from './show-boss';
-import { drawDynamite, dynamiteShow } from './show-dynamite';
-import { drawLaser, laserShow } from './show-laser';
-import { drawPickaxe, pickaxeShow } from './show-pickaxe';
-import { drawRainbow, rainbowShow } from './show-rainbow';
+import { drawActivePiece } from '../canvas/field/board';
+import { boardRect } from '../canvas/field/canvas';
+import { fx } from '../canvas/field/fx';
+import { bossDeathShow, bossIntroShow, drawBossDeath, drawBossIntro } from './shows/show-boss';
+import { drawDynamite, dynamiteShow } from './shows/show-dynamite';
+import { drawLaser, laserShow } from './shows/show-laser';
+import { drawPickaxe, pickaxeShow } from './shows/show-pickaxe';
+import { drawRainbow, rainbowShow } from './shows/show-rainbow';
 import {
   bannerShow,
   blockFx,
@@ -21,9 +21,9 @@ import {
   drawCart,
   drawRewind,
   rewindFx,
-} from './show-run';
-import { drawTsunami, tsunamiShow } from './show-tsunami';
-import { clearShows } from './shows';
+} from './shows/show-run';
+import { drawTsunami, tsunamiShow } from './shows/show-tsunami';
+import { clearShows } from './shows/shows';
 
 type ShowPainter<K extends ShowKind> = (
   c: CanvasRenderingContext2D,
@@ -91,7 +91,7 @@ export function tickShows() {
   if (!fx.shows.length) c.clearRect(0, 0, W, H);
 }
 
-// порт stage: логика просит эффект, а как он выглядит и звучит, решают effects/show-*
+// порт stage: логика просит эффект, а как он выглядит и звучит, решают effects/shows/show-*
 export const showStage: Stage = {
   play(cue, next = () => {}) {
     if (cue.kind === 'banner') bannerShow(cue.title, cue.text, next);

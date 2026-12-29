@@ -2,8 +2,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { IconKey, IngredientKey, ThrowKind } from '../../../domain/types';
 import { ITEMS } from '../../../domain/content/recipes';
-import { paintIcon } from '../../canvas/icons';
-import { paintItem } from '../../canvas/voxels';
+import { paintIcon } from '../../canvas/sprites/icons';
+import { paintItem } from '../../canvas/items/voxels';
 
 // color заменяет букву m (материал инструмента)
 export function PixelIcon({ name, color }: { name: IconKey; color?: string }) {
