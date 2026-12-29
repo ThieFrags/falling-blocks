@@ -79,11 +79,14 @@ export const relicLimit = () =>
   (hasRelic('sack') ? RELICS_POWER.sack.slots : 0) +
   WORKSHOP_POWER.slot.relicSlots * workshop('slot');
 
+// сколько причмочек на выбор: больше с «Четвёртой картой» и после викторины без ошибок
+export const cardsOnChoice = () =>
+  REWARD_CHOICE.cards +
+  WORKSHOP_POWER.fourth.cards * workshop('fourth') +
+  (run.lucky ? REWARD_CHOICE.luckyExtra : 0);
+
 export function offerCards(title: string, next: () => void) {
-  const amount =
-    REWARD_CHOICE.cards +
-    WORKSHOP_POWER.fourth.cards * workshop('fourth') +
-    (run.lucky ? REWARD_CHOICE.luckyExtra : 0);
+  const amount = cardsOnChoice();
   run.lucky = false;
   const roll = () => {
     const upgrades = openUpgrades(),

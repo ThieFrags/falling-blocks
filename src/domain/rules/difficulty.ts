@@ -3,6 +3,7 @@ import type { Rules } from '../types';
 import { decimal, plural, secondsShort } from '../common/utils';
 import { DIFFICULTIES } from '../config/shared/difficulty-levels';
 import { FALL_PAUSE } from '../config/shared/piece-speed';
+import { FIRST_RISING_MS } from '../config/modes/rogue-floors';
 import { PACKS } from '../content/packs';
 import { game, run, settings } from '../state/state';
 
@@ -36,7 +37,9 @@ export function describeSpeed(d: Rules) {
 export function describeRun({ run: r }: Rules) {
   return [
     plural(r.lives, 'сердце', 'сердца', 'сердец'),
-    r.rising ? `мусор снизу каждые ${secondsShort(r.rising)} с` : 'без лишнего мусора',
+    r.rising
+      ? `мусор снизу каждые ${secondsShort(r.rising)} с (первый через ${secondsShort(FIRST_RISING_MS)})`
+      : 'без лишнего мусора',
     `очки ×${decimal(r.score)}`,
   ].join(', ');
 }

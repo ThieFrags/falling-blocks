@@ -1,6 +1,6 @@
 /** викторина забега */
 import { shuffle } from '../../common/random';
-import { resources } from '../../common/utils';
+import { plural, resources } from '../../common/utils';
 import { TRIVIA } from '../../config/modes/rogue-rooms';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { RELICS, UPGRADES } from '../../content/cards';
@@ -9,17 +9,24 @@ import { game, quiz, run } from '../../state/state';
 import { difficulty } from '../../rules/difficulty';
 import { hasRelic, perk } from '../../rules/perks';
 import { closeChoice } from '../rewards/choice';
+import { cardsOnChoice } from '../rewards/rewards';
 import { openDoors } from './doors';
 import { burnBottomRows, raiseGarbage } from '../field/garbage';
 import { nextQuestion, showQuizMistake } from '../questions/quiz';
 import { banner } from './rooms';
 import { gainResources } from '../tools/stock';
 
+const junkRows = (n: number) => plural(n, 'мусорный ряд', 'мусорных ряда', 'мусорных рядов');
+
+// сколько рядов поднимут ошибки: сложность и ступень «Подъёма» добавляют своё один раз, за первую
+export const triviaGarbage = (wrong: number) =>
+  wrong && wrong * TRIVIA.garbagePerMistake + difficulty().run.garbage + (difficulty().quizGarbage ?? 0);
+
 export function openTrivia() {
   closeChoice();
   banner(
     'ВИКТОРИНА',
-    `Три вопроса. Ответ: ${resources(TRIVIA.resourcesPerAnswer)}, ошибка: мусорный ряд`,
+    `Три вопроса. Ответ: ${resources(TRIVIA.resourcesPerAnswer)}, первая ошибка: ${junkRows(triviaGarbage(1))}`,
     () => {
       run.phase = 'trivia';
       run.trivia = { asked: 0, right: 0 };
@@ -60,13 +67,10 @@ export function answerTrivia(right: boolean) {
   banner(
     `ВЕРНО ${t.right} ИЗ ${TRIVIA.questions}`,
     wrong
-      ? `Плюс ${resources(earned)}, мусорных рядов: ${wrong}`
-      : `Плюс ${resources(earned)}, а следующий выбор из четырёх`,
+      ? `Плюс ${resources(earned)}, снизу ${junkRows(triviaGarbage(wrong))}`
+      : `Плюс ${resources(earned)}, а на следующем выборе карточек: ${cardsOnChoice()}`,
     () => {
-      if (wrong)
-        raiseGarbage(
-          wrong * TRIVIA.garbagePerMistake + difficulty().run.garbage + (difficulty().quizGarbage ?? 0),
-        );
+      if (wrong) raiseGarbage(triviaGarbage(wrong));
       if (game.state !== 'over') openDoors();
     },
   );
