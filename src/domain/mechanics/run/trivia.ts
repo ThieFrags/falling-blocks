@@ -5,6 +5,7 @@ import { TRIVIA } from '../../config/modes/rogue-rooms';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { RELICS, UPGRADES } from '../../content/cards';
 import { emit } from '../../events/events';
+import { stage } from '../../ports/ports';
 import { game, quiz, run } from '../../state/state';
 import { difficulty } from '../../rules/difficulty';
 import { hasRelic, perk } from '../../rules/perks';
@@ -69,20 +70,31 @@ export function answerTrivia(right: boolean, isAnswer = true) {
   game.state = 'play';
   gainResources(earned);
   run.lucky = wrong === 0; // без ошибок на следующем выборе карточек больше
+  const next = () => {
+    if (wrong) raiseGarbage(triviaGarbage(wrong));
+    if (game.state !== 'over') openDoors();
+  };
+  if (!t.answered) {
+    emit('sound', 'prank');
+    stage.play(
+      { kind: 'stop', title: 'Аболтус! Пропущены все вопросы', effects: noAnswerEffects(), isLong: true },
+      next,
+    );
+    return;
+  }
   banner(
     `ВЕРНО ${t.right} ИЗ ${TRIVIA.questions}`,
     wrong
-      ? `Плюс ${resources(earned)}, снизу ${junkRows(triviaGarbage(wrong))}${angryBossNote()}`
+      ? `Плюс ${resources(earned)}, снизу ${junkRows(triviaGarbage(wrong))}`
       : `Плюс ${resources(earned)}, а на следующем выборе карточек: ${cardsOnChoice()}`,
-    () => {
-      if (wrong) raiseGarbage(triviaGarbage(wrong));
-      if (game.state !== 'over') openDoors();
-    },
+    next,
   );
 }
 
-const angryBossNote = () =>
-  run.isBossAngry ? `. Босс этажа начнёт бой в ярости: ${seconds(TRIVIA.noAnswerRageMs)}` : '';
+const noAnswerEffects = () => [
+  '+' + junkRows(triviaGarbage(TRIVIA.questions)),
+  ...(run.isBossAngry ? [`Ярость босса этажа: ${seconds(TRIVIA.noAnswerRageMs)}`] : []),
+];
 
 // подсказки: каждая причмочка убирает один неверный вариант
 function giveHints() {

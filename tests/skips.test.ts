@@ -6,6 +6,7 @@ import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { listen } from '../src/domain/events/events';
 import type { Listeners } from '../src/domain/events/events';
 import { stage } from '../src/domain/ports/ports';
+import type { Cue } from '../src/domain/ports/ports';
 import { boss, climb, game, landing, quiz, run, settings } from '../src/domain/state/state';
 import { isEnraged } from '../src/domain/rules/boss';
 import { skipWarning } from '../src/domain/rules/skips';
@@ -23,7 +24,11 @@ const bonus = vi.fn();
 listen({ penalty, bonus } as unknown as Listeners);
 
 const junk = () => field().filter(row => row.includes('junk')).length;
-const effects = () => penalty.mock.lastCall?.[0].effects;
+// знаки «STOP», которые попросила логика, по порядку
+type StopCue = Extract<Cue, { kind: 'stop' }>;
+const stops = () =>
+  vi.mocked(stage.play).mock.calls.filter(([cue]) => cue.kind === 'stop') as [StopCue, (() => void)?][];
+const effects = () => stops().at(-1)?.[0].effects;
 
 // фигура с замком лежит на дне чистого поля
 function lockedPiece(t = T) {
@@ -79,7 +84,7 @@ describe('что считается пропуском', () => {
     performAction('rot');
     reply(wrongAnswer());
     expect([quiz.skipped, junk(), quiz.hasteLeft]).toEqual([0, 0, 0]);
-    expect(penalty).not.toHaveBeenCalled();
+    expect(stops()).toEqual([]);
   });
 
   it('верный ответ', () => {
@@ -149,6 +154,32 @@ describe('штраф без босса', () => {
       return junk();
     });
     expect(rows).toEqual([1, 2, 3, 3]);
+  });
+
+  it('знак с каждым пропуском подряд злее, а дольше висит только первый за партию', () => {
+    const signs = [1, 2, 3, 4].map(() => {
+      skip();
+      const { title, isLong } = stops().at(-1)![0];
+      return [title, isLong];
+    });
+    expect(signs).toEqual([
+      ['Аболтус! Вопрос пропущен', true],
+      ['Опять? Аболтус!', false],
+      ['Аболтус пропускает все вопросы', false],
+      ['Аболтус пропускает все вопросы', false],
+    ]);
+    lockedPiece();
+    performAction('rot');
+    reply(wrongAnswer());
+    skip();
+    expect(stops().at(-1)![0]).toMatchObject({ title: 'Аболтус! Вопрос пропущен', isLong: false });
+  });
+
+  it('на знаке столько рядов, сколько поднялось', () => {
+    skip();
+    skip();
+    expect(junk()).toBe(2);
+    expect(effects()).toEqual(['+2 мусорных ряда', 'Падение ×1,3 на 15 секунд']);
   });
 
   it.each([
@@ -285,16 +316,22 @@ describe('викторина без ответов', () => {
       else if (quiz.craft?.mode === 'full') throw new Error('на первом этаже крафта нет');
       else reply(wrongAnswer());
     }
-    const summary = banners()[1][0].text;
+    const summary = banners()[1]?.[0].text ?? '',
+      sign = stops()[0]?.[0];
+    const before = junk();
+    (stops()[0]?.[1] ?? banners()[1][1])(); // знак или плашка закрылись: мусор и двери
+    const raised = junk() - before;
     Object.assign(landing, { time: 0 });
     startRunBoss();
-    return { promise, summary, rage: boss.rageLeft };
+    return { promise, summary, sign, raised, rage: boss.rageLeft };
   }
 
-  it('три отмены: босс начинает бой в ярости', () => {
-    const { promise, summary, rage } = play(['cancel', 'cancel', 'cancel']);
+  it('три отмены: знак вместо итога, мусор, и босс начинает бой в ярости', () => {
+    const { promise, summary, sign, raised, rage } = play(['cancel', 'cancel', 'cancel']);
     expect(promise).toContain('Ни одного ответа: босс в ярости');
-    expect(summary).toContain('Босс этажа начнёт бой в ярости: 30 секунд');
+    expect(summary).toBe('');
+    expect(sign).toMatchObject({ title: 'Аболтус! Пропущены все вопросы', isLong: true });
+    expect(sign.effects).toEqual([`+${raised} мусорных ряда`, 'Ярость босса этажа: 30 секунд']);
     expect(rage).toBe(TRIVIA.noAnswerRageMs);
     expect(penalty).toHaveBeenCalledExactlyOnceWith({
       title: 'Викторина без ответов',
@@ -307,8 +344,9 @@ describe('викторина без ответов', () => {
   it.each([[['wrong', 'wrong', 'wrong']], [['cancel', 'wrong', 'cancel']]] as ('cancel' | 'wrong')[][][])(
     'хотя бы один ответ, пусть неверный: %s',
     answers => {
-      const { summary, rage } = play(answers);
-      expect(summary).not.toContain('ярости');
+      const { summary, sign, rage } = play(answers);
+      expect(summary).toContain('мусорн');
+      expect(sign).toBeUndefined();
       expect(rage).toBe(0);
       expect(penalty).not.toHaveBeenCalled();
     },
@@ -316,9 +354,10 @@ describe('викторина без ответов', () => {
 
   it('на последней ступени «Подъёма» босс в ярости всегда, и про это не пишем', () => {
     Object.assign(climb, { step: 10 });
-    const { promise, summary } = play(['cancel', 'cancel', 'cancel'], 'climb');
+    const { promise, sign } = play(['cancel', 'cancel', 'cancel'], 'climb');
     Object.assign(climb, { step: 1 });
     expect(run.isBossAngry).toBe(false);
-    expect(promise + summary).not.toContain('ярости');
+    expect(promise).not.toContain('ярости');
+    expect(sign.effects).toHaveLength(1); // только мусор
   });
 });

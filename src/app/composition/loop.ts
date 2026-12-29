@@ -40,7 +40,7 @@ export function loop(time: number) {
     running = game.state === 'play' || game.state === 'quiz';
   lastFrame = time;
   if (running) quiz.slowLeft = Math.max(0, quiz.slowLeft - dt);
-  if (game.state === 'play') quiz.hasteLeft = Math.max(0, quiz.hasteLeft - dt); // на вопросе ускорение ждёт
+  if (game.state === 'play' && !isFrozen()) quiz.hasteLeft = Math.max(0, quiz.hasteLeft - dt); // на вопросе и под знаком «STOP» ускорение ждёт
   tickShows();
   if (isRhythm()) rhythmTick(dt);
   if (!isFrozen()) {

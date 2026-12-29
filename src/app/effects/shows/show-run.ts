@@ -7,7 +7,7 @@ import { speaker } from '../../common/speaker';
 import { boardRect } from '../../canvas/field/canvas';
 import { icon } from '../../canvas/sprites/icons';
 import { THEMES } from '../../canvas/scenery/themes';
-import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
+import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow, wrapText } from './shows';
 
 const BANNER_MS = 1500,
   CART_MS = 1100,
@@ -41,14 +41,8 @@ export function drawBanner(c: CanvasRenderingContext2D, e: Show<'banner'>, W: nu
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillStyle = '#ffffff';
-  // длинный текст в две строки
-  const words = text.split(' '),
-    lines = [''];
-  for (const w of words) {
-    if (c.measureText(lines[lines.length - 1] + w).width > W - 40) lines.push('');
-    lines[lines.length - 1] += w + ' ';
-  }
-  lines.forEach((line, i) => c.fillText(line.trim(), W / 2, y + 36 + i * 23 - (lines.length - 1) * 6));
+  const lines = wrapText(c, text, W - 40);
+  lines.forEach((line, i) => c.fillText(line, W / 2, y + 36 + i * 23 - (lines.length - 1) * 6));
 }
 
 // вагонетка с динамитом проезжает по нижним рядам

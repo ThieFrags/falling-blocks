@@ -3,10 +3,11 @@ import { decimal, plural, seconds } from '../../common/utils';
 import { BOSS_SKIP_PENALTY } from '../../config/modes/boss-fight';
 import { SKIP_PENALTY } from '../../config/modes/quiz-questions';
 import { emit } from '../../events/events';
+import { stage } from '../../ports/ports';
 import { boss, quiz } from '../../state/state';
 import { isBossFight } from '../../rules/boss';
 import { isLocked } from '../../rules/quiz';
-import { bossSkipPenalty, skipRows } from '../../rules/skips';
+import { bossSkipPenalty, skipRows, skipTitle } from '../../rules/skips';
 import { healBoss } from '../bosses/boss';
 import { pushJunkRows } from '../field/garbage';
 
@@ -22,10 +23,10 @@ export function punishSkip() {
   quiz.missed = false;
   if (!missed || boss.dying) return;
   const effects = isBossFight() ? angerBoss() : buryPlayer();
+  stage.play({ kind: 'stop', title: skipTitle(), effects, isLong: !quiz.skipped });
   quiz.streak = 0;
   quiz.skipped++;
   quiz.skipsInRow++;
-  emit('penalty', { title: 'Вопрос пропущен', effects });
 }
 
 function buryPlayer() {

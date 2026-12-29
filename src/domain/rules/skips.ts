@@ -14,6 +14,10 @@ export function bossSkipPenalty() {
   return { heal: hp - boss.hp, isRageNew: !isWounded(hp) };
 }
 
+// надпись на знаке: с каждым пропуском подряд злее
+const SKIP_TITLES = ['Аболтус! Вопрос пропущен', 'Опять? Аболтус!', 'Аболтус пропускает все вопросы'];
+export const skipTitle = () => SKIP_TITLES[Math.min(quiz.skipsInRow, SKIP_TITLES.length - 1)];
+
 // предупреждение под замком
 export function skipWarning() {
   if (!isBossFight()) return `Пропустишь: ${plural(skipRows(), 'ряд', 'ряда', 'рядов')} снизу и ускорение`;

@@ -6,7 +6,7 @@ import { DISPLAY_FONT } from '../../common/fonts';
 import { fx } from '../../canvas/field/fx';
 
 // Большие эффекты на весь экран. Игра идёт дальше и управление остаётся у игрока;
-// останавливают её только шоу с пометкой blocking: выход и гибель босса.
+// останавливают её только шоу с пометкой blocking: плашки, знак «STOP», выход и гибель босса.
 // Шоу: { kind, dur, hitAt, onHit, data }; рисует его функция SHOW_PAINTERS[kind] из effects/stage.
 export const shakeTargets = () => document.querySelectorAll('[data-shake]');
 
@@ -141,6 +141,16 @@ export function drawTitle(
   c.fillStyle = fill;
   c.fillText(text, W / 2, y);
   c.restore();
+}
+
+// длинный текст строками не шире width; шрифт холсту уже задан
+export function wrapText(c: CanvasRenderingContext2D, text: string, width: number) {
+  const lines = [''];
+  for (const word of text.split(' ')) {
+    if (c.measureText(lines[lines.length - 1] + word).width > width) lines.push('');
+    lines[lines.length - 1] += word + ' ';
+  }
+  return lines.map(line => line.trim());
 }
 
 export function drawExplosions(c: CanvasRenderingContext2D, e: Show, dt: number) {
