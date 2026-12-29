@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from '../../src/domain/content/achievements';
 import { PATCHES } from '../../src/domain/content/patches';
 import { openGame, readSaved } from './open-game';
 
+const GUIDE_PAGES = 19;
 const TOTAL = Object.keys(ACHIEVEMENTS).length;
 
 // Esc закрывает окно сам браузер, а фокус с кнопки игра снимает чуть позже
@@ -122,6 +123,50 @@ test('обучение: в первый раз открывается само, 
   await expect(page.locator('#guide')).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+for (const [width, height] of [
+  [1300, 800],
+  [1000, 560],
+])
+  test(`обучение листается, не двигая мышь: окно ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await page.click('#help');
+    const guide = page.locator('#guide');
+    const next = page.locator('#guideNext');
+    const place = await next.boundingBox();
+    expect(place!.y + place!.height).toBeLessThan(height);
+    await page.mouse.move(place!.x + place!.width / 2, place!.y + place!.height / 2);
+
+    const expectSamePlace = async () => {
+      const now = await next.boundingBox();
+      // Chromium прокручивает на доли пикселя
+      for (const side of ['x', 'y', 'width', 'height'] as const)
+        expect(Math.abs(now![side] - place![side])).toBeLessThan(1);
+    };
+
+    let longPages = 0;
+    for (let number = 1; number <= GUIDE_PAGES; number++) {
+      await expect(page.locator('#guideStep')).toHaveText(`${number} из ${GUIDE_PAGES}`);
+      await expectSamePlace();
+      expect(await guide.evaluate(e => e.scrollTop)).toBe(0); // новая страница открыта с начала
+      const hidden = await guide.evaluate(e => e.scrollHeight - e.clientHeight);
+      if (hidden > 1) {
+        longPages++;
+        await page.mouse.wheel(0, 5000);
+        await expect.poll(() => guide.evaluate(e => e.scrollTop)).toBeGreaterThan(hidden - 2);
+        await expectSamePlace();
+        // последняя строка не спрятана под кнопками
+        const end = await page.locator('#guideBody > :last-child').boundingBox();
+        expect(end!.y + end!.height).toBeLessThan(place!.y + 1);
+      }
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    expect(longPages).toBeGreaterThan(0);
+    await expect(guide).toBeHidden(); // последней была «Понятно»
+    expect(errors).toEqual([]);
+  });
 
 test('клавиши: новая клавиша уходит от старого действия, видна в панели и сохраняется', async ({ page }) => {
   const errors = await openGame(page);
