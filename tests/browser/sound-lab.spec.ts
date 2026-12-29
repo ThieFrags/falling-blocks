@@ -210,6 +210,12 @@ test('без вариантов переключателя нет, на стра
   expect(errors).toEqual([]);
 });
 
+// доля держится меньше полусекунды, а toHaveText проверяет раз в секунду и может её пропустить: смотрим каждый кадр
+const waitPlace = (page: Page, text: string) =>
+  page.waitForFunction(want => document.getElementById('place')?.textContent === want, text, {
+    timeout: 12_000,
+  });
+
 test('песня «Ритмики»: старт с части, слои, пауза и возобновление', async ({ page }) => {
   await openLab(page, '#rhythm');
   const place = page.locator('#place');
@@ -218,10 +224,10 @@ test('песня «Ритмики»: старт с части, слои, пау�
   await setLevel(page, 12); // предел темпа, 140
   await page.click('#play');
   await expect(place).toHaveText('отсчёт к такту 9');
-  await expect(place).toHaveText('такт 10, доля 2', { timeout: 12_000 });
+  await waitPlace(page, 'такт 10, доля 2');
   await page.keyboard.press('Space');
   await expect(place).toHaveText('такт 10, доля 1'); // после паузы такт начнётся заново
   await page.keyboard.press('Space');
   await expect(place).toHaveText('отсчёт к такту 10');
-  await expect(place).toHaveText('такт 10, доля 2', { timeout: 8000 });
+  await waitPlace(page, 'такт 10, доля 2');
 });
