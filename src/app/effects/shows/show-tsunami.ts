@@ -2,7 +2,7 @@
 import type { Show } from '../../canvas/field/fx';
 import { random } from '../../common/dom';
 import { speaker } from '../../common/speaker';
-import { boardRect } from '../../canvas/field/canvas';
+import { boardRect, boardRightAtRest } from '../../canvas/field/canvas';
 import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
 
 const TSUNAMI_MS = 2300;
@@ -14,7 +14,7 @@ export function tsunamiShow(fillHoles: () => void) {
   startShow(
     'tsunami',
     dur,
-    (dur * (boardRect().right + 100)) / end,
+    (dur * (boardRightAtRest() + 100)) / end,
     () => {
       shakeScreen(500, 10);
       fillHoles();
