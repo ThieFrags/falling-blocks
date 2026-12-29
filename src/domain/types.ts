@@ -12,6 +12,7 @@ import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
 import type { MODES } from './content/modes';
 import type { TOPICS } from './content/topics';
+import type { NATURE } from './content/questions/nature';
 import type { PATCH_TAGS } from './content/patches';
 import type { PRANKS } from './content/pranks';
 import type { ITEMS } from './content/recipes';
@@ -39,6 +40,7 @@ export type IconKey = keyof typeof ICONS;
 export type ModeKey = keyof typeof MODES;
 export type QuestionMode = Extract<ModeKey, 'quiz' | 'rhythm' | 'boss'>; // где можно выбрать тему вопросов
 export type TopicKey = keyof typeof TOPICS;
+export type NatureGrades = keyof typeof NATURE;
 export type TopicChoice = TopicKey | 'random';
 export type PrankKind = keyof typeof PRANKS;
 export type IngredientKey = keyof typeof ITEMS;

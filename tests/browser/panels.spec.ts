@@ -60,10 +60,10 @@ test('игра не ходит в сеть: шрифты лежат в прое�
 
 test('вопрос: цифра отвечает, серия растёт, Esc закрывает и обнуляет её', async ({ page }) => {
   const errors = await openGame(page);
-  await play(page, 'nature46');
+  await play(page, 'nature');
   await call(page, 'questions/quiz', 'openQuiz', 'rot');
   await expect(page.locator('#choices button')).toHaveCount(4);
-  await expect(page.locator('#qtitle')).toHaveText('Окружающий мир, 4–6 класс');
+  await expect(page.locator('#qtitle')).toHaveText('Природа');
   await expect(page.locator('body')).toBeFocused(); // пробел не выберет ответ сам
   const right = await page.evaluate(() => {
     const { options, solution } = window.__game.state.quiz;
@@ -83,7 +83,7 @@ test('вопрос: цифра отвечает, серия растёт, Esc з
 
 test('вопрос: убранный подсказкой вариант не выбрать ни мышью, ни цифрой', async ({ page }) => {
   const errors = await openGame(page);
-  await play(page, 'nature46');
+  await play(page, 'nature');
   await call(page, 'questions/quiz', 'openQuiz', 'rot');
   const wrong = await page.evaluate(() => {
     const { quiz } = window.__game.state;

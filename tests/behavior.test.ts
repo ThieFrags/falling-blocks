@@ -271,11 +271,12 @@ describe('режим, тема и сложность', () => {
 
   it.each([
     ['classic', 'classic', null],
-    ['nature7', 'quiz', 'nature7'],
+    ['nature46', 'quiz', 'nature'],
+    ['nature7', 'quiz', 'nature'],
     ['craft', 'quiz', 'craft'],
     ['rhythm', 'rhythm', null],
-    ['rhythmq', 'rhythm', 'nature46'],
-    ['boss', 'boss', 'nature46'],
+    ['rhythmq', 'rhythm', 'nature'],
+    ['boss', 'boss', 'nature'],
     ['climb', 'climb', null],
     ['чего-то нет', 'classic', null],
   ])('старый пак %s открывается как режим %s', (pack, mode, topic) => {
@@ -288,12 +289,17 @@ describe('режим, тема и сложность', () => {
     expect(open({ mode: 'boss', 'boss-quiz': 'none' })).toEqual(['boss', null]);
   });
 
+  it('две прежние «Природы» в сохранениях становятся одной', () => {
+    expect(open({ mode: 'quiz', 'quiz-topic': 'nature7' })).toEqual(['quiz', 'nature']);
+    expect(open({ mode: 'boss', 'boss-quiz': 'nature46' })).toEqual(['boss', 'nature']);
+  });
+
   it('без вопросов у партии нет темы и замков', () => {
     settings.questions.boss.isOn = false;
     startMatch('boss');
     expect([game.topic, quiz.enabled]).toEqual([null, false]);
     startMatch('quiz');
-    expect([game.topic, quiz.enabled]).toEqual(['nature46', true]);
+    expect([game.topic, quiz.enabled]).toEqual(['nature', true]);
   });
 
   it('сложность «Вопросов» меняет стартовую скорость, но не трогает другие режимы', () => {

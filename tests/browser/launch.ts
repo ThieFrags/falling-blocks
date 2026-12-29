@@ -8,12 +8,11 @@ interface Launch {
 
 export const LAUNCHES: Record<string, Launch> = {
   classic: { mode: 'classic' },
-  nature46: { mode: 'quiz', topic: 'nature46' },
-  nature7: { mode: 'quiz', topic: 'nature7' },
+  nature: { mode: 'quiz', topic: 'nature' },
   craft: { mode: 'quiz', topic: 'craft' },
   hard: { mode: 'quiz', topic: 'hard' },
   rhythm: { mode: 'rhythm' },
-  rhythmq: { mode: 'rhythm', topic: 'nature46' },
+  rhythmq: { mode: 'rhythm', topic: 'nature' },
   boss: { mode: 'boss' },
   rogue: { mode: 'rogue' },
   climb: { mode: 'climb' },
