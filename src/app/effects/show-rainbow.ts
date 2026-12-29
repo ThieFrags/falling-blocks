@@ -4,7 +4,7 @@ import { random, reducedMotion } from '../common/dom';
 import { speaker } from '../common/speaker';
 import { boardRect } from '../canvas/canvas';
 import { fx } from '../canvas/fx';
-import { drawExplosions, drawTitle, shakeScreen, shakeTargets, showExplosion, startShow } from './shows';
+import { drawExplosions, shakeScreen, shakeTargets, showExplosion, startShow } from './shows';
 
 // радужная клетка в собранном ряду: на пару секунд всё становится радужным
 export const RAINBOW_HALF = 1100, // первая половина в обычном темпе, вторая быстрее
@@ -60,5 +60,4 @@ export function drawRainbow(c: CanvasRenderingContext2D, e: Show, W: number, H: 
     showExplosion(e, random(0, W), random(0, H), random(0.6, 1.4), random(0, 360));
   }
   drawExplosions(c, e, dt);
-  drawTitle(c, 'РАДУГА!', W, Math.max(70, r.top + r.height * 0.2), t, `hsl(${shift % 360} 100% 65%)`);
 }

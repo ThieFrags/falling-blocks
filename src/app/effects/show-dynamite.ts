@@ -6,7 +6,7 @@ import { speaker } from '../common/speaker';
 import { hexOf } from '../canvas/block';
 import { boardRect } from '../canvas/canvas';
 import { fx } from '../canvas/fx';
-import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
+import { addBit, drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
 
 // динамит: вспышка, столб огня, обломки разбитых блоков на весь экран и дымный гриб
 export function dynamiteShow(cellX: number, cellY: number, colors: Cell[]) {
@@ -100,5 +100,4 @@ export function drawDynamite(
     c.fillStyle = `rgba(255,246,216,${0.7 * (1 - t / 160)})`;
     c.fillRect(0, 0, W, H);
   }
-  drawTitle(c, 'БАБАХ!', W, Math.max(80, boardRect().top + H * 0.14), t, '#ffd166');
 }

@@ -3,7 +3,7 @@ import type { Show } from '../canvas/fx';
 import { random, reducedMotion } from '../common/dom';
 import { speaker } from '../common/speaker';
 import { boardRect } from '../canvas/canvas';
-import { drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
+import { drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
 
 // серия ×5: лазеры с краёв экрана проходят по блокам, потом общий залп
 export function laserShow(burnRow: () => void) {
@@ -104,5 +104,4 @@ export function drawLaser(c: CanvasRenderingContext2D, e: Show, W: number, H: nu
   }
   c.globalCompositeOperation = 'source-over';
   drawExplosions(c, e, dt);
-  drawTitle(c, 'СЕРИЯ ×5!', W, Math.max(70, r.top + r.height * 0.2), t, '#ffd166');
 }

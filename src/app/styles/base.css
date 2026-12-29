@@ -77,8 +77,7 @@ body[data-screen='game'] #scene {
 .well > #board,
 dialog,
 #beatbar,
-#toast,
-#pop {
+.message {
   --edge: var(--line);
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--edge),

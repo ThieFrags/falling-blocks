@@ -46,6 +46,7 @@
   opacity: 0.55;
 }
 #beatfoot {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -73,5 +74,24 @@
   color: var(--accent);
 }
 #beatname.silent {
+  color: #ff7a88;
+}
+#judge {
+  position: absolute;
+  inset: -3px 0;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  background: var(--bg);
+  font: 600 1.15rem/1 var(--display);
+  pointer-events: none;
+}
+#judge:empty {
+  display: none;
+}
+#judge.good {
+  color: var(--accent);
+}
+#judge.bad {
   color: #ff7a88;
 }

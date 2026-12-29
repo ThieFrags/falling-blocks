@@ -9,10 +9,10 @@ import { flashScreen, shakeScreen } from '../effects/shows';
 import { notifyUi } from '../ui/hooks/use-game-state';
 import { keysOf } from '../ui/key-names';
 import { showGameOver, showPause, showRunResult, showVictory } from '../ui/overlay';
-import { announceAchievement, openScreen, uiState } from '../ui/state';
+import { announceAchievement, openScreen, showMessage, uiState } from '../ui/state';
 import { applyTheme } from '../ui/theme';
 
-const clearMessages = () => Object.assign(uiState, { bonus: null, mistake: null, verdict: null });
+const clearMessages = () => Object.assign(uiState, { messages: [], verdict: null });
 
 // обновить панели до следующего кадра и не оставить фокус на том, что исчезло
 function refresh() {
@@ -21,13 +21,9 @@ function refresh() {
 }
 
 export const LISTENERS: Listeners = {
-  // надписи: каждая это новый объект, поэтому анимация начнётся заново
-  bonus: text => {
-    uiState.bonus = { text };
-  },
-  mistake: mistake => {
-    uiState.mistake = { ...mistake };
-  },
+  // надписи
+  bonus: text => showMessage(text),
+  mistake: ({ text, cells }) => showMessage(text, true, cells),
   judge: verdict => {
     uiState.verdict = { ...verdict };
   },
@@ -48,7 +44,7 @@ export const LISTENERS: Listeners = {
 
   // забег и ритм
   furyReady: () => {
-    uiState.bonus = { text: 'Ярость готова: ' + keysOf('fury') };
+    showMessage('Ярость готова: ' + keysOf('fury'));
     speaker.play('fury');
   },
   furyStarted: () => {

@@ -21,16 +21,23 @@ export interface Overlay {
   isRecord?: boolean;
 }
 
+// плашка о событии сбоку от поля
+export interface Message {
+  id: number;
+  text: string;
+  isMistake: boolean;
+  cells: CraftCell[] | null; // верный рецепт, если ошибка была в крафте
+}
+
 export const uiState = {
   screen: null as ScreenName | null, // что на странице; null только до первого меню
   overlay: null as Overlay | null,
   dialog: null as DialogName | null, // окно поверх игры, всегда не больше одного
   guidePage: 0,
   toasts: [] as Toast[], // заменяем целиком, чтобы useGameState заметил перемену
-  // Плашки над полем. Новый объект запускает анимацию заново, даже если текст тот же.
-  bonus: null as { text: string } | null,
-  mistake: null as { text: string; cells: CraftCell[] | null } | null,
-  verdict: null as { text: string; good: boolean } | null, // оценка нажатия в ритме
+  messages: [] as Message[], // свежая сверху, тоже заменяем целиком
+  // оценка нажатия в ритме: новый объект запускает анимацию заново, даже если текст тот же
+  verdict: null as { text: string; good: boolean } | null,
 };
 
 // Здесь notifyUi зовём сами, не дожидаясь кадра: окно и карточка появляются сразу.
@@ -47,6 +54,20 @@ export function openDialog(name: DialogName) {
 
 export function closeDialog() {
   uiState.dialog = null;
+  notifyUi();
+}
+
+const MESSAGES_AT_ONCE = 3; // больше не помещается сбоку от поля в маленьком окне
+let lastMessage = 0;
+
+// Появится со следующим кадром. Повтор того же текста не копится, а показывается заново.
+export function showMessage(text: string, isMistake = false, cells: CraftCell[] | null = null) {
+  const others = uiState.messages.filter(message => message.text !== text);
+  uiState.messages = [{ id: ++lastMessage, text, isMistake, cells }, ...others].slice(0, MESSAGES_AT_ONCE);
+}
+
+export function removeMessage(id: number) {
+  uiState.messages = uiState.messages.filter(message => message.id !== id);
   notifyUi();
 }
 

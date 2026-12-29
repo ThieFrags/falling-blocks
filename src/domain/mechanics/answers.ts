@@ -35,6 +35,7 @@ export function answerRight() {
     emit('bonus', 'Серия 3! Замедление на 20 секунд');
   } else if (quiz.streak >= 5 && game.state === 'play') {
     quiz.streak = 0;
+    emit('bonus', 'Серия 5! Лазер сожжёт нижний ряд');
     laser();
   }
 }

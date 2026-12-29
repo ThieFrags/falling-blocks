@@ -1,5 +1,5 @@
 /** полоса ритма */
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { HIT_GOOD, RHYTHM_MODES } from '../../../domain/config/rules';
 import { BARS, BEATS, SONG, barInfo, hitsBetween } from '../../../domain/content/song';
 import { sound } from '../../../domain/ports/ports';
@@ -9,6 +9,7 @@ import { goodWindow, marksBetween } from '../../../domain/mechanics/rhythm';
 import { speaker } from '../../common/speaker';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame } from '../hooks/use-paint';
+import { uiState } from '../state';
 
 const MARKERS = 6; // столько меток одновременно помещается на полосе
 const AHEAD = 1.25; // на сколько долей вперёд видно
@@ -23,6 +24,7 @@ export function BeatBar() {
         <div id="beatfoot">
           <Section />
           <Misses />
+          <Judge />
         </div>
       </div>
     )
@@ -99,6 +101,32 @@ function sectionName() {
   const { section, index, bar } = barInfo(Math.max(0, place));
   const next = SONG[(index + 1) % SONG.length];
   return '♪ ' + section.name + (bar === BARS - 1 ? ' · дальше: ' + next.name : '');
+}
+
+const FADE = [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }];
+
+// Оценка нажатия, а перед песней отсчёт. Ложится поверх названия части: сразу под меткой, на которую смотрит игрок.
+function Judge() {
+  const verdict = useGameState(() => uiState.verdict);
+  const left = useGameState(beatsToStart);
+  const box = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (left || !verdict) return;
+    const fade = box.current!.animate(FADE, { duration: 700, fill: 'forwards' });
+    return () => fade.cancel();
+  }, [left, verdict]);
+
+  return (
+    <div id="judge" role="status" className={left || verdict?.good ? 'good' : 'bad'} ref={box}>
+      {left ? 'Приготовься: ' + left : verdict?.text}
+    </div>
+  );
+}
+
+function beatsToStart() {
+  if (rhythm.pos === null) return 0;
+  return Math.min(BEATS, Math.max(0, Math.ceil(rhythm.bar * BEATS - rhythm.pos)));
 }
 
 // промахи подряд, только в мягком режиме

@@ -185,9 +185,65 @@ test('крафтовая панель: предмет срабатывает п�
   await expect(page.locator('#res-Y b')).toHaveText('1'); // ещё не отпустили
   await page.mouse.up();
   await expect(page.locator('#res-Y b')).toHaveText('1');
-  await expect(page.locator('#pop')).toHaveText('Динамит! Наведи и брось');
+  await expect(page.locator('.message')).toHaveText('Динамит! Наведи и брось');
   expect(errors).toEqual([]);
 });
+
+// поле, панели и крафт: плашки не должны их закрывать
+const AROUND =
+  '#board, .side > .panel, .side > .stats, #bossbox, #bossSprite, #res, .tool-slot, #beatbox, .topbar nav';
+
+// какие плашки что-то закрывают или вылезли за окно
+const overlaps = (page: Page) =>
+  page.evaluate(around => {
+    const found: string[] = [];
+    const visible = (e: Element) => e.getBoundingClientRect().width > 0;
+    for (const message of [...document.querySelectorAll('#messages > *')].filter(visible)) {
+      const m = message.getBoundingClientRect();
+      if (m.left < 0 || m.top < 0 || m.right > innerWidth || m.bottom > innerHeight)
+        found.push(`${message.textContent}: за краем окна`);
+      for (const other of [...document.querySelectorAll(around)].filter(visible)) {
+        const o = other.getBoundingClientRect();
+        if (m.left < o.right && m.right > o.left && m.top < o.bottom && m.bottom > o.top)
+          found.push(`${message.textContent}: ${other.id || other.className}`);
+      }
+    }
+    return found;
+  }, AROUND);
+
+for (const [width, height] of [
+  [1300, 800],
+  [1000, 600],
+  [960, 1000], // игра на половину экрана
+  [800, 600],
+])
+  test(`плашки не закрывают поле: окно ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await play(page, 'boss');
+    await expect.poll(() => stateOf(page)).toBe('play');
+    const messages = page.locator('.message');
+    // пять атак подряд: остаются три последние, свежая сверху
+    for (const kind of ['ink', 'hive', 'mic', 'lock', 'fire'])
+      await call(page, 'boss-effects', 'landItem', kind, 4);
+    await page.evaluate(() => {
+      const { game, prank, quiz } = window.__game.state;
+      Object.assign(prank, { next: 'giant', warn: 2500 });
+      game.piece.t = 2; // на палку вопрос не вешают
+      quiz.locked = true;
+    });
+    await expect(messages).toHaveCount(3);
+    await expect(messages.first()).toHaveText('Огненный шар!');
+    await expect(page.locator('#badge')).toBeVisible();
+    await expect(page.locator('#prank')).toBeVisible();
+    expect(await overlaps(page)).toEqual([]);
+    // тот же удар ещё раз не копится
+    await call(page, 'boss-effects', 'landItem', 'fire', 4);
+    await expect(messages).toHaveCount(3);
+    await expect(messages.filter({ hasText: 'Огненный шар!' })).toHaveCount(1);
+    await expect(messages).toHaveCount(0, { timeout: 5000 }); // исчезают сами
+    expect(errors).toEqual([]);
+  });
 
 test('бой: здоровье, ярость и пакости видны сразу, после выхода в меню их нет', async ({ page }) => {
   const errors = await openGame(page);
