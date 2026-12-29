@@ -5,9 +5,12 @@ import { speaker } from '../common/speaker';
 import { boardRect } from '../canvas/canvas';
 import { drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
+const LASER_MS = 2800,
+  SALVO_AT = 1700; // общий залп, в этот момент сгорает ряд
+
 // серия ×5: лазеры с краёв экрана проходят по блокам, потом общий залп
 export function laserShow(burnRow: () => void) {
-  startShow('laser', 2800, 1700, e => {
+  startShow('laser', LASER_MS, SALVO_AT, e => {
     const r = boardRect(),
       floor = r.bottom - r.height / 40;
     for (let i = 0; i < 7; i++) showExplosion(e, r.left + (r.width * (i + 0.5)) / 7, floor, 2);
@@ -24,7 +27,7 @@ export function laserShow(burnRow: () => void) {
     speaker.play('laserHit');
     burnRow();
   });
-  shakeScreen(1700, 2.5);
+  shakeScreen(SALVO_AT, 2.5);
   speaker.play('laserCharge');
 }
 

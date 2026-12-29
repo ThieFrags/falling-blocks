@@ -5,9 +5,11 @@ import { speaker } from '../common/speaker';
 import { boardRect } from '../canvas/canvas';
 import { addBit, drawExplosions, drawTitle, shakeScreen, startShow } from './shows';
 
+const TSUNAMI_MS = 2300;
+
 // ведро воды: волна высотой в экран проходит слева направо и заливает пустоты
 export function tsunamiShow(fillHoles: () => void) {
-  const dur = 2300,
+  const dur = TSUNAMI_MS,
     end = innerWidth * 1.9 + 200;
   startShow(
     'tsunami',

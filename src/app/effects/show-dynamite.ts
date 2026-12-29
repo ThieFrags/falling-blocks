@@ -8,13 +8,16 @@ import { boardRect } from '../canvas/canvas';
 import { fx } from '../canvas/fx';
 import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
 
+const DYNAMITE_MS = 1700,
+  SMOKE_MS = 900; // сколько растёт дымный гриб
+
 // динамит: вспышка, столб огня, обломки разбитых блоков на весь экран и дымный гриб
 export function dynamiteShow(cellX: number, cellY: number, colors: Cell[]) {
   const r = boardRect(),
     s = r.width / 10,
     x = r.left + (cellX + 0.5) * s,
     y = r.top + (cellY + 0.5) * s;
-  startShow('dynamite', 1700, 0, null, { x, y, s });
+  startShow('dynamite', DYNAMITE_MS, 0, null, { x, y, s });
   const e = fx.shows[fx.shows.length - 1],
     few = reducedMotion();
   // обломки в цветах разбитых блоков
@@ -70,13 +73,13 @@ export function drawDynamite(
   }
   c.globalAlpha = 1;
   e.timer += dt;
-  if (e.timer > 28 && t < 900) {
+  if (e.timer > 28 && t < SMOKE_MS) {
     e.timer = 0;
     // ножка гриба поднимается вверх, шляпка расходится в стороны
     const up = Math.min(1, t / 700) * s * 7;
     for (let i = 0; i < 3; i++) {
       const cap = i > 0,
-        hot = Math.random() < 0.4 * (1 - t / 900),
+        hot = Math.random() < 0.4 * (1 - t / SMOKE_MS),
         shade = random(24, 50);
       addBit(
         e,

@@ -113,6 +113,10 @@ export function addBit(
   e.bits.push({ x, y, vx, vy, life, max: life, r, color, g, grow });
 }
 
+const TITLE_MS = 1300, // заголовок целиком, появление и исчезновение
+  TITLE_IN_MS = 220,
+  TITLE_OUT_MS = 300;
+
 export function drawTitle(
   c: CanvasRenderingContext2D,
   text: string,
@@ -121,9 +125,9 @@ export function drawTitle(
   t: number,
   fill: string,
 ) {
-  if (t > 1300) return; // заголовок не висит над полем
-  const k = Math.min(1, t / 220) * Math.min(1, (1300 - t) / 300),
-    size = Math.min(64, W / 8) * (1 + (1 - Math.min(1, t / 220)) * 1.6);
+  if (t > TITLE_MS) return; // заголовок не висит над полем
+  const k = Math.min(1, t / TITLE_IN_MS) * Math.min(1, (TITLE_MS - t) / TITLE_OUT_MS),
+    size = Math.min(64, W / 8) * (1 + (1 - Math.min(1, t / TITLE_IN_MS)) * 1.6);
   c.save();
   c.globalAlpha = k;
   c.font = `900 ${size}px ${DISPLAY_FONT}`;

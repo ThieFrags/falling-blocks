@@ -212,18 +212,22 @@ function schedule(band: ReturnType<typeof createBand>) {
   };
 }
 
+const AHEAD_SECONDS = 0.2, // на сколько вперёд ставим ноты
+  UPDATE_SECONDS = 0.03, // как часто: почти каждый кадр, чтобы запаса хватало на подвисания
+  START_DELAY_SECONDS = 0.05; // раньше планировщик уже не успеет
+
 export function createSong(ctx: AudioContext, output: AudioNode) {
   fillAudioGaps(ctx);
   // Обычный таймер вместо фонового Worker: если браузер или расширение его глушит, песня молчит без единой ошибки.
-  const context = new Context({ context: ctx, clockSource: 'timeout', lookAhead: 0.2 });
-  context.updateInterval = 0.03; // ставим ноты почти каждый кадр, чтобы запаса хватало на подвисания
+  const context = new Context({ context: ctx, clockSource: 'timeout', lookAhead: AHEAD_SECONDS });
+  context.updateInterval = UPDATE_SECONDS;
   setContext(context);
   const band = createBand(output);
   const song = schedule(band);
   return {
     ...song,
     start(bar: number, bpm: number) {
-      const time = getContext().now() + 0.05; // раньше планировщик уже не успеет
+      const time = getContext().now() + START_DELAY_SECONDS;
       band.unmute(time);
       song.start(bar, bpm, time);
     },

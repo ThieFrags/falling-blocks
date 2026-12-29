@@ -6,7 +6,21 @@ import { audio } from './state';
 import { applyVolumes, initAudio } from './synth';
 import { TRACKS } from './tracks';
 
-// планировщик фоновой музыки: каждые 25 мс готовит ноты на 120 мс вперёд
+const TICK_MS = 25, // как часто готовим ноты
+  AHEAD_SECONDS = 0.12, // и на сколько вперёд
+  START_DELAY_SECONDS = 0.05,
+  MAX_BPM = 190,
+  BPM_PER_LEVEL = 4,
+  STEPS = 128; // шестнадцатых в круге
+
+// срез высоких частот, Гц: под водой и в темноте музыка глуше
+const FILTER_HZ = { ink: 420, lamp: 1500, open: 20000 };
+
+// насколько быстрее музыка, когда босс в ярости и когда попал микрофон
+const RAGE_TEMPO = 1.1,
+  MIC_TEMPO = 1.3;
+
+// планировщик фоновой музыки
 export function startMusicLoop() {
   setInterval(() => {
     const track = TRACKS[audio.track] ?? BOSS_TRACKS[audio.track],
@@ -16,20 +30,24 @@ export function startMusicLoop() {
       return;
     }
     const [bpm, playStep] = track;
-    const dur = 60 / Math.min(190, (bpm + (game.level - 1) * 4) * tempoBoost()) / 4; // шестнадцатая; темп растёт с уровнем
-    audio.filter.frequency.value = hasCurse('ink') ? 420 : hasCurse('lamp') ? 1500 : 20000; // под водой и в темноте глухо
-    if (audio.nextAt < audio.ctx.currentTime) audio.nextAt = audio.ctx.currentTime + 0.05;
-    while (audio.nextAt < audio.ctx.currentTime + 0.12) {
-      const i = audio.step % 128;
-      playStep(audio.nextAt, hasCurse('vinyl') ? 127 - i : i, dur, isEnraged());
+    const dur = 60 / Math.min(MAX_BPM, (bpm + (game.level - 1) * BPM_PER_LEVEL) * tempoBoost()) / 4; // шестнадцатая; темп растёт с уровнем
+    audio.filter.frequency.value = hasCurse('ink')
+      ? FILTER_HZ.ink
+      : hasCurse('lamp')
+        ? FILTER_HZ.lamp
+        : FILTER_HZ.open;
+    if (audio.nextAt < audio.ctx.currentTime) audio.nextAt = audio.ctx.currentTime + START_DELAY_SECONDS;
+    while (audio.nextAt < audio.ctx.currentTime + AHEAD_SECONDS) {
+      const i = audio.step % STEPS;
+      playStep(audio.nextAt, hasCurse('vinyl') ? STEPS - 1 - i : i, dur, isEnraged());
       audio.step++;
       audio.nextAt += dur;
     }
-  }, 25);
+  }, TICK_MS);
 }
 
 // в ярости босс играет быстрее, а микрофон разгоняет всё
-export const tempoBoost = () => (isEnraged() ? 1.1 : 1) * (hasCurse('mic') ? 1.3 : 1);
+export const tempoBoost = () => (isEnraged() ? RAGE_TEMPO : 1) * (hasCurse('mic') ? MIC_TEMPO : 1);
 
 export function setMusic(on: boolean) {
   settings.music = on;

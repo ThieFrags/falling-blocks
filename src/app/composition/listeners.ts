@@ -12,6 +12,13 @@ import { showGameOver, showPause, showRunResult, showVictory } from '../ui/overl
 import { announceAchievement, openScreen, uiState } from '../ui/state';
 import { applyTheme } from '../ui/theme';
 
+// вспышка: непрозрачность и мс, тряска: мс и сила
+const FURY_FLASH = [0.5, 500] as const,
+  FURY_SHAKE = [400, 10] as const,
+  HEART_LOST_FLASH = [0.7, 600] as const,
+  HEART_LOST_SHAKE = [600, 14] as const,
+  MISS_FLASH = [0.45, 300] as const; // промах в ритме уронил фигуру
+
 const clearMessages = () => Object.assign(uiState, { bonus: null, mistake: null, verdict: null });
 
 // обновить панели до следующего кадра и не оставить фокус на том, что исчезло
@@ -52,16 +59,16 @@ export const LISTENERS: Listeners = {
     speaker.play('fury');
   },
   furyStarted: () => {
-    flashScreen(0.5, 500);
-    shakeScreen(400, 10);
+    flashScreen(...FURY_FLASH);
+    shakeScreen(...FURY_SHAKE);
     speaker.play('boom');
   },
   heartLost: () => {
-    flashScreen(0.7, 600);
+    flashScreen(...HEART_LOST_FLASH);
     speaker.play('boom');
-    shakeScreen(600, 14);
+    shakeScreen(...HEART_LOST_SHAKE);
   },
-  rhythmDropped: () => flashScreen(0.45, 300),
+  rhythmDropped: () => flashScreen(...MISS_FLASH),
   runFinished: ({ won, record }) => showRunResult(won, record),
 
   // босс
