@@ -8,7 +8,10 @@ for (const pack of Object.keys(LAUNCHES))
   test(`${pack}: запускается и играется`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.stack ?? e.message));
-    await page.addInitScript(() => localStorage.setItem('blocks-guide', '1')); // без обучения при первом заходе
+    await page.addInitScript(() => {
+      localStorage.setItem('blocks-guide', '1'); // без обучения при первом заходе
+      for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'on'); // сами они выключены
+    });
     await page.goto('/');
     await launch(page, pack);
     await page.waitForTimeout(400);

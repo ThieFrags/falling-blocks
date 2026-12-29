@@ -4,7 +4,7 @@ import { load, save } from '../../../domain/ports/saves';
 import { $ } from '../../common/dom';
 import type { GlowScene } from './glow-scene';
 
-// Всё это украшение: включено, пока игрок не выключит. Не загрузилось или нет WebGL, и игра идёт без него.
+// Всё это украшение, и кадр с ним дороже, поэтому включает его сам игрок. Не загрузилось или нет WebGL, и игра идёт без него.
 // Слой только смотрит на состояние и на искры из canvas/field/fx, сам ничего не меняет и случайность не берёт.
 export const glow = {
   isGlowing: false, // волны и свечение
@@ -18,8 +18,8 @@ let isLoading = false;
 const isOn = () => glow.isGlowing || glow.isCrt;
 
 export function loadGlow() {
-  glow.isGlowing = load('glow') !== 'off';
-  glow.isCrt = load('crt') !== 'off';
+  glow.isGlowing = load('glow') === 'on';
+  glow.isCrt = load('crt') === 'on';
   start();
 }
 

@@ -37,19 +37,15 @@ async function expectGameRuns(page: Page) {
 const canUseWebGL = (page: Page) =>
   page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
 
-test('в новой игре свет и ЭЛТ уже включены', async ({ page }) => {
+test('в новой игре свет и ЭЛТ выключены', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('blocks-guide', '1'));
   await page.goto('/');
   await page.waitForFunction(() => window.__game);
   await page.click('#open');
   await page.click('[role=tab]:has-text("Картинка")');
-  await expect(page.locator('#glowOn')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#crtOn')).toHaveAttribute('aria-checked', 'true');
-  test.skip(!(await canUseWebGL(page)), 'в этом браузере нет WebGL');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#crtOn')).toHaveCount(0);
-  await startGame(page);
-  await expect.poll(() => litPixels(page)).toBeGreaterThan(500);
+  await expect(page.locator('#glowOn')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#crtOn')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#glow canvas')).toHaveCount(0);
 });
 
 test('выключенный слой библиотеку не грузит', async ({ page }) => {
