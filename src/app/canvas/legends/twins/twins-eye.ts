@@ -4,8 +4,11 @@ import { pixelPainter } from '../../sprites/pixels';
 import { mix } from '../motion';
 
 export const EYE_PIXEL = 3; // точек холста в одном пикселе глаза
-export const EYE_GRID = { width: 152, height: 44 }; // ряд 0 у края холста, дальше к полю
-export const EYE_CENTER = { x: 76, y: 17 };
+// Ряды считаем от спины глаза к полю. Первые OUTSIDE рядов за краем холста: видны, только когда глаз подаётся вперёд
+const OUTSIDE = 8;
+export const EYE_GRID = { width: 152, height: 44 + OUTSIDE };
+export const EYE_CENTER = { x: 76, y: 17 + OUTSIDE };
+export const EYE_OUTSIDE = OUTSIDE * EYE_PIXEL;
 const BALL = { rx: 25, ry: 20 };
 const IRIS = 9.6;
 

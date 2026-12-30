@@ -71,10 +71,11 @@ const isCrumbling = (motions: Motions, side: Side) =>
 
 // собранные ряды горят, пока логика не уберёт их
 export function drawReadyRows(c: Canvas, battle: TwinsBattle, time: number) {
-  if (!battle.steps.length) return;
+  // первая из пары уже легла: её ряды тлеют и ждут вторую
+  const [base, swing] = battle.steps.length ? [0.55, 0.35] : [0.22, 0.12];
   for (const side of SIDES)
     for (const line of fullLines(halfOf(battle.field, side))) {
-      c.fillStyle = `rgb(255 246 214 / ${0.55 + 0.35 * Math.sin(time * 0.04)})`;
+      c.fillStyle = `rgb(255 246 214 / ${base + swing * Math.sin(time * (battle.steps.length ? 0.04 : 0.01))})`;
       c.fillRect(0, (topOf(battle.field, side) + line) * CELL, WELL.width, CELL);
     }
 }

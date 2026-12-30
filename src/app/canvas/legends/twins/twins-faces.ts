@@ -5,7 +5,6 @@ import {
   TWINS_PHASE,
   type TwinsBattle,
   patienceOf,
-  survivorOf,
 } from '../../../../domain/mechanics/legends/twins/twins-battle';
 import { reducedMotion } from '../../../common/dom';
 import { type Motions, easeIn, easeInOut, easeOut, mix, portion, progressOf, pulse } from '../motion';
@@ -55,7 +54,7 @@ function moodOf(battle: TwinsBattle, side: Side, ignored: number): Mood {
 }
 
 function reachOf(battle: TwinsBattle, side: Side) {
-  if (survivorOf(battle)) return battle.eyes[side].hp ? 0.27 : 0.12;
+  if (battle.phase === TWINS_PHASE.rage) return battle.eyes[side].hp ? 0.27 : 0.12;
   return battle.phase === TWINS_PHASE.unison ? 1 : 0;
 }
 
