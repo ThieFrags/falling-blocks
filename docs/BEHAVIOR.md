@@ -100,5 +100,10 @@
 - ✅ Осколки сохраняются сразу, проигрыш их не отнимает. Множитель +15% за каждую ступень.
 - ✅ Победа открывает следующую ступень.
 
+## Легендарные боссы
+- ✅ Открыты сразу. Перед боем заставка, пробел её пропускает. На паузе стоят и бой, и заставка.
+- ✅ Победа сохраняется сразу. В легендарном БОСС РАШ одна жизнь, Сингулярность последняя, поражение возвращает к первому.
+- Стрелки означают стороны, остальные клавиши берутся из настроек игрока. F, Q и E заняты приёмами босса.
+
 ## Сохранения
-✅ Старые сохранения читаются. Ключи в localStorage: `blocks-` и `best`, `pack`, `guide`, `keys`, `music`, `sounds`, `vol`, `lat`, `rhythm-mode`, `das`, `arr`, `sdf`, `dcd`, `boss-level`, `boss-mode`, `boss-quiz`, `boss-wins`, `boss-campaign`, `run-best`, `patch-seen`, `achievements`, `achievement-count`, `climb`.
+✅ Старые сохранения читаются. Ключи в localStorage: `blocks-` и `best`, `pack`, `guide`, `keys`, `music`, `sounds`, `vol`, `lat`, `rhythm-mode`, `das`, `arr`, `sdf`, `dcd`, `boss-level`, `boss-mode`, `boss-quiz`, `boss-wins`, `boss-campaign`, `legend-wins`, `legend-rush`, `run-best`, `patch-seen`, `achievements`, `achievement-count`, `climb`.

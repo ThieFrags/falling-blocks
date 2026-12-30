@@ -1,7 +1,6 @@
 /** режимы игры: карточки главного меню */
 import type { Mode } from '../types';
 import { plural } from '../common/utils';
-import { DIFFICULTY_KEYS } from '../config/shared/difficulty-levels';
 import { RUN_FLOORS } from '../config/modes/rogue-floors';
 
 // У каждого режима своя музыка (audio/music/tracks) и вид (canvas/scenery/themes).
@@ -32,7 +31,7 @@ const modes = {
   },
   boss: {
     name: 'Битва с боссом',
-    info: `семь боссов, ${plural(DIFFICULTY_KEYS.length, 'сложность', 'сложности', 'сложностей')}`,
+    info: 'семь обычных боссов и шесть легендарных',
     theme: 'circus',
     track: 'circus',
     music: 'у всех своя',

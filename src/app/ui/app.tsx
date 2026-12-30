@@ -15,6 +15,7 @@ import { SetupScreen } from './screens/setup';
 import { uiState } from './state';
 
 const BattleScreen = lazyPart(() => import('./screens/battle').then(m => m.BattleScreen));
+const LegendScreen = lazyPart(() => import('./screens/legend').then(m => m.LegendScreen));
 const ClimbScreen = lazyPart(() => import('./screens/climb').then(m => m.ClimbScreen));
 const UpgraderScreen = lazyPart(() => import('./screens/upgrader').then(m => m.UpgraderScreen));
 const ChoiceScreen = lazyPart(() => import('./screens/choice').then(m => m.ChoiceScreen));
@@ -49,6 +50,7 @@ function OpenScreen() {
   if (screen === 'menu') return <MenuScreen />;
   if (screen === 'setup') return <SetupScreen />;
   if (screen === 'boss') return <BattleScreen />;
+  if (screen === 'legend') return <LegendScreen />;
   if (screen === 'climb') return <ClimbScreen />;
   return null;
 }

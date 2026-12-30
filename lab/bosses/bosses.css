@@ -1,0 +1,106 @@
+/** Стенд боссов: список слева, поле по центру, управление справа. */
+.boss-lab {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr) clamp(300px, 25vw, 400px);
+  gap: 20px;
+  height: 100dvh;
+  padding: 18px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.9rem;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+.boss-lab :is(button, input, textarea) {
+  font: inherit;
+}
+.boss-lab :is(nav, .boss-row) button {
+  background: var(--panel);
+  border: 2px solid transparent;
+  padding: 7px 11px;
+}
+.boss-lab button:enabled:hover {
+  color: var(--accent);
+}
+.boss-lab button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.boss-lab button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.boss-lab :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.boss-lab :is(textarea, input[type='number']) {
+  width: 100%;
+  background: var(--well);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  padding: 8px 10px;
+}
+.boss-lab input[type='number'] {
+  width: 130px;
+}
+.boss-lab small {
+  color: var(--dim);
+}
+.boss-lab h2 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+.boss-lab nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.boss-lab nav button {
+  padding: 12px;
+  text-align: left;
+}
+.boss-lab main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.boss-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.boss-panel .tabs {
+  margin: 0;
+}
+.boss-panel p {
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.boss-help {
+  color: #ffe08a;
+}
+.boss-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.boss-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.boss-remarks .boss-row {
+  margin-top: 8px;
+}
+.boss-remarks li {
+  margin-top: 10px;
+}
+.boss-remarks li span {
+  display: block;
+}

@@ -2,7 +2,18 @@
 const root = folder => `^src/${folder}/`;
 
 // внутри domain и app папка импортирует только то, что стоит в списке раньше неё
-const DOMAIN = ['common', 'config', 'content', 'events', 'ports', 'state', 'rules', 'engine', 'mechanics'];
+const DOMAIN = [
+  'common',
+  'config',
+  'arena',
+  'content',
+  'events',
+  'ports',
+  'state',
+  'rules',
+  'engine',
+  'mechanics',
+];
 const APP = ['common', 'canvas', 'effects', 'ui', 'input', 'composition'];
 const downward = (area, folders) =>
   folders.slice(0, -1).map((folder, i) => ({
