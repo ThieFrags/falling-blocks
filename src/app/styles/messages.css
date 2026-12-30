@@ -42,6 +42,7 @@
 #badge,
 #penalty,
 #prank,
+#trick,
 #aim {
   display: flex;
   align-items: center;
@@ -99,6 +100,15 @@
 #prank {
   background: #6a4ab0;
   color: #fff;
+}
+#trick {
+  background: #a8326e;
+  color: #fff;
+}
+#trick .px {
+  flex: none;
+  width: 26px;
+  height: 26px;
 }
 #prank .px {
   flex: none;

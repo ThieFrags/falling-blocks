@@ -27,7 +27,7 @@ import { COLOR_BLAST } from '../config/shared/color-blasts';
 import { BUCKET_HOLES, CART_ROWS, DYNAMITE_REACH_CELLS } from '../config/shared/tool-effects';
 import { CAT_FISH } from '../config/modes/rogue-cat';
 import { FURY } from '../config/modes/rogue-fury';
-import { HEAL_ROWS } from '../config/modes/rogue-rewards';
+import { HEAL_ROWS, SUPPLIES } from '../config/modes/rogue-rewards';
 import {
   HASTE_CURSE_SHARE,
   LIVING_ROOM,
@@ -254,7 +254,7 @@ const relics = {
     name: 'Заначка палок',
     build: 'Мастер рядов',
     icon: 'longpiece',
-    text: 'Каждая пятая фигура: палка',
+    text: 'Каждая восьмая фигура: палка',
   },
   spinner: {
     name: 'Бешеная юла',
@@ -291,7 +291,7 @@ const relics = {
     name: 'Щупальце',
     build: 'Защита',
     icon: 'tentacle',
-    text: 'Каждый третий предмет босса отлетает в него сам',
+    text: 'Каждый второй предмет босса отлетает в него сам',
   },
   spread: {
     name: 'Цепная реакция',
@@ -303,7 +303,7 @@ const relics = {
     name: 'Желейный друг',
     build: 'Мастер рядов',
     icon: 'jelly',
-    text: 'Каждая седьмая фигура: желе',
+    text: 'Каждая четырнадцатая фигура: желе',
   },
   sack: {
     name: 'Бездонный мешок',
@@ -395,11 +395,10 @@ const rooms = {
 } satisfies Record<string, Room>;
 export const ROOMS: Record<keyof typeof rooms, Room> = rooms;
 
-// награды за дверью
+// награды за дверью: за бой в комнате перед боссом
 export const DOOR_REWARDS = {
-  card: { name: 'причмочка', text: 'Причмочка на выбор' },
-  relic: { name: 'редкая причмочка', text: 'Редкая причмочка на выбор' },
-  heal: { name: 'передышка', text: `Сгорят ${bottomRows(HEAL_ROWS)}, и ещё причмочка` },
+  supplies: { name: 'припасы', text: resources(SUPPLIES) },
+  heal: { name: 'передышка', text: `Сгорят ${bottomRows(HEAL_ROWS)}` },
 };
 
 export const FLOOR_CURSES = {

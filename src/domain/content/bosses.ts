@@ -1,32 +1,28 @@
 /** боссы и их предметы */
-import type { Boss, BossKey, Throwable } from '../types';
+import type { Boss, BossKey, Throwable, ThrowKind, TrickKind } from '../types';
 import { plural, seconds } from '../common/utils';
 import { BOSS_ITEMS } from '../config/modes/boss-items';
-import { PIECE_SWAP } from '../config/modes/boss-specials';
+import { SHORT_CIRCUIT, TENTACLE } from '../config/modes/boss-phases';
+import { PIECE_SWAP } from '../config/modes/boss-tricks';
 
-// Боссы в порядке БОСС РАШ. every: пауза между бросками в мс, items: что кидает (см. THROWABLES).
+// Боссы в порядке БОСС РАШ. tricks: приёмы на засечках здоровья, items: что изредка кидает (см. THROWABLES).
 const bosses = {
   clown: {
     name: 'Гад из табакерки',
     theme: 'circus',
     track: 'circus',
     hp: 175,
-    every: 9000,
-    items: ['ball', 'cake', 'gift'],
+    tricks: ['swap', 'ball'],
+    items: ['cake', 'gift'],
     line: 'Сюрпри-и-из!',
-    special: {
-      name: 'Подмена',
-      icon: 'gift',
-      text: `На половине здоровья метит удобную фигуру в «Дальше» и через ${seconds(PIECE_SWAP.warningMs)} меняет её на зигзаг. Успей вывести её на поле`,
-    },
   },
   tree: {
     name: 'Баобабыч',
     theme: 'jungle',
     track: 'tribe',
     hp: 210,
-    every: 8600,
-    items: ['coconut', 'banana', 'hive'],
+    tricks: ['hive', 'banana'],
+    items: ['coconut'],
     line: 'Кто топчет мои корни?',
   },
   monkey: {
@@ -34,8 +30,8 @@ const bosses = {
     theme: 'island',
     track: 'bongos',
     hp: 230,
-    every: 8400,
-    items: ['slipper', 'pineapple', 'bongo'],
+    tricks: ['slipper', 'bongo'],
+    items: ['pineapple'],
     line: 'У-у! А-а! Бабиздюля!',
   },
   octopus: {
@@ -43,35 +39,53 @@ const bosses = {
     theme: 'ocean',
     track: 'shanty',
     hp: 255,
-    every: 8200,
-    items: ['anchor', 'puffer', 'ink'],
+    tricks: ['ink', 'lamp'],
+    items: ['anchor', 'puffer'],
     line: 'Свистать всех на дно!',
+    phase: {
+      name: 'Щупальце',
+      icon: 'ink',
+      rule: `Хватает столбец у стены и держит ${seconds(TENTACLE.holdMs)}. Ставить туда нельзя. Какой столбец, видно заранее.`,
+      help: `Нанеси ${TENTACLE.releaseDamage} урона, например убери два ряда, и щупальце отпустит раньше.`,
+    },
   },
   golem: {
     name: 'Гранит Кристаллыч',
     theme: 'cave',
     track: 'anvil',
     hp: 300,
-    every: 7900,
-    items: ['rock', 'crystal', 'lamp'],
+    tricks: ['rock', 'lamp'],
+    items: ['crystal'],
     line: 'Каменный. Век. Твой.',
+    phase: {
+      name: 'Окаменение',
+      icon: 'rock',
+      rule: 'Каждая пятая фигура каменеет, когда ляжет, и убирается только со второго собранного ряда.',
+      help: 'Каменную видно заранее в «Дальше». Ставь её с умом или разбей киркой и динамитом.',
+    },
   },
   robot: {
     name: 'DJ Вольт',
     theme: 'club',
     track: 'drop',
     hp: 355,
-    every: 7500,
-    items: ['vinyl', 'disco', 'mic'],
+    tricks: ['vinyl', 'mic'],
+    items: ['disco'],
     line: 'Сейчас будет дроп!',
+    phase: {
+      name: 'Короткое замыкание',
+      icon: 'mic',
+      rule: `Использовал Hold или инструмент, и он отключается на ${seconds(SHORT_CIRCUIT.offMs)}.`,
+      help: 'Чередуй их и береги нужное на трудный момент.',
+    },
   },
   king: {
     name: 'Король Черепан',
     theme: 'castle',
     track: 'throne',
     hp: 440,
-    every: 7000,
-    items: ['bomb', 'lock', 'fire'],
+    tricks: ['lock', 'fire'],
+    items: ['bomb'],
     line: 'На колени, кубик!',
   },
 } satisfies Record<string, Boss>;
@@ -123,3 +137,12 @@ const throwables = {
   fire: { name: 'Огненный шар', text: 'Прожигает дырки в блоках' },
 } satisfies Record<string, Throwable>;
 export const THROWABLES: Record<keyof typeof throwables, Throwable> = throwables;
+
+const SWAP = {
+  name: 'Подмена',
+  text: `Метит удобную фигуру в «Дальше» и через ${seconds(PIECE_SWAP.warningMs)} меняет её на зигзаг. Успей вывести её на поле`,
+  icon: 'gift' as ThrowKind,
+};
+// имя, описание и картинка приёма или предмета
+export const describeTrick = (kind: TrickKind): Throwable & { icon: ThrowKind } =>
+  kind === 'swap' ? SWAP : { ...THROWABLES[kind], icon: kind };

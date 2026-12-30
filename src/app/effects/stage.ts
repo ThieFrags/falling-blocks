@@ -10,6 +10,7 @@ import { fx } from '../canvas/field/fx';
 import { bossDeathShow, bossIntroShow, drawBossDeath, drawBossIntro } from './shows/show-boss';
 import { drawDynamite, dynamiteShow } from './shows/show-dynamite';
 import { drawLaser, laserShow } from './shows/show-laser';
+import { drawPhase, drawZap, phaseShow } from './shows/show-phase';
 import { drawPickaxe, pickaxeShow } from './shows/show-pickaxe';
 import { drawRainbow, rainbowShow } from './shows/show-rainbow';
 import {
@@ -46,6 +47,8 @@ export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
   burst: drawBurst,
   rewind: drawRewind,
   bossDeath: drawBossDeath,
+  bossPhase: drawPhase,
+  zap: drawZap,
 };
 
 // фигура и её тень поверх любых взрывов: игрок всегда видит, чем управляет
@@ -99,6 +102,7 @@ export const showStage: Stage = {
     if (cue.kind === 'banner') bannerShow(cue.title, cue.text, next);
     else if (cue.kind === 'stop') stopShow(cue.title, cue.effects, cue.isLong, next);
     else if (cue.kind === 'bossIntro') bossIntroShow(cue.boss);
+    else if (cue.kind === 'bossPhase') phaseShow(cue.boss, cue.isNew);
     else if (cue.kind === 'bossDeath') bossDeathShow(next);
     else if (cue.kind === 'laser') laserShow(next);
     else if (cue.kind === 'rainbow') rainbowShow();

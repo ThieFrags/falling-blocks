@@ -42,6 +42,7 @@ export type PatchTag = keyof typeof PATCH_TAGS;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 export type BossKey = keyof typeof BOSSES;
 export type ThrowKind = keyof typeof THROWABLES;
+export type TrickKind = ThrowKind | 'swap'; // приём на засечке: те же пакости, что в предметах, и подмена Гада
 export type UpgradeId = keyof typeof UPGRADES;
 export type RelicId = keyof typeof RELICS;
 export type SouvenirId = ToolKey | 'cat';
@@ -94,6 +95,7 @@ export interface Piece {
   el: ElementKind | null;
   tnt?: boolean;
   prank?: PrankKind | null;
+  isStone?: boolean; // Гранит: окаменеет, когда ляжет
 }
 
 // ---------- таблицы ----------
@@ -103,7 +105,14 @@ export interface Rules {
   startLevel: number;
   rowsPerLevel: number;
   accel: number;
-  boss: { hp: number; pace: number; speed: number; twin: number; junkMs: [weak: number, strong: number] };
+  boss: {
+    hp: number;
+    pace: number;
+    speed: number;
+    notches: number;
+    throwMs: number;
+    junkMs: [weak: number, strong: number];
+  };
   run: { lives: number; garbage: number; rising: number; score: number; floors: FloorSet; bossHp?: number };
   prankPace?: number;
   shop?: number;
@@ -151,16 +160,17 @@ export interface Boss {
   theme: ThemeKey;
   track: TrackKey;
   hp: number;
-  every: number;
-  items: ThrowKind[];
+  tricks: TrickKind[]; // чем бьёт на засечках здоровья
+  items: ThrowKind[]; // что изредка кидает
   line: string;
-  special?: BossSpecial;
+  phase?: BossPhase;
 }
-// особая атака на половине здоровья
-export interface BossSpecial {
+// вторая фаза: новое правило поля
+export interface BossPhase {
   name: string;
-  text: string;
-  icon: ThrowKind; // картинка в описании
+  rule: string; // что меняется
+  help: string; // как с этим жить
+  icon: ThrowKind;
 }
 
 export interface Throwable {
@@ -274,6 +284,7 @@ export interface HeldPiece {
   t: number;
   mark: number;
   el: ElementKind | null;
+  isStone?: boolean;
 }
 
 export interface Game {
@@ -410,15 +421,32 @@ export interface BossFight {
   springReady: boolean;
   dying: boolean;
   finished: boolean;
-  extra: ThrowKind | null; // чужой предмет в «Сговоре»
+  extra: TrickKind | null; // чужой приём в «Сговоре»
   thrown: number; // сколько предметов бросил за бой
-  inked: boolean; // попала ли клякса
+  missed: boolean; // упал ли на поле хоть один предмет
   junkLeft: number; // мс до мусорного ряда снизу
   pieceMs: number; // сколько уже в игре текущая фигура, обмен через Hold счёт не сбрасывает
   pieceSeen: number; // game.pieces, для которой идёт счёт
   stallTold: boolean; // уже предупредили, что тянуть невыгодно
-  specialIn: number; // мс до особой атаки
+  notchesPassed: number; // сколько засечек здоровья уже пройдено
+  tricksDue: number; // сколько приёмов ждут очереди
+  trick: { kind: TrickKind; left: number } | null; // что готовит и сколько мс осталось
+  trickRest: number; // мс до следующей подготовки
+  lastTrick: TrickKind | null;
+  isSecondPhase: boolean;
+  grab: Tentacle | null;
+  grabRest: number; // мс до следующего захвата
+  lastGrab: number; // какой столбец хватал в прошлый раз
+  shorted: Partial<Record<ToolKey | 'hold', number>>; // Вольт: что отключено и на сколько мс
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
+}
+
+// щупальце Спрута: готовится, держит столбец, уползает
+export interface Tentacle {
+  col: number;
+  stage: 'warn' | 'hold' | 'leave';
+  left: number; // мс до следующей стадии
+  damage: number; // сколько урона получил босс за этот захват
 }
 
 export interface Goal {
@@ -506,6 +534,7 @@ export interface PrankState {
 export interface Progress {
   done: Partial<Record<AchievementId, boolean>>;
   count: Partial<Record<AchievementId, number>>;
+  phases: BossKey[]; // чью вторую фазу уже видел: объяснение только в первый раз
 }
 
 export interface Climb {

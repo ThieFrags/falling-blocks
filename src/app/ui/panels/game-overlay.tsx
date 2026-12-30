@@ -1,8 +1,9 @@
 /** окно поверх поля: пауза, проигрыш, победа */
-import { run } from '../../../domain/state/state';
+import { boss, run } from '../../../domain/state/state';
 import { continueGame, openMenu } from '../../../domain/mechanics/match/match';
 import { BuildList } from '../common/build-list';
 import { PixelIcon } from '../common/picture';
+import { BestiaryButton } from '../dialogs/bestiary';
 import { useGameState } from '../hooks/use-game-state';
 import { uiState } from '../state';
 
@@ -39,6 +40,7 @@ export function GameOverlay() {
       <button className="btn primary" id="start" type="button" onClick={continueGame}>
         {button}
       </button>
+      {tone === 'pause' && boss.key && <BestiaryButton />}
       <button className="btn" id="menu" type="button" onClick={openMenu}>
         В меню
       </button>

@@ -105,3 +105,22 @@
     transform: translateY(-4px);
   }
 }
+/* Вольт отключил инструмент: искрит, сверху отсчёт */
+.tool-slot[data-shorted] {
+  --edge: #5ce1ff;
+  animation: spark 0.5s steps(2) infinite;
+}
+.tool-slot .shorted {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0a1230b8;
+  color: #ffe14d;
+  font: 700 1.3rem/1 var(--display);
+}
+@keyframes spark {
+  50% {
+    --edge: #ffe14d;
+  }
+}

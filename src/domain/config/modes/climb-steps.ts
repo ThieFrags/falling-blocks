@@ -5,14 +5,14 @@ import type { Rules } from '../../types';
 //   prankPace   множитель паузы между пакостями
 //   shop        множитель цен в лавке
 //   quizGarbage лишние ряды за ошибки в викторине
-//   steal, cursed, rage  босс кидает чужое, проклятие на каждом этаже, ярость боссов сразу
+//   steal, cursed, rage  босс знает чужой приём, проклятие на каждом этаже, ярость боссов сразу
 export const CLIMB_RULES: Required<Rules> = {
   name: 'Подъём',
   icon: 'flag',
   startLevel: 1,
   rowsPerLevel: 8,
   accel: 0.83,
-  boss: { hp: 1.2, pace: 0.8, speed: 1.15, twin: 0.4, junkMs: [17000, 13000] },
+  boss: { hp: 1.2, pace: 0.8, speed: 1.15, notches: 6, throwMs: 25000, junkMs: [17000, 13000] },
   run: { lives: 1, garbage: 1, rising: 0, score: 1.5, floors: 'gentle' },
   prankPace: 1,
   shop: 1,

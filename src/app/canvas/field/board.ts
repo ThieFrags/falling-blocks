@@ -8,7 +8,8 @@ import { clusters } from '../../../domain/engine/board';
 import { lockDelay } from '../../../domain/engine/landing';
 import { collides } from '../../../domain/engine/pieces';
 import { $ } from '../../common/dom';
-import { drawBlock, hexOf } from './block';
+import { drawBlock, hexOf, pieceCell } from './block';
+import { drawBossPhase } from './boss-phase';
 import { CELL } from './canvas';
 import { drawCat } from './cat';
 import { drawParticles } from './particles';
@@ -20,7 +21,10 @@ export function drawGame() {
   const c = $<HTMLCanvasElement>('board').getContext('2d')!;
   c.setTransform(2, 0, 0, 2, 0, 0);
   drawField(c);
-  if (isBossFight()) drawThreats(c);
+  if (isBossFight()) {
+    drawBossPhase(c);
+    drawThreats(c);
+  }
   if (hasCat()) drawCat(c);
   if (game.state !== 'over' && !boss.dying) drawActivePiece(c);
   if (tools.aim) drawAim(c);
@@ -70,7 +74,7 @@ export function drawActivePiece(c: CanvasRenderingContext2D) {
       c.lineWidth = 2;
       c.strokeRect(x + 3, y + 3, CELL - 6, CELL - 6);
       const [dx, dy] = wobble(p, i, j);
-      drawBlock(c, p.x + i + dx, p.y + j + dy, v === 2 ? 'rb' : p.tnt ? 'tnt' : p.c, CELL);
+      drawBlock(c, p.x + i + dx, p.y + j + dy, pieceCell(p, v), CELL);
       // стоит на опоре: белеет, пока время выходит
       if (landing.piece !== p || !landing.time || game.state !== 'play') return;
       c.fillStyle = `rgba(255,255,255,${0.45 * Math.min(1, landing.time / lockDelay())})`;

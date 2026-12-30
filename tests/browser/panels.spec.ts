@@ -1,7 +1,7 @@
 // Игровой экран: вопросы, крафт, пауза, итоги, бой и забег. Панели показывают состояние и слушаются мыши и клавиш.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { launch } from './launch';
+import { launch, openLaunch } from './launch';
 import { openGame } from './open-game';
 
 async function play(page: Page, pack: string) {
@@ -226,8 +226,9 @@ for (const [width, height] of [
     for (const kind of ['ink', 'hive', 'mic', 'lock', 'fire'])
       await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
     await page.evaluate(() => {
-      const { game, prank, quiz } = window.__game.state;
+      const { boss, game, prank, quiz } = window.__game.state;
       Object.assign(prank, { next: 'giant', warn: 2500 });
+      boss.trick = { kind: 'slipper', left: 2000 };
       game.piece.t = 2; // на квадрат вопрос не вешают
       quiz.locked = true;
     });
@@ -235,12 +236,13 @@ for (const [width, height] of [
     await expect(messages.first()).toHaveText('Огненный шар!');
     await expect(page.locator('#badge')).toBeVisible();
     await expect(page.locator('#prank')).toBeVisible();
+    await expect(page.locator('#trick')).toBeVisible();
     expect(await overlaps(page)).toEqual([]);
     // тот же удар ещё раз не копится
     await call(page, 'bosses/boss-effects', 'landItem', 'fire', 4);
     await expect(messages).toHaveCount(3);
     await expect(messages.filter({ hasText: 'Огненный шар!' })).toHaveCount(1);
-    await expect(messages).toHaveCount(0, { timeout: 5000 }); // исчезают сами
+    await expect(messages).toHaveCount(0, { timeout: 9000 }); // исчезают сами, и последнее, о приёме, тоже
     expect(errors).toEqual([]);
   });
 
@@ -322,20 +324,56 @@ for (const pack of ['nature', 'rhythmq', 'boss'])
     expect(errors).toEqual([]);
   });
 
-test('Гад на половине здоровья метит фигуру в очереди и подменяет её', async ({ page }) => {
+test('Гад на засечке метит фигуру в очереди и подменяет её', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'boss');
   await expect.poll(() => stateOf(page)).toBe('play');
   await page.waitForTimeout(2700); // выход босса
   await page.evaluate(() => {
     const { boss } = window.__game.state;
-    Object.assign(boss, { hp: boss.maxHp / 2, specialIn: 1, timer: 60000 });
+    Object.assign(boss, { tricksDue: 1, lastTrick: 'ball', timer: 60000 });
   });
   await expect(page.locator('.message').first()).toHaveText('Гад метит фигуру!');
   await page.evaluate(() => (window.__game.state.boss.swap!.left = 1));
   await expect(page.locator('.message').first()).toHaveText('Гад подменил фигуру!');
   await expect.poll(() => page.evaluate(() => window.__game.state.boss.swap)).toBeNull();
   expect(errors).toEqual([]);
+});
+
+test('здоровье дошло до засечки: сбоку видно, что готовит босс, потом приём срабатывает', async ({
+  page,
+}) => {
+  const errors = await openGame(page);
+  await play(page, 'boss');
+  await expect.poll(() => stateOf(page)).toBe('play');
+  await page.waitForTimeout(2700); // выход босса
+  await expect(page.locator('.notch')).toHaveCount(5);
+  await expect(page.locator('.notch[data-passed]')).toHaveCount(0);
+  await page.evaluate(() => Object.assign(window.__game.state.boss, { timer: 60000, lastTrick: 'swap' }));
+  await call(page, 'bosses/boss', 'damageBoss', 40);
+  await expect(page.locator('#trick')).toHaveText('Готовит: Мяч');
+  await expect(page.locator('.notch[data-passed]')).toHaveCount(1);
+  // на паузе босс ждёт
+  await page.keyboard.press('Escape');
+  const left = () => page.evaluate(() => window.__game.state.boss.trick?.left);
+  const before = await left();
+  await page.waitForTimeout(600);
+  expect(await left()).toBe(before);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.message').first()).toHaveText('Мяч!');
+  await expect(page.locator('#trick')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('список приёмов босса не выталкивает крафт за край окна', async ({ page }) => {
+  for (const height of [900, 760]) {
+    await page.setViewportSize({ width: 1200, height });
+    await openGame(page);
+    await play(page, 'boss');
+    await expect(page.locator('#bossKit .throwable')).toHaveCount(4);
+    const slot = await page.locator('.tool-slot').first().boundingBox();
+    expect(slot!.y + slot!.height).toBeLessThanOrEqual(height);
+  }
 });
 
 test('в бою снизу лезет мусор, а когда игрок тянет, полоска краснеет', async ({ page }) => {
@@ -479,5 +517,70 @@ test('забег: жизни, цель, ярость по клику и сбор
   await expect(page.locator('#furyText')).toHaveText(/^\d с$/);
   await page.keyboard.press('KeyP');
   await expect(page.locator('#pauseBuild .build-item')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+// сразу к половине здоровья, без приёмов и мусора
+async function toSecondPhase(page: Page, key: 'octopus' | 'golem' | 'robot') {
+  await launchBoss(page, key);
+  await page.evaluate(() => {
+    const { boss, tools } = window.__game.state;
+    tools.stock = { S: 9, I: 9, Y: 9 };
+    Object.assign(boss, { timer: 60000, junkLeft: 60000, notchesPassed: 9, hp: boss.maxHp / 2 });
+  });
+  await expect.poll(() => page.evaluate(() => window.__game.state.boss.isSecondPhase)).toBe(true);
+}
+async function launchBoss(page: Page, key: string) {
+  await openLaunch(page, 'boss');
+  await page.click(`[data-boss=${key}]`);
+  await page.click('#bossPlay');
+  await expect.poll(() => stateOf(page)).toBe('play');
+  await page.waitForTimeout(2700); // выход босса
+}
+
+test('вторая фаза: игра ждёт, пока читают, клавиша закрывает и фигуру не роняет', async ({ page }) => {
+  const errors = await openGame(page);
+  await toSecondPhase(page, 'octopus');
+  const pieces = () => page.evaluate(() => window.__game.state.game.pieces);
+  const row = () => page.evaluate(() => window.__game.state.game.piece.y);
+  const [count, before] = [await pieces(), await row()];
+  await page.waitForTimeout(3500); // дольше короткой заставки
+  expect(await row()).toBe(before);
+  // пауза посреди объяснения открывается и закрывается как обычно
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#over')).toBeVisible();
+  await page.click('#start');
+  await expect(page.locator('#over')).toHaveCount(0);
+  await page.keyboard.press('Space');
+  await expect.poll(row).not.toBe(before);
+  expect(await pieces()).toBe(count);
+  await expect(page.locator('#bossSprite')).toHaveAttribute('data-phase', '2');
+  expect(await page.evaluate(() => localStorage.getItem('blocks-boss-phases'))).toBe('["octopus"]');
+  expect(errors).toEqual([]);
+});
+
+test('объяснение один раз: потом короткая заставка и запись в бестиарии', async ({ page }) => {
+  const errors = await openGame(page, { 'boss-phases': '["robot"]' });
+  await page.click('.bestiary-open');
+  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Гада второй фазы пока нет
+  await page.click('[data-beast=robot]');
+  await expect(page.locator('.beast-phase')).toContainText('отключается на 15 секунд');
+  await page.click('[data-beast=golem]');
+  await expect(page.locator('.beast-phase')).toContainText('ещё не встречалась');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#bestiary')).toHaveCount(0);
+
+  await toSecondPhase(page, 'robot');
+  const row = () => page.evaluate(() => window.__game.state.game.piece.y);
+  const before = await row();
+  await expect.poll(row, { timeout: 6000 }).not.toBe(before); // закрылась сама
+  await page.keyboard.press('Digit1');
+  await expect(page.locator('#tool-tnt')).toBeDisabled();
+  await expect(page.locator('#tool-tnt .shorted')).toHaveText(/⚡ 1[45]/);
+  await expect(page.locator('#tool-pick')).toBeEnabled();
+  // на паузе бестиарий открыт сразу на этом боссе
+  await page.keyboard.press('Escape');
+  await page.click('.bestiary-open');
+  await expect(page.locator('[data-beast=robot]')).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
 /** что сейчас с боссом */
-import type { BossItem, BossKey, ThrowKind } from '../types';
+import type { BossItem, BossKey, ThrowKind, ToolKey } from '../types';
 import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
 import { boss } from '../state/state';
@@ -19,7 +19,13 @@ export const isEnraged = () => isBossFight() && (isWounded() || boss.rageLeft > 
 
 export const hasCurse = (kind: ThrowKind) => (boss.curses[kind] ?? 0) > 0;
 
-export const bossItems = () => [...BOSSES[boss.key!].items, ...(boss.extra ? [boss.extra] : [])];
+export const bossTricks = () => [...BOSSES[boss.key!].tricks, ...(boss.extra ? [boss.extra] : [])];
+
+// Засечки на здоровье через равные доли, сверху вниз: 5 штук это 5/6, 4/6 и так далее
+export function notchShares() {
+  const { notches } = bossLevel();
+  return Array.from({ length: notches }, (_, i) => (notches - i) / (notches + 1));
+}
 
 // столбец, над которым висит середина предмета
 export const itemCenter = (item: BossItem) => item.col + (item.wide - 1) / 2;
@@ -38,3 +44,14 @@ export function junkPause(key: BossKey) {
 
 // игрок держит фигуру слишком долго
 export const isStalling = () => boss.pieceMs > BOSS_JUNK.stallMs;
+
+// во сколько раз быстрее обычного лезет мусор
+export const junkSpeed = () => (isStalling() ? BOSS_JUNK.faster : isEnraged() ? BOSS_RAGE.junkSpeed : 1);
+
+// идёт вторая фаза этого босса
+export const inPhase = (key: BossKey) => boss.key === key && boss.isSecondPhase && !boss.dying;
+
+// столбец занят щупальцем
+export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;
+
+export const isShorted = (what: ToolKey | 'hold') => (boss.shorted[what] ?? 0) > 0;

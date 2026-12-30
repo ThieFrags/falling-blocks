@@ -78,7 +78,7 @@ describe('мусор снизу', () => {
 
   it('только отбивать невыгодно: до победы успеет подняться половина поля', () => {
     const hits = Math.ceil(boss.maxHp / BOSS_DAMAGE.deflect);
-    const fightMs = hits * 9000; // Гад бросает раз в 9 секунд, отбито всё
+    const fightMs = hits * DIFFICULTIES.normal.boss.throwMs; // отбито всё
     const rowsUp = (fightMs / junkPause('clown')) * BOSS_JUNK.faster;
     expect(BOSS_DAMAGE.deflect).toBeLessThan(BOSS_DAMAGE.rows[1]);
     expect(rowsUp).toBeGreaterThan(BOARD_ROWS / 2);

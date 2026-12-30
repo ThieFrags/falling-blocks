@@ -1,25 +1,35 @@
 /** карточки и редкие причмочки на выбор */
 import type { ChoiceOption, RelicId, RewardKind, UpgradeId } from '../../types';
 import { dice, shuffle } from '../../common/random';
-import { keys } from '../../common/utils';
+import { keys, resources } from '../../common/utils';
 import { WORKSHOP_POWER } from '../../config/modes/climb-workshop';
 import { RUN_FLOORS } from '../../config/modes/rogue-floors';
-import { HEAL_ROWS, RARE_CARD_CHANCE, RELIC_LIMIT, REWARD_CHOICE } from '../../config/modes/rogue-rewards';
+import {
+  HEAL_ROWS,
+  RARE_CARD_CHANCE,
+  RELIC_LIMIT,
+  REWARD_CHOICE,
+  SUPPLIES,
+} from '../../config/modes/rogue-rewards';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
 import { RELICS, UPGRADES } from '../../content/cards';
+import { emit } from '../../events/events';
 import { run } from '../../state/state';
 import { workshop } from '../../rules/climb';
 import { hasRelic, isUseful } from '../../rules/perks';
 import { isUnlocked } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
+import { gainResources } from '../tools/stock';
 
+// награда за дверью
 export function giveReward(kind: RewardKind | null, next: () => void) {
-  if (kind === 'relic') offerRelics('Выбери редкую причмочку', next);
-  else {
-    if (kind === 'heal') burnBottomRows(HEAL_ROWS);
-    offerCards('Выбери причмочку', next);
+  if (kind === 'heal') burnBottomRows(HEAL_ROWS);
+  if (kind === 'supplies') {
+    gainResources(0, SUPPLIES);
+    emit('bonus', 'Припасы: ' + resources(SUPPLIES));
   }
+  next();
 }
 
 export function cardOption(id: UpgradeId, next: () => void): ChoiceOption {

@@ -2,6 +2,7 @@
 import { BodyState } from './body-state';
 import { lazyPart } from './common/lazy-part';
 import { Achievements } from './dialogs/achievements';
+import { Bestiary } from './dialogs/bestiary';
 import { Guide } from './dialogs/guide';
 import { PatchNotes } from './dialogs/patch-notes';
 import { Settings } from './dialogs/settings';
@@ -33,6 +34,7 @@ export const App = () => (
     <canvas id="epic" aria-hidden="true" />
     <PatchNotes />
     <Achievements />
+    <Bestiary />
     <Guide />
     <Settings />
     <AchievementToasts />

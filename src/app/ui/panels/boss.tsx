@@ -5,12 +5,13 @@ import { keys } from '../../../domain/common/utils';
 import { BOSSES, BOSS_ORDER, THROWABLES } from '../../../domain/content/bosses';
 import { boss, run } from '../../../domain/state/state';
 import {
-  bossItems,
+  bossTricks,
   isBossFight,
   isEnraged,
   isHardBoss,
   isStalling,
   junkPause,
+  notchShares,
 } from '../../../domain/rules/boss';
 import { difficulty } from '../../../domain/rules/difficulty';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
@@ -23,6 +24,7 @@ import { useFrame, useSprite } from '../hooks/use-paint';
 // Холст на странице всегда: по нему эффекты узнают, откуда летят предметы и где взрывается босс.
 export function BossSprite() {
   const isFight = useGameState(isBossFight);
+  const isSecond = useGameState(() => boss.isSecondPhase);
   const canvas = useRef<HTMLCanvasElement>(null);
   useFrame(() => {
     if (isBossFight()) canvas.current!.style.setProperty('--at', boss.x.toFixed(3)); // едет вслед за boss.x
@@ -38,6 +40,7 @@ export function BossSprite() {
       role="img"
       aria-label="Босс"
       hidden={!isFight}
+      data-phase={isSecond ? 2 : undefined}
       ref={canvas}
     />
   );
@@ -54,6 +57,7 @@ export function BossHealth() {
         <strong id="bossName">{name}</strong>
         <div className="hp" aria-hidden="true">
           <Bar id="bossHp" percent={() => (boss.hp / boss.maxHp) * 100} />
+          <Notches />
         </div>
         <JunkTimer />
         <span>
@@ -62,6 +66,20 @@ export function BossHealth() {
       </div>
     </div>
   );
+}
+
+// на каждой засечке босс применит приём; пройденные гаснут
+function Notches() {
+  useGameState(() => notchShares().length);
+  const passed = useGameState(() => boss.notchesPassed);
+  return notchShares().map((share, i) => (
+    <span
+      className="notch"
+      key={i}
+      data-passed={i < passed || undefined}
+      style={{ left: `${share * 100}%` }}
+    />
+  ));
 }
 
 // когда снизу поднимется мусор; целые проценты: чаще перерисовывать незачем
@@ -81,6 +99,8 @@ function JunkTimer() {
 }
 
 function describeRound() {
+  const phase = boss.isSecondPhase && boss.key && BOSSES[boss.key].phase;
+  if (phase) return 'фаза 2: ' + phase.name.toLowerCase();
   if (run.active) return 'этаж ' + run.floor;
   const round = isHardBoss() ? 'усиленный' : `раунд ${boss.round + 1} из ${BOSS_ORDER.length}`;
   return `${round}, ${difficulty().name.toLowerCase()}`;
@@ -88,17 +108,21 @@ function describeRound() {
 
 // виден только на широком экране, см. styles/boss
 export function BossKit() {
-  useGameState(() => boss.key && bossItems().join()); // список каждый раз новый
+  useGameState(() => boss.key && bossTricks().join()); // список каждый раз новый
   if (!boss.key) return null;
-  const { special } = BOSSES[boss.key];
   return (
     <aside className="panel" id="bossKit">
-      <h2>Кидает</h2>
-      <div id="bossKitList">
-        {bossItems().map((kind, i) => (
-          <ThrowableRow key={i} kind={kind} shift={i * 0.3} />
+      <h2>На засечках</h2>
+      <div className="boss-kit-list">
+        {bossTricks().map((kind, i) => (
+          <ThrowableRow key={kind} kind={kind} shift={i * 0.3} isTrick />
         ))}
-        {special && <ThrowableRow kind={special.icon} shift={0} special={special} />}
+      </div>
+      <h2>Изредка кидает</h2>
+      <div className="boss-kit-list">
+        {BOSSES[boss.key].items.map((kind, i) => (
+          <ThrowableRow key={kind} kind={kind} shift={i * 0.3} />
+        ))}
       </div>
     </aside>
   );

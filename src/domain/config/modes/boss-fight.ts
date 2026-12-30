@@ -1,5 +1,5 @@
 /** ход боя: броски, движение, ярость, отбивание, урон. Битва с боссом, рогалик, «Подъём» */
-// Здоровье и пауза бросков у каждого босса свои: content/bosses. Что делают предметы: modes/boss-items.
+// Здоровье у каждого босса своё: content/bosses. Что делают предметы: modes/boss-items, приёмы на засечках: modes/boss-tricks.
 // Множители сложности: shared/difficulty-levels.
 
 // урон боссу; рогалик усиливает его причмочками, см. modes/rogue-upgrades
@@ -23,8 +23,8 @@ export const BOSS_HEAL = { mistake: 10, bomb: 22 };
 // вопрос пропущен: босс лечится на долю полного здоровья и столько времени в ярости
 export const BOSS_SKIP_PENALTY = { healShare: 0.1, rageMs: 20000 };
 
-// босс, выбранный отдельно, сильнее, чем в БОСС РАШ: множители здоровья, паузы бросков, скорости предметов
-export const HARD_BOSS = { hp: 1.4, pace: 0.8, speed: 1.15 };
+// босс, выбранный отдельно, сильнее, чем в БОСС РАШ: множители здоровья и скорости предметов
+export const HARD_BOSS = { hp: 1.4, speed: 1.15 };
 
 // С какого уровня скорости начинается бой. БОСС РАШ: с каждым боссом на уровень быстрее.
 // Отдельный босс: на уровень быстрее через каждые hardBossesPerLevel боссов. В рогалике решает этаж.
@@ -34,16 +34,17 @@ export const BOSS_START_LEVEL = { rush: 1, hard: 3, hardBossesPerLevel: 2 };
 // Фигура в игре дольше stallMs: таймер идёт в faster раз быстрее, пока не выйдет следующая
 export const BOSS_JUNK = { stallMs: 6000, faster: 2 };
 
-// ярость босса: ниже этой доли здоровья; множители скорости движения и паузы бросков
-export const BOSS_RAGE = { healthShare: 0.5, moveSpeed: 1.4, throwPause: 0.75 };
+// ярость босса: ниже этой доли здоровья; во сколько раз быстрее ходит и лезет мусор.
+// С затягиванием не складывается: действует что сильнее
+export const BOSS_RAGE = { healthShare: 0.5, moveSpeed: 1.4, junkSpeed: 1.5 };
 
 // как босс ходит над полем между тремя точками
 export const BOSS_MOVE = { perLaneMs: 900, firstPauseMs: 3000, minPauseMs: 2600, maxPauseMs: 4600 };
 
 // Бросок: замах, полёт от руки до верха столбца и обратный полёт отбитого предмета.
-// pauseSpread: случайный разброс паузы между бросками, множители от и до
+// Как часто кидает: boss.throwMs в shared/difficulty-levels, pauseSpread: случайный разброс, множители от и до
 export const BOSS_THROW = {
-  firstPauseMs: 5000,
+  firstPauseMs: 12000,
   windupMs: 800,
   tossMs: 650,
   returnMs: 380,

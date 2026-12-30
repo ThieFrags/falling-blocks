@@ -6,6 +6,7 @@ import { RAINBOW_CHANCE_STEP } from '../config/shared/color-blasts';
 import { PIECE, SHAPES } from '../config/shared/piece-shapes';
 import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game, run } from '../state/state';
+import { isGrabbed } from '../rules/boss';
 import { colorOf, hasRelic, perkPower } from '../rules/perks';
 import { hooks } from './hooks';
 
@@ -42,11 +43,17 @@ export function createPiece(t: number, mark = -1, element: ElementKind | null = 
   };
 }
 
-// фигура m в точке x, y задевает стену, дно или блок
+// фигура m в точке x, y задевает стену, дно, блок или столбец под щупальцем
 export const collides = (m: Matrix, x: number, y: number) =>
   m.some((r, j) =>
     r.some(
-      (v, i) => v && (x + i < 0 || x + i > LAST_COLUMN || y + j > LAST_ROW || game.grid[y + j]?.[x + i]),
+      (v, i) =>
+        v &&
+        (x + i < 0 ||
+          x + i > LAST_COLUMN ||
+          y + j > LAST_ROW ||
+          game.grid[y + j]?.[x + i] ||
+          isGrabbed(x + i)),
     ),
   );
 
