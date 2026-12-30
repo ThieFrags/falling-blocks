@@ -160,7 +160,7 @@ src/
 | Притянуть, всосать, вырастить тело | `pull-in`, `grow-core`, `core-body`, `fly-by` |
 | Окружить босса, попасть в точку, накопить заряд | `closed-shell`, `ready-faces`, `weak-spot`, `side-trap`, `turn-charge`, `entry-rescue` |
 | Тело босса в поле | `body-in-field`, `body-jump`, `body-growth` |
-| Заказать, съесть и вернуть фигуру | `piece-order`, `piece-reach`, `feeding`, `digestion`, `bite-blocks`, `break-out`, `column-drops` |
+| Заказать, съесть и вернуть фигуру | `piece-order`, `piece-reach`, `feeding`, `digestion`, `bite-blocks`, `break-out`, `gnaw-way`, `column-drops` |
 | Опоры и обрушение | `ledges`, `collapse`, `collapse-waves`, `section-shift`, `work-plan` |
 | Повторить прошлые ходы | `move-record`, `copy-drop`, `echo-choice`, `ghost-cycle` |
 | Две половины и две фигуры сразу | `split-field`, `center-launch`, `mirror-pair`, `push-stack`, `neglect` |
