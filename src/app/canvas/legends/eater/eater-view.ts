@@ -32,6 +32,7 @@ import {
   createStage,
   playEater,
   reactEater,
+  sway,
   tickEater,
 } from './eater-stage';
 
@@ -139,7 +140,7 @@ function drawField(c: Canvas, stage: EaterStage, battle: EaterBattle, place: Eat
   }
   // собранные ряды вспыхивают перед очисткой
   if (battle.stage === 'resolve' && battle.steps.length && progressOf(motions, 'swallow') === null) {
-    c.fillStyle = `rgba(255,246,214,${0.45 + 0.35 * Math.sin(motions.time / 28)})`;
+    c.fillStyle = `rgba(255,246,214,${0.45 + 0.35 * sway(motions.time / 28)})`;
     for (const y of fullLines(battle.field)) c.fillRect(0, y * CELL, WELL.width, CELL);
   }
 }

@@ -1,5 +1,6 @@
 /** Пожиратель фигур: что помнит картинка между кадрами и как событие превращается в анимацию */
 import type { Point } from '../../../../domain/types';
+import { reducedMotion } from '../../../common/dom';
 import { EATER, EATER_LEFTOVERS, EATER_MS } from '../../../../domain/config/modes/legend-eater';
 import { COLORS, PIECE } from '../../../../domain/config/shared/piece-shapes';
 import type { Direction } from '../../../../domain/arena/direction';
@@ -45,6 +46,9 @@ const OPEN_MS = 85; // за столько пасть проходит боль�
 const GAZE_MS = 130;
 const JUMP_SHOWN = 4; // на сколько клеток прыгает на «Облике», если место не объявлено
 const DUST_GRAVITY = 420;
+
+// частое дрожание; при уменьшенном движении замирает в середине
+export const sway = (angle: number) => (reducedMotion() ? 0 : Math.sin(angle));
 
 export interface EaterStage {
   motions: Motions;

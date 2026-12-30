@@ -11,7 +11,7 @@ import { reducedMotion } from '../../../common/dom';
 import { shakeOffset } from '../effects/impact';
 import { easeIn, easeInOut, easeOut, mix, motionsOf, portion, progressOf, pulse } from '../motion';
 import type { EaterPose } from './eater-sprite';
-import { CELL, type EaterStage, type Jump, WIN_BURST } from './eater-stage';
+import { CELL, type EaterStage, type Jump, WIN_BURST, sway } from './eater-stage';
 
 // где и как стоит спрайт: опорная точка между ступнями, в точках холста
 export interface EaterPlace {
@@ -44,7 +44,7 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
     sick: isSick ? 1 : 0,
     side: stage.side,
     open: stage.open,
-    tongue: verdict === 'right' ? 0.75 + Math.sin(time / 90) * 0.2 : stage.open > 0.3 ? 0.15 : 0,
+    tongue: verdict === 'right' ? 0.75 + sway(time / 90) * 0.2 : stage.open > 0.3 ? 0.15 : 0,
     lick: Math.sin(time / 420) * 0.35,
     gaze: stage.gaze,
     mood: verdict === 'right' ? 'greedy' : verdict ? 'disgust' : 'calm',
@@ -74,7 +74,7 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
   // срок вышел почти: нервничает
   if (battle.order?.left === 1 && !verdict) {
     pose.mood = 'angry';
-    pose.paws = Math.sin(time / 130) > 0 ? 1 : -1;
+    pose.paws = sway(time / 130) >= 0 ? 1 : -1;
   }
   for (const [id, act] of Object.entries(ACTS)) {
     const k = progressOf(motions, id);
@@ -126,7 +126,7 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       const sniff = pulse(portion(k, 0, 0.18)) + pulse(portion(k, 0.2, 0.38));
       pose.open = 0;
       squash(place, -sniff * 0.07);
-      pose.gaze = [Math.sin(motions.time / 200), -0.8];
+      pose.gaze = [sway(motions.time / 200), -0.8];
       pose.mood = 'greedy';
       if (k < 0.4) return;
       pose.mood = 'happy';
@@ -144,7 +144,7 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       squash(place, -pull * (1 - snap) * 0.1 + pulse(snap) * 0.16);
       if (chew > 0 && chew < 1) {
         pose.cheeks = pulse(Math.min(1, chew * 1.1)) * 0.6 + 0.4;
-        squash(place, Math.sin(chew * Math.PI * 6) * 0.05);
+        squash(place, sway(chew * Math.PI * 6) * 0.05);
       }
       const gulp = portion(k, 0.68, 0.95);
       if (gulp > 0 && gulp < 1) {
@@ -167,14 +167,14 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
         pose.belly = pulse(k);
       }
       shake(place, k, 9 * force);
-      squash(place, Math.sin(k * 26) * (1 - k) * 0.12 * force);
+      squash(place, sway(k * 26) * (1 - k) * 0.12 * force);
     },
     grimace({ pose, place }, k, { motions }) {
       pose.mood = 'disgust';
       pose.open = 0;
       pose.tongue = pulse(k);
       pose.lick = 0.5;
-      if (!reducedMotion()) place.turn = Math.sin(motions.time / 45) * 0.13 * pulse(k);
+      place.turn = sway(motions.time / 45) * 0.13 * pulse(k);
       squash(place, -pulse(k) * 0.07);
       // на «Облике» почки ещё нет: показываем слева
       pose.bud ??= [-1, 0];
@@ -193,15 +193,15 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       if (k < 0.4) {
         // колотит лапами
         pose.open = 0;
-        pose.paws = Math.floor(k * 25) % 2 ? 1 : -1;
-        place.y -= Math.abs(Math.sin(k * 40)) * 5;
+        pose.paws = sway(k * 80) >= 0 ? 1 : -1;
+        place.y -= Math.abs(sway(k * 40)) * 5;
         shake(place, k, 3);
         return;
       }
       const chomp = portion(k, 0.4, 1);
       pose.open = Math.abs(Math.cos(chomp * Math.PI * 2.5));
       pose.cheeks = pose.open < 0.05 ? 1 : 0;
-      squash(place, Math.sin(chomp * Math.PI * 5) * 0.08);
+      squash(place, sway(chomp * Math.PI * 5) * 0.08);
     },
     spit({ pose, place }, k) {
       pose.side = 'up';
@@ -249,7 +249,7 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       pose.tongue = 0.5;
       pose.cheeks = 0.8 * grip * (1 - free);
       // сплющен с боков и рвётся наружу
-      const fight = reducedMotion() ? 0 : Math.sin(motions.time / 34) * 0.05;
+      const fight = sway(motions.time / 34) * 0.05;
       squash(place, -grip * (1 - free) * 0.15 + fight * (1 - free) + pulse(free) * 0.25);
       shake(place, 0.2, 5 * grip * (1 - free));
     },
@@ -266,7 +266,7 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       pose.open = 0;
       pose.belly = pulse(portion(k, 0.1, 1)) * 2;
       pose.cheeks = pulse(portion(k, 0, 0.7));
-      const wave = reducedMotion() ? 0 : Math.sin(motions.time / 60) * 0.06 * pulse(k);
+      const wave = sway(motions.time / 60) * 0.06 * pulse(k);
       squash(place, wave);
       const big = 1 + pulse(swell) * 0.18;
       place.scaleX *= big;
@@ -278,7 +278,7 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       pose.open = 0;
       pose.belly = Math.max(0, Math.sin(k * Math.PI * 6)) * 1.8;
       pose.gaze = [0, 1];
-      squash(place, Math.sin(k * Math.PI * 6) * 0.045);
+      squash(place, sway(k * Math.PI * 6) * 0.045);
     },
     burp({ pose, place }, k) {
       pose.side = 'up';
@@ -305,23 +305,23 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       pose.open = 0;
       pose.cheeks = 1;
       pose.belly = blow * 3;
-      const big = 1 + easeIn(blow) * 0.5 + Math.max(0, Math.sin(blow * Math.PI * 6)) * 0.08;
+      const big = 1 + easeIn(blow) * 0.5 + Math.max(0, sway(blow * Math.PI * 6)) * 0.08;
       place.scaleX *= big;
       place.scaleY *= big;
-      if (!reducedMotion()) place.x += Math.sin(motions.time / 22) * 3 * blow;
+      place.x += sway(motions.time / 22) * 3 * blow;
       if (blow >= 1) place.alpha = 0;
     },
     lose({ pose, place }, k, _stage, battle) {
       const eat = portion(k, 0.08, 0.8);
       sinkToFloor(place, battle, easeInOut(portion(k, 0.45, 0.8)));
       pose.side = 'up';
-      pose.open = k < 0.8 ? 0.8 + Math.sin(eat * 40) * 0.2 : 1 - portion(k, 0.8, 0.86);
+      pose.open = k < 0.8 ? 0.8 + sway(eat * 40) * 0.2 : 1 - portion(k, 0.8, 0.86);
       pose.tongue = k < 0.8 ? 0.4 : 0;
       pose.mood = 'happy';
       pose.belly = eat;
       const big = mix(1, LOST_SCALE, eat);
       place.scaleX *= big;
       place.scaleY *= big;
-      squash(place, Math.sin(eat * 40) * 0.04 * (1 - portion(k, 0.8, 1)));
+      squash(place, sway(eat * 40) * 0.04 * (1 - portion(k, 0.8, 1)));
     },
   };

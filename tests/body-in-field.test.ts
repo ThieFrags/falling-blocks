@@ -62,6 +62,15 @@ describe('прыжок', () => {
     }
   });
 
+  it('на одинокий столбик не лезет: сбоку к нему было бы не подобраться', () => {
+    const body = makeBody(6, 9);
+    const field = scene([...Array(7).fill('..........'), ...Array(5).fill('..#.......')], body);
+    for (let seed = 1; seed < 12; seed++) {
+      setRandomSource(seededRandom(seed));
+      expect(pickSpot(field, body, RULES)![1]).toBe(9);
+    }
+  });
+
   it('блоки на месте не трогает, а без площадки остаётся', () => {
     const body = makeBody(0, 3);
     const field = scene(['.......', '.......', '.......', '...#...', '...#...', '...#...'], body);

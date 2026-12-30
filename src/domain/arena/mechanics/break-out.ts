@@ -1,12 +1,13 @@
-/** побег: тело, вырываясь, разбивает ближайшие блоки напротив своих боков; остальные стоят на месте */
+/** побег: тело, вырываясь, разбивает фигуры вплотную к своим бокам; остальные стоят на месте */
 import type { Point } from '../../types';
 import { type Direction, isSideways, vectorOf } from '../direction';
-import { type ArenaField, type PlacedBlock, blocksWhere, takeBlocks } from '../field';
+import { type ArenaField, type PlacedBlock, NO_PIECE, blocksWhere, takeBlocks } from '../field';
 import { type FieldBody, sideMiddle } from './body-in-field';
 
 export interface BreakOutRules {
   sides: readonly Direction[]; // куда рвётся: вниз обычно незачем, там будет яма
-  perSide: number; // сколько блоков разобьёт с каждого бока
+  perSide: number; // сколько ближайших блоков заденет с каждого бока
+  reach: number; // не дальше скольких клеток от середины бока
 }
 
 // напротив бока: над головой только столбцы тела, сбоку только его ряды
@@ -20,16 +21,22 @@ function isFacing({ x, y, width, height }: FieldBody, side: Direction, block: Pl
     : isAhead && block.x >= x && block.x < x + width;
 }
 
-export const breakOutCells = (field: ArenaField, body: FieldBody, { sides, perSide }: BreakOutRules) =>
-  sides.flatMap(side => {
+// Фигура разлетается целиком, даже если задета одной клеткой: иначе в воздухе висели бы обломки
+export function breakOutCells(field: ArenaField, body: FieldBody, rules: BreakOutRules): Point[] {
+  const blocks = blocksWhere(field, () => true);
+  const hit = rules.sides.flatMap(side => {
     const [x, y] = sideMiddle(body, side),
       far = (block: PlacedBlock) => Math.hypot(block.x - x, block.y - y);
-    return blocksWhere(field, () => true)
-      .filter(block => isFacing(body, side, block))
+    return blocks
+      .filter(block => isFacing(body, side, block) && far(block) <= rules.reach)
       .sort((a, b) => far(a) - far(b))
-      .slice(0, perSide)
-      .map((block): Point => [block.x, block.y]);
+      .slice(0, rules.perSide);
   });
+  const pieces = new Set(hit.map(block => block.piece).filter(piece => piece !== NO_PIECE));
+  return blocks
+    .filter(block => hit.includes(block) || pieces.has(block.piece))
+    .map((block): Point => [block.x, block.y]);
+}
 
 export const breakOut = (field: ArenaField, body: FieldBody, rules: BreakOutRules) =>
   takeBlocks(field, breakOutCells(field, body, rules));

@@ -32,14 +32,37 @@ function isOpenAbove(field: ArenaField, body: FieldBody) {
   return Array.from({ length: y + 1 }, (_, row) => row).every(row => !blockAt(field, x, row));
 }
 
-// Удобство места: главное открытое небо, потом опора под ногами, потом свобода по бокам
-const SKY = 4;
-const SUPPORT = 2;
+// Бок, до середины которого игрок дотянется кладкой: под ней не больше пустых клеток, чем тело в высоту.
+// На одиноком столбике посреди пустого стакана тело было бы не поймать и сбоку не накормить
+function isWithinReach(field: ArenaField, body: FieldBody, side: 'left' | 'right') {
+  const [x, y] = sideMiddle(body, side);
+  if (!isInside(field, x, y)) return true;
+  let depth = 0;
+  while (isFree(field, x, y + depth + 1)) depth++;
+  return depth <= body.height;
+}
+
+// Удобство места: главное открытое небо, потом опора под ногами, потом доступные бока, низ стакана и свобода от стен
+// пол или блок под серединой: метка снизу закрыта, и на весу он не висит
+export function isSupported(field: ArenaField, body: FieldBody, [x, y]: Point) {
+  const [underX, underY] = sideMiddle({ ...body, x, y }, 'down');
+  return !isInside(field, underX, underY) || Boolean(blockAt(field, underX, underY));
+}
+
+const SKY = 8;
+const SUPPORT = 4;
+const SIDE = 2;
+const LEVELS = 4; // четверть стакана ниже: на очко удобнее. На вершине кучи он загородил бы вход
 function comfort(field: ArenaField, body: FieldBody, wallGap: number) {
-  const [x, y] = sideMiddle(body, 'down'),
-    isSupported = !isInside(field, x, y) || Boolean(blockAt(field, x, y)),
-    isAwayFromWall = body.x >= wallGap && body.x + body.width + wallGap <= field.width;
-  return (isOpenAbove(field, body) ? SKY : 0) + (isSupported ? SUPPORT : 0) + (isAwayFromWall ? 1 : 0);
+  const isAwayFromWall = body.x >= wallGap && body.x + body.width + wallGap <= field.width;
+  return (
+    (isOpenAbove(field, body) ? SKY : 0) +
+    (isSupported(field, body, [body.x, body.y]) ? SUPPORT : 0) +
+    (isWithinReach(field, body, 'left') ? SIDE : 0) +
+    (isWithinReach(field, body, 'right') ? SIDE : 0) +
+    Math.floor((body.y / field.height) * LEVELS) +
+    (isAwayFromWall ? 1 : 0)
+  );
 }
 
 // Случайное из самых удобных мест; туда, где тело сразу окажется в ловушке, не прыгает.

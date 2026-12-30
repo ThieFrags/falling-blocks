@@ -15,6 +15,7 @@ export interface PieceOrder {
 
 export interface OrderRules {
   moves: number; // срок в укладках: дальше в очередь не заглядываем
+  skip?: number; // столько ближайших фигур не просить: выполнить такой заказ можно не думая
   heldChance: number; // как часто первой пробует фигуру из Hold
 }
 
@@ -24,10 +25,12 @@ export interface OrderTarget {
   cells: Point[];
 }
 
-// виды фигур, которые игрок точно получит за срок
-export const comingPieces = (queue: PieceQueue, moves: number) => [
-  ...new Set([...queue.next.slice(0, moves), ...(queue.held ? [queue.held] : [])].map(piece => piece.t)),
-];
+// Виды фигур, которые игрок точно получит за срок. Пропущенные не просим, даже если такая же лежит в Hold
+export function comingPieces(queue: PieceQueue, moves: number, skip = 0) {
+  const soon = queue.next.slice(0, skip).map(piece => piece.t),
+    later = [...queue.next.slice(skip, moves), ...(queue.held ? [queue.held] : [])].map(piece => piece.t);
+  return [...new Set(later)].filter(t => !soon.includes(t));
+}
 
 function reachableTargets(field: ArenaField, t: number, targets: OrderTarget[]) {
   const places = restingPlaces(field, launch(field, t, COLORS[t], 0, 'down'));
@@ -39,10 +42,11 @@ export function pickOrder(
   field: ArenaField,
   queue: PieceQueue,
   targets: OrderTarget[],
-  { moves, heldChance }: OrderRules,
+  { moves, skip, heldChance }: OrderRules,
 ): (PieceOrder & { side: Direction }) | null {
-  const held = queue.held && dice() < heldChance ? [queue.held.t] : [],
-    wishes = new Set([...held, ...shuffle(comingPieces(queue, moves))]);
+  const coming = shuffle(comingPieces(queue, moves, skip)),
+    held = dice() < heldChance ? coming.filter(t => t === queue.held?.t) : [],
+    wishes = new Set([...held, ...coming]);
   for (const t of wishes) {
     const open = reachableTargets(field, t, targets);
     if (open.length) return { t, left: moves, side: open[randomInt(0, open.length - 1)].side };
