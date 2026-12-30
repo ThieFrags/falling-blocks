@@ -82,7 +82,11 @@ export const isBossKey = (key: string): key is BossKey => Object.hasOwn(BOSSES, 
 // ms: сколько действует пакость, wide: сколько столбцов занимает
 const throwables = {
   ball: { name: 'Мяч', text: 'Скачет по верхушкам и перекидывает блоки на соседние столбцы' },
-  cake: { name: 'Торт', text: 'Залепляет кремом три столбца', wide: BOSS_ITEMS.cake.columns },
+  cake: {
+    name: 'Торт',
+    text: 'Кладёт крем на три столбца. Крем и блоки, которые он склеил, убираются только со второго ряда',
+    wide: BOSS_ITEMS.cake.columns,
+  },
   gift: { name: 'Подарок', text: 'Внутри случайная пакость любого босса' },
   coconut: { name: 'Кокос', text: 'Раскалывается на два твёрдых блока', wide: BOSS_ITEMS.coconut.blocks },
   banana: { name: 'Банан', text: 'Две фигуры скользят до самой стены' },

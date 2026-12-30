@@ -3,7 +3,7 @@
 // стоят в описаниях в content/bosses, их поправить вместе с числом.
 export const BOSS_ITEMS = {
   ball: { columns: 4, minFreeRows: 3 }, // со скольких столбцов перекидывает; в почти полный не кидает
-  cake: { columns: 3 },
+  cake: { columns: 3 }, // каждый кремовый блок склеивает ещё один соседний
   gift: { prankChance: 0.4 }, // пакость с фигурой, иначе случайный предмет
   coconut: { blocks: 2 },
   banana: { pieces: 2 },

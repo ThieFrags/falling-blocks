@@ -12,7 +12,7 @@ export const CLIMB_STEPS: ClimbStep[] = [
   { name: 'Подножие', text: 'Одно сердце, а фигуры и боссы быстрее обычного', change() {} },
   {
     name: 'Осыпь',
-    text: `Мусор сам поднимается каждые ${seconds(CLIMB_STEP_POWER.risingMs)}, первый раз через ${secondsShort(FIRST_RISING_MS)}`,
+    text: `В комнатах мусор сам поднимается каждые ${seconds(CLIMB_STEP_POWER.risingMs)}, первый раз через ${secondsShort(FIRST_RISING_MS)}`,
     change: d => (d.run.rising = CLIMB_STEP_POWER.risingMs),
   },
   {

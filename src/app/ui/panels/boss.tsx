@@ -4,7 +4,14 @@ import type { ThrowKind } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { BOSSES, BOSS_ORDER, THROWABLES } from '../../../domain/content/bosses';
 import { boss, run } from '../../../domain/state/state';
-import { bossItems, isBossFight, isEnraged, isHardBoss } from '../../../domain/rules/boss';
+import {
+  bossItems,
+  isBossFight,
+  isEnraged,
+  isHardBoss,
+  isStalling,
+  junkPause,
+} from '../../../domain/rules/boss';
 import { difficulty } from '../../../domain/rules/difficulty';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { SPRITE_SIZE, drawSpin } from '../../canvas/items/voxels';
@@ -48,9 +55,26 @@ export function BossHealth() {
         <div className="hp" aria-hidden="true">
           <Bar id="bossHp" percent={() => (boss.hp / boss.maxHp) * 100} />
         </div>
+        <JunkTimer />
         <span>
           <b id="bossHpText">{hp}</b> <em id="bossRound">{round}</em>
         </span>
+      </div>
+    </div>
+  );
+}
+
+// когда снизу поднимется мусор; целые проценты: чаще перерисовывать незачем
+function JunkTimer() {
+  const isFast = useGameState(isStalling);
+  return (
+    <div className="junk-timer" data-fast={isFast || undefined}>
+      <span>Мусор</span>
+      <div aria-hidden="true">
+        <Bar
+          id="bossJunk"
+          percent={() => (boss.key ? Math.round(100 - (boss.junkLeft / junkPause(boss.key)) * 100) : 0)}
+        />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 import type { Cell } from '../../../domain/types';
 import { isColor } from '../../../domain/config/shared/piece-shapes';
 import { boss } from '../../../domain/state/state';
+import { unglued } from '../../../domain/engine/board';
 import { fx } from './fx';
 import { icon } from '../sprites/icons';
 import { DISPLAY_FONT } from '../../common/fonts';
@@ -13,6 +14,7 @@ export let dynamiteSprite: HTMLCanvasElement | null = null;
 export const DEBRIS: Record<string, [base: string, detail: string]> = {
   junk: ['#7d8290', '#4f535f'],
   cream: ['#ffe9f0', '#ff8fb8'],
+  crumb: ['#f3cfdc', '#b85f83'], // крем, оставшийся после первого ряда
   hard: ['#2fb0c4', '#c8fffb'],
   crack: ['#4d7f8c', '#1d3a44'],
   bomb: ['#34333f', '#e5303a'],
@@ -46,6 +48,15 @@ export function drawDebris(c: CanvasRenderingContext2D, X: number, Y: number, ki
     put(0.2, 6, 9.6, 2.8);
     for (const x of [1, 4, 7]) put(x, 6, 2, 1.4, base);
     put(4, 2, 2, 2, '#e5303a');
+  } else if (kind === 'crumb') {
+    put(0.2, 6, 9.6, 2.8);
+    for (const [x, y, w, h] of [
+      [4, 1, 1, 2],
+      [5, 3, 1, 2],
+      [3, 4, 2, 1],
+      [7, 2, 1, 2],
+    ])
+      put(x, y, w, h);
   } else if (kind === 'hard') {
     put(2, 2, 2, 5);
     put(4, 2, 1, 3, '#ffffff');
@@ -114,6 +125,21 @@ export function drawDebris(c: CanvasRenderingContext2D, X: number, Y: number, ki
   }
 }
 
+// подтёки крема на склеенном блоке
+function drawGlue(c: CanvasRenderingContext2D, X: number, Y: number, u: number) {
+  const [base, detail] = DEBRIS.cream;
+  c.fillStyle = base;
+  c.fillRect(X + 0.2 * u, Y + 0.2 * u, 9.6 * u, 2.6 * u);
+  for (const [x, h] of [
+    [1, 3],
+    [4, 5],
+    [7, 2],
+  ])
+    c.fillRect(X + x * u, Y + 2 * u, 2 * u, h * u);
+  c.fillStyle = detail;
+  c.fillRect(X + 0.2 * u, Y + 0.2 * u, 9.6 * u, u);
+}
+
 // один блок в клетке x, y; color: цвет фигуры, 'water', 'tnt' или 'rb…', s: размер клетки
 export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, color: string, s: number) {
   const X = x * s,
@@ -136,6 +162,12 @@ export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, col
     c.fillStyle = '#c8ecffb0';
     c.fillRect(X + u * 1.5, Y + u * 3, u * 4, u);
     c.fillRect(X + u * 4.5, Y + u * 6.5, u * 4, u);
+    return;
+  }
+  const inside = unglued(color);
+  if (inside) {
+    drawBlock(c, x, y, inside, s);
+    drawGlue(c, X, Y, u);
     return;
   }
   if (color in DEBRIS) {
@@ -176,4 +208,4 @@ export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, col
 
 // основной цвет клетки
 export const hexOf = (c: Cell) =>
-  isColor(c) ? c : c === 'water' ? '#4a9cff' : (DEBRIS[c ?? '']?.[0] ?? '#ffffff');
+  isColor(c) ? c : c === 'water' ? '#4a9cff' : (DEBRIS[unglued(c) ? 'cream' : (c ?? '')]?.[0] ?? '#ffffff');

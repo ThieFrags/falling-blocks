@@ -13,7 +13,7 @@ export const BOSS_DAMAGE = {
   tSpin: 18,
   comboPerMove: 2, // умножается на длину комбо
   answer: 14, // верный ответ
-  deflect: 16, // отбитый предмет
+  deflect: 8, // отбитый предмет: меньше, чем за ряд, чтобы не выгодно было только отбивать
   laser: 30,
   bomb: 28, // собрал ряд с бомбой
 };
@@ -29,6 +29,10 @@ export const HARD_BOSS = { hp: 1.4, pace: 0.8, speed: 1.15 };
 // С какого уровня скорости начинается бой. БОСС РАШ: с каждым боссом на уровень быстрее.
 // Отдельный босс: на уровень быстрее через каждые hardBossesPerLevel боссов. В рогалике решает этаж.
 export const BOSS_START_LEVEL = { rush: 1, hard: 3, hardBossesPerLevel: 2 };
+
+// Мусор снизу, чтобы бой нельзя было тянуть. Как часто: boss.junkMs в shared/difficulty-levels.
+// Фигура в игре дольше stallMs: таймер идёт в faster раз быстрее, пока не выйдет следующая
+export const BOSS_JUNK = { stallMs: 6000, faster: 2 };
 
 // ярость босса: ниже этой доли здоровья; множители скорости движения и паузы бросков
 export const BOSS_RAGE = { healthShare: 0.5, moveSpeed: 1.4, throwPause: 0.75 };

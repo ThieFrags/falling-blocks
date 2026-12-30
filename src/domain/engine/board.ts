@@ -18,6 +18,14 @@ export function removeCells(list: Point[]) {
   }
 }
 
+// Склеенная кремом клетка: приставка и сама клетка. Пока склеена, ни в цветной взрыв, ни в радугу не идёт
+const GLUE = 'gl';
+export const glued = (c: string) => GLUE + c;
+export const unglued = (c: Cell) => (c?.startsWith(GLUE) ? c.slice(GLUE.length) : null);
+
+// что останется от клетки в собранном ряду: кристалл, крем и склеенные уходят только со второго раза
+export const afterRow = (c: Cell) => (c === 'hard' ? 'crack' : c === 'cream' ? 'crumb' : unglued(c));
+
 // группы соседних клеток одного цвета
 export function clusters() {
   const seen = new Set<number>(),

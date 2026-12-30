@@ -74,7 +74,7 @@ export type TrackKey =
   | 'throne';
 
 // ---------- поле и фигуры ----------
-// null, цвет, 'junk', 'water' и другие особые клетки или 'rb' + цвет у радужной
+// null, цвет, 'junk', 'water' и другие особые клетки или 'rb' + цвет у радужной; 'gl' + клетка у склеенной кремом
 export type Cell = string | null;
 export type Grid = Cell[][];
 export type Point = [x: number, y: number];
@@ -103,7 +103,7 @@ export interface Rules {
   startLevel: number;
   rowsPerLevel: number;
   accel: number;
-  boss: { hp: number; pace: number; speed: number; twin: number };
+  boss: { hp: number; pace: number; speed: number; twin: number; junkMs: [weak: number, strong: number] };
   run: { lives: number; garbage: number; rising: number; score: number; floors: FloorSet; bossHp?: number };
   prankPace?: number;
   shop?: number;
@@ -413,6 +413,10 @@ export interface BossFight {
   extra: ThrowKind | null; // чужой предмет в «Сговоре»
   thrown: number; // сколько предметов бросил за бой
   inked: boolean; // попала ли клякса
+  junkLeft: number; // мс до мусорного ряда снизу
+  pieceMs: number; // сколько уже в игре текущая фигура, обмен через Hold счёт не сбрасывает
+  pieceSeen: number; // game.pieces, для которой идёт счёт
+  stallTold: boolean; // уже предупредили, что тянуть невыгодно
   specialIn: number; // мс до особой атаки
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
 }
