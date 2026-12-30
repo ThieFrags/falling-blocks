@@ -1,12 +1,13 @@
 /** плашки сбоку от поля */
 import { useLayoutEffect, useRef } from 'react';
+import { describeTrick } from '../../../domain/content/bosses';
 import { PRANKS } from '../../../domain/content/pranks';
 import { boss, game, prank, quiz } from '../../../domain/state/state';
 import { isWounded } from '../../../domain/rules/boss';
 import { isLocked } from '../../../domain/rules/quiz';
 import { skipWarning } from '../../../domain/rules/skips';
 import { CodeText } from '../common/code-text';
-import { PixelIcon } from '../common/picture';
+import { ItemPicture, PixelIcon } from '../common/picture';
 import { RecipeGrid } from '../common/recipe-grid';
 import { useGameState } from '../hooks/use-game-state';
 import { removeMessage, uiState } from '../state';
@@ -21,6 +22,7 @@ export function Messages() {
         <LockBadge />
         <PenaltyBadge />
         <PrankBadge />
+        <TrickBadge />
         <AimHint />
         {messages.map(message => (
           <EventMessage key={message.id} message={message} />
@@ -118,6 +120,21 @@ function PrankBadge() {
           <span>{PRANKS[kind].name + left}</span>
         </>
       )}
+    </div>
+  );
+}
+
+// босс готовит приём: на это время видно, какой
+function TrickBadge() {
+  const kind = useGameState(() =>
+    ['idle', 'over'].includes(game.state) ? null : (boss.trick?.kind ?? null),
+  );
+  if (!kind) return null;
+  const { name, icon } = describeTrick(kind);
+  return (
+    <div id="trick">
+      <ItemPicture kind={icon} />
+      <span>Готовит: {name}</span>
     </div>
   );
 }

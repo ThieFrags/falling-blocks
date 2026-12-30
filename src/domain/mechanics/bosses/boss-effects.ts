@@ -123,7 +123,6 @@ export const LANDINGS: Partial<Record<ThrowKind, (col: number) => void>> = {
 // пакости на время
 for (const kind of ['hive', 'ink', 'lamp', 'vinyl', 'mic', 'lock', 'bongo'] as const)
   LANDINGS[kind] = () => {
-    if (kind === 'ink') boss.inked = true;
     if (hasTrophy('octopus') && (kind === 'ink' || kind === 'lamp')) emit('bonus', 'Повязка Спрута защитила');
     else boss.curses[kind] = THROWABLES[kind].ms;
   };

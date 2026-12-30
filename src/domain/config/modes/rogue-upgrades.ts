@@ -21,7 +21,7 @@ export const UPGRADES_POWER = {
   patience: { landingMs: 200 },
   discount: { priceShare: 0.2 },
   holey: { holes: 1 },
-  echo: { damageShare: 0.5 },
+  echo: { damageShare: 1 },
 };
 
 // Редкие причмочки. every: каждая какая по счёту.
@@ -31,7 +31,7 @@ export const RELICS_POWER = {
   forge: { every: 3 },
   stick: { every: 5 },
   gourmet: { blocks: 3 },
-  tentacle: { every: 3 },
+  tentacle: { every: 2 },
   friend: { every: 7 },
   sack: { slots: 2 },
   runup: { fromCombo: 4 },

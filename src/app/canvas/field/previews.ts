@@ -1,6 +1,6 @@
 /** окошки Hold и Дальше */
 import type { Piece } from '../../../domain/types';
-import { PIECE_SWAP } from '../../../domain/config/modes/boss-specials';
+import { PIECE_SWAP } from '../../../domain/config/modes/boss-tricks';
 import { boss, game } from '../../../domain/state/state';
 import { hasCurse } from '../../../domain/rules/boss';
 import { floorCurse } from '../../../domain/rules/perks';

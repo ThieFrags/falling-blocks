@@ -226,8 +226,9 @@ for (const [width, height] of [
     for (const kind of ['ink', 'hive', 'mic', 'lock', 'fire'])
       await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
     await page.evaluate(() => {
-      const { game, prank, quiz } = window.__game.state;
+      const { boss, game, prank, quiz } = window.__game.state;
       Object.assign(prank, { next: 'giant', warn: 2500 });
+      boss.trick = { kind: 'slipper', left: 2000 };
       game.piece.t = 2; // на квадрат вопрос не вешают
       quiz.locked = true;
     });
@@ -235,12 +236,13 @@ for (const [width, height] of [
     await expect(messages.first()).toHaveText('Огненный шар!');
     await expect(page.locator('#badge')).toBeVisible();
     await expect(page.locator('#prank')).toBeVisible();
+    await expect(page.locator('#trick')).toBeVisible();
     expect(await overlaps(page)).toEqual([]);
     // тот же удар ещё раз не копится
     await call(page, 'bosses/boss-effects', 'landItem', 'fire', 4);
     await expect(messages).toHaveCount(3);
     await expect(messages.filter({ hasText: 'Огненный шар!' })).toHaveCount(1);
-    await expect(messages).toHaveCount(0, { timeout: 5000 }); // исчезают сами
+    await expect(messages).toHaveCount(0, { timeout: 9000 }); // исчезают сами, и последнее, о приёме, тоже
     expect(errors).toEqual([]);
   });
 
@@ -322,20 +324,56 @@ for (const pack of ['nature', 'rhythmq', 'boss'])
     expect(errors).toEqual([]);
   });
 
-test('Гад на половине здоровья метит фигуру в очереди и подменяет её', async ({ page }) => {
+test('Гад на засечке метит фигуру в очереди и подменяет её', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'boss');
   await expect.poll(() => stateOf(page)).toBe('play');
   await page.waitForTimeout(2700); // выход босса
   await page.evaluate(() => {
     const { boss } = window.__game.state;
-    Object.assign(boss, { hp: boss.maxHp / 2, specialIn: 1, timer: 60000 });
+    Object.assign(boss, { tricksDue: 1, lastTrick: 'ball', timer: 60000 });
   });
   await expect(page.locator('.message').first()).toHaveText('Гад метит фигуру!');
   await page.evaluate(() => (window.__game.state.boss.swap!.left = 1));
   await expect(page.locator('.message').first()).toHaveText('Гад подменил фигуру!');
   await expect.poll(() => page.evaluate(() => window.__game.state.boss.swap)).toBeNull();
   expect(errors).toEqual([]);
+});
+
+test('здоровье дошло до засечки: сбоку видно, что готовит босс, потом приём срабатывает', async ({
+  page,
+}) => {
+  const errors = await openGame(page);
+  await play(page, 'boss');
+  await expect.poll(() => stateOf(page)).toBe('play');
+  await page.waitForTimeout(2700); // выход босса
+  await expect(page.locator('.notch')).toHaveCount(5);
+  await expect(page.locator('.notch[data-passed]')).toHaveCount(0);
+  await page.evaluate(() => Object.assign(window.__game.state.boss, { timer: 60000, lastTrick: 'swap' }));
+  await call(page, 'bosses/boss', 'damageBoss', 40);
+  await expect(page.locator('#trick')).toHaveText('Готовит: Мяч');
+  await expect(page.locator('.notch[data-passed]')).toHaveCount(1);
+  // на паузе босс ждёт
+  await page.keyboard.press('Escape');
+  const left = () => page.evaluate(() => window.__game.state.boss.trick?.left);
+  const before = await left();
+  await page.waitForTimeout(600);
+  expect(await left()).toBe(before);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.message').first()).toHaveText('Мяч!');
+  await expect(page.locator('#trick')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('список приёмов босса не выталкивает крафт за край окна', async ({ page }) => {
+  for (const height of [900, 760]) {
+    await page.setViewportSize({ width: 1200, height });
+    await openGame(page);
+    await play(page, 'boss');
+    await expect(page.locator('#bossKit .throwable')).toHaveCount(4);
+    const slot = await page.locator('.tool-slot').first().boundingBox();
+    expect(slot!.y + slot!.height).toBeLessThanOrEqual(height);
+  }
 });
 
 test('в бою снизу лезет мусор, а когда игрок тянет, полоска краснеет', async ({ page }) => {

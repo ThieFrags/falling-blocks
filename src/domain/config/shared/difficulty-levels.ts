@@ -6,8 +6,9 @@ import type { DifficultyKey, Rules } from '../../types';
 //   startLevel    прибавка к стартовому уровню скорости
 //   rowsPerLevel  через сколько рядов фигуры ускоряются
 //   accel         во сколько раз короче пауза на каждом уровне (меньше = резче разгон)
-//   boss          hp: здоровье (в забеге важнее run.bossHp), pace: пауза между бросками,
-//                 speed: скорость предметов, twin: с какой доли здоровья кидает по два,
+//   boss          hp: здоровье (в забеге важнее run.bossHp), pace: пауза между переходами босса,
+//                 speed: скорость предметов, notches: сколько засечек на здоровье,
+//                 на каждой по приёму, throwMs: раз в сколько мс кидает предмет,
 //                 junkMs: раз в сколько мс снизу лезет ряд у самого слабого босса и у самого сильного
 //   run           lives: сердца, garbage: лишние мусорные ряды, rising: раз в сколько мс
 //                 мусор поднимается сам в комнатах (0 = никогда), score: множитель очков,
@@ -20,7 +21,7 @@ const difficulties = {
     startLevel: 0,
     rowsPerLevel: 14,
     accel: 0.87,
-    boss: { hp: 0.8, pace: 1.15, speed: 0.9, twin: 0, junkMs: [28000, 22000] },
+    boss: { hp: 0.8, pace: 1.15, speed: 0.9, notches: 4, throwMs: 36000, junkMs: [28000, 22000] },
     run: { lives: 3, garbage: 0, rising: 0, score: 0.7, floors: 'steep' },
   },
   normal: {
@@ -29,7 +30,7 @@ const difficulties = {
     startLevel: 0,
     rowsPerLevel: 10,
     accel: 0.85,
-    boss: { hp: 1, pace: 1, speed: 1, twin: 0.25, junkMs: [20000, 15000] },
+    boss: { hp: 1, pace: 1, speed: 1, notches: 5, throwMs: 30000, junkMs: [20000, 15000] },
     run: { lives: 2, garbage: 0, rising: 0, score: 1, floors: 'steep' },
   },
   hard: {
@@ -38,7 +39,7 @@ const difficulties = {
     startLevel: 2,
     rowsPerLevel: 8,
     accel: 0.83,
-    boss: { hp: 1.35, pace: 0.75, speed: 1.2, twin: 0.5, junkMs: [15000, 11000] },
+    boss: { hp: 1.35, pace: 0.75, speed: 1.2, notches: 6, throwMs: 25000, junkMs: [15000, 11000] },
     run: { lives: 2, garbage: 1, rising: 14000, score: 1.5, floors: 'steep', bossHp: 1.5 },
   },
   nightmare: {
@@ -47,7 +48,7 @@ const difficulties = {
     startLevel: 4,
     rowsPerLevel: 5,
     accel: 0.81,
-    boss: { hp: 1.8, pace: 0.55, speed: 1.4, twin: 1, junkMs: [11000, 8000] },
+    boss: { hp: 1.8, pace: 0.55, speed: 1.4, notches: 8, throwMs: 20000, junkMs: [11000, 8000] },
     run: { lives: 1, garbage: 2, rising: 9000, score: 2, floors: 'gentle' },
   },
 } satisfies Record<string, Rules>;

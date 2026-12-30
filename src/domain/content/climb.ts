@@ -40,7 +40,7 @@ export const CLIMB_STEPS: ClimbStep[] = [
     text: 'В лавке всё дороже в полтора раза',
     change: d => (d.shop = CLIMB_STEP_POWER.shopPrices),
   },
-  { name: 'Сговор', text: 'Босс кидает ещё и предмет соседа', change: d => (d.steal = true) },
+  { name: 'Сговор', text: 'Босс знает ещё и приём соседа', change: d => (d.steal = true) },
   { name: 'Дурной глаз', text: 'На каждом этаже своё проклятие', change: d => (d.cursed = true) },
   { name: 'Вершина', text: 'Боссы в ярости с самого начала', change: d => (d.rage = true) },
 ];

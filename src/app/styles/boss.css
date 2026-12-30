@@ -80,20 +80,16 @@ body.boss .game {
     inset 0 -4px 0 #0004;
   transition: width 0.25s steps(5);
 }
-.hp::before,
-.hp::after {
-  content: '';
+.notch {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background: var(--well);
+  width: 3px;
+  margin-left: -1px;
+  background: #fff3b0;
 }
-.hp::before {
-  left: 50%;
-}
-.hp::after {
-  left: 25%;
+.notch[data-passed] {
+  background: #ffffff30;
 }
 .boss-info span {
   font-size: 0.85rem;
@@ -187,7 +183,7 @@ body.boss .game {
   body.boss #bossKit:not([hidden]) {
     display: block;
   }
-  #bossKitList {
+  .boss-kit-list {
     display: grid;
     gap: 10px;
     padding: 8px 12px 12px 6px;
@@ -202,10 +198,13 @@ body.boss .game {
     gap: 8px;
   }
 }
-/* особая атака босса */
-.throwable.special b {
-  color: #ff8fc0;
+/* низкое окно: только имена, иначе список вытолкнул бы крафт за край */
+@media (max-height: 820px) {
+  .boss-kit-list .info-row span {
+    display: none;
+  }
 }
-#bossAboutItems .special {
-  grid-column: 1 / -1;
+/* приём на засечке */
+.throwable.trick b {
+  color: #ff8fc0;
 }

@@ -29,9 +29,9 @@ const achievements = {
   },
   parry: {
     name: 'Теннисист',
-    text: `Отбей в босса ${plural(ACHIEVEMENT_GOALS.deflectsPerFight, 'предмет', 'предмета', 'предметов')} за один бой`,
-    need: ACHIEVEMENT_GOALS.deflectsPerFight,
-    scope: 'fight',
+    text: `Отбей в босса ${plural(ACHIEVEMENT_GOALS.deflects, 'предмет', 'предмета', 'предметов')}`,
+    need: ACHIEVEMENT_GOALS.deflects,
+    scope: 'total',
     opens: 'echo',
   },
   brink: {
@@ -43,7 +43,7 @@ const achievements = {
   },
   dry: {
     name: 'Сухим из воды',
-    text: 'Победи Капитана Спрута, не поймав ни одной кляксы',
+    text: 'Победи Капитана Спрута, не пропустив на поле ни одного его предмета',
     need: 1,
     scope: 'fight',
     opens: 'tentacle',

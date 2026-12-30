@@ -116,14 +116,18 @@ export const boss: BossFight = {
   springReady: false,
   dying: false,
   finished: false,
-  extra: null, // чужой предмет в «Сговоре»
+  extra: null, // чужой приём в «Сговоре»
   thrown: 0, // сколько предметов бросил за бой
-  inked: false, // попала ли клякса
+  missed: false, // упал ли на поле хоть один предмет
   junkLeft: 0, // мс до мусорного ряда снизу
   pieceMs: 0, // сколько уже в игре текущая фигура
   pieceSeen: 0, // game.pieces, для которой идёт счёт
   stallTold: false,
-  specialIn: 0, // мс до особой атаки
+  notchesPassed: 0, // сколько засечек здоровья уже пройдено
+  tricksDue: 0, // сколько приёмов ждут очереди
+  trick: null, // что готовит: { kind, left }
+  trickRest: 0, // мс до следующей подготовки
+  lastTrick: null,
   swap: null, // какую фигуру в очереди подменяет Гад
 };
 
