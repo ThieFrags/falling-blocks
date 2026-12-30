@@ -71,37 +71,37 @@
 body.run .hotbar {
   gap: 12px;
 }
-body.run #tools {
+body:is(.run, .boss) #tools {
   gap: 9px;
 }
-body.run .tool-slot {
+body:is(.run, .boss) .tool-slot {
   max-width: 170px; /* предметов бывает один-два: на всю ширину их не тянем */
   flex-direction: column;
   gap: 2px;
   padding: 4px 2px;
 }
-body.run .tool-slot > .px {
+body:is(.run, .boss) .tool-slot > .px {
   width: 28px;
   height: 28px;
 }
-body.run .tool-text {
+body:is(.run, .boss) .tool-text {
   justify-items: center;
   gap: 1px;
 }
-body.run .tool-slot strong {
+body:is(.run, .boss) .tool-slot strong {
   font-size: 0.82rem;
 }
-body.run .cost {
+body:is(.run, .boss) .cost {
   gap: 4px;
 }
-body.run .cost .px {
+body:is(.run, .boss) .cost .px {
   width: 12px;
   height: 12px;
 }
-body.run .need {
+body:is(.run, .boss) .need {
   gap: 2px;
 }
-body.run .need b {
+body:is(.run, .boss) .need b {
   font-size: 0.76rem;
 }
 .tool-slot.free {

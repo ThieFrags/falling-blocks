@@ -13,11 +13,12 @@ import { game, quiz, run } from '../../domain/state/state';
 import { hasCurse, isBossFight } from '../../domain/rules/boss';
 import { fallInterval } from '../../domain/rules/difficulty';
 import { isFrozen } from '../../domain/rules/frozen';
-import { floorCurse, perk } from '../../domain/rules/perks';
+import { floorCurse, hasCat, perk } from '../../domain/rules/perks';
 import { isRhythm } from '../../domain/rules/rhythm';
 import { fallStep } from '../../domain/engine/landing';
 import { tickLanding } from '../../domain/engine/lock';
 import { tickBoss } from '../../domain/mechanics/bosses/boss';
+import { tickCat } from '../../domain/mechanics/field/cat';
 import { tickPranks } from '../../domain/mechanics/field/pranks';
 import { rhythmTick } from '../../domain/mechanics/rhythm';
 import { tickRun } from '../../domain/mechanics/run/run';
@@ -48,6 +49,7 @@ export function loop(time: number) {
     if (running && !isRhythm()) gravityTick(dt);
     if (game.state === 'play' && !isRhythm()) tickPranks(dt);
     if (isBossFight() && game.state === 'play') tickBoss(dt);
+    if (hasCat() && game.state === 'play') tickCat(dt);
     if (run.active && game.state === 'play') tickRun(dt);
   }
   if (fx.particles.length && game.state !== 'pause') tickParticles(dt);

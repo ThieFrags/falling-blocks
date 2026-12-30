@@ -2,6 +2,7 @@
 import { RUN_FLOORS } from '../../domain/config/modes/rogue-floors';
 import { boss, game, quiz, run } from '../../domain/state/state';
 import { isBossFight } from '../../domain/rules/boss';
+import { isBossRush } from '../../domain/rules/mode';
 import { difficulty } from '../../domain/rules/difficulty';
 import { flashScreen } from '../effects/shows/shows';
 import { notifyUi } from './hooks/use-game-state';
@@ -28,7 +29,7 @@ export function showGameOver(isRecord: boolean) {
   const isFight = isBossFight();
   show({
     title: isFight ? 'Босс победил' : 'Игра окончена',
-    button: 'Ещё раз',
+    button: isBossRush() ? 'С первого босса' : 'Ещё раз',
     tone: 'dead',
     result: [
       ['Счёт', score()],

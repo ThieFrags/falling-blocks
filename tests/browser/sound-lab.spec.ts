@@ -101,16 +101,24 @@ test('повтор: отрезок и стык конца с началом', as
   expect((await heardBars(page, 5500)).slice(0, 4)).toEqual([2, 1, 8, 7]);
 });
 
-test('ярость, помехи и уровень меняют темп и фильтр, как в бою', async ({ page }) => {
+test('ярость ускоряет музыку Баобабыча, у Гада темп меняют уровень и микрофон', async ({ page }) => {
   await openLab(page, '#circus');
   await page.click('#play');
   const tempo = page.locator('#tempo');
   await expect(tempo).toHaveText('138 уд/мин, сейчас 138');
   await page.click('#rage');
-  await expect(tempo).toHaveText('138 уд/мин, сейчас 152');
-  await page.click('#rage');
+  await expect(page.locator('#rage')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#curse-mic');
+  await expect(tempo).toHaveText('138 уд/мин, сейчас 179');
+  await page.click('#curse-mic');
+  await expect(tempo).toHaveText('138 уд/мин, сейчас 138');
   await setLevel(page, 4);
   await expect(tempo).toHaveText('138 уд/мин, сейчас 150');
+  await setLevel(page, 1);
+  await page.click('[data-track=tribe]');
+  await expect(tempo).toHaveText('116 уд/мин, сейчас 116');
+  await page.click('#rage');
+  await expect(tempo).toHaveText('116 уд/мин, сейчас 128');
   await page.click('#curse-ink');
   const filter = () =>
     page.evaluate(async () => {

@@ -26,6 +26,9 @@ export const BOSS_SKIP_PENALTY = { healShare: 0.1, rageMs: 20000 };
 // босс, выбранный отдельно, сильнее, чем в БОСС РАШ: множители здоровья и скорости предметов
 export const HARD_BOSS = { hp: 1.4, speed: 1.15 };
 
+// БОСС РАШ: по заряду каждого сувенира за каждых двух боссов. См. экран битвы и обучение.
+export const RUSH_CHARGE_EVERY_BOSSES = 2;
+
 // С какого уровня скорости начинается бой. БОСС РАШ: с каждым боссом на уровень быстрее.
 // Отдельный босс: на уровень быстрее через каждые hardBossesPerLevel боссов. В рогалике решает этаж.
 export const BOSS_START_LEVEL = { rush: 1, hard: 3, hardBossesPerLevel: 2 };
