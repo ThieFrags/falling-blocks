@@ -3,8 +3,8 @@ import type { Point } from '../../../../domain/types';
 import { MAGNITUDE, MAGNITUDE_LOOKS } from '../../../../domain/config/modes/legend-magnitude';
 import { type MovedBlock, type PlacedBlock, blocksWhere } from '../../../../domain/arena/field';
 import { stripLines } from '../../../../domain/arena/mechanics/gray-strip';
-import { placeOf } from '../../../../domain/arena/mechanics/pinned-block';
-import type { MagnitudeBattle } from '../../../../domain/mechanics/legends/magnitude/magnitude';
+import { flightEnd, placeOf } from '../../../../domain/arena/mechanics/pinned-block';
+import { type MagnitudeBattle, isWarning } from '../../../../domain/mechanics/legends/magnitude/turn-poles';
 import { reducedMotion } from '../../../common/dom';
 import { hexOf } from '../../field/block';
 import {
@@ -71,6 +71,7 @@ type Canvas = CanvasRenderingContext2D;
 const SPARK_COLORS = ['#fff3b0', '#ffc23a', '#ff9d2e', '#ffffff'];
 const DUST = ['#c9ced9', '#939db3', '#6c7489', '#e8ecf5'];
 const ACCENT = '#ff5d6c';
+const DAMAGE_SCALE = 1.7;
 const PICKAXE_PIXEL = 2.5; // кирка над полем крупнее, чем в запасе
 
 // Перелёт в долях анимации: присесть, разогнаться, удариться, осесть
@@ -256,7 +257,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     const drop = portion(dead, 0.4, 0.95);
     c.save();
     c.translate(drop * 46, -150 * pulse(portion(drop, 0, 0.5)) + easeIn(drop) * 460);
-    if (drop < 1) drawDial(c, up + drop * 9, battle.schedule.left <= MAGNITUDE.warningPieces);
+    if (drop < 1) drawDial(c, up + drop * 9, isWarning(battle));
     c.restore();
   }
 
@@ -393,7 +394,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
 
     const fill = at('fill'),
       cells = dataOf<Point[]>('fill') ?? battle.holes,
-      panic = at('panic') === null ? (schedule.left <= 1 ? 0.75 : 0.35) : 1;
+      panic = at('panic') !== null ? 1 : schedule.left <= 1 ? 0.75 : isWarning(battle) ? 0.35 : 0;
     // пока постройка летит, дырок на поле уже или ещё нет
     if (!flip.isMoving && !dead && at('lost') === null && battle.status !== 'lost')
       cells.forEach((cell, i) => {
@@ -413,6 +414,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
       !flip.isMoving &&
       fill === null &&
       cells.length &&
+      panic > 0 &&
       !dead &&
       battle.status === 'play' &&
       at('lost') === null
@@ -504,6 +506,11 @@ function createScene(): LegendScenery<MagnitudeBattle> {
       c.globalAlpha = Math.min(1, mark * 3);
     }
     drawClamp(c, x, y, motions.time, isGripping ? 1 : 0, wall);
+    // куда блок улетит, когда отлипнет
+    if (battle.pin!.isStuck && at('flip') === null)
+      outlineCells(c, [flightEnd(battle.field, place, battle.schedule.dir)], CELL, '#ffe14a', {
+        dash: [6, 4],
+      });
     c.restore();
   }
 
@@ -719,7 +726,12 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     }
     const late = portion(k, 0.28, 1);
     drawShockwave(c, x, y, 90, Math.min(1, late * 2), '#ffffff');
-    drawDamage(c, x, up > 0.5 ? FIELD.y + 74 : FIELD.y + FIELD.height - 24, points, late, ACCENT);
+    // цифра поверх блоков: крупнее и светлее, чем у других
+    c.save();
+    c.translate(x, up > 0.5 ? FIELD.y + 90 : FIELD.y + FIELD.height - 40);
+    c.scale(DAMAGE_SCALE, DAMAGE_SCALE);
+    drawDamage(c, 0, 0, points, late, '#ffe9a8');
+    c.restore();
   }
 
   function drawPhase(c: Canvas, k: number) {

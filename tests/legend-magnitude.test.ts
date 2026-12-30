@@ -135,6 +135,8 @@ describe('Магнитуда: залипание', () => {
       '##.######.',
       '..........',
     ]);
+    // столбец до залипшего блока дырками не считается: он улетит раньше следующей смены
+    expect(battle.holes.some(([x, y]) => x === 9 && y > 3)).toBe(false);
     const { hp } = battle;
     press(battle, 'cw', 'left', 'left', 'left', 'left', 'left', 'left', 'right', 'right');
     expect(battle.flyer!.m.flat().filter(Boolean)).toHaveLength(4);

@@ -83,13 +83,16 @@ const NEEDLE_COLORS = ['#dfe5f2', '#9aa3b8', '#6c7489', '#ffc67a'];
 
 // panic 0…1: чем ближе смена, тем сильнее дрожат. packed 0…1: сбиваются в комок, на единице это уже мусор
 export function drawFilings(c: Canvas, [x, y]: Point, time: number, panic: number, packed = 0) {
-  const seed = x * 31 + Math.round(y) * 17,
+  const isAwake = panic > 0 || packed > 0,
+    seed = x * 31 + Math.round(y) * 17,
     shake = reducedMotion() ? 0 : panic,
     left = x * CELL,
     top = y * CELL;
   c.save();
+  // до отсчёта опилки просто лежат: видно, что станет мусором, но взгляд не отвлекают
+  if (!isAwake) c.globalAlpha = 0.45;
   c.fillStyle = `rgba(255, 170, 70, ${0.1 + 0.1 * panic * (1 + flicker(time, 130))})`;
-  c.fillRect(left + 1, top + 1, CELL - 2, CELL - 2);
+  if (isAwake) c.fillRect(left + 1, top + 1, CELL - 2, CELL - 2);
   c.translate(left + CELL / 2, top + CELL / 2);
   for (let i = 0; i < NEEDLES; i++) {
     const a = scatter(seed + i),

@@ -22,12 +22,18 @@ export function choosePin(field: ArenaField, isSafe: (block: Block) => boolean):
   return block ? { block, isStuck: false } : null;
 }
 
-// Блок летит один, пока не упрётся
-export function letGo(field: ArenaField, [fromX, fromY]: Point, dir: Direction): MovedBlock {
-  const [dx, dy] = vectorOf(dir),
-    block = field.blocks[fromY][fromX]!;
-  let [x, y] = [fromX, fromY];
+// Куда долетит отпущенный блок
+export function flightEnd(field: ArenaField, [x, y]: Point, dir: Direction): Point {
+  const [dx, dy] = vectorOf(dir);
   while (isFree(field, x + dx, y + dy)) [x, y] = [x + dx, y + dy];
+  return [x, y];
+}
+
+// Блок летит один, пока не упрётся
+export function letGo(field: ArenaField, from: Point, dir: Direction): MovedBlock {
+  const [fromX, fromY] = from,
+    [x, y] = flightEnd(field, from, dir),
+    block = field.blocks[fromY][fromX]!;
   field.blocks[fromY][fromX] = null;
   field.blocks[y][x] = block;
   return { ...block, x, y, fromX, fromY };
