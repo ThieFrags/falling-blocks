@@ -11,6 +11,11 @@ import {
 } from '../../src/domain/arena/legend';
 import { type LegendScenery } from '../../src/app/canvas/legends/legend-view';
 import { tickMotions } from '../../src/app/canvas/legends/motion';
+import {
+  pauseLegendSound,
+  reactLegendSound,
+  tickLegendMusic,
+} from '../../src/infrastructure/audio/legends/legend-player';
 import { ROSTER } from './roster';
 
 export const TABS = [
@@ -131,11 +136,17 @@ const isHeld = () =>
   lab.tab === 'look' || (lab.isWaiting && lab.battle.stage === 'flight' && !lab.battle.steps.length);
 
 export function tickLab(realMs: number) {
+  pauseLegendSound(lab.isPaused);
   if (lab.isPaused) return;
   const dt = realMs * lab.speed,
-    { battle, scenery } = lab;
-  if (!isHeld()) tickBattle(current().legend, battle, dt);
-  for (const event of drainEvents(battle)) scenery.react(battle, event);
+    { battle, scenery } = lab,
+    { legend, sound } = current();
+  if (!isHeld()) tickBattle(legend, battle, dt);
+  for (const event of drainEvents(battle)) {
+    scenery.react(battle, event);
+    reactLegendSound(sound, battle, event, lab.speed);
+  }
+  tickLegendMusic(sound, battle, lab.speed);
   tickMotions(scenery.motions, dt);
   scenery.tick?.(battle, dt);
   if (!lab.isRepeating || !lab.moveId || scenery.motions.list.length) return;

@@ -11,6 +11,7 @@ import { Clock, FightPanel, LookPanel, MechanicsPanel } from './controls';
 import { initKeys, tickHeld } from './keys';
 import { Remarks } from './remarks';
 import { ROSTER } from './roster';
+import { SoundPanel, initSound } from './sound-panel';
 
 const PANELS = { look: LookPanel, mechanics: MechanicsPanel, fight: FightPanel };
 
@@ -45,6 +46,7 @@ function BossLab() {
         <Tabs id="tabs" label="Что смотрим" tabs={TABS} current={tab} onSelect={openTab} />
         <Clock />
         <Panel />
+        <SoundPanel />
         <Remarks />
       </aside>
     </div>
@@ -66,6 +68,7 @@ function frame(time: number) {
 
 openFromAddress();
 initKeys();
+initSound();
 addEventListener('hashchange', openFromAddress);
 // После клика мышью пробел снова сбрасывает фигуру, а не нажимает кнопку
 $('bosses').addEventListener('click', e => {
