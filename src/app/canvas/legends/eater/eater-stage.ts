@@ -1,5 +1,6 @@
 /** Пожиратель фигур: что помнит картинка между кадрами и как событие превращается в анимацию */
 import type { Point } from '../../../../domain/types';
+import { reducedMotion } from '../../../common/dom';
 import { EATER, EATER_LEFTOVERS, EATER_MS } from '../../../../domain/config/modes/legend-eater';
 import { COLORS, PIECE } from '../../../../domain/config/shared/piece-shapes';
 import type { Direction } from '../../../../domain/arena/direction';
@@ -7,6 +8,7 @@ import { NO_PIECE, type PlacedBlock } from '../../../../domain/arena/field';
 import { flyerCells } from '../../../../domain/arena/flight';
 import { nearestBlocks } from '../../../../domain/arena/mechanics/bite-blocks';
 import { bodyCenter } from '../../../../domain/arena/mechanics/body-in-field';
+import { breakOutCells } from '../../../../domain/arena/mechanics/break-out';
 import { trapMarks } from '../../../../domain/arena/mechanics/side-trap';
 import { landDrops } from '../../../../domain/arena/mechanics/column-drops';
 import type { CommonEvent } from '../../../../domain/arena/battle';
@@ -32,6 +34,7 @@ const LOOK_MS = {
   lick: 1900,
   grew: 420,
   shed: 800,
+  freed: 750,
   rumble: 1700,
   win: 1900,
   lose: 2400,
@@ -43,6 +46,9 @@ const OPEN_MS = 85; // за столько пасть проходит боль�
 const GAZE_MS = 130;
 const JUMP_SHOWN = 4; // на сколько клеток прыгает на «Облике», если место не объявлено
 const DUST_GRAVITY = 420;
+
+// частое дрожание; при уменьшенном движении замирает в середине
+export const sway = (angle: number) => (reducedMotion() ? 0 : Math.sin(angle));
 
 export interface EaterStage {
   motions: Motions;
@@ -115,7 +121,7 @@ export function reactEater(stage: EaterStage, battle: EaterBattle, event: Common
       startBite(stage, { blocks: event.blocks });
       break;
     case 'freed':
-      for (const block of event.blocks) burst(sparks, ...middleOf(block), [block.look, '#fff3d6']);
+      shatter(stage, { blocks: event.blocks });
       break;
     case 'spat':
       if (event.blocks.length)
@@ -184,6 +190,12 @@ function crumbs(stage: EaterStage, battle: EaterBattle, look: string) {
     inMs(stage, EATER_MS.swallow * share, () =>
       burst(stage.sparks, ...center(battle), [look, '#fff3d6'], { count: 9, speed: 170, size: 5 }),
     );
+}
+
+function shatter({ motions, sparks }: EaterStage, data: Blocks) {
+  startMotion(motions, 'freed', LOOK_MS.freed, data);
+  for (const block of data.blocks)
+    burst(sparks, ...middleOf(block), [block.look, '#fff3d6'], { count: 4, speed: 220 });
 }
 
 function startBite({ motions, sparks, cues }: EaterStage, data: Blocks) {
@@ -270,6 +282,7 @@ export const EATER_MOVES: LegendMove[] = [
   { id: 'jump', name: 'Прыжок' },
   { id: 'stay', name: 'Прыгать некуда' },
   { id: 'trap', name: 'Пойман' },
+  { id: 'freed', name: 'Вырвался: блоки вдребезги' },
   { id: 'transform', name: 'Начало несварения', phases: [DIGEST_PHASE] },
   { id: 'rumble', name: 'Живот урчит', phases: [DIGEST_PHASE] },
   { id: 'burp', name: 'Отрыжка фигурой', phases: [DIGEST_PHASE] },
@@ -313,6 +326,9 @@ export function playEater(stage: EaterStage, battle: EaterBattle, id: string) {
       EATER_MS.trap,
       trapMarks(field, body).map(mark => mark.cell),
     );
+  } else if (id === 'freed') {
+    const near = breakOutCells(field, body, EATER.breakOut).map(String);
+    shatter(stage, { blocks: all.filter(({ x, y }) => near.includes(`${x},${y}`)), isDemo: true });
   } else if (id === 'choke') takeDamage(stage, battle, EATER.damage.feed, 'feed', null);
   else if (id === 'shed') {
     const grown = body.growths.length

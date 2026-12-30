@@ -21,7 +21,7 @@ export type EaterEvent =
   | { kind: 'bitten'; blocks: PlacedBlock[] } // злится: заказ пропущен
   | { kind: 'spat'; blocks: PlacedBlock[] } // летят в отмеченные столбцы, на поле лягут через EATER_MS.spit
   | { kind: 'trapped'; cells: Point[] }
-  | { kind: 'freed'; blocks: PlacedBlock[] } // прыгать некуда: прогрыз себе выход
+  | { kind: 'freed'; blocks: PlacedBlock[] } // вырвался из ловушки: блоки у меток вдребезги
   | { kind: 'jumped'; from: Point; to: Point }
   | { kind: 'stayed' }
   | { kind: 'burped'; t: number; parts: PlacedBlock[][] }

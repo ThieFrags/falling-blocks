@@ -4,18 +4,20 @@ import { EATER } from '../../../../domain/config/modes/legend-eater';
 import { COLORS, SHAPES } from '../../../../domain/config/shared/piece-shapes';
 import { plural } from '../../../../domain/common/utils';
 import { type Direction, vectorOf } from '../../../../domain/arena/direction';
-import { isInside } from '../../../../domain/arena/field';
-import { flyerCells, landingOf } from '../../../../domain/arena/flight';
+import { type ArenaField, isInside } from '../../../../domain/arena/field';
+import { flyerCells, landingOf, place } from '../../../../domain/arena/flight';
 import { matrixCells } from '../../../../domain/arena/legend';
 import { bodyCells } from '../../../../domain/arena/mechanics/body-in-field';
 import { type ColumnDrop, landDrops } from '../../../../domain/arena/mechanics/column-drops';
 import { touches } from '../../../../domain/arena/mechanics/piece-reach';
+import { copyField } from '../../../../domain/arena/mechanics/landing-forecast';
 import { trapMarks } from '../../../../domain/arena/mechanics/side-trap';
 import { type EaterBattle, foresee, openMouth } from '../../../../domain/mechanics/legends/eater/eater-state';
 import { DISPLAY_FONT, TEXT_FONT } from '../../../common/fonts';
 import { drawBlock } from '../../field/block';
 import { drawLanding, outlineCells } from '../arena-painter';
-import { CELL } from './eater-stage';
+import { reducedMotion } from '../../../common/dom';
+import { CELL, sway } from './eater-stage';
 
 type Canvas = CanvasRenderingContext2D;
 
@@ -24,7 +26,8 @@ const BAD = '#ff5d6c';
 const SNARE = '#ffd166';
 const PAPER = '#fff6e4';
 const INK = '#2a0f1f';
-const wave = (time: number, ms: number) => 0.5 + Math.sin(time / ms) * 0.5;
+// мигание предупреждений; при уменьшенном движении горят ровно
+const wave = (time: number, ms: number) => (reducedMotion() ? 1 : 0.5 + Math.sin(time / ms) * 0.5);
 
 const chevron = (c: Canvas, x: number, y: number, size: number, dir: Direction, color: string) => {
   const [dx, dy] = vectorOf(dir);
@@ -50,7 +53,7 @@ export function drawMouth(c: Canvas, battle: EaterBattle, time: number) {
   c.fillStyle = color + (verdict ? '55' : '33');
   for (const [x, y] of cells) c.fillRect(x * CELL, y * CELL, CELL, CELL);
   outlineCells(c, cells, CELL, color, { width: 2 });
-  const run = ((time / 700) % 1) * 12 - 6;
+  const run = reducedMotion() ? 0 : ((time / 700) % 1) * 12 - 6;
   c.globalAlpha = 0.9;
   for (const [x, y] of cells)
     chevron(c, (x + 0.5) * CELL + dx * run, (y + 0.5) * CELL + dy * run + (dy ? 3 * dy : 0), 6, dir, color);
@@ -121,13 +124,13 @@ export function drawJumpSpot(c: Canvas, { nextSpot, body, rest }: EaterBattle, t
 
 function drawDrops(
   c: Canvas,
-  battle: EaterBattle,
+  field: ArenaField,
   drops: ColumnDrop[],
   color: string,
   isSoon: boolean,
   time: number,
 ) {
-  const parts = landDrops(battle.field, drops, EATER.topRows);
+  const parts = landDrops(field, drops, EATER.topRows);
   c.save();
   c.globalAlpha = isSoon ? 0.7 + wave(time, 120) * 0.3 : 0.5;
   for (const part of parts) {
@@ -149,9 +152,20 @@ function drawDrops(
   c.restore();
 }
 
+// Падать будет уже после укладки: показываем, куда ляжет вместе с фигурой, если сбросить её сейчас
+function fieldAfterDrop(battle: EaterBattle) {
+  const { field, flyer } = battle;
+  if (!flyer || foresee(battle)) return field;
+  const later = copyField(field);
+  place(later, landingOf(field, flyer));
+  return later;
+}
+
 export function drawWarnings(c: Canvas, battle: EaterBattle, time: number) {
-  if (battle.order) drawDrops(c, battle, battle.spits, BAD, battle.order.left === 1, time);
-  for (const meal of battle.meals) drawDrops(c, battle, meal.drops, meal.look, meal.left === 1, time);
+  if (!battle.order && !battle.meals.length) return;
+  const field = fieldAfterDrop(battle);
+  if (battle.order) drawDrops(c, field, battle.spits, BAD, battle.order.left === 1, time);
+  for (const meal of battle.meals) drawDrops(c, field, meal.drops, meal.look, meal.left === 1, time);
 }
 
 // место посадки: видно, проглотит ли, до сброса
@@ -184,14 +198,14 @@ export function drawVerdictWord(c: Canvas, battle: EaterBattle, time: number) {
     [0, 0],
   );
   c.save();
-  c.font = `9px ${DISPLAY_FONT}`;
+  c.font = `11px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.lineWidth = 4;
   c.strokeStyle = INK;
   c.fillStyle = verdict === 'right' ? GOOD : BAD;
   const label = verdict === 'right' ? 'НЯМ' : 'ФУ',
-    top = y * CELL + Math.sin(time / 160) * 1.5;
+    top = y * CELL + sway(time / 160) * 1.5;
   c.strokeText(label, x * CELL, top);
   c.fillText(label, x * CELL, top);
   c.restore();
@@ -234,7 +248,7 @@ export function drawBubble(c: Canvas, battle: EaterBattle, time: number) {
     c.fill();
   }
   c.globalAlpha = 1;
-  if (isUrgent && order) c.translate(Math.sin(time / 45) * 1.5, 0);
+  if (isUrgent && order) c.translate(sway(time / 45) * 1.5, 0);
   c.fillStyle = edge;
   c.fillRect(x + 4, y, BUBBLE.width - 8, BUBBLE.height);
   c.fillRect(x, y + 4, BUBBLE.width, BUBBLE.height - 8);
@@ -267,7 +281,7 @@ function drawWish(c: Canvas, t: number, x: number, y: number, time: number) {
     wide = Math.max(...cells.map(cell => cell[0])) + 1,
     high = Math.max(...cells.map(cell => cell[1])) - top + 1;
   c.save();
-  c.translate(x - (wide * size) / 2, y - (high * size) / 2 + Math.sin(time / 300) * 1.5);
+  c.translate(x - (wide * size) / 2, y - (high * size) / 2 + sway(time / 300) * 1.5);
   c.fillStyle = INK;
   for (const [i, j] of cells) c.fillRect(i * size - 2, (j - top) * size - 2, size + 4, size + 4);
   for (const [i, j] of cells) drawBlock(c, i, j - top, COLORS[t], size);

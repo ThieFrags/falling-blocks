@@ -34,6 +34,8 @@ describe('заказ', () => {
 
   it('видит только то, что придёт за срок, и Hold', () => {
     expect(comingPieces(queue, 3)).toEqual([PIECE.O, PIECE.T]);
+    expect(comingPieces(queue, 3, 2)).toEqual([PIECE.T]);
+    expect(comingPieces(queue, 3, 1)).toEqual([PIECE.T]); // такая же O выходит прямо сейчас
     queue.held = { id: 9, t: PIECE.L, look: 'red', dir: 'down' };
     expect(comingPieces(queue, 1)).toEqual([PIECE.O, PIECE.L]);
   });
