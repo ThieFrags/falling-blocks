@@ -168,9 +168,39 @@ test('проигрыш: итоги, рекорд и новая партия с �
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [
+  [1500, 900],
+  [800, 600],
+])
+  test(`классика: без крафта и «Серии», поле выше и всё помещается: ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await play(page, 'classic');
+    await expect(page.locator('.hotbar, #streakPanel, .message')).toHaveCount(0);
+    for (const box of await page.locator('#board, .side > .panel').all()) {
+      const { x, y, width: w, height: h } = (await box.boundingBox())!;
+      expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
+      expect(x + w).toBeLessThanOrEqual(width);
+      expect(y + h).toBeLessThanOrEqual(height);
+    }
+    const tall = (await page.locator('#board').boundingBox())!.height;
+    // клавиши предметов молчат, даже если ресурсы откуда-то взялись
+    await page.evaluate(() => Object.assign(window.__game.state.tools.stock, { S: 9, I: 9, Y: 9 }));
+    for (const key of ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'])
+      await page.keyboard.press(key);
+    expect(await page.evaluate(() => Boolean(window.__game.state.game.piece.tnt))).toBe(false);
+    expect(await stateOf(page)).toBe('play');
+    await expect(page.locator('.message')).toHaveCount(0);
+    await call(page, 'match/match', 'openMenu');
+    await play(page, 'nature');
+    await expect(page.locator('.hotbar')).toBeVisible();
+    expect((await page.locator('#board').boundingBox())!.height).toBeLessThan(tall);
+    expect(errors).toEqual([]);
+  });
+
 test('крафтовая панель: предмет срабатывает по нажатию мышью и списывает ресурсы', async ({ page }) => {
   const errors = await openGame(page);
-  await play(page, 'classic');
+  await play(page, 'nature');
   const tnt = page.locator('#tool-tnt');
   await expect(tnt).toBeDisabled();
   await expect(page.locator('#tool-cart')).toBeHidden(); // только по чертежу в забеге

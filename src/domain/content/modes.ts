@@ -9,7 +9,8 @@ import { RUN_FLOORS } from '../config/modes/rogue-floors';
 const modes = {
   classic: {
     name: 'Классика',
-    info: 'без вопросов',
+    info: 'только фигуры и ряды',
+    isPure: true,
     theme: 'city',
     track: 'retro',
     music: '8-бит',

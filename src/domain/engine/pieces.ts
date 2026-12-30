@@ -7,6 +7,7 @@ import { PIECE, SHAPES } from '../config/shared/piece-shapes';
 import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game, run } from '../state/state';
 import { isGrabbed } from '../rules/boss';
+import { isPure } from '../rules/mode';
 import { colorOf, hasRelic, perkPower } from '../rules/perks';
 import { hooks } from './hooks';
 
@@ -18,8 +19,9 @@ export function makePiece() {
   const t = hasRelic('stick') && run.made % RELICS_POWER.stick.every === 0 ? PIECE.I : game.bag.pop()!;
   let mark = -1; // какая клетка радужная
   if (
+    !isPure() &&
     ++game.rainbowDry * RAINBOW_CHANCE_STEP * (1 + perkPower('star', UPGRADES_POWER.star.chanceShare)) >
-    dice()
+      dice()
   ) {
     game.rainbowDry = 0;
     mark = randomInt(0, CELLS_IN_PIECE - 1);

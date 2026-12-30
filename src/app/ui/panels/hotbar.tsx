@@ -5,6 +5,7 @@ import { keys } from '../../../domain/common/utils';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { ITEMS } from '../../../domain/content/recipes';
 import { boss, cat, settings, tools } from '../../../domain/state/state';
+import { isPure } from '../../../domain/rules/mode';
 import { hasCat, toolCost, toolKeys } from '../../../domain/rules/perks';
 import { feedCat } from '../../../domain/mechanics/field/cat';
 import { canAfford } from '../../../domain/mechanics/tools/stock';
@@ -15,7 +16,9 @@ import { useGameState } from '../hooks/use-game-state';
 import { keyName } from '../key-names';
 
 export function Hotbar() {
+  const isHidden = useGameState(isPure);
   const count = useGameState(() => toolKeys().length + (hasCat() ? 1 : 0));
+  if (isHidden) return null;
   return (
     <div className="hotbar" role="group" aria-label="Крафт">
       <div id="res">

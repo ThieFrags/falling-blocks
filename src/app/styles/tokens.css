@@ -34,6 +34,9 @@ body {
 body.rhythm {
   --beat: 56px;
 }
+body.pure {
+  --hot: 0px; /* крафта нет, поле выше */
+}
 body.boss {
   --boss: 66px;
 }
