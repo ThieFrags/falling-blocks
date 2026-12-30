@@ -129,6 +129,9 @@ export const boss: BossFight = {
   trickRest: 0, // мс до следующей подготовки
   lastTrick: null,
   isSecondPhase: false,
+  summon: null, // призрак: { key, stage, left }
+  summonRest: 0,
+  summoned: [],
   root: null, // корень: { col, cells, left }
   rootRest: 0,
   lastRoot: -1,

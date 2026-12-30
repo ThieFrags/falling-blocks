@@ -1,8 +1,8 @@
 /** плашки сбоку от поля */
 import { useLayoutEffect, useRef } from 'react';
-import { describeTrick } from '../../../domain/content/bosses';
+import { BOSSES, describeTrick } from '../../../domain/content/bosses';
 import { PRANKS } from '../../../domain/content/pranks';
-import { boss, game, prank, quiz } from '../../../domain/state/state';
+import { boss, game, prank, progress, quiz } from '../../../domain/state/state';
 import { isWounded } from '../../../domain/rules/boss';
 import { isLocked } from '../../../domain/rules/quiz';
 import { skipWarning } from '../../../domain/rules/skips';
@@ -23,6 +23,7 @@ export function Messages() {
         <PenaltyBadge />
         <PrankBadge />
         <TrickBadge />
+        <GhostBadge />
         <AimHint />
         {messages.map(message => (
           <EventMessage key={message.id} message={message} />
@@ -135,6 +136,29 @@ function TrickBadge() {
     <div id="trick">
       <ItemPicture kind={icon} />
       <span>Готовит: {name}</span>
+    </div>
+  );
+}
+
+// чей призрак на поле и сколько ещё действует его правило; незнакомое объясняем целиком
+function GhostBadge() {
+  const key = useGameState(() =>
+    ['idle', 'over'].includes(game.state) || boss.summon?.stage === 'fade'
+      ? null
+      : (boss.summon?.key ?? null),
+  );
+  const left = useGameState(() =>
+    boss.summon?.stage === 'active' ? ` ·\u00a0${Math.ceil(boss.summon.left / 1000)}\u00a0с` : '',
+  );
+  const isKnown = useGameState(() => !!key && progress.phases.includes(key));
+  if (!key) return null;
+  const { name, phase } = BOSSES[key],
+    { rule, brief = rule, help } = phase!;
+  return (
+    <div id="ghost">
+      <strong>{name + left}</strong>
+      <span className="effect">{brief}</span>
+      {!isKnown && <span className="effect help">{help}</span>}
     </div>
   );
 }

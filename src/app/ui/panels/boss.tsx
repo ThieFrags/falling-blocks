@@ -1,11 +1,12 @@
 /** босс во время боя: спрайт, здоровье, что кидает, какие пакости действуют */
 import { useLayoutEffect, useRef } from 'react';
-import type { ThrowKind } from '../../../domain/types';
+import type { BossKey, ThrowKind } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { BOSSES, BOSS_ORDER, THROWABLES } from '../../../domain/content/bosses';
 import { boss, run } from '../../../domain/state/state';
 import {
   bossTricks,
+  ghosts,
   isBossFight,
   isEnraged,
   isHardBoss,
@@ -20,6 +21,8 @@ import { Bar } from '../common/bar';
 import { ThrowableRow } from '../common/throwable-row';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame, useSprite } from '../hooks/use-paint';
+
+const SIDE_SWITCH = 0.35; // Король ушёл вправо дальше этого: призрак встаёт слева
 
 // Холст на странице всегда: по нему эффекты узнают, откуда летят предметы и где взрывается босс.
 export function BossSprite() {
@@ -43,6 +46,28 @@ export function BossSprite() {
       data-phase={isSecond ? 2 : undefined}
       ref={canvas}
     />
+  );
+}
+
+// призрак, которого позвал Король: встаёт у него за плечом, со стороны середины поля
+export function BossGhost() {
+  const key = useGameState(() => boss.summon?.key ?? null);
+  const isFading = useGameState(() => boss.summon?.stage === 'fade');
+  return key && <Ghost key={key} of={key} isFading={isFading} />;
+}
+
+function Ghost({ of, isFading }: { of: BossKey; isFading: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useFrame(() => {
+    box.current!.style.setProperty('--at', boss.x.toFixed(3));
+    box.current!.style.setProperty('--ghost', boss.x > SIDE_SWITCH ? '-1' : '1');
+  });
+  useSprite(time => drawBossSprite(canvas.current!, of, time, true));
+  return (
+    <div id="bossGhost" data-fading={isFading || undefined} aria-hidden="true" ref={box}>
+      <canvas width={BOSS_W} height={BOSS_H} ref={canvas} />
+    </div>
   );
 }
 
@@ -109,15 +134,20 @@ function describeRound() {
 // виден только на широком экране, см. styles/boss
 export function BossKit() {
   useGameState(() => boss.key && bossTricks().join()); // список каждый раз новый
+  const hasGhosts = useGameState(() => ghosts().length > 0);
   if (!boss.key) return null;
   return (
     <aside className="panel" id="bossKit">
       <h2>На засечках</h2>
-      <div className="boss-kit-list">
-        {bossTricks().map((kind, i) => (
-          <ThrowableRow key={kind} kind={kind} shift={i * 0.3} isTrick />
-        ))}
-      </div>
+      {hasGhosts ? (
+        <p className="note">Король зовёт призрака павшего босса с его правилом.</p>
+      ) : (
+        <div className="boss-kit-list">
+          {bossTricks().map((kind, i) => (
+            <ThrowableRow key={kind} kind={kind} shift={i * 0.3} isTrick />
+          ))}
+        </div>
+      )}
       <h2>Изредка кидает</h2>
       <div className="boss-kit-list">
         {BOSSES[boss.key].items.map((kind, i) => (

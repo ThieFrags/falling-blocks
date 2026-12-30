@@ -122,7 +122,7 @@ describe('засечки', () => {
       hitToNotch(n);
       for (let t = 0; t < 40000; t += STEP) {
         wait(STEP);
-        const now = boss.swap?.piece ?? boss.trick;
+        const now = boss.swap?.piece ?? boss.trick ?? boss.summon; // у Короля после половины призраки
         if (now && !boss.swap?.isDone && !seen.includes(now)) {
           seen.push(now);
           count++;

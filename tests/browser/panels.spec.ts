@@ -521,7 +521,7 @@ test('забег: жизни, цель, ярость по клику и сбор
 });
 
 // сразу к половине здоровья, без приёмов и мусора
-async function toSecondPhase(page: Page, key: 'clown' | 'octopus' | 'golem' | 'robot') {
+async function toSecondPhase(page: Page, key: 'clown' | 'octopus' | 'golem' | 'robot' | 'king') {
   await launchBoss(page, key);
   await page.evaluate(() => {
     const { boss, tools } = window.__game.state;
@@ -558,6 +558,46 @@ test('вторая фаза: игра ждёт, пока читают, клав�
   expect(await page.evaluate(() => localStorage.getItem('blocks-boss-phases'))).toBe('["octopus"]');
   expect(errors).toEqual([]);
 });
+
+for (const [width, height] of [
+  [1500, 900],
+  [800, 600],
+])
+  test(`Король: призрак за плечом и плашка с правилом, поле свободно, окно ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await toSecondPhase(page, 'king');
+    await page.waitForTimeout(1500); // раньше клавиша заставку не закроет
+    await page.keyboard.press('ArrowLeft');
+    const ghost = page.locator('#bossGhost'),
+      badge = page.locator('#ghost');
+    // самое длинное объяснение у Гранита: он и придёт первым
+    await page.evaluate(() => {
+      const { boss } = window.__game.state;
+      Object.assign(boss, { summoned: ['clown', 'tree', 'octopus', 'robot'], summonRest: 100 });
+    });
+    await expect(badge).toContainText('Гранит Кристаллыч');
+    await expect(badge.locator('.help')).toBeVisible(); // его фазу ещё не встречали
+    await expect(ghost).toBeVisible();
+    for (const kind of ['ink', 'mic', 'fire']) await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
+    expect(await overlaps(page)).toEqual([]);
+    const [low, top] = await page.evaluate(() => [
+      document.querySelector('#bossGhost')!.getBoundingClientRect().bottom,
+      document.querySelector('#board')!.getBoundingClientRect().top,
+    ]);
+    expect(low).toBeLessThanOrEqual(top + 1);
+    await page.evaluate(() => {
+      Object.assign(window.__game.state.boss.summon!, { stage: 'active', left: 3000 });
+      window.__game.state.progress.phases.push('golem');
+    });
+    await expect(badge).toContainText(/·\s[1-3]\sс/);
+    await expect(badge.locator('.help')).toHaveCount(0); // знакомому хватает правила
+    await expect(ghost).toHaveCount(0, { timeout: 8000 });
+    await expect(badge).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
 
 test('объяснение один раз: потом короткая заставка и запись в бестиарии', async ({ page }) => {
   const errors = await openGame(page, { 'boss-phases': '["robot"]' });

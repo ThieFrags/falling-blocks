@@ -6,7 +6,7 @@ import { PIECE } from '../config/shared/piece-shapes';
 import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
 import { SURPRISE_BOX } from '../config/modes/boss-phases';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
-import { boss } from '../state/state';
+import { boss, run } from '../state/state';
 import { difficulty } from './difficulty';
 
 export const isBossFight = () => boss.key !== null;
@@ -52,8 +52,18 @@ export const isStalling = () => boss.pieceMs > BOSS_JUNK.stallMs;
 // во сколько раз быстрее обычного лезет мусор
 export const junkSpeed = () => (isStalling() ? BOSS_JUNK.faster : isEnraged() ? BOSS_RAGE.junkSpeed : 1);
 
-// идёт вторая фаза этого босса
-export const inPhase = (key: BossKey) => boss.key === key && boss.isSecondPhase && !boss.dying;
+// призрак этого босса пришёл к Королю и ещё не тает
+export const isSummoned = (key: BossKey) => boss.summon?.key === key && boss.summon.stage !== 'fade';
+
+// действует правило второй фазы этого босса: своей или у призрака
+export const inPhase = (key: BossKey) =>
+  boss.isSecondPhase && !boss.dying && (boss.key === key || isSummoned(key));
+
+// Кого Король может позвать. Если некого, на засечках остаются его обычные приёмы
+export const ghosts = () =>
+  boss.key === 'king' && inPhase('king')
+    ? BOSS_ORDER.filter(k => k !== 'king' && BOSSES[k].phase && (!run.active || run.trophies.includes(k)))
+    : [];
 
 // столбец занят щупальцем
 export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;

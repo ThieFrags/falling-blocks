@@ -1,15 +1,22 @@
 /** вторая фаза боссов: у каждого своё правило поля */
-import type { BossKey, Point, ToolKey } from '../../types';
+import type { BossKey, Point, Summon, ToolKey } from '../../types';
 import { shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
 import { LAST_COLUMN, LAST_ROW } from '../../config/shared/board-size';
-import { PETRIFY, ROOTS, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../../config/modes/boss-phases';
+import {
+  PETRIFY,
+  ROOTS,
+  SHORT_CIRCUIT,
+  SUMMON,
+  SURPRISE_BOX,
+  TENTACLE,
+} from '../../config/modes/boss-phases';
 import { BOSSES } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { save } from '../../ports/saves';
 import { boss, game, progress } from '../../state/state';
-import { boxCorner, inPhase, isWounded } from '../../rules/boss';
+import { boxCorner, ghosts, inPhase, isSummoned, isWounded } from '../../rules/boss';
 import { canWrap, cellsWhere, petrified, removeCells, topOf } from '../../engine/board';
 import { isLanded } from '../../engine/landing';
 import { unstick } from '../../engine/movement';
@@ -17,6 +24,9 @@ import { unstick } from '../../engine/movement';
 // новый бой
 export const freshPhase = () => ({
   isSecondPhase: false,
+  summon: null,
+  summonRest: 0,
+  summoned: [],
   root: null,
   rootRest: 0,
   lastRoot: -1,
@@ -35,12 +45,24 @@ const STARTS: Partial<Record<BossKey, () => void>> = {
   tree: () => (boss.rootRest = ROOTS.firstPauseMs),
   octopus: () => (boss.grabRest = TENTACLE.firstPauseMs),
   golem: markStone,
+  // первый призрак сразу, даже если до засечки далеко
+  king: () =>
+    Object.assign(boss, { summonRest: SUMMON.firstPauseMs, tricksDue: Math.max(1, boss.tricksDue) }),
 };
 const TICKS: Partial<Record<BossKey, (dt: number) => void>> = {
   clown: tickBox,
   tree: tickRoot,
   octopus: tickTentacle,
   robot: tickShorts,
+  king: tickArmy,
+};
+// правило кончилось раньше боя: на поле и в «Дальше» от него ничего не остаётся
+const ENDS: Partial<Record<BossKey, () => void>> = {
+  clown: closeBoxes,
+  tree: endRoot,
+  octopus: endTentacle,
+  golem: () => unmark('isStone'),
+  robot: () => (boss.shorted = {}),
 };
 
 export function tickPhase(dt: number) {
@@ -69,8 +91,80 @@ function startPhase() {
 // босса больше нет: метки с непоставленных фигур снимаются, корни исчезают
 export function clearMarks() {
   removeRoots();
-  for (const p of [game.piece, game.held, ...game.queue])
-    if (p) Object.assign(p, { isStone: false, isBoxed: false });
+  unmark('isStone');
+  unmark('isBoxed');
+}
+
+function unmark(mark: 'isStone' | 'isBoxed') {
+  for (const p of [game.piece, game.held, ...game.queue]) if (p) Object.assign(p, { [mark]: false });
+}
+
+// ---------- Король: армия павших ----------
+
+// правило призрака уже видно в деле: с этого момента идёт отсчёт
+const WORKING: Partial<Record<BossKey, () => boolean>> = {
+  clown: () => !!game.piece.isBoxed,
+  tree: () => !!boss.root?.cells,
+  octopus: () => boss.grab?.stage === 'hold',
+  golem: () => !!game.piece.isStone,
+};
+// игрок справился раньше срока
+const BEATEN: Partial<Record<BossKey, () => boolean>> = {
+  tree: () => !boss.root && boss.rootRest > 0,
+  octopus: () => boss.grab?.stage === 'leave',
+};
+
+function tickArmy(dt: number) {
+  const { summon } = boss;
+  if (!summon) {
+    boss.summonRest = Math.max(0, boss.summonRest - dt);
+    // начатый приём пусть закончится
+    if (!boss.summonRest && boss.tricksDue && !boss.trick && ghosts().length) callGhost();
+    return;
+  }
+  summon.left -= dt;
+  if (summon.stage === 'fade') {
+    if (boss.grab) tickTentacle(dt); // щупальце уползает
+    if (summon.left > 0) return;
+    boss.summon = null;
+    boss.summonRest = SUMMON.restMs;
+    return;
+  }
+  TICKS[summon.key]?.(dt);
+  if (BEATEN[summon.key]?.()) endGhost(summon);
+  else if (summon.stage === 'wait') {
+    if (summon.left <= 0 || (WORKING[summon.key]?.() ?? true))
+      Object.assign(summon, { stage: 'active', left: SUMMON.durationMs });
+  } else if (summon.left <= 0) endGhost(summon);
+}
+
+// сначала те, кто ещё не приходил; один и тот же дважды подряд, только если больше некому
+function callGhost() {
+  const all = shuffle(ghosts()),
+    { summoned } = boss,
+    key =
+      all.find(k => !summoned.includes(k)) ?? all.find(k => k !== summoned[summoned.length - 1]) ?? all[0];
+  boss.tricksDue--;
+  summoned.push(key);
+  boss.summon = { key, stage: 'wait', left: SUMMON.maxWaitMs };
+  STARTS[key]?.();
+  Object.assign(boss, { rootRest: 0, grabRest: 0 }); // призраку ждать некогда
+  if (key === 'clown') markBox();
+  emit('sound', 'prank');
+  emit('bossMood', 'laugh');
+}
+
+function endGhost(summon: Summon) {
+  ENDS[summon.key]?.();
+  Object.assign(summon, { stage: 'fade', left: SUMMON.fadeMs });
+  emit('sound', 'hiss');
+}
+
+// одна помеченная фигура за раз: следующая, когда прошлая легла
+function markNear(mark: 'isStone' | 'isBoxed', place: number) {
+  if (game.piece[mark] || game.queue.some(p => p[mark])) return;
+  const piece = game.queue[place];
+  if (piece) piece[mark] = true;
 }
 
 // ---------- Гад: коробка с сюрпризом ----------
@@ -79,7 +173,8 @@ const lastInQueue = () => game.queue[game.queue.length - 1];
 
 // В «Дальше» пришла новая фигура. После динамита и часов очередь длиннее, и новой нет: такой выход не в счёт
 export function markBox() {
-  if (!inPhase('clown') || lastInQueue() === boss.lastQueued) return;
+  if (isSummoned('clown')) markNear('isBoxed', SUMMON.markPlace);
+  if (!inPhase('clown') || isSummoned('clown') || lastInQueue() === boss.lastQueued) return;
   const piece = lastInQueue();
   boss.lastQueued = piece;
   if (--boss.boxIn > 0) return;
@@ -99,6 +194,11 @@ export function openBox(inHold = false) {
   emit('boxOpened', { x, y, inHold });
   if (!boss.isBoxSeen) emit('bonus', 'Сюрприз! Коробка открылась');
   boss.isBoxSeen = true;
+}
+
+function closeBoxes() {
+  openBox();
+  unmark('isBoxed');
 }
 
 // ---------- Баобабыч: корни ----------
@@ -136,7 +236,7 @@ function tickRoot(dt: number) {
     return;
   }
   if ((root.left -= dt) > 0) return;
-  root.left = ROOTS.growMs;
+  root.left = isSummoned('tree') ? SUMMON.rootGrowMs : ROOTS.growMs;
   growRoot();
 }
 
@@ -166,6 +266,11 @@ function witherRoot() {
   emit('bonus', 'Корень засох!');
 }
 
+function endRoot() {
+  if (boss.root?.cells) witherRoot();
+  boss.root = null;
+}
+
 // ---------- Спрут: щупальце ----------
 
 // целится туда, где ниже всего: чаще всего это колодец под палку. Два раза подряд один столбец не берёт
@@ -183,7 +288,13 @@ function tickTentacle(dt: number) {
     if ((boss.grabRest -= dt) > 0) return;
     const col = aimTentacle();
     boss.lastGrab = col;
-    boss.grab = { col, stage: 'warn', left: TENTACLE.warningMs, damage: 0 };
+    boss.grab = {
+      col,
+      stage: 'warn',
+      left: TENTACLE.warningMs,
+      damage: 0,
+      holdMs: isSummoned('octopus') ? SUMMON.durationMs : TENTACLE.holdMs,
+    };
     emit('sound', 'prank');
     emit('bossMood', 'windup');
     return;
@@ -192,7 +303,7 @@ function tickTentacle(dt: number) {
   if (grab.left) return;
   if (grab.stage === 'warn') {
     if (pieceIn(grab.col)) return; // фигуру не давит: ждёт, пока она уйдёт
-    Object.assign(grab, { stage: 'hold', left: TENTACLE.holdMs });
+    Object.assign(grab, { stage: 'hold', left: grab.holdMs });
     emit('bonus', 'Щупальце схватило столбец!');
     emit('bossMood', 'throw');
     emit('sound', 'thud');
@@ -206,6 +317,11 @@ function tickTentacle(dt: number) {
 function releaseTentacle() {
   Object.assign(boss.grab!, { stage: 'leave', left: TENTACLE.leaveMs });
   emit('sound', 'hiss');
+}
+
+function endTentacle() {
+  if (boss.grab?.stage === 'hold') releaseTentacle();
+  else if (boss.grab?.stage === 'warn') boss.grab = null;
 }
 
 // урон, пока щупальце держит столбец
@@ -222,9 +338,9 @@ export function hurtTentacle(points: number) {
 
 // Следующая каменная всегда видна в «Дальше». Спрятанная в Hold не в счёт: иначе камней больше не было бы
 export function markStone() {
-  if (!inPhase('golem') || game.piece.isStone || game.queue.some(p => p.isStone)) return;
-  const piece = game.queue[PETRIFY.every - 2]; // текущая уже на поле, эта выйдет через every − 1 фигур
-  if (piece) piece.isStone = true;
+  if (!inPhase('golem')) return;
+  // текущая уже на поле, помеченная выйдет через every − 1 фигур
+  markNear('isStone', isSummoned('golem') ? SUMMON.markPlace : PETRIFY.every - 2);
 }
 
 // фигура легла: её клетки каменеют

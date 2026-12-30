@@ -3,7 +3,7 @@ import { run } from '../../../domain/state/state';
 import { isBossFight } from '../../../domain/rules/boss';
 import { useGameState } from '../hooks/use-game-state';
 import { BeatBar, isOnHit } from '../panels/beat-bar';
-import { BossHealth, BossKit, BossSprite, Curses } from '../panels/boss';
+import { BossGhost, BossHealth, BossKit, BossSprite, Curses } from '../panels/boss';
 import { GameOverlay } from '../panels/game-overlay';
 import { Hotbar } from '../panels/hotbar';
 import { Messages } from '../panels/messages';
@@ -52,6 +52,7 @@ export function GameScreen() {
 // Поверх поля только то, что останавливает игру: вопрос, пауза, итоги. Плашки о событиях сбоку, в Messages.
 const Well = () => (
   <div className="well">
+    <BossGhost />
     <BossSprite />
     <Board />
     <div id="glow" aria-hidden="true" hidden />
