@@ -83,7 +83,9 @@ export function startFight(phase = 0) {
   freshBattle();
   lab.sceneId = null;
   lab.battle.isImmortal = lab.isImmortal;
-  if (phase) jumpToPhase(current().legend, lab.battle, phase);
+  if (!phase) return;
+  jumpToPhase(current().legend, lab.battle, phase);
+  lab.battle.steps = []; // переходы всех прошлых фаз подряд не ждём
 }
 
 export function restart() {
