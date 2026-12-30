@@ -103,7 +103,7 @@ export const mechanics: EngineHooks = {
   moveFinished(spin) {
     scoreMove(spin, game.cleared);
     growAcorn();
-    if (hasCat()) catchFish();
+    if (run.active && hasCat()) catchFish();
   },
 
   beforeHold: () => openBox(true),

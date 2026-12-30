@@ -395,7 +395,7 @@ test('здоровье дошло до засечки: сбоку видно, ч
   expect(errors).toEqual([]);
 });
 
-test('список приёмов босса не выталкивает крафт за край окна', async ({ page }) => {
+test('список приёмов босса не выталкивает сувениры за край окна', async ({ page }) => {
   for (const height of [900, 760]) {
     await page.setViewportSize({ width: 1200, height });
     await openGame(page);
@@ -554,8 +554,7 @@ test('забег: жизни, цель, ярость по клику и сбор
 async function toSecondPhase(page: Page, key: 'clown' | 'monkey' | 'octopus' | 'golem' | 'robot' | 'king') {
   await launchBoss(page, key);
   await page.evaluate(() => {
-    const { boss, tools } = window.__game.state;
-    tools.stock = { S: 9, I: 9, Y: 9 };
+    const { boss } = window.__game.state;
     Object.assign(boss, { timer: 60000, junkLeft: 60000, notchesPassed: 9, hp: boss.maxHp / 2 });
   });
   await expect.poll(() => page.evaluate(() => window.__game.state.boss.isSecondPhase)).toBe(true);
@@ -644,14 +643,48 @@ test('объяснение один раз: потом короткая заст
   const row = () => page.evaluate(() => window.__game.state.game.piece.y);
   const before = await row();
   await expect.poll(row, { timeout: 6000 }).not.toBe(before); // закрылась сама
+  await expect(page.locator('.hotbar')).toHaveCount(0);
   await page.keyboard.press('Digit1');
-  await expect(page.locator('#tool-tnt')).toBeDisabled();
-  await expect(page.locator('#tool-tnt .shorted')).toHaveText(/⚡ 1[45]/);
-  await expect(page.locator('#tool-pick')).toBeEnabled();
+  expect(await page.evaluate(() => !!window.__game.state.game.piece.tnt)).toBe(false);
   // на паузе бестиарий открыт сразу на этом боссе
   await page.keyboard.press('Escape');
   await page.click('.bestiary-open');
   await expect(page.locator('[data-beast=robot]')).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('БОСС РАШ: заряды копятся, Вольт отключает инструмент, поражение сбрасывает забег', async ({ page }) => {
+  const errors = await openGame(page, { 'boss-phases': '["robot"]', 'boss-quiz': 'none' });
+  await play(page, 'boss');
+  await expect(page.locator('#res')).toHaveCount(0);
+  await expect(page.locator('.tool-slot:disabled')).toHaveCount(7);
+  // Пропускаем заставки и доходим до Вольта через обычную выдачу наград.
+  await page.evaluate(async () => {
+    const campaign = '/src/domain/mechanics/bosses/campaign.ts';
+    const ports = '/src/domain/ports/ports.ts';
+    const { afterBoss } = await import(campaign);
+    const { stage } = await import(ports);
+    for (let i = 0; i < 5; i++) {
+      stage.clear();
+      afterBoss();
+    }
+    stage.clear();
+    const { boss } = window.__game.state;
+    boss.hp = Math.floor(boss.maxHp * 0.65);
+  });
+  await expect(page.locator('#bossSprite')).toHaveAttribute('data-phase', '2');
+  await expect(page.locator('.tool-slot .need')).toHaveText(Array(7).fill('×2'));
+  await expect.poll(() => page.evaluate(() => window.__game.state.fx.shows.length)).toBe(0);
+  await page.keyboard.press('Digit1');
+  await expect(page.locator('#tool-tnt .need')).toHaveText('×1');
+  await expect(page.locator('#tool-tnt')).toBeDisabled();
+  await expect(page.locator('#tool-tnt .shorted')).toHaveText(/⚡ 1[45]/);
+  await expect(page.locator('#tool-pick')).toBeEnabled();
+  await call(page, 'match/match', 'gameOver');
+  await expect(page.locator('#start')).toHaveText('С первого босса');
+  await page.click('#start');
+  await expect(page.locator('#bossName')).toHaveText('Гад из табакерки');
+  await expect(page.locator('.tool-slot .need')).toHaveText(Array(7).fill('×0'));
   expect(errors).toEqual([]);
 });
 

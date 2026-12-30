@@ -40,8 +40,8 @@ import { RELICS_POWER, TROPHIES_POWER, UPGRADES_POWER } from '../config/modes/ro
 // Карточки рогалика. icon: картинка из content/icons, spin: вращающийся предмет из canvas/items/models.
 // text получает уровень, который карточка даст после выбора.
 
-// сколько ресурсов на самом деле даст забег, для описаний: с точностью до десятой
-export const runIncome = (n: number) => Math.round(n * RUN_INCOME_SHARE * 10) / 10;
+// сколько ресурсов на самом деле даст забег, для описаний: с точностью до сотой
+export const runIncome = (n: number) => Math.round(n * RUN_INCOME_SHARE * 100) / 100;
 
 // рыба для кота: раз в столько рядов
 export const fishEvery = (level: number) => CAT_FISH.everyRows - level * UPGRADES_POWER.fishing.fewerRows;

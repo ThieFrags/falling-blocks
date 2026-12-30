@@ -209,7 +209,7 @@ test('битва: выбор босса, сложности и вопросов 
   await expect(page.locator('#bossAboutText')).toContainText('616 здоровья');
   await expect(page.locator('#bossAboutItems .throwable')).toHaveCount(3);
   await page.click('label:has(#level-nightmare)');
-  await expect(page.locator('#bossAboutText')).toContainText('1109 здоровья');
+  await expect(page.locator('#bossAboutText')).toContainText('1441 здоровья');
   await page.click('label:has(#questions-off)');
   await page.click('#bossBack');
   await expect(page.locator('#menuScreen')).toBeVisible();
@@ -218,7 +218,8 @@ test('битва: выбор босса, сложности и вопросов 
   await expect(page.locator('#level-nightmare')).toBeChecked();
   await expect(page.locator('#questions-off')).toBeChecked();
   await page.click('#bossPlay');
-  await expect(page.locator('#bossHpText')).toHaveText('1109 / 1109');
+  await expect(page.locator('#bossHpText')).toHaveText('1441 / 1441');
+  await expect(page.locator('.hotbar')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

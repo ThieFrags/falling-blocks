@@ -1,12 +1,12 @@
-/** нижняя панель крафта: ресурсы, предметы и, в забеге, кот с рыбой */
+/** панель предметов: крафт за ресурсы или заряды в БОСС РАШ */
 import type { ReactNode } from 'react';
 import type { Action, Resource, ToolKey } from '../../../domain/types';
-import { keys } from '../../../domain/common/utils';
+import { keys, plural } from '../../../domain/common/utils';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { ITEMS } from '../../../domain/content/recipes';
 import { boss, cat, settings, tools } from '../../../domain/state/state';
-import { isPure } from '../../../domain/rules/mode';
-import { hasCat, toolCost, toolKeys } from '../../../domain/rules/perks';
+import { hasHotbar, isBossRush } from '../../../domain/rules/mode';
+import { chargeCount, hasCat, toolCost, toolKeys } from '../../../domain/rules/perks';
 import { feedCat } from '../../../domain/mechanics/field/cat';
 import { canAfford } from '../../../domain/mechanics/tools/stock';
 import { applyTool } from '../../../domain/mechanics/tools/tools';
@@ -16,16 +16,19 @@ import { useGameState } from '../hooks/use-game-state';
 import { keyName } from '../key-names';
 
 export function Hotbar() {
-  const isHidden = useGameState(isPure);
-  const count = useGameState(() => toolKeys().length + (hasCat() ? 1 : 0));
-  if (isHidden) return null;
+  const visible = useGameState(hasHotbar);
+  const rush = useGameState(isBossRush);
+  const count = useGameState(() => toolKeys().length + (isBossRush() || hasCat() ? 1 : 0));
+  if (!visible) return null;
   return (
-    <div className="hotbar" role="group" aria-label="Крафт">
-      <div id="res">
-        {keys(tools.stock).map(resource => (
-          <Stock key={resource} resource={resource} />
-        ))}
-      </div>
+    <div className="hotbar" role="group" aria-label={rush ? 'Сувениры' : 'Крафт'}>
+      {!rush && (
+        <div id="res">
+          {keys(tools.stock).map(resource => (
+            <Stock key={resource} resource={resource} />
+          ))}
+        </div>
+      )}
       <div id="tools" data-count={count}>
         {keys(TOOLS).map(tool => (
           <ToolSlot key={tool} tool={tool} />
@@ -55,9 +58,14 @@ function ToolSlot({ tool }: { tool: ToolKey }) {
   const { name, pic, color, cost } = TOOLS[tool];
   const isAvailable = useGameState(() => toolKeys().includes(tool));
   const isAffordable = useGameState(() => canAfford(tool));
+  const charges = useGameState(() => (isBossRush() ? chargeCount(tool) : null));
   const isFree = useGameState(() => !keys(toolCost(tool)).length);
   const offFor = useGameState(() => Math.ceil((boss.shorted[tool] ?? 0) / 1000)); // отключил Вольт
-  const about = useGameState(() => `${name}: ${describeCost(tool)}`);
+  const about = useGameState(() =>
+    isBossRush()
+      ? name + ', ' + plural(chargeCount(tool), 'заряд', 'заряда', 'зарядов')
+      : name + ': ' + describeCost(tool),
+  );
   return (
     <button
       className={isFree ? 'tool-slot free' : 'tool-slot'}
@@ -80,9 +88,11 @@ function ToolSlot({ tool }: { tool: ToolKey }) {
       <PixelIcon name={pic} color={color} />
       {offFor > 0 && <b className="shorted">⚡ {offFor}</b>}
       <SlotText name={name}>
-        {keys(cost).map(resource => (
-          <Need key={resource} tool={tool} resource={resource} />
-        ))}
+        {charges !== null ? (
+          <Charge count={charges} />
+        ) : (
+          keys(cost).map(resource => <Need key={resource} tool={tool} resource={resource} />)
+        )}
       </SlotText>
     </button>
   );
@@ -117,9 +127,16 @@ function Need({ tool, resource }: { tool: ToolKey; resource: Resource }) {
   );
 }
 
-// кот: рыба вместо ресурсов
+const Charge = ({ count }: { count: number }) => (
+  <span className={count ? 'need enough' : 'need'}>
+    <b>×{count}</b>
+  </span>
+);
+
 function CatSlot() {
-  const isShown = useGameState(hasCat);
+  const rush = useGameState(isBossRush);
+  const isShown = useGameState(() => isBossRush() || hasCat());
+  const charges = useGameState(() => chargeCount('cat'));
   const fish = useGameState(() => cat.fish);
   return (
     <button
@@ -127,7 +144,8 @@ function CatSlot() {
       id="tool-fish"
       type="button"
       hidden={!isShown}
-      disabled={!fish}
+      disabled={rush ? !charges : !fish}
+      aria-label={rush ? 'Кот, ' + plural(charges, 'заряд', 'заряда', 'зарядов') : undefined}
       onClick={() => {
         feedCat();
         dropFocus();
@@ -136,10 +154,14 @@ function CatSlot() {
       <KeyCap action="fish" />
       <PixelIcon name="cat" />
       <SlotText name="Кот">
-        <span className="need enough">
-          <PixelIcon name="fish" />
-          <b id="fishCount">{fish}</b>
-        </span>
+        {rush ? (
+          <Charge count={charges} />
+        ) : (
+          <span className="need enough">
+            <PixelIcon name="fish" />
+            <b id="fishCount">{fish}</b>
+          </span>
+        )}
       </SlotText>
     </button>
   );

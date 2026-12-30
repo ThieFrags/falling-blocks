@@ -6,6 +6,7 @@ import { LAST_COLUMN, LAST_ROW } from '../../config/shared/board-size';
 import {
   PETRIFY,
   ROOTS,
+  SECOND_PHASE_HEALTH_SHARE,
   SHORT_CIRCUIT,
   SUMMON,
   SURPRISE_BOX,
@@ -16,7 +17,7 @@ import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { save } from '../../ports/saves';
 import { boss, game, progress } from '../../state/state';
-import { boxCorner, ghosts, hasCurse, inPhase, isSummoned, isWounded } from '../../rules/boss';
+import { boxCorner, ghosts, hasCurse, inPhase, isSummoned } from '../../rules/boss';
 import { floorCurse } from '../../rules/perks';
 import { canWrap, cellsWhere, petrified, removeCells, topOf } from '../../engine/board';
 import { isLanded } from '../../engine/landing';
@@ -74,7 +75,7 @@ const ENDS: Partial<Record<BossKey, () => void>> = {
 export function tickPhase(dt: number) {
   if (boss.dying) return;
   if (!boss.isSecondPhase) {
-    if (isWounded()) startPhase();
+    if (boss.hp <= boss.maxHp * SECOND_PHASE_HEALTH_SHARE) startPhase();
     return;
   }
   TICKS[boss.key!]?.(dt);

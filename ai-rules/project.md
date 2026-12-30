@@ -40,6 +40,8 @@
 - TypeScript держим на 6.0: dependency-cruiser не работает с 7.0, а начиная с 7.1 не проверяли.
 - `node_modules` ставятся из Windows. В WSL нет нужных нативных пакетов: проверки запускать на копии
   проекта во временной папке со своим `npm install`, папку пользователя не переустанавливать.
+- Если внутри проекта лежит отдельный репозиторий `obsidian/`, Prettier и oxlint проверяют и его плагины.
+  Для `npm run check` можно взять временную копию рабочих файлов из `git ls-files` и подключить `node_modules` через junction в Windows.
 - Браузерные проверки в WSL: нужны библиотеки браузера в `LD_LIBRARY_PATH`, `FONTCONFIG_FILE` и `NO_PROXY=localhost`.
 - `vite` не запускает второй `dev` в той же папке, поэтому проверки идут с `--bypass-lock`.
 - Tone.js импортировать из `tone/build/esm/classes.js`, а не из `tone`: главный вход сразу создаёт второй звуковой контекст. Планировщик работает от `clockSource: 'timeout'`: заблокированный Worker глушит песню без ошибок. Чего не хватает в Firefox, добавляет `infrastructure/audio/song/firefox`. Компрессор браузера в песне не использовать: в Firefox и Chromium он звучит по-разному.

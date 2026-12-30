@@ -34,7 +34,8 @@ body {
 body.rhythm {
   --beat: 56px;
 }
-body.pure {
+body.pure,
+body.boss:not(:has(.hotbar)) {
   --hot: 0px; /* крафта нет, поле выше */
 }
 body.boss {

@@ -8,6 +8,7 @@ import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { cat, game, run } from '../../state/state';
 import { updateLevel } from '../../rules/difficulty';
+import { isBossRush } from '../../rules/mode';
 import { cellsWhere, commonColor, dropCell, removeCells, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { createPiece, remakePiece } from '../../engine/pieces';
@@ -18,7 +19,7 @@ import { burnBottomRows } from '../field/garbage';
 import { noteSmash } from '../run/rooms';
 import { payFor } from './stock';
 
-// Предметы, которые бывают только сувенирами в забеге: вагонетка, магнит и часы.
+// Предметы, которые бывают сувенирами в забеге и БОСС РАШ: вагонетка, магнит и часы.
 export function applyCart() {
   const bottom = Array.from({ length: CART_ROWS }, (_, i) => BOARD_ROWS - CART_ROWS + i);
   const rows = bottom.filter(y => game.grid[y].some(Boolean));
@@ -76,7 +77,7 @@ const roomId = () => run.floor * FLOOR_STEP + run.room;
 
 // снимок перед каждой фиксацией фигуры
 export function rememberMove() {
-  if (!run.active || game.piece.tnt) return;
+  if ((!run.active && !isBossRush()) || game.piece.tnt) return;
   const { t, mark, el: element } = game.piece;
   run.history.push({
     grid: game.grid.map(r => [...r]),

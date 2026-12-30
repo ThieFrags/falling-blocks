@@ -11,9 +11,13 @@ import { UPGRADES_POWER } from '../src/domain/config/modes/rogue-upgrades';
 import { SOUVENIRS, UPGRADES } from '../src/domain/content/cards';
 import { stage } from '../src/domain/ports/ports';
 import { boss, cat, choice, climb, game, quiz, run, tools } from '../src/domain/state/state';
-import { toolCost, toolKeys } from '../src/domain/rules/perks';
+import { chargeCount, hasCat, toolCost, toolKeys } from '../src/domain/rules/perks';
 import { tntPiece } from '../src/domain/engine/pieces';
 import { hooks } from '../src/domain/engine/hooks';
+import { damageBoss } from '../src/domain/mechanics/bosses/boss';
+import { feedCat } from '../src/domain/mechanics/field/cat';
+import { continueGame, gameOver, resetGame, togglePause } from '../src/domain/mechanics/match/match';
+import { confirmAim } from '../src/domain/mechanics/tools/tools';
 import { performAction } from '../src/domain/mechanics/match/actions';
 import { pickChoice } from '../src/domain/mechanics/rewards/choice';
 import { freeRelics, openUpgrades } from '../src/domain/mechanics/rewards/rewards';
@@ -43,12 +47,13 @@ describe('доход забега', () => {
     expect(tools.change).toBe(0);
   });
 
-  it('в забеге в 3,5 раза меньше, остаток не теряется', () => {
+  it.each(['rogue', 'climb'] as const)('в %s копится седьмая часть обычного дохода', mode => {
+    startMatch(mode);
     for (let i = 0; i < 7; i++) gainResources(1);
-    expect(stockTotal()).toBe(2);
+    expect(stockTotal()).toBe(1);
     expect(tools.change).toBeCloseTo(0);
     hooks.rowsCleared(1, 0, 1);
-    expect(income()).toBeCloseTo(2 + RESOURCE_INCOME.perRow / 3.5);
+    expect(income()).toBeCloseTo(1 + RESOURCE_INCOME.perRow / 7);
   });
 
   it('остаток не переходит в новую партию', () => {
@@ -61,7 +66,7 @@ describe('доход забега', () => {
   it('«Глубокие карманы» добавляют своё целиком', () => {
     run.cards = { pockets: 3 };
     hooks.rowsCleared(4, 0, 1);
-    expect(income()).toBeCloseTo(4 * (3 * RUN_INCOME_SHARE + 0.75));
+    expect(income()).toBeCloseTo(4 * (3 * RUN_INCOME_SHARE + 0.375));
   });
 });
 
@@ -81,7 +86,7 @@ describe('«Трофеи взрыва»', () => {
     blast(0);
     expect(income()).toBe(0);
     blast(1);
-    expect(income()).toBe(1);
+    expect(income()).toBe(0.5);
   });
 
   it('на динамите нельзя заработать даже с самым дешёвым порохом', () => {
@@ -182,6 +187,91 @@ describe('сувениры', () => {
   });
 });
 
+describe('сувениры в боях', () => {
+  function winRound() {
+    damageBoss(boss.hp);
+    const [cue, finish] = lastCue();
+    expect(cue.kind).toBe('bossDeath');
+    finish!();
+  }
+
+  beforeEach(() => startMatch('boss'));
+
+  it('отдельный бой без сувениров даже при запасе ресурсов', () => {
+    boss.mode = 'king';
+    resetGame();
+    hooks.rowsCleared(1, 0, 1);
+    expect(income()).toBe(0);
+    tools.stock = { S: 9, I: 9, Y: 9 };
+    performAction('tnt');
+    expect(game.piece.tnt).toBeFalsy();
+    expect(toolKeys()).toEqual([]);
+    expect(hasCat()).toBe(false);
+  });
+
+  it('в БОСС РАШ за каждую пару побед прибавляется заряд всех семи сувениров', () => {
+    const ids = keys(SOUVENIRS);
+    for (let won = 0; won <= 6; won++) {
+      if (won) winRound();
+      expect(ids.map(chargeCount)).toEqual(Array(7).fill(Math.floor(won / 2)));
+      hooks.rowsCleared(1, 0, 1);
+      expect(income()).toBe(0);
+    }
+    expect(boss.key).toBe('king');
+    winRound();
+    expect(boss.finished).toBe(true);
+  });
+
+  it('пустое поле не расходует заряд, кирка и кот тратят каждый свой', () => {
+    winRound();
+    winRound();
+    feedCat();
+    performAction('pick');
+    expect(tools.charges).toMatchObject({ pick: 1, cat: 1 });
+    setField('###.......');
+    performAction('pick');
+    confirmAim();
+    expect(tools.charges).toMatchObject({ pick: 0, cat: 1 });
+    performAction('pick');
+    expect(game.state).toBe('play');
+    feedCat();
+    expect(tools.charges.cat).toBe(0);
+    game.lines = 20;
+    hooks.moveFinished(false);
+    expect(cat.fish).toBe(0);
+    for (let i = 0; i < 4; i++) winRound();
+    expect(tools.charges).toMatchObject({ pick: 2, cat: 2, tnt: 3 });
+  });
+
+  it('часы отматывают ход только в текущем бою', () => {
+    winRound();
+    performAction('drop');
+    winRound();
+    performAction('rewind');
+    expect(tools.charges.rewind).toBe(1);
+    performAction('drop');
+    expect(game.grid.flat().some(Boolean)).toBe(true);
+    performAction('rewind');
+    expect(game.grid.flat().some(Boolean)).toBe(false);
+    expect(tools.charges.rewind).toBe(0);
+  });
+
+  it('пауза сохраняет бой и заряды, после поражения снова первый босс без зарядов', () => {
+    winRound();
+    winRound();
+    togglePause();
+    continueGame();
+    expect(boss.round).toBe(2);
+    expect(tools.charges.cart).toBe(1);
+    gameOver();
+    expect(game.state).toBe('over');
+    continueGame();
+    expect(boss).toMatchObject({ round: 0, key: 'clown' });
+    expect(tools.charges).toEqual({});
+    expect(hasCat()).toBe(false);
+  });
+});
+
 describe('причмочки', () => {
   it('без нужного сувенира не выпадают', () => {
     climb.levels = {};
@@ -197,7 +287,7 @@ describe('причмочки', () => {
   it('описание обещает ту же силу, что в правилах', () => {
     expect([1, 2, 3].map(n => UPGRADES.temper.text(n).match(/\d+/)![0])).toEqual(['20', '40', '60']);
     expect([1, 2, 3].map(n => UPGRADES.heavy.text(n).match(/\+(\d+)/)![1])).toEqual(['10', '15', '25']);
-    expect(UPGRADES.pockets.text(1)).toBe('Каждый ряд даёт ещё 0,25 ресурса');
+    expect(UPGRADES.pockets.text(1)).toBe('Каждый ряд даёт ещё 0,125 ресурса');
   });
 
   it('«Диплом гения» ничего не подсвечивает, «Подсказка» один вариант', () => {
