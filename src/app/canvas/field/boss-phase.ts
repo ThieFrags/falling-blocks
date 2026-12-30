@@ -75,9 +75,7 @@ function drawTentacle(c: CanvasRenderingContext2D) {
     return;
   }
   const reach =
-    grab.stage === 'hold'
-      ? Math.min(1, (TENTACLE.holdMs - grab.left) / GRAB_MS)
-      : grab.left / TENTACLE.leaveMs;
+    grab.stage === 'hold' ? Math.min(1, (grab.holdMs - grab.left) / GRAB_MS) : grab.left / TENTACLE.leaveMs;
   c.fillStyle = '#ff5fa822';
   c.fillRect(x, 0, CELL, FIELD_H);
   drawArm(c, x + CELL / 2, floor * reach);
@@ -86,7 +84,7 @@ function drawTentacle(c: CanvasRenderingContext2D) {
   c.fillStyle = '#0008';
   c.fillRect(x + 3, 4, CELL - 6, 5);
   c.fillStyle = '#ffd23f';
-  c.fillRect(x + 3, 4, (CELL - 6) * (grab.left / TENTACLE.holdMs), 5);
+  c.fillRect(x + 3, 4, (CELL - 6) * (grab.left / grab.holdMs), 5);
 }
 
 // столбец мигает всё чаще, сверху высовывается кончик, снизу идут пузыри

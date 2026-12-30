@@ -11,11 +11,13 @@ import {
 import { NEXT_PIECES } from '../src/domain/config/shared/board-size';
 import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
 import type { BossKey, Cell } from '../src/domain/types';
+import { keys } from '../src/domain/common/utils';
+import { BOSSES } from '../src/domain/content/bosses';
 import { listen } from '../src/domain/events/events';
 import type { Listeners } from '../src/domain/events/events';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, game, progress, run, settings, tools } from '../src/domain/state/state';
-import { boxCorner, isShorted } from '../src/domain/rules/boss';
+import { boxCorner, inPhase, isShorted } from '../src/domain/rules/boss';
 import { canWrap, topOf } from '../src/domain/engine/board';
 import { hooks } from '../src/domain/engine/hooks';
 import { holdPiece, lockPiece, slamPiece, spawnPiece } from '../src/domain/engine/lock';
@@ -93,9 +95,12 @@ describe('начало второй фазы', () => {
     expect(boss.items).toEqual([]);
   });
 
-  it('у остальных боссов второй фазы пока нет', () => {
-    secondPhase('king');
-    expect([boss.isSecondPhase, phaseCues()]).toEqual([false, []]);
+  it('у каждого босса своя: начинается и не ломает бой', () => {
+    for (const key of keys(BOSSES)) {
+      secondPhase(key);
+      wait(5000);
+      expect(inPhase(key), key).toBe(true);
+    }
   });
 });
 

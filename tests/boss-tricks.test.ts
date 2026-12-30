@@ -122,7 +122,7 @@ describe('засечки', () => {
       hitToNotch(n);
       for (let t = 0; t < 40000; t += STEP) {
         wait(STEP);
-        const now = boss.swap?.piece ?? boss.trick;
+        const now = boss.swap?.piece ?? boss.trick ?? boss.summon; // у Короля после половины призраки
         if (now && !boss.swap?.isDone && !seen.includes(now)) {
           seen.push(now);
           count++;
@@ -248,11 +248,11 @@ describe('предметы редко', () => {
     return count;
   }
 
-  it('первый через 12 секунд, потом по одному раз в 30 секунд, даже у раненого босса', () => {
+  it('первый через 12 секунд, потом по одному раз в 30 секунд, даже в ярости', () => {
     fight('king');
     expect(countThrows(BOSS_THROW.firstPauseMs - STEP)).toBe(0);
     expect(countThrows(STEP)).toBe(1);
-    boss.hp = 1;
+    boss.rageLeft = 400000;
     const count = countThrows(300000);
     expect(count).toBeGreaterThanOrEqual(8);
     expect(count).toBeLessThanOrEqual(12);

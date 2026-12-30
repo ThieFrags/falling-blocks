@@ -164,13 +164,14 @@ export interface Boss {
   tricks: TrickKind[]; // чем бьёт на засечках здоровья
   items: ThrowKind[]; // что изредка кидает
   line: string;
-  phase?: BossPhase;
+  phase: BossPhase;
 }
 // вторая фаза: новое правило поля
 export interface BossPhase {
   name: string;
   rule: string; // что меняется
   help: string; // как с этим жить
+  brief?: string; // правило в двух словах, для плашки призрака
   icon: ThrowKind;
 }
 
@@ -435,6 +436,9 @@ export interface BossFight {
   trickRest: number; // мс до следующей подготовки
   lastTrick: TrickKind | null;
   isSecondPhase: boolean;
+  summon: Summon | null; // Король: чей призрак сейчас на поле
+  summonRest: number; // мс до следующего
+  summoned: BossKey[]; // кто уже приходил, по порядку
   root: Root | null;
   rootRest: number; // мс до следующего корня
   lastRoot: number; // в каком столбце был прошлый
@@ -450,6 +454,12 @@ export interface BossFight {
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
 }
 
+// призрак павшего босса: пришёл, его правило работает, тает
+export interface Summon {
+  key: BossKey;
+  stage: 'wait' | 'active' | 'fade';
+  left: number; // мс до конца стадии
+}
 // корень Баобабыча: cells клеток уже выросло, следующая через left мс
 export interface Root {
   col: number;
@@ -469,6 +479,7 @@ export interface Tentacle {
   stage: 'warn' | 'hold' | 'leave';
   left: number; // мс до следующей стадии
   damage: number; // сколько урона получил босс за этот захват
+  holdMs: number; // на сколько хватает
 }
 
 export interface Goal {

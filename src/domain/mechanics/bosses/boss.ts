@@ -29,7 +29,6 @@ import {
   hasCurse,
   isBossFight,
   isEnraged,
-  isWounded,
   isHardBoss,
   itemCenter,
   isStalling,
@@ -271,7 +270,6 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
-  const wasWounded = isWounded(); // ярость за пропуск не в счёт
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });
@@ -281,10 +279,6 @@ export function damageBoss(points: number) {
   }
   passNotches();
   hurtTentacle(points);
-  if (!wasWounded && isWounded() && !BOSSES[boss.key!].phase) {
-    emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
-    emit('bossMood', 'laugh');
-  }
 }
 
 export function healBoss(points: number) {
