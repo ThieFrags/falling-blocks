@@ -11,6 +11,7 @@ import {
   type KeeperBattle,
   type KeeperEvent,
   forecastCopy,
+  likelyEcho,
 } from '../../../../domain/mechanics/legends/keeper/keeper-copy';
 import { random, reducedMotion } from '../../../common/dom';
 import { drawBlocks, drawFlyer, drawLanding, drawWell, outlineCells } from '../arena-painter';
@@ -600,6 +601,7 @@ function draw(scene: Scene, c: Canvas, battle: KeeperBattle) {
     records: cycle.tape.records.map((record, i) => (recording?.data.sector === i ? null : record)),
     active,
     mode: modeOf(battle),
+    likely: battle.status === 'play' ? likelyEcho(battle) : null,
     doneBefore: cycle.turn ?? 0,
     hand: scene.hand + tremble - (rewind === null ? 0 : 1080 * easeInOut(rewind)),
     isOpen: pose.isOpen,

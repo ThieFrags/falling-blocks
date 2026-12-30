@@ -27,6 +27,7 @@ export interface DialLook {
   records: (MoveRecord | null)[]; // null: пустое деление или силуэт ещё летит
   active: number; // деление, на которое показывает стрелка
   mode: DialMode;
+  likely: number | null; // кого выбрали бы часы, если бы пробили сейчас
   doneBefore: number; // деления до этого призрак уже повторил
   hand: number; // градусы от верха по часовой
   isOpen: boolean;
@@ -121,6 +122,16 @@ function drawWindow(c: Canvas, look: DialLook, sector: number) {
       c.restore();
     }
     c.restore();
+  }
+  if (sector === look.likely && record) {
+    // знак опасности в углу окошка
+    const [sx] = quadrantOf(sector),
+      left = sx > 0 ? x + width - 13 : x + 3;
+    c.fillStyle = DANGER;
+    c.fillRect(left, y + 2, 10, 13);
+    c.fillStyle = '#ffffff';
+    c.fillRect(left + 4, y + 4, 2, 5);
+    c.fillRect(left + 4, y + 11, 2, 2);
   }
   if (isActive && look.flash > 0) {
     c.save();

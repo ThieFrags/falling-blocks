@@ -5,8 +5,13 @@ import { PIECE } from '../src/domain/config/shared/piece-shapes';
 import { drainEvents, hit } from '../src/domain/arena/battle';
 import { flyerCells } from '../src/domain/arena/flight';
 import { act, createBattle, jumpToPhase } from '../src/domain/arena/legend';
+import { mostDangerous } from '../src/domain/arena/mechanics/echo-choice';
 import { keeper } from '../src/domain/mechanics/legends/keeper/keeper';
-import { type KeeperBattle, forecastCopy } from '../src/domain/mechanics/legends/keeper/keeper-copy';
+import {
+  type KeeperBattle,
+  forecastCopy,
+  likelyEcho,
+} from '../src/domain/mechanics/legends/keeper/keeper-copy';
 import { drawnField, settle, startBattle } from './arena-helpers';
 
 function scene(id: string) {
@@ -54,6 +59,16 @@ describe('фаза «Эхо»', () => {
     expect([battle.copy, battle.cycle.tape.records]).toEqual([null, []]);
     drop(battle, 5);
     expect(battle.cycle.tape.records).toHaveLength(1);
+  });
+
+  it('знак опасности ещё до боя показывает, кого выберут часы', () => {
+    const battle = startBattle(keeper);
+    expect(likelyEcho(battle)).toBe(null);
+    for (let i = 0; i < 3; i++) drop(battle, i);
+    expect(likelyEcho(battle)).toBe(mostDangerous(battle.field, battle.cycle.tape.records));
+    drop(battle, 3);
+    expect(battle.copy).not.toBe(null);
+    expect(likelyEcho(battle)).toBe(null);
   });
 
   it('подготовленный колодец: эхо палки собирает четыре ряда за игрока', () => {

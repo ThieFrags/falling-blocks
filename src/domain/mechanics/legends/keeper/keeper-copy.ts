@@ -60,6 +60,12 @@ export function callCopy(battle: KeeperBattle) {
   } else release();
 }
 
+// Кого часы выбрали бы, если бы пробили сейчас: по этой метке игрок узнаёт опасность раньше боя
+export const likelyEcho = ({ phase, copy, field, cycle }: KeeperBattle) =>
+  phase === ECHO && !copy && !isTapeFull(cycle.tape) && cycle.tape.records.length
+    ? mostDangerous(field, cycle.tape.records)
+    : null;
+
 export function throwCopy(battle: KeeperBattle) {
   const { copy, cycle } = battle;
   if (!copy) return;
