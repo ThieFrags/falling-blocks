@@ -154,7 +154,7 @@ export const TWINS_SCENES: LegendScene<TwinsBattle>[] = [
     id: 'last',
     name: 'Последний глаз',
     phase: TWINS_PHASE.rage,
-    text: 'Верхний закрыт, все фигуры летят вниз. После этого хода глаз толкнёт постройку. Закрой палкой колодец справа, пока ряды не поехали.',
+    text: 'Верхний закрыт, все фигуры летят вниз. После этого хода глаз толкнёт постройку, если его не ранить. Поверни палку (X) и закрой колодец справа: счёт собьётся.',
     set(battle) {
       fillHalf(battle, 'down', ['######.###', 'OOSSIIIIT.', 'OOZSSLLTT.', 'JZZLLLJJT.', 'JJJLIIIIJ.']);
       battle.neglect.down = TWINS.rageMoves - 1;

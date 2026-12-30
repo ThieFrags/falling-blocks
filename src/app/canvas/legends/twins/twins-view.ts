@@ -60,6 +60,7 @@ const PAIN_MS = 620,
   COLLAPSE_MS = 180,
   DAMAGE_MS = 1100,
   LOCK_MS = 170,
+  SHED_MS = TWINS.rageMs - TWINS.rageShedAtMs,
   SHAKE_MS = 360;
 const DROP_PULL = 2600; // с какой силой искры собранного ряда тянет к глазу
 
@@ -155,6 +156,22 @@ function createScene(): LegendScenery<TwinsBattle> {
         break;
       case 'enraged':
         startMotion(motions, `enraged-${event.side}`, TWINS.rageMs);
+        break;
+      case 'shed':
+        addMotion(motions, 'shed', SHED_MS, event.blocks);
+        startMotion(
+          motions,
+          `collapse-${event.side}`,
+          SHED_MS,
+          collapseOf(
+            battle,
+            event.side,
+            Array.from({ length: TWINS.rageShedRows }, (_, i) =>
+              event.side === 'up' ? i : battle.field.height - 1 - i,
+            ),
+          ),
+        );
+        shake(6);
         break;
       case 'rescued':
         if (event.blocks.length) addMotion(motions, 'crumble', TWINS.closeMs, event.blocks);

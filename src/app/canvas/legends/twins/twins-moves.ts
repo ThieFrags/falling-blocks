@@ -62,14 +62,20 @@ export function playMove({ motions, react, later, pain }: Stage, battle: TwinsBa
   }
   if (id === 'push') {
     react({ kind: 'squint', side });
-    startMotion(motions, `retract-${side}`, TWINS.squintMs);
+    startMotion(motions, `retract-${side}`, TWINS.squintMs, 1);
     later(TWINS.squintMs, () => react({ kind: 'pushed', side, blocks: [] }));
   }
   if (id === 'pain') pain(side, 42);
   if (id === 'grown' || id === 'unison' || id === 'split') react({ kind: id });
   if (id === 'blocked') react({ kind: 'blocked', sides: ['up'], step: 1 });
   if (id === 'close') react({ kind: 'closed', side, blocks: blocksAt(side) });
-  if (id === 'enraged') react({ kind: 'enraged', side: survivorOf(battle) ?? side });
+  if (id === 'enraged') {
+    const angry = survivorOf(battle) ?? side;
+    react({ kind: 'enraged', side: angry });
+    later(TWINS.rageShedAtMs, () =>
+      startMotion(motions, `retract-${angry}`, TWINS.rageMs - TWINS.rageShedAtMs, TWINS.rageShedRows),
+    );
+  }
   if (id === 'won')
     for (const eye of SIDES)
       if (battle.eyes[eye].hp) react({ kind: 'closed', side: eye, blocks: blocksAt(eye) });
