@@ -42,3 +42,11 @@ export function edgeHole(field: ArenaField, edge: 'up' | 'down') {
     holes = [...row.keys()].filter(x => !row[x]);
   return holes.length === 1 ? holes[0] : null;
 }
+
+// Самые низкие столбцы постройки: дырка под ними остаётся открытой, а не прячется под блоками
+export function lowestColumns(field: ArenaField, edge: 'up' | 'down') {
+  const rows = edge === 'up' ? field.blocks : [...field.blocks].reverse(),
+    tall = rows[0].map((_, x) => rows.reduce((top, row, y) => (row[x] ? y + 1 : top), 0)),
+    low = Math.min(...tall);
+  return [...tall.keys()].filter(x => tall[x] === low);
+}

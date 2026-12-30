@@ -344,7 +344,7 @@ function createScene(): LegendScenery<TwinsBattle> {
     if (battle.phase === TWINS_PHASE.unison) drawCircle(c, battle.circle);
     motionsOf<{ side: Side; points: number }>(motions, 'damage').forEach(({ data, t, ms }) => {
       const [x, y] = eyePoint(data.side);
-      drawDamage(c, x + 92, y + (data.side === 'up' ? 40 : 0), data.points, t / ms, EYE_ACCENT[data.side]);
+      drawDamage(c, x + 108, y + (data.side === 'up' ? 40 : 0), data.points, t / ms, EYE_ACCENT[data.side]);
     });
   }
 

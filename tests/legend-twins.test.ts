@@ -179,6 +179,15 @@ describe('В один голос', () => {
     expect([up.hp, down.hp]).toEqual([before[0], before[1] - 24]);
   });
 
+  it('стрелка на опоре укладывает одну из пары сразу, вторая тут же свободна', () => {
+    const battle = startBattle(twins, { phase: TWINS_PHASE.unison });
+    for (let i = 0; i < 12 && battle.partner; i++) press(battle, 'up');
+    expect(battle.partner).toBeNull();
+    const { x } = battle.flyer!;
+    press(battle, 'up', 'right'); // лишнее нажатие вверх нижней не мешает
+    expect([battle.flyer!.dir, battle.flyer!.x]).toEqual(['down', x + 1]);
+  });
+
   it('Hold меняет обе фигуры пары', () => {
     const battle = startBattle(twins, { phase: TWINS_PHASE.unison });
     const id = battle.flyer!.id;

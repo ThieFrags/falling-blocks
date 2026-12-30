@@ -9,7 +9,7 @@ import { lose } from '../../../arena/legend';
 import { CLEAR_MS, rowDamage } from '../../../arena/mechanics/clear-rows';
 import { woundPart } from '../../../arena/mechanics/health-parts';
 import { countMove } from '../../../arena/mechanics/neglect';
-import { edgeHole, pushStack, shedRows } from '../../../arena/mechanics/push-stack';
+import { edgeHole, lowestColumns, pushStack, shedRows } from '../../../arena/mechanics/push-stack';
 import {
   type Side,
   SIDES,
@@ -52,7 +52,8 @@ export function attack(battle: TwinsBattle, side: Side) {
     const { field } = battle,
       top = topOf(field, side),
       half = halfOf(field, side),
-      hole = edgeHole(half, side) ?? randomInt(0, field.width - 1),
+      open = lowestColumns(half, side),
+      hole = edgeHole(half, side) ?? open[randomInt(0, open.length - 1)],
       moved = pushStack(half, side, TWINS.flesh, hole);
     if (!moved) {
       lose(battle); // постройка дошла до середины
