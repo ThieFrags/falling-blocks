@@ -11,6 +11,7 @@ import { drawSparks } from '../effects/sparks';
 import type { LegendView } from '../legend-view';
 import { easeIn, easeInOut, easeOut, mix, motionsOf, portion, progressOf, pulse } from '../motion';
 import { type EaterPlace, actEater } from './eater-acting';
+import { drawShards } from './block-shards';
 import {
   drawBubble,
   drawJumpSpot,
@@ -119,9 +120,11 @@ function drawTable(c: Canvas) {
 function drawField(c: Canvas, stage: EaterStage, battle: EaterBattle, place: EaterPlace) {
   const { motions } = stage,
     lose = progressOf(motions, 'lose'),
-    [bite] = motionsOf<Blocks>(motions, 'bite');
+    demos = [...motionsOf<Blocks>(motions, 'bite'), ...motionsOf<Blocks>(motions, 'freed')].filter(
+      motion => motion.data.isDemo,
+    );
   if (battle.status === 'lost' && lose === null) return;
-  const hidden = new Set(bite?.data.isDemo ? bite.data.blocks.map(({ x, y }) => `${x},${y}`) : []);
+  const hidden = new Set(demos.flatMap(({ data }) => data.blocks.map(({ x, y }) => `${x},${y}`)));
   const mouth = mouthPoint(place);
   const poseOf: PoseOf = (x, y) => {
     if (hidden.has(`${x},${y}`)) return { alpha: 0 };
@@ -214,6 +217,7 @@ function drawEffects(c: Canvas, stage: EaterStage, battle: EaterBattle, place: E
     drawThrown(c, parts, mouthPoint(place), portion(k, 0.34, 1));
     drawStink(c, mouthPoint(place), portion(k, 0.32, 1));
   });
+  run<Blocks>('freed', (k, { blocks }) => drawShards(c, blocks, CELL, middle, k));
   run('open', k => {
     if (k > 0.25) drawShockwave(c, ...jawPoint(battle, middle), 62, portion(k, 0.25, 0.8), '#ff8fb0');
   });

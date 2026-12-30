@@ -253,6 +253,12 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       squash(place, -grip * (1 - free) * 0.15 + fight * (1 - free) + pulse(free) * 0.25);
       shake(place, 0.2, 5 * grip * (1 - free));
     },
+    freed({ pose, place }, k) {
+      // распрямился рывком и расправил лапы; если тут же прыгает, решает прыжок
+      pose.mood = 'angry';
+      pose.open = 0;
+      squash(place, -pulse(portion(k, 0, 0.35)) * 0.16);
+    },
     transform({ pose, place }, k, { motions }) {
       const swell = portion(k, 0.25, 0.8);
       pose.sick = easeInOut(swell);

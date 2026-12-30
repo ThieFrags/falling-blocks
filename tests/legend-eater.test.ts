@@ -150,7 +150,7 @@ describe('ловушка', () => {
     const battle = openScene('trap'),
       { nextSpot } = battle;
     const events = press(battle, 'right', 'drop');
-    expect(kinds(events).slice(2, 5)).toEqual(['trapped', 'damaged', 'jumped']);
+    expect(kinds(events).slice(2, 6)).toEqual(['trapped', 'damaged', 'freed', 'jumped']);
     expect(lost(battle)).toBe(EATER.damage.trap);
     expect([battle.body.x, battle.body.y]).toEqual(nextSpot);
   });
@@ -167,7 +167,7 @@ describe('ловушка', () => {
     expect(lost(battle)).toBe(EATER.damage.trap + BOSS_DAMAGE.rows[1]);
   });
 
-  it('прыгать некуда: прогрызает выход, и та же ловушка дважды не считается', () => {
+  it('прыгать было некуда: разбил блоки и выбрался, та же ловушка дважды не считается', () => {
     const battle = openScene('trap');
     fillField(battle.field, Array(14).fill('#.#.#..#.#'), { '#': 'junk' });
     for (const y of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
@@ -176,9 +176,8 @@ describe('ловушка', () => {
     battle.field.blocks[18][5] = { look: 'junk', piece: -1 };
     expect(isCaught(battle.field, battle.body)).toBe(true);
     const events = press(battle, 'drop');
-    expect(kinds(events)).toEqual(expect.arrayContaining(['trapped', 'freed', 'stayed']));
+    expect(kinds(events)).toEqual(expect.arrayContaining(['trapped', 'freed', 'jumped']));
     expect(isCaught(battle.field, battle.body)).toBe(false);
-    expect(battle.body).toMatchObject({ x: 2, y: 17 });
   });
 });
 

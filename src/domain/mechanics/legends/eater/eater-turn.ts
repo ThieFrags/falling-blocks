@@ -3,9 +3,10 @@ import type { Point } from '../../../types';
 import { EATER, EATER_LEFTOVERS, EATER_MS } from '../../../config/modes/legend-eater';
 import { after, emit, hit } from '../../../arena/battle';
 import { DIRECTIONS, type Direction } from '../../../arena/direction';
-import { NO_PIECE, type PlacedBlock, blockAt, takeBlocks } from '../../../arena/field';
+import { NO_PIECE, type PlacedBlock, takeBlocks } from '../../../arena/field';
 import type { Flyer } from '../../../arena/flight';
 import { biteBlocks } from '../../../arena/mechanics/bite-blocks';
+import { breakOut } from '../../../arena/mechanics/break-out';
 import { hardenBud, pickBud, shedGrowths } from '../../../arena/mechanics/body-growth';
 import { bodyCenter } from '../../../arena/mechanics/body-in-field';
 import { canStand, moveBody, pickSpot } from '../../../arena/mechanics/body-jump';
@@ -157,17 +158,13 @@ export function springTrap(battle: EaterBattle, next: Next) {
   });
 }
 
-// Площадки нет: прогрызает выход у меток, иначе ту же ловушку можно было бы засчитывать каждый ход
+// Вырвался: блоки у меток вдребезги. Иначе над его ямой осталась бы крыша, а если прыгать некуда,
+// ту же ловушку можно было бы засчитывать каждый ход
 function escape(battle: EaterBattle) {
   const { field, body } = battle,
-    spot = isSpotFree(battle) ? battle.nextSpot : findSpot(battle);
-  if (!spot) {
-    const cells = trapMarks(field, body)
-      .map(mark => mark.cell)
-      .filter(([x, y]) => blockAt(field, x, y));
-    emit(battle, { kind: 'freed', blocks: takeBlocks(field, cells) });
-  }
-  jump(battle, spot);
+    blocks = breakOut(field, body, EATER.breakOut);
+  if (blocks.length) emit(battle, { kind: 'freed', blocks });
+  jump(battle, isSpotFree(battle) ? battle.nextSpot : findSpot(battle));
 }
 
 // ---------- несварение ----------
