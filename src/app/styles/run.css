@@ -44,29 +44,135 @@
   padding: 4px 6px 0;
 }
 #furyPanel:not([hidden]) {
+  position: relative;
   display: grid;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 6px;
   width: 100%;
-  padding: 6px 8px 7px;
-  text-align: center;
+  height: calc(var(--fury) - var(--gap));
+  padding: 4px 8px 5px;
+  text-align: left;
+}
+#furyPanel .bar-line {
+  grid-column: 1 / -1;
+  height: 10px;
 }
 .fury-name {
-  font: 500 0.85rem/1 var(--display);
+  font: 600 clamp(0.65rem, calc(var(--bw) / 17), 0.8rem) / 1 var(--display);
   color: var(--dim);
 }
 #furyPanel .bar-line i {
-  background: #ff5a2e;
+  background: linear-gradient(90deg, #c63821, #ff802e);
 }
 #furyText {
-  font: 600 0.9rem/1 var(--display);
+  font: 600 0.75rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#furyPanel.active {
+  --edge: #e3622c;
+  background: #482016;
 }
 #furyPanel.ready {
-  --edge: #ff7a3c;
-  background: #5a1a10;
-  animation: ready 0.5s steps(2) infinite alternate;
+  --edge: #ff9a3c;
+  background: #622413;
+  box-shadow:
+    0 0 0 var(--px) var(--edge),
+    0 0 16px #ff5a2e90;
 }
-#furyPanel.ready .fury-name {
-  color: #ffd0b0;
+#furyPanel:is(.ready, .active) .fury-name {
+  color: #fff3d4;
+}
+#furyPanel.ready #furyText {
+  padding: 3px 5px;
+  background: #ffd77d;
+  color: #401b06;
+}
+#furyPanel.ready .bar-line i {
+  background: linear-gradient(0deg, #ff761f, #fff5a2);
+}
+.fury-flames {
+  position: absolute;
+  inset: auto 0 100%;
+  height: 13px;
+  pointer-events: none;
+}
+.fury-flames::before,
+.fury-flames::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  animation: fury-flame 0.55s steps(4) infinite alternate;
+}
+.fury-flames::before {
+  background: linear-gradient(0deg, #ffb043, #ff5a28 80%);
+  clip-path: polygon(
+    0 100%,
+    0 55%,
+    4% 55%,
+    7% 15%,
+    11% 70%,
+    15% 70%,
+    20% 33%,
+    24% 0,
+    28% 60%,
+    33% 60%,
+    38% 30%,
+    43% 75%,
+    47% 75%,
+    54% 5%,
+    59% 64%,
+    64% 64%,
+    69% 25%,
+    74% 58%,
+    80% 70%,
+    85% 10%,
+    90% 65%,
+    94% 65%,
+    97% 35%,
+    100% 62%,
+    100% 100%
+  );
+}
+.fury-flames::after {
+  inset: 3px 0 0;
+  background: linear-gradient(0deg, #fff2a1, #ff9636 85%);
+  clip-path: polygon(
+    0 100%,
+    0 82%,
+    6% 82%,
+    10% 47%,
+    15% 82%,
+    19% 82%,
+    23% 30%,
+    30% 87%,
+    35% 83%,
+    39% 48%,
+    45% 88%,
+    50% 77%,
+    54% 30%,
+    61% 90%,
+    69% 56%,
+    76% 88%,
+    83% 75%,
+    87% 35%,
+    93% 82%,
+    97% 69%,
+    100% 87%,
+    100% 100%
+  );
+  animation-duration: 0.42s;
+  animation-direction: alternate-reverse;
+}
+@keyframes fury-flame {
+  from {
+    transform: scaleY(0.67);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 body.run .hotbar {
   gap: 12px;

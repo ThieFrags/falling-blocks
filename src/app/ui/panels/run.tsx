@@ -1,4 +1,4 @@
-/** забег сбоку от поля: этаж, жизни, цель комнаты, ярость, сборка */
+/** панели забега: этаж, жизни, цель комнаты, ярость, сборка */
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { FLOOR_CURSES } from '../../../domain/content/cards';
 import { clamp } from '../../../domain/common/utils';
@@ -67,11 +67,14 @@ function goalText() {
 }
 
 export function FuryPanel() {
-  const isReady = useGameState(() => run.fury >= FURY.full || run.furyLeft > 0);
+  const state = useGameState(() => {
+    if (run.furyLeft > 0) return 'active';
+    return run.fury >= FURY.full ? 'ready' : 'charging';
+  });
   const text = useGameState(furyText);
   return (
     <button
-      className={isReady ? 'panel ready' : 'panel'}
+      className={`panel ${state}`}
       id="furyPanel"
       type="button"
       onClick={() => {
@@ -79,18 +82,19 @@ export function FuryPanel() {
         dropFocus();
       }}
     >
-      <span className="fury-name">Ярость</span>
-      <span className="bar-line">
+      {state === 'ready' && <span className="fury-flames" aria-hidden="true" />}
+      <span className="fury-name">{state === 'ready' ? 'Ярость готова' : 'Ярость'}</span>
+      <b id="furyText">{text}</b>
+      <span className="bar-line" aria-hidden="true">
         <Bar id="furyBar" percent={() => (run.fury / FURY.full) * 100} />
       </span>
-      <b id="furyText">{text}</b>
     </button>
   );
 }
 
 function furyText() {
   if (run.furyLeft > 0) return Math.ceil(run.furyLeft / 1000) + ' с';
-  if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') + ': в бой!';
+  if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') || 'В бой!';
   return Math.round((run.fury / FURY.full) * 100) + '%';
 }
 

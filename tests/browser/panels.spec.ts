@@ -550,6 +550,7 @@ test('кирка: можно навести квадрат мышью и сло�
 });
 
 test('забег: жизни, цель, ярость по клику и сборка на паузе', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
   const errors = await openGame(page);
   await play(page, 'rogue');
   await page.keyboard.press('Digit1'); // сложность
@@ -560,18 +561,34 @@ test('забег: жизни, цель, ярость по клику и сбор
   await page.keyboard.press('Digit1');
   await expect.poll(() => stateOf(page)).toBe('play');
   await expect(page.locator('#runFloor')).toHaveText('Этаж 1');
+  const fury = page.locator('#furyPanel');
+  const flames = fury.locator('.fury-flames');
+  await expect(fury).toHaveClass(/charging/);
+  const board = (await page.locator('#board').boundingBox())!;
+  const meter = (await fury.boundingBox())!;
+  const hotbar = (await page.locator('.hotbar').boundingBox())!;
+  expect(meter.x).toBeCloseTo(board.x);
+  expect(meter.width).toBeCloseTo(board.width);
+  expect(meter.y).toBeGreaterThan(board.y + board.height);
+  expect(meter.y + meter.height).toBeLessThan(hotbar.y);
+  expect(hotbar.y + hotbar.height).toBeLessThanOrEqual(600);
+  await expect(flames).toHaveCount(0);
   // первая карточка случайная и может подействовать сразу, поэтому сборку задаём сами
   await page.evaluate(() =>
     Object.assign(window.__game.state.run, { lives: 3, fury: 100, furyLeft: 0, cards: { temper: 1 } }),
   );
   await expect(page.locator('#runLives canvas')).toHaveCount(3);
-  await expect(page.locator('#furyPanel')).toHaveClass(/ready/);
+  await expect(fury).toHaveClass(/ready/);
+  await expect(fury).toContainText('Ярость готова');
+  await expect(flames).toBeVisible();
   await expect(page.locator('#runGoalName')).not.toBeEmpty();
   // плашка комнаты держит управление, поэтому жмём, пока ярость не начнётся
   await expect(async () => {
-    await page.click('#furyPanel');
+    await fury.click();
     expect(await page.evaluate(() => window.__game.state.run.furyLeft)).toBeGreaterThan(0);
   }).toPass({ timeout: 8000 });
+  await expect(fury).toHaveClass(/active/);
+  await expect(flames).toHaveCount(0);
   await expect(page.locator('#furyText')).toHaveText(/^\d с$/);
   await page.keyboard.press('KeyP');
   await expect(page.locator('#pauseBuild .build-item')).toHaveCount(1);
