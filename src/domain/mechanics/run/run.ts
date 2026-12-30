@@ -75,7 +75,7 @@ export function resetRun(prepareRun?: () => void) {
 
 // вызывается после создания партии: первая карточка даётся сразу
 export function beginRun() {
-  const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType(), 'card'));
+  const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType()));
   if (run.climb) {
     run.lives = difficulty().run.lives;
     giveStartSouvenirs(() => packForClimb(enter));

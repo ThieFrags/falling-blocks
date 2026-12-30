@@ -56,7 +56,8 @@ export const pickRoomType = (except: (RoomType | null)[] = []) => {
   return kinds[randomInt(0, kinds.length - 1)];
 };
 
-export function startRoom(type: RoomType, reward: RewardKind) {
+// reward: что ждёт за комнатой; у первой комнаты этажа его нет, за неё всегда причмочка
+export function startRoom(type: RoomType, reward: RewardKind | null = null) {
   Object.assign(run, {
     phase: 'room',
     type,

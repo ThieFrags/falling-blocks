@@ -29,10 +29,10 @@ export const UPGRADES_POWER = {
 export const RELICS_POWER = {
   shrapnel: { reachCells: 2 }, // взрыв в обе стороны от центра: 2 это 5×5
   forge: { every: 3 },
-  stick: { every: 5 },
+  stick: { every: 8 }, // «восьмая» и «четырнадцатая» в content/cards поправить вместе с числами
   gourmet: { blocks: 3 },
   tentacle: { every: 2 },
-  friend: { every: 7 },
+  friend: { every: 14 },
   sack: { slots: 2 },
   runup: { fromCombo: 4 },
 };

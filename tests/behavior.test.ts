@@ -339,7 +339,7 @@ describe('рогалик', () => {
   it('«Кошмар» и «Подъём» берут меньше рядов, и плашка пишет столько же', () => {
     const play = vi.mocked(stage.play);
     const goalOf = () => {
-      startRoom('rows', 'card');
+      startRoom('rows');
       return [run.goal?.need, play.mock.lastCall?.[0]];
     };
     expect(goalOf()).toEqual([8, expect.objectContaining({ text: expect.stringContaining('8 рядов') })]);

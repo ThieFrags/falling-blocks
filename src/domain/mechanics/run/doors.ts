@@ -36,7 +36,7 @@ export const PEACEFUL: Partial<Record<RoomType, () => void>> = { chest: openChes
 export function openDoors() {
   const first = pickRoomType([run.type]),
     second = secondDoor(first),
-    rewards = shuffle<RewardKind>(['card', 'relic', 'heal']);
+    rewards = shuffle<RewardKind>(['supplies', 'heal']);
   run.room = 1;
   openChoice({
     title: 'Куда пойдём?',
@@ -52,7 +52,7 @@ export function openDoors() {
           : type === 'chest'
             ? ''
             : 'Награда: ' + DOOR_REWARDS[rewards[i]].text.toLowerCase(),
-      rare: type in PEACEFUL || rewards[i] === 'relic',
+      rare: type in PEACEFUL,
       pick: PEACEFUL[type] ?? (() => startRoom(type, rewards[i])),
     })),
   });
