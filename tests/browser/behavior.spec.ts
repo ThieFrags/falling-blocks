@@ -67,7 +67,7 @@ test('старые сохранения читаются', async ({ page }) => {
       climb: s.climb,
     });
   });
-  expect(game).toMatchObject({ best: 12345, mode: 'quiz' });
+  expect(game).toMatchObject({ best: { common: 12345, classic: 0 }, mode: 'quiz' });
   expect(settings).toMatchObject({
     music: false,
     sounds: false,
