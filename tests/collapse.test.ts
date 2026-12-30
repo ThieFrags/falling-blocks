@@ -70,6 +70,8 @@ describe('волны и предсказание', () => {
     const left = forecast.blocks.filter(b => !b.isCleared);
     expect(left.map(b => [b.x, b.y, b.look])).toEqual([[1, 5, 'B']]);
     expect(letters(field)[5]).toBe('.B.');
+    // B сначала встаёт на C, а на пол падает уже второй волной
+    expect(left[0].landY).toBeLessThan(5);
     const burnedA = forecast.blocks.filter(b => b.look === 'A');
     expect(burnedA.map(b => [b.fromY, b.y])).toEqual([
       [0, 3],

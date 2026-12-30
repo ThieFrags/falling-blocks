@@ -37,6 +37,7 @@ it('опора сквозь летящую фигуру замечена, а п�
 it('план считает укладки и отдаёт то, чему пора', () => {
   const plan = [planWork('леса', 1), planWork('сдвиг', 2)];
   expect(nearestWorks(plan)).toEqual({ locks: 1, works: ['леса'] });
+  expect(nearestWorks(plan, work => work !== 'леса')).toEqual({ locks: 2, works: ['леса', 'сдвиг'] });
   const { due, waiting } = countLock(plan);
   expect(due).toEqual(['леса']);
   expect(waiting).toEqual([{ work: 'сдвиг', locks: 1, notice: 2 }]);

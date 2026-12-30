@@ -29,8 +29,8 @@ export const WORK_COLORS: Record<WorkKind, string> = {
   shift: '#ff7ad9',
 };
 export const WORK_NAMES: Record<WorkKind, string> = {
-  scaffold: 'ЛЕСА',
-  bridge: 'МОСТ',
-  demolish: 'СНОС',
-  shift: 'СДВИГ',
+  scaffold: 'Леса',
+  bridge: 'Мост',
+  demolish: 'Снос',
+  shift: 'Сдвиг',
 };

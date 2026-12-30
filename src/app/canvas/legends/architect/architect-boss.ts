@@ -1,6 +1,7 @@
 /** Архитектор: поза и настроение по событиям, рассыпание на листы */
 import type { Point } from '../../../../domain/types';
 import type { ArchitectBattle } from '../../../../domain/mechanics/legends/architect/architect-works';
+import { reducedMotion } from '../../../common/dom';
 import {
   type Motions,
   easeIn,
@@ -61,7 +62,8 @@ export function createBossPainter(motions: Motions) {
     tiles: Tile[] | null = null;
 
   function poseOf(battle: ArchitectBattle, hand: Point): ArchitectPose {
-    const rebuild = progressOf(motions, 'rebuild'),
+    const isStill = reducedMotion(),
+      rebuild = progressOf(motions, 'rebuild'),
       hurt = progressOf(motions, 'hurt'),
       angry = progressOf(motions, 'angry'),
       active = activeWork(motions),
@@ -75,12 +77,13 @@ export function createBossPainter(motions: Motions) {
     let strike: number | null = null;
     if (active?.work.kind === 'demolish') strike = !active.isActing ? easeOut(k) : 1 - easeIn(k);
     else if (motionsOf(motions, 'planks').length) strike = 0;
-    const stomp = angry !== null ? Math.abs(Math.sin(angry * Math.PI * 5)) : 0;
+    const stomp = angry !== null && !isStill ? Math.abs(Math.sin(angry * Math.PI * 5)) : 0;
     const pull = isMoving ? (active.isActing ? pulse(k) * 9 : k * 5) : 0;
     return {
       time: motions.time,
       open: battle.phase > 0 ? (rebuild === null ? 1 : easeInOut(portion(rebuild, 0.25, 0.85))) : 0,
       hand: toSprite(hand),
+      isStill,
       mood,
       crouch:
         stomp * 5 +

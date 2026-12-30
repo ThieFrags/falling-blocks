@@ -13,7 +13,8 @@ export interface Outlook extends Forecast {
 // Летящая фигура входит в расчёт там, куда она сейчас упадёт
 export function outlookOf({ field, flyer, plan, deck }: ArchitectBattle): Outlook | null {
   if (!plan.length) return null;
-  const { locks, works } = nearestWorks(plan);
+  const { locks, works } = nearestWorks(plan, work => work.kind !== 'scaffold');
+  // леса сами ничего не роняют, поэтому смотрим сразу дальше
   let standing = deck;
   const forecast = foresee(
     field,

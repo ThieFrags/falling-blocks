@@ -4,7 +4,7 @@ import { ARCHITECT, DECK, FIRST_DEMOLISH_LOCKS, SECTION } from '../src/domain/co
 import { seededRandom } from '../src/domain/common/random';
 import { drainEvents, hit } from '../src/domain/arena/battle';
 import { cellAt, fillField } from '../src/domain/arena/field';
-import { fits } from '../src/domain/arena/flight';
+import { fits, flyerCells, launch } from '../src/domain/arena/flight';
 import { act, createBattle, jumpToPhase } from '../src/domain/arena/legend';
 import { looseFragments } from '../src/domain/arena/mechanics/collapse';
 import { widestPassage } from '../src/domain/arena/mechanics/ledges';
@@ -206,6 +206,16 @@ describe('ход боя', () => {
     battle.flyer!.y = y - 1;
     act(architect, battle, 'right');
     expect(battle.flyer!.x).toBe(x - 1);
+  });
+
+  it('палка, лежащая на опоре, не проваливается сквозь неё от поворота', () => {
+    const battle = startBattle(architect);
+    const [, row] = cellAt(battle.field, Math.min(...battle.field.ledges));
+    battle.flyer = { ...launch(battle.field, PIECE.I, 'red', 99, 'down'), y: row - 1 };
+    for (const action of ['half', 'cw', 'ccw'] as const) {
+      act(architect, battle, action);
+      expect(flyerCells(battle.flyer!).every(([, y]) => y <= row)).toBe(true);
+    }
   });
 
   it('приёмы кнопкой не ломают ход: фигура остаётся на свободном месте', () => {
