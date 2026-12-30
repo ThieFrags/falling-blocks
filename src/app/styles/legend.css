@@ -1,0 +1,210 @@
+/* ═══ styles/legend.css: бой с легендарным боссом; первая половина нужна и стенду боссов ═══ */
+.boss-health h1 {
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+.boss-health p {
+  margin: 6px 0;
+}
+.boss-health [role='meter'] {
+  position: relative;
+  height: 22px;
+  background: var(--well);
+  overflow: hidden;
+}
+.boss-health :is(i, u) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+.boss-health u {
+  width: 2px;
+  background: var(--fg);
+}
+.boss-health b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  text-shadow: 0 1px 2px #000;
+}
+.boss-stage {
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+}
+#arena {
+  /* во всю высоту, но не шире места рядом с «Дальше» */
+  height: min(100cqh, calc((100cqw - var(--queue, 0px)) / var(--ratio)));
+  width: auto;
+}
+.boss-stage:has(.boss-queue) {
+  --queue: 120px;
+}
+.boss-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.boss-queue h3 {
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+.boss-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  padding: 6px;
+}
+
+/* ---------- только в игре ---------- */
+.legend-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 24vw, 340px);
+  gap: 24px;
+  width: min(100%, 1240px);
+  height: calc(100dvh - 48px - var(--safe));
+  margin: 0 auto;
+  padding: 4px 0 14px;
+}
+.legend-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.legend-screen .boss-health h1 {
+  font-size: 1.2rem;
+  text-align: left;
+}
+.legend-rules {
+  align-self: start;
+  max-height: 100%;
+  margin: 3px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  font-size: 0.95rem;
+}
+.legend-rules h2 {
+  padding: 0;
+  text-align: left;
+}
+.legend-rules p {
+  margin: 8px 0 14px;
+}
+.legend-rules p + p {
+  margin-top: -4px;
+}
+.boss-help {
+  color: #ffe08a;
+}
+#legendRound {
+  color: var(--accent);
+  font: 600 0.9rem var(--display);
+}
+.cutscene {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.cutscene.intro {
+  pointer-events: auto;
+}
+#cutscene {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#skipIntro {
+  position: absolute;
+  right: 20px;
+  top: 16px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  opacity: 0.45;
+}
+#skipIntro:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.legend-cover {
+  position: fixed;
+  z-index: 31;
+}
+.legend-phase {
+  position: fixed;
+  inset: 38% 0 auto;
+  z-index: 29;
+  padding: 26px 0;
+  background: linear-gradient(90deg, transparent, #000d 20% 80%, transparent);
+  color: var(--accent);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: legend-phase 2.6s both;
+}
+.legend-phase::before {
+  content: 'Фаза ' attr(data-phase);
+  display: block;
+  color: var(--fg);
+  font: 500 0.9rem var(--display);
+  margin-bottom: 10px;
+}
+.legend-phase b {
+  font: 600 clamp(1.5rem, 4.4vw, 3.4rem) / 1.2 var(--display);
+  text-shadow: 0 5px 0 #000;
+}
+@keyframes legend-phase {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-phase {
+    animation-timing-function: steps(1);
+  }
+}
+
+/* карточки на экране битвы */
+#legendCards {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 13px;
+  width: min(100%, 980px);
+}
+#legendCards .boss-card {
+  --panel: #171029;
+  --line: #57408a;
+  --accent: var(--boss-accent, #ffc27a);
+}
+#legendCards .boss-card:first-child canvas {
+  aspect-ratio: 432/62;
+}
+#legendCards .boss-card:not(:first-child) canvas {
+  max-width: 88px;
+}
+body[data-screen='legend'] #scene {
+  opacity: 0.25;
+}
+.legend-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}

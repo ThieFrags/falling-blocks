@@ -5,7 +5,7 @@ import { notifyUi } from './hooks/use-game-state';
 
 export type DialogName = 'patchNotes' | 'awards' | 'bestiary' | 'guide' | 'settings';
 
-export type ScreenName = 'menu' | 'setup' | 'boss' | 'climb' | 'game';
+export type ScreenName = 'menu' | 'setup' | 'boss' | 'legend' | 'climb' | 'game';
 
 export interface Toast {
   id: number;

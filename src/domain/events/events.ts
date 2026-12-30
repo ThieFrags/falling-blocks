@@ -71,6 +71,7 @@ export interface GameEvents {
   menuOpened: void;
   setupOpened: void;
   battleOpened: void;
+  legendOpened: void;
   climbOpened: void;
   themeChanged: void;
 }

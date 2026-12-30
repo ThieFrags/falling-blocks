@@ -8,6 +8,7 @@ import type {
   Game,
   Input,
   Landing,
+  LegendMatch,
   Machine,
   Piece,
   PrankState,
@@ -92,6 +93,19 @@ export const rhythm: Rhythm = {
   lockAt: null, // когда закрепить лежащую фигуру
   mute: 0, // до какого места нажатия не считаются
   rest: 0, // сколько мс фигура лежит на вопросе
+};
+
+// бой с легендарным боссом, см. mechanics/legends/legend-match
+export const legend: LegendMatch = {
+  choice: null,
+  isRush: false,
+  round: 0,
+  key: null,
+  logic: null,
+  battle: null,
+  stage: 'over',
+  left: 0,
+  isPaused: false,
 };
 
 // битва с боссом; key: кто сейчас дерётся (null вне боя), mode: 'campaign' или ключ босса

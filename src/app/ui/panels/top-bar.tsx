@@ -11,7 +11,7 @@ import { uiState } from '../state';
 
 export function TopBar() {
   const title = useGameState(matchTitle);
-  const isPlaying = useGameState(() => uiState.screen === 'game');
+  const isPlaying = useGameState(() => ['game', 'legend'].includes(uiState.screen ?? ''));
   return (
     <header className="topbar" data-shake>
       <span id="matchTitle">{title}</span>

@@ -31,6 +31,7 @@ import { tickShows } from '../effects/stage';
 import { notifyUi } from '../ui/hooks/use-game-state';
 import { tickPainters } from '../ui/hooks/use-paint';
 import { autoShift } from '../input/autoshift';
+import { tickLegends } from './legends';
 
 const MAX_FRAME_MS = 100; // вкладка подвисла: игра не перескакивает больше, чем на столько
 
@@ -52,6 +53,7 @@ export function loop(time: number) {
     if (hasCat() && game.state === 'play') tickCat(dt);
     if (run.active && game.state === 'play') tickRun(dt);
   }
+  tickLegends(dt);
   if (fx.particles.length && game.state !== 'pause') tickParticles(dt);
   drawFrame(time, dt);
   requestAnimationFrame(loop);

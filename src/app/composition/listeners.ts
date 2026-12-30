@@ -125,6 +125,11 @@ export const LISTENERS: Listeners = {
   },
   setupOpened: () => openScreen('setup'),
   battleOpened: () => openScreen('boss'),
+  legendOpened: () => {
+    clearMessages();
+    openScreen('legend');
+    dropFocus();
+  },
   climbOpened: () => openScreen('climb'),
   themeChanged: applyTheme,
 };

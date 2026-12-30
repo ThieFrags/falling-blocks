@@ -8,7 +8,7 @@ import { SOUVENIRS } from '../../content/cards';
 import { MODES } from '../../content/modes';
 import { emit } from '../../events/events';
 import { loadNumber, save } from '../../ports/saves';
-import { boss, game, quiz, run, settings, tools } from '../../state/state';
+import { boss, game, legend, quiz, run, settings, tools } from '../../state/state';
 import { isHardBoss } from '../../rules/boss';
 import { chargeCount } from '../../rules/perks';
 import { spawnPiece } from '../../engine/lock';
@@ -18,6 +18,7 @@ import { saveRecord } from '../match/record';
 // с кем драться: БОСС РАШ или отдельный босс
 export function selectBossMode(mode: 'campaign' | BossKey) {
   boss.mode = mode;
+  legend.choice = null;
   save('boss-mode', mode);
   game.theme = mode === 'campaign' ? MODES.boss.theme : BOSSES[mode].theme;
   emit('themeChanged');

@@ -4,25 +4,28 @@ import { audio } from './state';
 
 export const noteToHz = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 
+// шины и шум; ctx отдельно: стенд боссов подставляет сюда запись в память
+export function connectBuses(ctx: AudioContext) {
+  audio.ctx = ctx;
+  audio.musicBus = ctx.createGain();
+  audio.filter = ctx.createBiquadFilter();
+  audio.filter.type = 'lowpass';
+  audio.filter.frequency.value = 20000;
+  audio.musicBus.connect(audio.filter);
+  audio.filter.connect(ctx.destination);
+  audio.sfxBus = ctx.createGain();
+  audio.sfxBus.connect(ctx.destination);
+  audio.noise = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+  const d = audio.noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+
 export function initAudio() {
   const A = window.AudioContext;
   if (!A) return;
-  if (!audio.ctx) {
-    audio.ctx = new A();
-    audio.musicBus = audio.ctx.createGain();
-    audio.filter = audio.ctx.createBiquadFilter();
-    audio.filter.type = 'lowpass';
-    audio.filter.frequency.value = 20000;
-    audio.musicBus.connect(audio.filter);
-    audio.filter.connect(audio.ctx.destination);
-    audio.sfxBus = audio.ctx.createGain();
-    audio.sfxBus.connect(audio.ctx.destination);
-    audio.noise = audio.ctx.createBuffer(1, audio.ctx.sampleRate * 1.5, audio.ctx.sampleRate);
-    const d = audio.noise.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
+  if (!audio.ctx) connectBuses(new A());
   applyVolumes();
-  if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  if (audio.ctx!.state === 'suspended') audio.ctx!.resume();
 }
 
 export function applyVolumes() {

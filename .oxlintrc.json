@@ -27,7 +27,12 @@
   "overrides": [
     {
       // числа механик живут в domain/config под понятным именем; const рядом с функцией тоже подходит
-      "files": ["src/domain/engine/**", "src/domain/rules/**", "src/domain/mechanics/**"],
+      "files": [
+        "src/domain/arena/**",
+        "src/domain/engine/**",
+        "src/domain/rules/**",
+        "src/domain/mechanics/**"
+      ],
       "rules": {
         "no-magic-numbers": [
           "error",
