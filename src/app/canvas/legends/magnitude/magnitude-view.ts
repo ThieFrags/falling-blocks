@@ -42,6 +42,7 @@ import {
   drawPoleGlow,
   drawSpeedLines,
   drawStrip,
+  flicker,
   scatter,
 } from './magnet-field';
 import { type HeadPose, LIDS, type Mouth, drawHead } from './magnet-head';
@@ -119,6 +120,14 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     return { offset, isMoving: true, power: portion(part, CROUCH, IMPACT), way: isBack ? -way : way, squash };
   }
 
+  // Рывок: спящий полюс дважды дёргает постройку к себе, она подпрыгивает и садится. В клетках
+  function tugNow({ schedule }: MagnitudeBattle) {
+    const k = at('surge');
+    if (k === null || reducedMotion()) return 0;
+    const hop = 0.2 * pulse(portion(k, 0.12, 0.42)) + 0.42 * pulse(portion(k, 0.46, 0.9));
+    return schedule.dir === 'up' ? hop : -hop;
+  }
+
   const isBroken = (battle: MagnitudeBattle) => {
     const k = at('phase');
     return battle.phase > 0 && (k === null || k > 0.62);
@@ -142,7 +151,11 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     if (awake === 0 && isUrgent && time % 1900 > 1250) lids = LIDS - 1;
     if (awake === 1 && isUrgent) mouth = 'snarl';
     const flip = at('flip');
-    if (awake > 0.7 && (flip !== null || at('fill') !== null || at('surge') !== null)) mouth = 'open';
+    if (awake > 0.7 && (flip !== null || at('fill') !== null)) mouth = 'open';
+    if (at('surge') !== null) {
+      mouth = awake > 0.5 ? 'snarl' : 'open';
+      if (awake < 0.5) lids = 2;
+    }
     if (awake > 0.7 && hurt !== null && hurt > 0.25) {
       mouth = 'hurt';
       lids = 1;
@@ -153,7 +166,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     }
     if (isLost) {
       lids = 0;
-      mouth = Math.floor(time / 160) % 2 ? 'laugh' : 'roar';
+      mouth = reducedMotion() || Math.floor(time / 160) % 2 ? 'laugh' : 'roar';
     }
     const flyer = battle.flyer,
       look = flyer
@@ -196,7 +209,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
       scaleY -= 0.16 * flip.squash;
       scaleX += 0.07 * flip.squash;
     }
-    if (surge !== null && awake > 0.5) dy -= away * 5 * pulse(surge);
+    if (surge !== null && awake < 0.5 && !reducedMotion()) dy -= away * 7 * pulse(portion(surge, 0.46, 0.9));
     if (hurt !== null && awake > 0.5) {
       const k = portion(hurt, 0.28, 1);
       const [sx, sy] = shakeOffset(k, k ? 9 : 0);
@@ -207,7 +220,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     }
     if (phase !== null) {
       const grow = pulse(portion(phase, 0.45, 1));
-      dx += shakeOffset(0, 1)[1] * Math.sin(time / 17) * (phase < 0.6 ? 4 : 1);
+      if (!reducedMotion()) dx += Math.sin(time / 17) * (phase < 0.6 ? 4 : 1);
       scaleX += 0.1 * grow;
       scaleY += 0.06 * grow;
     }
@@ -284,7 +297,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
 
   // разряды между витками: только во второй фазе
   function drawArcs(c: Canvas, battle: MagnitudeBattle) {
-    if (!isBroken(battle) || deadness(battle) > 0.3) return;
+    if (!isBroken(battle) || deadness(battle) > 0.3 || reducedMotion()) return;
     const beat = Math.floor(motions.time / 80);
     c.save();
     c.strokeStyle = '#d9f6ff';
@@ -311,7 +324,8 @@ function createScene(): LegendScenery<MagnitudeBattle> {
       deadness(battle) ||
       battle.status === 'lost' ||
       at('lost') !== null ||
-      at('phase') !== null
+      at('phase') !== null ||
+      at('surge') !== null
     )
       return;
     const [x, y] = headCenter(pole);
@@ -336,9 +350,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
       held = isMoving ? dataOf<FlipData>('flip').pinned : null,
       release = at('release'),
       flown = release === null ? null : dataOf<MovedBlock>('release'),
-      surge = at('surge'),
-      pull =
-        surge === null ? 0 : pulse(portion(surge, 0.1, 0.7)) * (battle.schedule.dir === 'up' ? -0.14 : 0.14),
+      pull = tugNow(battle),
       lost = at('lost'),
       won = deadness(battle),
       loose = reducedMotion() ? 0 : won;
@@ -388,7 +400,8 @@ function createScene(): LegendScenery<MagnitudeBattle> {
         // забиваются по очереди, волной
         const k =
           fill === null ? 0 : portion(fill, (i / cells.length) * 0.35, (i / cells.length) * 0.35 + 0.6);
-        if (k < 0.8) drawFilings(c, cell, time, fill === null ? panic : 1, k / 0.8);
+        if (k < 0.8)
+          drawFilings(c, [cell[0], cell[1] + tugNow(battle)], time, fill === null ? panic : 1, k / 0.8);
         if (k < 0.7) return;
         const pop = portion(k, 0.7, 1);
         drawPosedBlock(c, cell[0], cell[1], MAGNITUDE_LOOKS.junk, CELL, {
@@ -404,7 +417,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
       battle.status === 'play' &&
       at('lost') === null
     )
-      outlineCells(c, cells, CELL, `rgba(255, 190, 90, ${0.55 + 0.3 * Math.sin(time / 130)})`, {
+      outlineCells(c, cells, CELL, `rgba(255, 190, 90, ${0.55 + 0.3 * flicker(time, 130)})`, {
         dash: [5, 4],
       });
 
@@ -417,7 +430,8 @@ function createScene(): LegendScenery<MagnitudeBattle> {
         flip.power,
       );
     drawBlocks(c, field, CELL, pose);
-    if (!dead && at('lost') === null && battle.status !== 'lost') drawStrips(c, battle, flip.offset);
+    if (!dead && at('lost') === null && battle.status !== 'lost')
+      drawStrips(c, battle, flip.offset + tugNow(battle));
     drawRows(c);
     drawPin(c, battle, pin && placeOf(field, pin.block));
 

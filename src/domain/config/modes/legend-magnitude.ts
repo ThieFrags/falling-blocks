@@ -1,11 +1,12 @@
 /** Магнитуда: легендарный босс, пока только на стенде /bosses.html */
 export const MAGNITUDE = {
-  hp: 440,
+  hp: 360,
   field: { width: 10, height: 20 },
-  // по фазам: через сколько фигур меняются полюса и залипает ли блок
+  // Реже смена, меньше мусора: после самого перелёта просветы у стены есть всегда, и на них нужно время.
+  // По фазам: через сколько фигур меняются полюса и залипает ли блок
   phases: [
-    { from: 1, piecesPerTurn: 8, isPinning: false },
-    { from: 0.5, piecesPerTurn: 5, isPinning: true },
+    { from: 1, piecesPerTurn: 10, isPinning: false },
+    { from: 0.5, piecesPerTurn: 6, isPinning: true },
   ],
   // за сколько фигур до смены виден отсчёт и дрожат опилки; словом «две» в тексте фазы
   warningPieces: 2,

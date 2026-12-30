@@ -53,6 +53,8 @@ export const magnitude: Legend<MagnitudeBattle> = {
       help: 'После первой же фигуры он отлипнет и полетит за постройкой по своему столбцу. Оставь ему место в ряду, и он сам его закроет.',
     },
   ],
+  steering:
+    '← и → двигают. Фигура летит вниз: ↓ ускоряет, ↑ поворачивает. Летит вверх: наоборот, ↑ ускоряет, ↓ поворачивает.',
   powers: { power: `кирка разбивает ближайший блок на пути фигуры, на бой их ${MAGNITUDE.pickaxes}` },
   extra: () => ({
     schedule: createSchedule('down', calm.piecesPerTurn, opposite),

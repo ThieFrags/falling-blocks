@@ -65,7 +65,7 @@ export function drawSteps(c: Canvas, left: number, every: number, to: number) {
 export function drawCountdown(c: Canvas, left: number, to: number, time: number, k: number | null) {
   const x = FIELD.x + FIELD.width + 46,
     y = SIZE.height / 2,
-    pop = k === null ? 1 : 1 + 0.7 * (1 - easeOut(k)),
+    pop = k === null ? 1 : 1 + 1.5 * (1 - easeOut(k)),
     color = left > 1 ? '#ffc23a' : '#ff5148';
   c.save();
   c.translate(x, y);

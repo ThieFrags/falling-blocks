@@ -37,7 +37,8 @@ export interface HurtData {
 
 const LINGER_MS = 60; // шаг боя заканчивается позже анимации: пусть она его дождётся
 const HURT_MS = 900;
-export const BADGE_MS = 380;
+export const BADGE_MS = 520;
+const SURGE_MS = 1000;
 const PREVIEW_TIMES = 2.3; // туда, пауза, обратно
 
 const wayOf = (battle: MagnitudeBattle) => (battle.schedule.dir === 'up' ? -1 : 1);
@@ -74,6 +75,8 @@ function reactToOwn(motions: Motions, battle: MagnitudeBattle, event: MagnitudeE
   switch (event.kind) {
     case 'warned':
       start('badge', BADGE_MS);
+      // перед последней фигурой спящий полюс уже пробует силу
+      if (event.left === 1) start('surge', SURGE_MS);
       break;
     case 'marked':
       start('mark', 500);
@@ -124,7 +127,7 @@ export const MAGNITUDE_MOVES: LegendMove[] = [
   { id: 'crack', name: 'Полоса трескается' },
   { id: 'mark', name: 'Отметка на блоке', phases: [1] },
   { id: 'release', name: 'Блок отлипает', phases: [1] },
-  { id: 'surge', name: 'Рывок притяжения' },
+  { id: 'surge', name: 'Спящий дёргает поле' },
   { id: 'pickaxe', name: 'Кирка' },
   { id: 'hurt', name: 'Удар по боссу' },
   { id: 'phase', name: 'Вторая фаза', phases: [1] },
@@ -180,7 +183,7 @@ export function playMove(motions: Motions, battle: MagnitudeBattle, id: string) 
       break;
     case 'mark':
     case 'surge':
-      start(id, id === 'mark' ? 700 : 900);
+      start(id, id === 'mark' ? 700 : SURGE_MS);
       break;
     case 'release':
       previewRelease(motions, battle);
