@@ -2,7 +2,7 @@
 import type { Boss, BossKey, Throwable, ThrowKind, TrickKind } from '../types';
 import { plural, seconds } from '../common/utils';
 import { BOSS_ITEMS } from '../config/modes/boss-items';
-import { ROOTS, SHORT_CIRCUIT, TENTACLE } from '../config/modes/boss-phases';
+import { ROOTS, SHORT_CIRCUIT, TENTACLE, THEFT } from '../config/modes/boss-phases';
 import { PIECE_SWAP } from '../config/modes/boss-tricks';
 
 // Боссы в порядке БОСС РАШ. tricks: приёмы на засечках здоровья, items: что изредка кидает (см. THROWABLES).
@@ -45,6 +45,12 @@ const bosses = {
     tricks: ['slipper', 'bongo'],
     items: ['pineapple'],
     line: 'У-у! А-а! Бабиздюля!',
+    phase: {
+      name: 'Воровка',
+      icon: 'lock',
+      rule: `Крадёт фигуру из Hold и держит его закрытым, пока не уберёшь ${plural(THEFT.rowsToReturn, 'ряд', 'ряда', 'рядов')} или не пройдёт ${seconds(THEFT.maxMs)}.`,
+      help: `За ${seconds(THEFT.warningMs)} до кражи к Hold тянется рука: подсунь ненужную фигуру. Из пустого Hold красть нечего.`,
+    },
   },
   octopus: {
     name: 'Капитан Спрут',

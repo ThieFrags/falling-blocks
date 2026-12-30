@@ -438,6 +438,8 @@ export interface BossFight {
   root: Root | null;
   rootRest: number; // мс до следующего корня
   lastRoot: number; // в каком столбце был прошлый
+  theft: Theft | null;
+  theftRest: number; // мс до следующей кражи
   grab: Tentacle | null;
   grabRest: number; // мс до следующего захвата
   lastGrab: number; // какой столбец хватал в прошлый раз
@@ -453,6 +455,13 @@ export interface Root {
   col: number;
   cells: number;
   left: number;
+}
+// кража Бабиздюли: warn тянется к Hold, away держит фигуру у себя
+export interface Theft {
+  stage: 'warn' | 'away';
+  left: number; // мс до кражи или до возврата
+  rows: number; // сколько рядов убрано с кражи
+  piece: HeldPiece | null;
 }
 // щупальце Спрута: готовится, держит столбец, уползает
 export interface Tentacle {

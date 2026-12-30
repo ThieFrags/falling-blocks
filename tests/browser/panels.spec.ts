@@ -521,7 +521,7 @@ test('забег: жизни, цель, ярость по клику и сбор
 });
 
 // сразу к половине здоровья, без приёмов и мусора
-async function toSecondPhase(page: Page, key: 'clown' | 'octopus' | 'golem' | 'robot') {
+async function toSecondPhase(page: Page, key: 'clown' | 'monkey' | 'octopus' | 'golem' | 'robot') {
   await launchBoss(page, key);
   await page.evaluate(() => {
     const { boss, tools } = window.__game.state;
@@ -562,8 +562,8 @@ test('вторая фаза: игра ждёт, пока читают, клав�
 test('объяснение один раз: потом короткая заставка и запись в бестиарии', async ({ page }) => {
   const errors = await openGame(page, { 'boss-phases': '["robot"]' });
   await page.click('.bestiary-open');
-  await page.click('[data-beast=monkey]');
-  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Бабиздюли второй фазы пока нет
+  await page.click('[data-beast=king]');
+  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Короля второй фазы пока нет
   await page.click('[data-beast=robot]');
   await expect(page.locator('.beast-phase')).toContainText('отключается на 15 секунд');
   await page.click('[data-beast=golem]');
@@ -624,5 +624,33 @@ test('коробка Гада: закрытая не выдаёт фигуру, 
   await page.keyboard.press('KeyC');
   await expect(page.locator('.message').first()).toHaveText('Сюрприз! Коробка открылась');
   expect(await page.evaluate(() => window.__game.state.game.held?.t)).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+test('Бабиздюля крадёт фигуру из Hold, а за два ряда роняет обратно', async ({ page }) => {
+  const errors = await openGame(page, { 'boss-phases': '["monkey"]' });
+  await toSecondPhase(page, 'monkey');
+  const theft = () =>
+    page.evaluate(() => {
+      const { boss, game } = window.__game.state;
+      return { stage: boss.theft?.stage, held: game.held?.t ?? null, piece: game.piece.t };
+    });
+  const row = () => page.evaluate(() => window.__game.state.game.piece.y);
+  const before = await row();
+  await expect.poll(row, { timeout: 6000 }).not.toBe(before); // заставка закрылась
+  const { piece } = await theft();
+  await page.keyboard.press('KeyC');
+  expect((await theft()).held).toBe(piece);
+  await page.evaluate(() => (window.__game.state.boss.theftRest = 1));
+  await expect.poll(async () => (await theft()).stage).toBe('warn');
+  await expect(page.locator('#throws')).toBeVisible(); // рука тянется к Hold
+  await page.evaluate(() => (window.__game.state.boss.theft!.left = 1));
+  await expect.poll(async () => (await theft()).stage).toBe('away');
+  await expect(page.locator('.message').first()).toHaveText('Украла фигуру из Hold!');
+  await page.keyboard.press('KeyC');
+  expect((await theft()).held).toBeNull();
+  await call(page, 'bosses/boss-phases', 'countTheftRows', 2);
+  expect(await theft()).toMatchObject({ stage: undefined, held: piece });
+  await expect(page.locator('.message').first()).toHaveText('Уронила твою фигуру!');
   expect(errors).toEqual([]);
 });

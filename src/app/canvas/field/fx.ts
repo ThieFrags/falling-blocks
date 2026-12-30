@@ -1,5 +1,5 @@
 /** что летит и взрывается прямо сейчас */
-import type { Boss, BossKey, Point } from '../../../domain/types';
+import type { Boss, BossKey, HeldPiece, Point } from '../../../domain/types';
 
 // искра летит, вспышка стоит на месте и расходится
 export interface Spark {
@@ -93,9 +93,18 @@ export interface Fx {
   shows: Show[];
   rainbowUntil: number;
   rootAt: number; // когда корень вырос в последний раз
+  returned: { piece: HeldPiece; start: number } | null; // фигура летит обратно в Hold
   stone: { cells: Point[]; start: number } | null; // фигура каменеет
   box: { x: number; y: number; inHold: boolean; start: number } | null; // коробка открылась
 }
 
 // эффекты
-export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0, rootAt: 0, stone: null, box: null };
+export const fx: Fx = {
+  particles: [],
+  shows: [],
+  rainbowUntil: 0,
+  rootAt: 0,
+  returned: null,
+  stone: null,
+  box: null,
+};

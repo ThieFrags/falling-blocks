@@ -1,5 +1,14 @@
 /** события игры: о чём логика сообщает картинке, звуку и окнам */
-import type { Achievement, CraftCell, Matrix, Point, ThrowKind, ToolKey, VoiceMood } from '../types';
+import type {
+  Achievement,
+  CraftCell,
+  Matrix,
+  HeldPiece,
+  Point,
+  ThrowKind,
+  ToolKey,
+  VoiceMood,
+} from '../types';
 
 export type SoundCue =
   'thud' | 'boom' | 'doom' | 'prank' | 'deflect' | 'win' | 'magnet' | 'hiss' | 'purr' | 'click' | 'pick';
@@ -33,6 +42,7 @@ export interface GameEvents {
   itemLanded: ThrowKind;
   boxOpened: { x: number; y: number; inHold: boolean }; // коробка Гада: где была на поле
   rootGrew: number; // корень Баобабыча поднял столбец
+  heldReturned: HeldPiece; // Бабиздюля вернула фигуру в Hold
   petrified: Point[]; // фигура окаменела
   shorted: ToolKey | 'hold'; // Вольт отключил
   // вопросы, карточки

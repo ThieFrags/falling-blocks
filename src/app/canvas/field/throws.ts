@@ -8,6 +8,7 @@ import { topOf } from '../../../domain/engine/board';
 import { $ } from '../../common/dom';
 import { DISPLAY_FONT } from '../../common/fonts';
 import { CELL, boardRect } from './canvas';
+import { drawTheft, isTheftShown } from './theft';
 import { disc } from '../scenery/scene';
 import { drawSpin } from '../items/voxels';
 
@@ -22,7 +23,7 @@ export const bossHand = () => {
 
 export function drawThrows(dt: number) {
   const canvas = $<HTMLCanvasElement>('throws'),
-    busy = boss.items.length || boss.numbers.length;
+    busy = boss.items.length || boss.numbers.length || isTheftShown();
   canvas.hidden = !busy;
   if (!busy) return;
   if (canvas.width !== innerWidth || canvas.height !== innerHeight) {
@@ -34,6 +35,7 @@ export function drawThrows(dt: number) {
     cell = r.width / 10,
     hand = bossHand();
   c.clearRect(0, 0, canvas.width, canvas.height);
+  drawTheft(c, hand);
   for (const item of boss.items) {
     const x = r.left + (itemCenter(item) + 0.5) * cell,
       y = r.top + (item.y + 0.5) * cell;

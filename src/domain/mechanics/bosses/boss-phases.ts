@@ -3,13 +3,14 @@ import type { BossKey, Point, ToolKey } from '../../types';
 import { shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
 import { LAST_COLUMN, LAST_ROW } from '../../config/shared/board-size';
-import { PETRIFY, ROOTS, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../../config/modes/boss-phases';
+import { PETRIFY, ROOTS, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE, THEFT } from '../../config/modes/boss-phases';
 import { BOSSES } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { save } from '../../ports/saves';
 import { boss, game, progress } from '../../state/state';
-import { boxCorner, inPhase, isWounded } from '../../rules/boss';
+import { boxCorner, hasCurse, inPhase, isWounded } from '../../rules/boss';
+import { floorCurse } from '../../rules/perks';
 import { canWrap, cellsWhere, petrified, removeCells, topOf } from '../../engine/board';
 import { isLanded } from '../../engine/landing';
 import { unstick } from '../../engine/movement';
@@ -20,6 +21,8 @@ export const freshPhase = () => ({
   root: null,
   rootRest: 0,
   lastRoot: -1,
+  theft: null,
+  theftRest: 0,
   grab: null,
   grabRest: 0,
   lastGrab: -1,
@@ -33,14 +36,20 @@ const STARTS: Partial<Record<BossKey, () => void>> = {
   // помечаем только новую: остальные игрок в «Дальше» уже видел
   clown: () => Object.assign(boss, { boxIn: 1, lastQueued: lastInQueue() }),
   tree: () => (boss.rootRest = ROOTS.firstPauseMs),
+  monkey: () => (boss.theftRest = THEFT.firstPauseMs),
   octopus: () => (boss.grabRest = TENTACLE.firstPauseMs),
   golem: markStone,
 };
 const TICKS: Partial<Record<BossKey, (dt: number) => void>> = {
   clown: tickBox,
   tree: tickRoot,
+  monkey: tickTheft,
   octopus: tickTentacle,
   robot: tickShorts,
+};
+// прекратить правило до конца боя: вернуть всё, что оно держит. Если правило не шло, ничего не делает
+const ENDS: Partial<Record<BossKey, () => void>> = {
+  monkey: endTheft,
 };
 
 export function tickPhase(dt: number) {
@@ -66,8 +75,9 @@ function startPhase() {
   stage.play({ kind: 'bossPhase', boss: key, isNew });
 }
 
-// босса больше нет: метки с непоставленных фигур снимаются, корни исчезают
+// босса больше нет: метки с непоставленных фигур снимаются, корни исчезают, украденное возвращается
 export function clearMarks() {
+  for (const end of Object.values(ENDS)) end();
   removeRoots();
   for (const p of [game.piece, game.held, ...game.queue])
     if (p) Object.assign(p, { isStone: false, isBoxed: false });
@@ -164,6 +174,59 @@ function witherRoot() {
   unstick();
   emit('sound', 'hiss');
   emit('bonus', 'Корень засох!');
+}
+
+// ---------- Бабиздюля: воровка ----------
+
+// Hold и так закрыт проклятием или замком: кража ничего бы не изменила
+const canSteal = () => !!game.held && !hasCurse('lock') && !floorCurse('hold');
+
+function tickTheft(dt: number) {
+  const { theft } = boss;
+  if (!theft) {
+    // Hold пуст: ждёт, пока в нём что-то появится
+    if ((boss.theftRest -= dt) > 0 || !canSteal()) return;
+    boss.theft = { stage: 'warn', left: THEFT.warningMs, rows: 0, piece: null };
+    emit('bossMood', 'windup');
+    emit('sound', 'prank');
+    return;
+  }
+  theft.left = Math.max(0, theft.left - dt);
+  if (theft.left) return;
+  if (theft.stage === 'away') giveBack('Надоело! Забирай свою фигуру');
+  else if (canSteal()) steal();
+  else endTheft();
+}
+
+function steal() {
+  boss.theft = { stage: 'away', left: THEFT.maxMs, rows: 0, piece: game.held };
+  game.held = null;
+  emit('bonus', 'Украла фигуру из Hold!');
+  emit('bossMood', 'throw');
+  emit('sound', 'thud');
+}
+
+// ряды, убранные, пока она держит фигуру
+export function countTheftRows(rows: number) {
+  const { theft } = boss;
+  if (theft?.stage !== 'away') return;
+  theft.rows += rows;
+  if (theft.rows >= THEFT.rowsToReturn) giveBack('Уронила твою фигуру!');
+}
+
+function giveBack(text: string) {
+  endTheft();
+  emit('heldReturned', game.held!);
+  emit('bonus', text);
+  emit('sound', 'hiss');
+}
+
+function endTheft() {
+  const { theft } = boss;
+  if (!theft) return;
+  if (theft.piece) game.held = theft.piece; // пока фигура у босса, Hold закрыт и пуст
+  boss.theft = null;
+  boss.theftRest = THEFT.restMs;
 }
 
 // ---------- Спрут: щупальце ----------

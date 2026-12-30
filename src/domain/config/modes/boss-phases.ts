@@ -17,6 +17,16 @@ export const ROOTS = {
   freeRows: 5,
 };
 
+// Бабиздюля: крадёт фигуру из Hold. Вернёт за rowsToReturn убранных рядов или сама через maxMs:
+// совсем без Hold игрок не останется. restMs: пауза после возврата
+export const THEFT = {
+  firstPauseMs: 2500,
+  warningMs: 3000,
+  rowsToReturn: 2,
+  maxMs: 30000,
+  restMs: 8000,
+};
+
 // Спрут: щупальце закрывает столбец целиком. Только у стен: в середине оно закрыло бы выход новым фигурам
 export const TENTACLE = {
   firstPauseMs: 2500,

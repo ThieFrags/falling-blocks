@@ -5,7 +5,7 @@ import { isColor } from '../config/shared/piece-shapes';
 import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { game, input, landing, rhythm } from '../state/state';
-import { hasCurse, isShorted } from '../rules/boss';
+import { hasCurse, isHoldStolen, isShorted } from '../rules/boss';
 import { floorCurse } from '../rules/perks';
 import { isRhythm } from '../rules/rhythm';
 import { topRow } from './board';
@@ -113,6 +113,7 @@ export function holdPiece() {
     game.piece.prank === 'giant' ||
     hasCurse('lock') ||
     isShorted('hold') ||
+    isHoldStolen() ||
     floorCurse('hold')
   )
     return;
