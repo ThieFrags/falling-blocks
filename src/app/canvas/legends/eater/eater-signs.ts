@@ -158,6 +158,11 @@ function drawDrops(
     }
     c.fillStyle = color + '38';
     for (const [x, y] of cells) c.fillRect(x * CELL + 3, y * CELL + 3, CELL - 6, CELL - 6);
+    // сам кусок просвечивает: красную палочку не спутать с красной меткой мусора
+    c.save();
+    c.globalAlpha *= 0.45;
+    for (const { x, y, look } of part) drawBlock(c, x, y, look, CELL);
+    c.restore();
     outlineCells(c, cells, CELL, color, { dash: [4, 4], width: 2 });
     // стрелки над стаканом: откуда полетит
     for (let x = left; x < right; x++)

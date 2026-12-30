@@ -9,6 +9,8 @@ import { type ArenaAction, act, createBattle, jumpToPhase, tickBattle } from '..
 import { standBody } from '../src/domain/arena/mechanics/body-in-field';
 import { canReach, restingPlaces } from '../src/domain/arena/mechanics/piece-reach';
 import { launch } from '../src/domain/arena/flight';
+import { stackQueue } from '../src/domain/arena/piece-queue';
+import { placeOrder } from '../src/domain/mechanics/legends/eater/eater-turn';
 import { isCaught } from '../src/domain/arena/mechanics/side-trap';
 import { eater } from '../src/domain/mechanics/legends/eater/eater';
 import {
@@ -206,7 +208,7 @@ describe('несварение', () => {
     const events = press(battle, 'drop');
     expect(kinds(events)).toEqual(expect.arrayContaining(['burped', 'trapped', 'jumped']));
     expect(events.find(e => e.kind === 'burped')!.parts).toHaveLength(4);
-    expect(lost(battle) - battle.maxHp * EATER.secondPhaseFrom).toBe(EATER.damage.trap);
+    expect(battle.maxHp * EATER.secondPhaseFrom - battle.hp).toBe(EATER.damage.trap);
   });
 
   it('съеденное во второй фазе ждёт своего хода, места падения известны сразу', () => {
@@ -295,6 +297,40 @@ describe('последний кусок', () => {
     battle.flyer!.y = 8;
     expect(kinds(press(battle, 'drop'))).toEqual(expect.arrayContaining(['bitten', 'spat', 'ordered']));
     expect(battle.order!.left).toBe(EATER.last.order.moves);
+  });
+
+  it('не просит фигуру, дорогу к которой закроет кусок, уже летящий из живота', () => {
+    const battle = createBattle(eater);
+    // к пасти ведёт колодец в одну клетку: пролезет только палка
+    const well = Array<string>(8).fill('####.#####');
+    fillField(battle.field, [...well, ...Array<string>(3).fill('..........')], { '#': 'junk' });
+    stackQueue(battle.queue, [PIECE.O, PIECE.I, PIECE.I, PIECE.T, PIECE.S]);
+    placeOrder(battle, ['up']);
+    expect(battle.order!.t).toBe(PIECE.I);
+    // тот же колодец, но вот-вот накроет крышкой
+    Object.assign(battle, {
+      order: null,
+      meals: [
+        {
+          t: PIECE.T,
+          look: '',
+          left: 1,
+          drops: [
+            {
+              shape: [
+                [0, 0],
+                [1, 0],
+                [2, 0],
+              ],
+              look: 'red',
+              x: 3,
+            },
+          ],
+        },
+      ],
+    });
+    placeOrder(battle, ['up']);
+    expect(battle.order).toBeNull();
   });
 
   it('дорога завалена: прогрызает её и просит то, что теперь пролезет', () => {

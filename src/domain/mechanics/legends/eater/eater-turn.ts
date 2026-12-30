@@ -3,7 +3,7 @@ import type { Point } from '../../../types';
 import { EATER, EATER_LEFTOVERS, EATER_MS } from '../../../config/modes/legend-eater';
 import { after, emit, hit } from '../../../arena/battle';
 import { DIRECTIONS, type Direction } from '../../../arena/direction';
-import { NO_PIECE, type PlacedBlock, takeBlocks } from '../../../arena/field';
+import { NO_PIECE, type PlacedBlock, copyField, takeBlocks } from '../../../arena/field';
 import type { Flyer } from '../../../arena/flight';
 import { biteBlocks } from '../../../arena/mechanics/bite-blocks';
 import { breakOut } from '../../../arena/mechanics/break-out';
@@ -251,9 +251,29 @@ function snack(battle: EaterBattle, blocks: PlacedBlock[]) {
 // ---------- заказ ----------
 const ORDERS = [EATER.last.order, { ...EATER.last.order, skip: 0 }];
 
+// Путь к пасти проверяем вместе с тем, что вот-вот вылетит из живота: упавший кусок мог бы его закрыть.
+// Угодившее прямо в пасть он доест, см. snack
+function fieldAfterMeals({ field, meals }: EaterBattle, mouths: Point[]) {
+  const later = copyField(field),
+    parts = landDrops(
+      field,
+      meals.flatMap(meal => meal.drops),
+      EATER.topRows,
+    );
+  placeDrops(
+    later,
+    parts.map(part => part.filter(({ x, y }) => !touches([[x, y]], mouths))),
+  );
+  return later;
+}
+
 function findOrder(battle: EaterBattle, sides: readonly Direction[]) {
   const targets = sides.map(side => ({ side, cells: mouthAt(battle, side) })),
-    { field, queue } = battle;
+    { queue } = battle,
+    field = fieldAfterMeals(
+      battle,
+      targets.flatMap(target => target.cells),
+    );
   if (!isLastBite(battle)) return pickOrder(field, queue, targets, EATER.order);
   // срок короткий, выбор мал: если больше нечего, просит и то, что выходит сейчас
   return ORDERS.reduce<ReturnType<typeof pickOrder>>(
