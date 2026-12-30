@@ -12,7 +12,7 @@ import type {
 } from '../../../../domain/mechanics/legends/singularity/singularity-state';
 import { outlineCells } from '../arena-painter';
 import { drawDraught, drawIntake } from '../effects/suction';
-import { easeOut, progressOf } from '../motion';
+import { easeOut, progressOf, pulse } from '../motion';
 import { CELL, MINT, STAGES } from './looks';
 import { type Scene, centerOf, facePoint } from './scene';
 
@@ -83,6 +83,49 @@ function fillBevel(c: Canvas, core: Core, dir: Direction) {
   c.fill();
   c.restore();
 }
+
+// Рот под глазом. Сыт: сомкнут, горят деления, по одному на фигуру, которую он не втянет.
+// Голоден: рта нет, вокруг куба идут слабые волны внутрь. Проголодался: рот раскрылся
+export function drawAppetite(c: Canvas, { motions }: Scene, { fed, core, phase, threat }: SingularityBattle) {
+  const { light, hot } = STAGES[phase],
+    { fedMoves } = SINGULARITY,
+    hungry = progressOf(motions, 'hungry'),
+    half = (core.size / 2) * CELL,
+    [cx, cy] = centerOf(core),
+    [x, y] = [cx * CELL, cy * CELL + half - 39];
+  c.save();
+  if (!fed && threat?.kind !== 'inhale') {
+    const shift = hungry === null ? motions.time / 2800 : hungry,
+      [from, alpha] = hungry === null ? [half + 2.6 * CELL, 0.2] : [half + 6 * CELL, 0.9];
+    drawIntake(c, x, cy * CELL, { from, to: half, shift, count: 1, color: light, alpha });
+  }
+  if (fed) {
+    const width = fedMoves * SLOT + 3;
+    c.fillStyle = '#0a0610';
+    c.fillRect(x - width / 2 - 6, y - 9, width + 12, 18);
+    c.fillStyle = light;
+    c.fillRect(x - width / 2, y - 6, width, 12);
+    c.fillRect(x - width / 2 - 3, y - 3, width + 6, 6);
+    for (let i = 0; i < fedMoves; i++) {
+      c.fillStyle = i < fed ? hot : '#0a0610';
+      c.fillRect(x - width / 2 + 3 + i * SLOT, y - 3, SLOT - 3, 6);
+    }
+  } else if (hungry !== null) {
+    const open = 3 + Math.round(4 * pulse(hungry)) * 3;
+    for (const [color, rim] of [
+      [hot, 3],
+      ['#000000', 0],
+    ] as const) {
+      c.fillStyle = color;
+      c.fillRect(x - 21 - rim, y - open / 2 - rim, 42 + rim * 2, open + rim * 2);
+      c.fillRect(x - 27 - rim, y - open / 4 - rim, 54 + rim * 2, open / 2 + rim * 2);
+    }
+    c.fillStyle = hot;
+    for (const tooth of [-15, -3, 9]) c.fillRect(x + tooth, y - open / 2, 6, Math.min(6, open / 2));
+  }
+  c.restore();
+}
+const SLOT = 18; // деление рта
 
 // клетка, в которую надо попасть, пока глазок открыт
 export function drawTarget(c: Canvas, { motions }: Scene, { eye, phase }: SingularityBattle) {

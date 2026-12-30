@@ -112,6 +112,7 @@ function movedShot(scene: Scene, battle: SingularityBattle): Shot {
     };
   }
 
+  if (battle.fed) body.eye.open *= 0.6; // сыт и сонный
   if (threat) {
     const near = scene.tension;
     if (threat.kind === 'inhale') {
@@ -257,6 +258,12 @@ function movedShot(scene: Scene, battle: SingularityBattle): Shot {
     shot.pull += 1.6 * pulse(portion(shift, 0, 0.5)) - 1.8 * pulse(portion(shift, 0.45, 0.8));
     shot.glow += 1.5 * pulse(portion(shift, 0.3, 0.9));
     shot.offset = [Math.sin(shift * 160) * 3 * tremble, Math.cos(shift * 130) * 2 * tremble];
+  }
+  const hungry = k('hungry');
+  if (hungry !== null) {
+    body.eye.open = 0.6 + 0.4 * easeOut(hungry) + 0.3 * pulse(hungry);
+    body.eye.pupil = 1 + 0.8 * pulse(hungry);
+    shot.pull += pulse(hungry);
   }
   const refused = k('refused');
   if (refused !== null) {

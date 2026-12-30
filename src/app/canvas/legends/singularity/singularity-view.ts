@@ -11,7 +11,7 @@ import { MOVES, playDemo, tickDemo } from './demos';
 import { drawComet, drawEntries } from './entries';
 import { drawBoss, drawBuild, drawGround, drawPiece } from './field-view';
 import { CELL, MARGIN } from './looks';
-import { drawTally, drawTarget, drawThreat } from './marks';
+import { drawAppetite, drawTally, drawTarget, drawThreat } from './marks';
 import { shotOf } from './pose';
 import { type Scene, createScene, reactTo, tickScene } from './scene';
 import { drawNumbers, drawShows } from './shows';
@@ -56,6 +56,7 @@ function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: Singularit
   if (isMarked) {
     drawTally(c, scene, battle);
     drawTarget(c, scene, battle);
+    drawAppetite(c, scene, battle);
   }
   if (battle.status === 'play') drawThreat(c, scene, battle, calm);
   drawPiece(c, scene, battle, calm);

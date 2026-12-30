@@ -71,4 +71,3 @@ export function cutSprite(
     y: sums[i].y / (sums[i].count || 1),
   }));
 }
-export type SpritePiece = ReturnType<typeof cutSprite>[number];
