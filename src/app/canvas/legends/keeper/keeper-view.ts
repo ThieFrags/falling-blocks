@@ -12,6 +12,7 @@ import {
   type KeeperEvent,
   forecastCopy,
   likelyEcho,
+  nextMove,
 } from '../../../../domain/mechanics/legends/keeper/keeper-copy';
 import { random, reducedMotion } from '../../../common/dom';
 import { drawBlocks, drawFlyer, drawLanding, drawWell, outlineCells } from '../arena-painter';
@@ -39,10 +40,12 @@ import {
   drawContour,
   drawCopyFall,
   drawFlight,
+  drawNextContour,
   drawRailMark,
   drawReplay,
   drawRowPlans,
   drawWarning,
+  isNearFlyer,
 } from './keeper-field';
 import { BRASS, CELL, DIAL, FIELD, GHOST, GLOW, SIZE, TEAL, fieldPoint } from './keeper-layout';
 import {
@@ -107,6 +110,7 @@ interface Scene {
   hand: number;
   handAt: number; // деление, на котором стрелка была в прошлый кадр
   replayMs: number;
+  ghostAlpha: number; // призрак гаснет, пока рядом живая фигура
   sparks: Spark[];
   gears: FallingGear[];
   later: { ms: number; run: () => void }[];
@@ -116,7 +120,21 @@ const sectorAngle = (sector: number) => sector * QUARTER + QUARTER / 2;
 
 // полная запись держится, пока эхо не улеглось и не собрало ряды
 const modeOf = ({ cycle, copy }: KeeperBattle): DialMode =>
-  cycle.turn !== null ? 'repeat' : copy || isTapeFull(cycle.tape) ? 'echo' : 'record';
+  cycle.turn !== null ? 'repeat' : copy || isTapeFull(cycle.tape) ? 'echo' : cycle.rest ? 'rest' : 'record';
+
+function dialText(battle: KeeperBattle) {
+  const { cycle, copy } = battle;
+  switch (modeOf(battle)) {
+    case 'rest':
+      return `ОТДЫХ ${cycle.rest}`;
+    case 'echo':
+      return copy ? (copy.movesLeft > 1 ? `ЧЕРЕЗ ${copy.movesLeft} ХОДА` : 'ПОСЛЕ ХОДА') : 'ЭХО';
+    case 'repeat':
+      return 'ПОВТОР';
+    default:
+      return 'ЗАПИСЬ';
+  }
+}
 
 // на каком делении стрелка: копия, которую ждём или роняем, иначе следующее пустое
 function activeSector(scene: Scene, battle: KeeperBattle) {
@@ -329,6 +347,14 @@ function tick(scene: Scene, battle: KeeperBattle, dt: number) {
   scene.clock +=
     dt * (progressOf(motions, 'rewind') !== null ? -9 : win === null ? rate : 1 - portion(win, 0, 0.25));
   scene.replayMs += dt;
+  const { copy } = battle,
+    // занята ли призраком та же часть поля: ниже контура он всё равно не опустится
+    isHidden =
+      !copy ||
+      battle.cycle.turn === null ||
+      scene.replayMs < 0 ||
+      isNearFlyer(copy.record, forecastCopy(battle)!.copy.y, scene.replayMs, battle.flyer);
+  scene.ghostAlpha += ((isHidden ? 0 : 1) - scene.ghostAlpha) * Math.min(1, dt / 70);
   const sector = activeSector(scene, battle),
     away = ((sectorAngle(sector) - scene.hand + 540) % 360) - 180;
   if (sector !== scene.handAt && battle.status === 'play') {
@@ -373,7 +399,8 @@ function poseOf(scene: Scene, battle: KeeperBattle): OwlPose {
     headY: Math.sin(motions.time / 1100) * 2,
     tilt: Math.sin(motions.time / 2600) * 0.035,
     spin: 0,
-    lid: lidOf(motions.time, isOpen),
+    // в передышку дремлет
+    lid: Math.max(lidOf(motions.time, isOpen), battle.cycle.rest ? 0.55 : 0),
     mood: 'calm',
     squash: 0,
     swing: Math.sin((clock / 1000) * Math.PI) * (isOpen ? 0.42 : 0.26),
@@ -397,7 +424,7 @@ function poseOf(scene: Scene, battle: KeeperBattle): OwlPose {
     pose.lid = 0;
   }
   if (rewind !== null) {
-    pose.spin = -easeInOut(rewind) * 2; // голова проворачивается, как умеют только совы
+    pose.spin = reducedMotion() ? 0 : -easeInOut(rewind) * 2; // голова проворачивается, как умеют только совы
     Object.assign(pose, { mood: 'keen', lid: 0, swing: Math.sin(rewind * Math.PI * 10) * 0.5 });
   }
   if (phase !== null) {
@@ -511,19 +538,25 @@ function drawArena(c: Canvas, scene: Scene, battle: KeeperBattle) {
   const isBusy = ['phase', 'rewind', 'win', 'lose'].some(id => k(id) !== null);
   const plan = copy && !falling && !isBusy && battle.status === 'play' ? forecastCopy(battle) : null;
   if (plan && flyer) drawRowPlans(c, plan, field.width);
-  if (battle.status === 'play') drawLanding(c, battle, CELL);
   if (plan) {
     const appear =
       strike !== null ? portion(strike, 0.86, 1) : ghostOut !== null ? portion(ghostOut, 0.5, 1) : 1;
-    drawContour(c, plan, copy!.sector, motions.time, appear);
-    if (cycle.turn !== null && appear > 0 && scene.replayMs > -200)
-      drawReplay(c, copy!.record, plan.copy.y, Math.max(0, scene.replayMs), portion(scene.replayMs, -200, 0));
+    if (plan.nextCopy && appear === 1) drawNextContour(c, plan.nextCopy, copy!.sector + 1);
+    // пока до падения больше хода, контур спокойнее
+    drawContour(c, plan, copy!.sector, motions.time, appear * (copy!.movesLeft > 1 ? 0.65 : 1));
+    if (cycle.turn !== null && scene.replayMs > 0 && scene.ghostAlpha > 0.01)
+      drawReplay(c, copy!.record, plan.copy.y, scene.replayMs, scene.ghostAlpha);
   }
+  // место живой фигуры поверх контуров копий, сама фигура поверх всего
+  if (battle.status === 'play') drawLanding(c, battle, CELL);
   if (falling) {
     const { aim, start, hardenMs, fallMs } = falling.data;
     drawCopyFall(c, aim, start, falling.t, hardenMs, fallMs);
   }
-  if (flyer) drawFlyer(c, flyer, CELL);
+  if (flyer) {
+    drawFlyer(c, flyer, CELL);
+    if (cycle.turn !== null) outlineCells(c, flyerCells(flyer), CELL, '#ffffff', { width: 2 });
+  }
   if (plan && strike === null) drawWarning(c, plan);
   for (const { data, t, ms } of motionsOf<CopyAim>(motions, 'crumble')) drawBreak(c, data, t / ms);
 }
@@ -585,8 +618,8 @@ function draw(scene: Scene, c: Canvas, battle: KeeperBattle) {
   drawFrame(c, battle.field);
   if (copy && lose === null && win === null) {
     drawRailMark(c, copy.record, copy.sector, false, motions.time);
-    const next = cycle.turn === null ? null : cycle.tape.records[cycle.turn + 1];
-    if (next) drawRailMark(c, next, cycle.turn! + 1, true, motions.time);
+    const next = nextMove(battle);
+    if (next) drawRailMark(c, next, copy.sector + 1, true, motions.time);
   }
   c.save();
   c.translate(FIELD.x, FIELD.y);
@@ -601,6 +634,8 @@ function draw(scene: Scene, c: Canvas, battle: KeeperBattle) {
     records: cycle.tape.records.map((record, i) => (recording?.data.sector === i ? null : record)),
     active,
     mode: modeOf(battle),
+    text: dialText(battle),
+    isStill: reducedMotion(),
     likely: battle.status === 'play' ? likelyEcho(battle) : null,
     doneBefore: cycle.turn ?? 0,
     hand: scene.hand + tremble - (rewind === null ? 0 : 1080 * easeInOut(rewind)),
@@ -650,14 +685,19 @@ function drawOverlay(
   if (k.ghostOut !== null && k.ghostOut < 0.95) {
     const [{ data }] = motionsOf<SectorMove>(motions, 'ghostOut'),
       way = portion(k.ghostOut, 0.15, 0.95),
-      entry = flyerCells(poseAt(data.record, 0)),
-      [ex, ey] = fieldPoint([entry[0][0] + 1, Math.max(0, entry[0][1])]);
-    drawFlight(c, data.record, data.sector, entry, 1 - way);
+      column = { m: data.record.m, x: data.record.x, y: 0 },
+      // к метке своего столбца на балке: у входа уже стоит живая фигура
+      low = Math.max(...flyerCells(column).map(cell => cell[1])),
+      above = flyerCells({ ...column, y: -low - 1 }),
+      ex = above.reduce((sum, cell) => sum + fieldPoint(cell)[0] + CELL / 2, 0) / above.length,
+      ey = FIELD.y,
+      visible = 1 - portion(k.ghostOut, 0.75, 0.95);
+    drawFlight(c, data.record, data.sector, above, 1 - way, visible);
     // призрак вырастает из корпуса и уносит фигуру к верху поля
     const at = easeInOut(way),
       x = DIAL.x + (ex - DIAL.x) * at,
       y = DIAL.y + (ey - DIAL.y) * at - Math.sin(at * Math.PI) * 70;
-    drawSpirit(c, x, y + 8, 5 - 3 * at, 0.9 * portion(k.ghostOut, 0, 0.2), motions.time);
+    drawSpirit(c, x, y + 8, 5 - 3 * at, 0.9 * portion(k.ghostOut, 0, 0.2) * visible, motions.time);
   }
   if (k.phase !== null && k.phase > 0.4) {
     drawFlash(c, SIZE.width, SIZE.height, portion(k.phase, 0.4, 0.62), GHOST + 'a0');
@@ -706,6 +746,7 @@ function createScene(): LegendScenery<KeeperBattle> {
     hand: QUARTER / 2,
     handAt: 0,
     replayMs: 0,
+    ghostAlpha: 0,
     sparks: [],
     gears: [],
     later: [],

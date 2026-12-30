@@ -40,7 +40,7 @@ const heightAt = (battle: KeeperBattle, x: number) => {
 };
 
 describe('фаза «Эхо»', () => {
-  it('четыре хода записываются, часы бьют, копия падает через одну фигуру, и всё с начала', () => {
+  it('четыре хода записываются, часы бьют, копия падает через две фигуры, и всё с начала', () => {
     const battle = startBattle(keeper);
     drainEvents(battle);
     for (let i = 0; i < 4; i++) drop(battle, i);
@@ -51,13 +51,16 @@ describe('фаза «Эхо»', () => {
     const { copy } = battle;
     expect(copy!.record).toBe(battle.cycle.tape.records[copy!.sector]);
     drop(battle, 4);
+    expect(only(kinds(battle), 'recorded', 'copyFell')).toEqual([]);
+    expect(battle.copy!.movesLeft).toBe(1);
+    drop(battle, 5);
     expect(only(kinds(battle), 'recorded', 'copyFell', 'copyLanded', 'wiped')).toEqual([
       'copyFell',
       'copyLanded',
       'wiped',
     ]);
     expect([battle.copy, battle.cycle.tape.records]).toEqual([null, []]);
-    drop(battle, 5);
+    drop(battle, 6);
     expect(battle.cycle.tape.records).toHaveLength(1);
   });
 
@@ -73,7 +76,7 @@ describe('фаза «Эхо»', () => {
 
   it('подготовленный колодец: эхо палки собирает четыре ряда за игрока', () => {
     const battle = press(scene('well'), 'drop');
-    expect(battle.hp).toBe(KEEPER.hp - 70);
+    expect(battle.hp).toBe(KEEPER.hp - 140);
     expect(drawnField(battle.field).join('')).not.toContain('#');
   });
 
@@ -83,11 +86,13 @@ describe('фаза «Эхо»', () => {
     expect(heightAt(battle, 9)).toBe(10);
   });
 
-  it('высокий столбец можно спасти за одну фигуру', () => {
+  it('высокий столбец можно спасти за подготовку', () => {
     const battle = scene('tower'),
       before = heightAt(battle, 0);
     expect([before, battle.copy!.sector]).toEqual([15, 2]);
     press(battle, 'cw', 'drop');
+    expect(heightAt(battle, 0)).toBe(before - 4);
+    press(battle, 'drop');
     expect(heightAt(battle, 0)).toBe(before - 4 + 2);
   });
 
@@ -115,7 +120,7 @@ describe('фаза «Призрак прошлого»', () => {
     hit(battle, KEEPER.hp / 2, 'test');
     drop(battle, 1);
     expect(battle.phase).toBe(1);
-    expect(battle.cycle).toEqual({ tape: { size: 4, records: [] }, turn: null });
+    expect(battle.cycle).toEqual({ tape: { size: 4, records: [] }, turn: null, rest: 0 });
   });
 
   it('ходы 5–8 повторяют ходы 1–4 по порядку, сами в запись не попадают', () => {
@@ -131,22 +136,41 @@ describe('фаза «Призрак прошлого»', () => {
       'ghostOut',
     ]);
     for (let i = 0; i < 4; i++) {
-      expect(battle.copy).toEqual({ record: records[i], sector: i });
+      expect(battle.copy).toEqual({ record: records[i], sector: i, movesLeft: 1 });
       drop(battle, i);
       expect(only(kinds(battle), 'locked', 'copyFell', 'recorded')).toEqual(['locked', 'copyFell']);
     }
     expect(battle.moves).toBe(made + 4); // копия это не ход игрока
     expect(battle.cycle.tape.records).toEqual([]);
+    // передышка: часы не пишут, копий нет
+    for (let i = 0; i < KEEPER.ghostRestMoves; i++) drop(battle, i);
+    expect(only(kinds(battle), 'recorded', 'copyFell')).toEqual([]);
+    drop(battle, 0);
+    expect(battle.cycle.tape.records).toHaveLength(1);
+  });
+
+  it('видны две ближайшие копии: эта и набросок следующей', () => {
+    const battle = scene('outplay'),
+      { copy, nextCopy } = forecastCopy(battle)!;
+    expect(flyerCells(copy)).toEqual([
+      [0, 18],
+      [1, 18],
+      [0, 19],
+      [1, 19],
+    ]);
+    expect(new Set(flyerCells(nextCopy!).map(([x]) => x))).toEqual(new Set([9]));
+    press(battle, 'drop');
+    expect(forecastCopy(battle)!.copy).toMatchObject({ x: nextCopy!.x, y: nextCopy!.y, m: nextCopy!.m });
   });
 
   it('обыграть самого себя: яму закрывает призрак, а палка встаёт на опущенный край', () => {
     const battle = scene('outplay');
     expect(bottom(battle, 2)).toEqual(['..########', '..########']);
     press(battle, 'drop');
-    expect(battle.hp).toBe(KEEPER.hp / 2 - 24);
+    expect(battle.hp).toBe(KEEPER.hp / 2 - 48);
     expect(heightAt(battle, 9)).toBe(15);
     press(battle, 'left', 'left', 'left', 'left', 'drop');
-    expect(battle.hp).toBe(KEEPER.hp / 2 - 48);
+    expect(battle.hp).toBe(KEEPER.hp / 2 - 72);
     expect(heightAt(battle, 9)).toBe(17);
   });
 
@@ -198,7 +222,7 @@ describe('исход боя', () => {
     const battle = startBattle(keeper);
     keeper.scenes.find(s => s.id === 'cramped')!.set(battle);
     // копия буквы T встанет в середине под самый потолок
-    battle.copy = { record: battle.cycle.tape.records[0], sector: 0 };
+    battle.copy = { record: battle.cycle.tape.records[0], sector: 0, movesLeft: 1 };
     for (let y = 3; y < 16; y++)
       for (let x = 2; x < 6; x++) battle.field.blocks[y][x] = { look: 'junk', piece: -1 };
     battle.flyer!.x = 7;

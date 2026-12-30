@@ -1,10 +1,11 @@
 /** Хранитель времени: что его приёмы рисуют на поле: контур копии, призрак, падение и полёт силуэтов */
 import type { Matrix, Point } from '../../../../domain/types';
-import { flyerCells } from '../../../../domain/arena/flight';
+import { type Flyer, flyerCells } from '../../../../domain/arena/flight';
 import { type MoveRecord, moveMs, poseAt } from '../../../../domain/arena/mechanics/move-record';
 import type { CopyAim } from '../../../../domain/arena/mechanics/copy-drop';
 import { matrixCells } from '../../../../domain/arena/legend';
 import type { CopyForecast } from '../../../../domain/mechanics/legends/keeper/keeper-copy';
+import { reducedMotion } from '../../../common/dom';
 import { TEXT_FONT } from '../../../common/fonts';
 import { drawBlock } from '../../field/block';
 import { drawPosedBlock, outlineCells } from '../arena-painter';
@@ -18,6 +19,7 @@ type Canvas = CanvasRenderingContext2D;
 export const REPLAY_PAUSE_MS = 700; // призрак показал ход и замер, прежде чем показать снова
 
 const COLUMNS = WINDOW.columns;
+const SPIRIT_CELLS = 2.5;
 
 const middle = (cells: Point[]): Point => [
   cells.reduce((sum, [x]) => sum + x, 0) / cells.length + 0.5,
@@ -25,6 +27,18 @@ const middle = (cells: Point[]): Point => [
 ];
 
 // Место копии: бегущий пунктир, номер деления внутри и столбец, по которому она придёт
+// Следующая копия: только набросок, ход игрока её ещё подвинет
+export function drawNextContour(c: Canvas, copy: Flyer, sector: number) {
+  const cells = flyerCells(copy).filter(([, y]) => y >= 0);
+  if (!cells.length) return;
+  c.save();
+  c.globalAlpha *= 0.6;
+  outlineCells(c, cells, CELL, GLOW, { width: 2, dash: [2, 5] });
+  const [x, y] = middle(cells).map(v => v * CELL);
+  drawRoman(c, sector, x, y, GLOW, 10);
+  c.restore();
+}
+
 export function drawContour(c: Canvas, plan: CopyForecast, sector: number, time: number, alpha: number) {
   const cells = flyerCells(plan.copy).filter(([, y]) => y >= 0),
     isBad = plan.isCramped || plan.isDeadly,
@@ -44,7 +58,7 @@ export function drawContour(c: Canvas, plan: CopyForecast, sector: number, time:
   for (const [x, y] of cells) c.fillRect(x * CELL, y * CELL, CELL, CELL);
   // тёмная подложка: пунктир виден и поверх блоков, которые уйдут вместе с рядом
   outlineCells(c, cells, CELL, '#0a0d1ae0', { width: 5 });
-  c.lineDashOffset = -time / 60;
+  c.lineDashOffset = reducedMotion() ? 0 : -time / 60;
   outlineCells(c, cells, CELL, color, { width: 3, dash: [8, 6] });
   const [x, y] = middle(cells).map(v => v * CELL);
   c.fillStyle = '#0a0d1ac0';
@@ -119,14 +133,27 @@ function ghostBlocks(c: Canvas, m: Matrix, x: number, y: number, look: string, a
   for (const [i, j] of matrixCells(m)) drawPosedBlock(c, x + i, y + j, look, CELL, { alpha });
 }
 
+// Призрак у самой живой фигуры: их не различить, поэтому он уступает место
+export function isNearFlyer(record: MoveRecord, floorY: number, ms: number, flyer: Flyer | null) {
+  if (!flyer) return false;
+  const { m, x, y } = replayPose(record, floorY, ms % (moveMs(record) + REPLAY_PAUSE_MS)),
+    live = flyerCells(flyer);
+  // над фигурой сидит сам призрак, поэтому сверху место нужно ещё на клетку
+  return matrixCells(m).some(([i, j]) =>
+    live.some(([lx, ly]) => Math.abs(x + i - lx) <= 1 && y + j - ly < 2 && y + j - ly > -SPIRIT_CELLS),
+  );
+}
+
+function replayPose(record: MoveRecord, floorY: number, ms: number) {
+  const pose = poseAt(record, Math.max(0, ms));
+  return { ...pose, y: Math.min(pose.y, floorY) };
+}
+
 // Призрак повторяет ход: летит тем же путём, но не ниже места, где копия ляжет сегодня
 export function drawReplay(c: Canvas, record: MoveRecord, floorY: number, ms: number, alpha: number) {
   const length = moveMs(record),
     at = ms % (length + REPLAY_PAUSE_MS);
-  const poseOf = (t: number) => {
-    const pose = poseAt(record, Math.max(0, t));
-    return { ...pose, y: Math.min(pose.y, floorY) };
-  };
+  const poseOf = (t: number) => replayPose(record, floorY, t);
   // шлейф из прошлых положений
   for (const [back, share] of [
     [260, 0.07],
@@ -183,7 +210,14 @@ export function drawCopyFall(
 }
 
 // силуэт летит между полем и окошком: k 0 на поле, 1 в окошке
-export function drawFlight(c: Canvas, record: MoveRecord, sector: number, cells: Point[], k: number) {
+export function drawFlight(
+  c: Canvas,
+  record: MoveRecord,
+  sector: number,
+  cells: Point[],
+  k: number,
+  alpha = 1,
+) {
   const mini = miniCells(record, sector),
     way = easeInOut(k),
     lift = Math.sin(way * Math.PI) * 70;
@@ -193,7 +227,7 @@ export function drawFlight(c: Canvas, record: MoveRecord, sector: number, cells:
       const at = Math.max(0, way - tail * 0.05),
         size = mix(CELL, WINDOW.cell, at);
       c.save();
-      c.globalAlpha *= tail ? 0.16 : 0.9;
+      c.globalAlpha *= alpha * (tail ? 0.16 : 0.9);
       c.translate(mix(fx, mx, at), mix(fy, my, at) - lift);
       drawBlock(c, 0, 0, tail ? GLOW : record.look, size);
       c.restore();

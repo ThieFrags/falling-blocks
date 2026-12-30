@@ -53,7 +53,7 @@ function arrange(battle: KeeperBattle, { rows, moves, queue, chosen, turn }: Sce
   for (const move of moves) writeMove(battle.cycle.tape, sampleMove(battle.field, move));
   battle.cycle.turn = turn ?? null;
   const sector = chosen ?? turn;
-  if (sector !== undefined) battle.copy = { record: battle.cycle.tape.records[sector], sector };
+  if (sector !== undefined) battle.copy = { record: battle.cycle.tape.records[sector], sector, movesLeft: 1 };
 }
 
 export const showKeeper = (battle: KeeperBattle) => arrange(battle, KEEPER_SHOWCASE[battle.phase]);
@@ -75,7 +75,7 @@ export const KEEPER_CASES: LegendScene<KeeperBattle>[] = [
   {
     id: 'tower',
     name: 'Опасный столбец',
-    text: 'Циферблат заполнен, часы бьют и выбирают квадрат: он поднял бы левую башню выше всех. Поверни палку (X) и сбрось: четыре ряда уйдут, и эхо ляжет гораздо ниже.',
+    text: 'Циферблат заполнен, часы бьют и выбирают квадрат: он поднял бы левую башню выше всех. До падения два хода. Поверни палку (X) и сбрось: четыре ряда уйдут, и эхо ляжет гораздо ниже.',
     set: battle => arrange(battle, KEEPER_SCENES.tower),
   },
   {
@@ -119,7 +119,7 @@ export const KEEPER_TRICKS: LegendTrick<KeeperBattle>[] = [
   {
     id: 'call',
     name: 'Бой часов',
-    text: 'В первой фазе часы сразу выбирают эхо, во второй выходит призрак. Копия упадёт после твоего хода',
+    text: 'В первой фазе часы сразу выбирают эхо, во второй выходит призрак. Эхо упадёт через два твоих хода, призрак после первого',
     run(battle) {
       fillDial(battle);
       callCopy(battle);

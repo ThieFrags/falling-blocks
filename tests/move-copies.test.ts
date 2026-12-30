@@ -177,6 +177,15 @@ describe('круг призрака', () => {
     expect(finishRepeat(cycle)).toBe(true);
     expect([cycle.turn, cycle.tape.records]).toEqual([null, []]);
   });
+
+  it('после круга даёт передышку: столько ходов не пишется', () => {
+    const cycle = createCycle(1),
+      move = record(PIECE.I);
+    recordTurn(cycle, move);
+    startRepeat(cycle);
+    expect(finishRepeat(cycle, 2)).toBe(true);
+    expect([1, 2, 3].map(() => recordTurn(cycle, move))).toEqual([null, null, 0]);
+  });
 });
 
 describe('прогноз', () => {

@@ -21,12 +21,14 @@ import { MAX_CRACKS, cracksSprite, gearSprite, rimSprite } from './keeper-sprite
 
 type Canvas = CanvasRenderingContext2D;
 
-export type DialMode = 'record' | 'echo' | 'repeat';
+export type DialMode = 'record' | 'echo' | 'repeat' | 'rest';
 
 export interface DialLook {
   records: (MoveRecord | null)[]; // null: пустое деление или силуэт ещё летит
   active: number; // деление, на которое показывает стрелка
   mode: DialMode;
+  text: string; // что часы делают сейчас
+  isStill: boolean; // уменьшенное движение: без мигания
   likely: number | null; // кого выбрали бы часы, если бы пробили сейчас
   doneBefore: number; // деления до этого призрак уже повторил
   hand: number; // градусы от верха по часовой
@@ -38,8 +40,7 @@ export interface DialLook {
   wipe: number | null; // 0…1 запись стирается
 }
 
-const MODE_TEXT: Record<DialMode, string> = { record: 'ЗАПИСЬ', echo: 'ЭХО', repeat: 'ПОВТОР' };
-const MODE_COLOR: Record<DialMode, string> = { record: DANGER, echo: GLOW, repeat: GLOW };
+const MODE_COLOR: Record<DialMode, string> = { record: DANGER, echo: GLOW, repeat: GLOW, rest: IVORY.dark };
 
 function drawInside(c: Canvas, clock: number) {
   c.save();
@@ -81,7 +82,7 @@ function drawHand(c: Canvas, degrees: number, color: string) {
 function drawWindow(c: Canvas, look: DialLook, sector: number) {
   const { x, y, width, height } = windowAt(sector),
     { cell } = WINDOW,
-    isActive = sector === look.active,
+    isActive = sector === look.active && look.mode !== 'rest',
     isRepeated = look.mode === 'repeat' && sector < look.doneBefore,
     isIdle = (look.mode === 'echo' && !isActive) || isRepeated,
     record = look.records[sector];
@@ -107,7 +108,7 @@ function drawWindow(c: Canvas, look: DialLook, sector: number) {
   }
   if (isActive && look.mode === 'record' && !record) {
     // сюда попадёт следующий ход
-    c.fillStyle = Math.floor(look.clock / 500) % 2 ? DANGER : '#5a2530';
+    c.fillStyle = look.isStill || Math.floor(look.clock / 500) % 2 ? DANGER : '#5a2530';
     c.beginPath();
     c.arc(x + width / 2, y + height / 2, 5, 0, Math.PI * 2);
     c.fill();
@@ -151,7 +152,7 @@ function drawNumeral(c: Canvas, look: DialLook, sector: number) {
   const [sx, sy] = quadrantOf(sector),
     x = DIAL.x + sx * 84,
     y = DIAL.y + sy * 84,
-    isActive = sector === look.active;
+    isActive = sector === look.active && look.mode !== 'rest';
   c.fillStyle = INK;
   c.beginPath();
   c.arc(x, y, 17, 0, Math.PI * 2);
@@ -208,13 +209,12 @@ export function drawDial(c: Canvas, look: DialLook) {
   c.beginPath();
   c.arc(DIAL.x, DIAL.y, 6.5, 0, Math.PI * 2);
   c.fill();
-  c.font = `10px ${DISPLAY_FONT}`;
+  c.font = `12px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  const text = MODE_TEXT[look.mode],
-    half = c.measureText(text).width / 2 + 6;
+  const half = c.measureText(look.text).width / 2 + 6;
   c.fillStyle = INK;
-  c.fillRect(DIAL.x - half, DIAL.y + 66, half * 2, 18);
+  c.fillRect(DIAL.x - half, DIAL.y + 65, half * 2, 21);
   c.fillStyle = look.mode === 'record' ? '#ffb3ba' : GHOST;
-  c.fillText(text, DIAL.x, DIAL.y + 76);
+  c.fillText(look.text, DIAL.x, DIAL.y + 76);
 }
