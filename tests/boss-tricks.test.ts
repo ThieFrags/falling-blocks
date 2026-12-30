@@ -249,7 +249,7 @@ describe('предметы редко', () => {
   }
 
   it('первый через 12 секунд, потом по одному раз в 30 секунд, даже у раненого босса', () => {
-    fight('monkey');
+    fight('king');
     expect(countThrows(BOSS_THROW.firstPauseMs - STEP)).toBe(0);
     expect(countThrows(STEP)).toBe(1);
     boss.hp = 1;

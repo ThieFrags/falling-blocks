@@ -6,6 +6,7 @@ import {
   SHORT_CIRCUIT,
   SURPRISE_BOX,
   TENTACLE,
+  THEFT,
 } from '../src/domain/config/modes/boss-phases';
 import { NEXT_PIECES } from '../src/domain/config/shared/board-size';
 import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
@@ -13,9 +14,10 @@ import type { BossKey, Cell } from '../src/domain/types';
 import { listen } from '../src/domain/events/events';
 import type { Listeners } from '../src/domain/events/events';
 import { stage, storage } from '../src/domain/ports/ports';
-import { boss, game, progress, settings, tools } from '../src/domain/state/state';
+import { boss, game, progress, run, settings, tools } from '../src/domain/state/state';
 import { boxCorner, isShorted } from '../src/domain/rules/boss';
 import { canWrap, topOf } from '../src/domain/engine/board';
+import { hooks } from '../src/domain/engine/hooks';
 import { holdPiece, lockPiece, slamPiece, spawnPiece } from '../src/domain/engine/lock';
 import { movePiece, rotate180, rotatePiece } from '../src/domain/engine/movement';
 import { collides, createPiece } from '../src/domain/engine/pieces';
@@ -92,7 +94,7 @@ describe('начало второй фазы', () => {
   });
 
   it('у остальных боссов второй фазы пока нет', () => {
-    secondPhase('monkey');
+    secondPhase('king');
     expect([boss.isSecondPhase, phaseCues()]).toEqual([false, []]);
   });
 });
@@ -435,5 +437,84 @@ describe('Баобабыч: корни', () => {
     defeatBoss();
     expect(field().flat()).not.toContain('root');
     expect(boss.root).toBeNull();
+  });
+});
+
+describe('Бабиздюля: воровка', () => {
+  const held = (extra: object = {}) => ({ t: 2, mark: 1, el: null, ...extra });
+  beforeEach(() => {
+    secondPhase('monkey');
+    putPiece(O, 4, 0);
+  });
+  const stealNow = () => wait(THEFT.firstPauseMs + THEFT.warningMs + 2 * STEP);
+
+  it('предупреждает, потом уносит фигуру и закрывает Hold', () => {
+    const mine = (game.held = held());
+    wait(THEFT.firstPauseMs + STEP);
+    expect([boss.theft!.stage, game.held]).toEqual(['warn', mine]);
+    wait(THEFT.warningMs + STEP);
+    expect([boss.theft!.stage, boss.theft!.piece, game.held]).toEqual(['away', mine, null]);
+    holdPiece();
+    expect([game.held, game.piece.t]).toEqual([null, O]);
+  });
+
+  it('за время предупреждения можно подсунуть другую', () => {
+    game.held = held();
+    wait(THEFT.firstPauseMs + STEP);
+    holdPiece();
+    wait(THEFT.warningMs + STEP);
+    expect([boss.theft!.piece!.t, game.piece.t]).toEqual([O, 2]);
+  });
+
+  it('два ряда возвращают фигуру со всеми метками, ряды до кражи не в счёт', () => {
+    const mine = (game.held = held({ isStone: true }));
+    wait(THEFT.firstPauseMs + STEP);
+    hooks.rowsCleared(4, 0, 1);
+    wait(THEFT.warningMs + STEP);
+    hooks.rowsCleared(1, 0, 1);
+    expect(game.held).toBeNull();
+    hooks.rowsCleared(1, 0, 1);
+    expect([game.held, boss.theft]).toEqual([mine, null]);
+    wait(THEFT.restMs - 2 * STEP);
+    expect(boss.theft).toBeNull();
+    wait(3 * STEP);
+    expect(boss.theft!.stage).toBe('warn');
+  });
+
+  it('без рядов возвращает сама через 30 секунд', () => {
+    const mine = (game.held = held());
+    stealNow();
+    wait(THEFT.maxMs);
+    expect([game.held, boss.theft]).toEqual([mine, null]);
+  });
+
+  it('из пустого и закрытого Hold не крадёт', () => {
+    stealNow();
+    expect(boss.theft).toBeNull();
+    game.held = held();
+    boss.curses.lock = 60000;
+    wait(3000);
+    expect(boss.theft).toBeNull();
+    delete boss.curses.lock;
+    run.active = true;
+    run.curse = 'hold';
+    wait(3000);
+    expect(boss.theft).toBeNull();
+    Object.assign(run, { active: false, curse: null });
+    wait(STEP);
+    expect(boss.theft!.stage).toBe('warn');
+  });
+
+  it('после победы фигура снова в Hold, в новую партию не переходит', () => {
+    const mine = (game.held = held());
+    stealNow();
+    defeatBoss();
+    expect([game.held, boss.theft]).toEqual([mine, null]);
+    secondPhase('monkey');
+    game.held = held();
+    stealNow();
+    expect(boss.theft!.stage).toBe('away');
+    startMatch('boss');
+    expect([game.held, boss.theft]).toEqual([null, null]);
   });
 });

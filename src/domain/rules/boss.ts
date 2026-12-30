@@ -58,6 +58,9 @@ export const inPhase = (key: BossKey) => boss.key === key && boss.isSecondPhase 
 // столбец занят щупальцем
 export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;
 
+// фигура из Hold у Бабиздюли, обмен закрыт
+export const isHoldStolen = () => boss.theft?.stage === 'away';
+
 export const isShorted = (what: ToolKey | 'hold') => (boss.shorted[what] ?? 0) > 0;
 
 // Левый верхний угол коробки на поле. Не выдаёт, что внутри: место у любой фигуры одно и то же

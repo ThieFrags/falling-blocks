@@ -84,6 +84,9 @@ export const LISTENERS: Listeners = {
     fx.rootAt = performance.now();
     shakeScreen(160, 3);
   },
+  heldReturned: piece => {
+    fx.returned = { piece, start: performance.now() };
+  },
   petrified: cells => {
     fx.stone = { cells, start: performance.now() };
     cellsFx(cells);

@@ -15,6 +15,7 @@ import {
 } from '../../../domain/rules/boss';
 import { difficulty } from '../../../domain/rules/difficulty';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
+import { drawLoot } from '../../canvas/field/theft';
 import { SPRITE_SIZE, drawSpin } from '../../canvas/items/voxels';
 import { Bar } from '../common/bar';
 import { ThrowableRow } from '../common/throwable-row';
@@ -30,7 +31,9 @@ export function BossSprite() {
     if (isBossFight()) canvas.current!.style.setProperty('--at', boss.x.toFixed(3)); // едет вслед за boss.x
   });
   useSprite(time => {
-    if (boss.key) drawBossSprite(canvas.current!, boss.key, time, isEnraged());
+    if (!boss.key) return;
+    drawBossSprite(canvas.current!, boss.key, time, isEnraged());
+    drawLoot(canvas.current!);
   });
   return (
     <canvas

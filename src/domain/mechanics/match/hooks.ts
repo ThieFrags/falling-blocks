@@ -15,7 +15,14 @@ import { achieve } from './achievements';
 import { rememberMove } from '../tools/run-tools';
 import { blastReward, explodeTnt, furyBlast } from '../tools/bonuses';
 import { damageBoss, onBossPiece } from '../bosses/boss';
-import { markBox, markStone, openBox, petrifyPiece, shortCircuit } from '../bosses/boss-phases';
+import {
+  countTheftRows,
+  markBox,
+  markStone,
+  openBox,
+  petrifyPiece,
+  shortCircuit,
+} from '../bosses/boss-phases';
 import { catchFish } from '../field/cat';
 import { meltLava, rollElement, settleSand } from '../field/elements';
 import { gainFury } from '../tools/fury';
@@ -78,6 +85,7 @@ export const mechanics: EngineHooks = {
       boss.bombLeft = 0;
       emit('bonus', 'Бомба рванула в босса!');
     }
+    countTheftRows(rows);
     const damage = BOSS_DAMAGE.rows[Math.min(rows, BOSS_DAMAGE.rows.length - 1)];
     damageBoss(damage * heavy + bombs * BOSS_DAMAGE.bomb);
   },

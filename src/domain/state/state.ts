@@ -132,6 +132,8 @@ export const boss: BossFight = {
   root: null, // корень: { col, cells, left }
   rootRest: 0,
   lastRoot: -1,
+  theft: null, // кража: { stage, left, rows, piece }
+  theftRest: 0,
   grab: null, // щупальце: { col, stage, left, damage }
   grabRest: 0,
   lastGrab: -1,
