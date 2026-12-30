@@ -7,9 +7,17 @@ import { drainEvents } from '../src/domain/arena/battle';
 import { blockAt, cellAt, fillField, isBody } from '../src/domain/arena/field';
 import { type ArenaAction, act, createBattle, jumpToPhase, tickBattle } from '../src/domain/arena/legend';
 import { standBody } from '../src/domain/arena/mechanics/body-in-field';
+import { canReach, restingPlaces } from '../src/domain/arena/mechanics/piece-reach';
+import { launch } from '../src/domain/arena/flight';
 import { isCaught } from '../src/domain/arena/mechanics/side-trap';
 import { eater } from '../src/domain/mechanics/legends/eater/eater';
-import { type EaterBattle, foresee, openMouth } from '../src/domain/mechanics/legends/eater/eater-state';
+import {
+  type EaterBattle,
+  LAST_PHASE,
+  foresee,
+  isReadyToSnag,
+  openMouth,
+} from '../src/domain/mechanics/legends/eater/eater-state';
 import { drawnField, settle, startBattle } from './arena-helpers';
 
 function openScene(id: string) {
@@ -231,6 +239,93 @@ describe('несварение', () => {
   });
 });
 
+describe('последний кусок', () => {
+  const inLast = (battle: EaterBattle) => battle.maxHp * EATER.last.from;
+
+  it('пасть открыта всегда: после каждого хода есть заказ на две укладки и место прыжка', () => {
+    const battle = startBattle(eater, { phase: LAST_PHASE, seed: 4 });
+    battle.hp = battle.maxHp = 1e6;
+    battle.isImmortal = true;
+    for (let i = 0; i < 40; i++) {
+      expect(battle.rest).toBeNull();
+      expect(battle.order!.left).toBeGreaterThan(0);
+      expect(battle.order!.left).toBeLessThanOrEqual(EATER.last.order.moves);
+      const wanted = [battle.flyer!, ...battle.queue.next, ...(battle.queue.held ? [battle.queue.held] : [])];
+      expect(wanted.map(piece => piece.t)).toContain(battle.order!.t);
+      press(battle, ...(i % 3 ? (['left', 'left', 'left'] as const) : (['right', 'right'] as const)), 'drop');
+    }
+  });
+
+  it('накормлен: сразу прыгает в объявленное место, а съеденное вылетает на следующем ходу', () => {
+    const battle = openScene('snag');
+    battle.field.blocks[18][2] = null; // метка слева открыта: просто кормление
+    const { nextSpot } = battle;
+    const events = press(battle, 'drop');
+    expect(kinds(events)).toContain('jumped');
+    expect(kinds(events)).not.toContain('trapped');
+    expect(inLast(battle) - battle.hp).toBe(EATER.damage.feed);
+    expect([battle.body.x, battle.body.y]).toEqual(nextSpot);
+    expect(battle.meals).toMatchObject([{ t: PIECE.O, left: 1 }]);
+    battle.flyer!.x = 0;
+    expect(kinds(press(battle, 'drop'))).toContain('burped');
+  });
+
+  it('три метки закрыты: верная фигура застревает, урон и за кормление, и за ловушку', () => {
+    const battle = openScene('snag');
+    expect(isReadyToSnag(battle)).toBe(true);
+    const events = press(battle, 'drop').filter(e => e.kind === 'damaged' || e.kind === 'trapped');
+    expect(kinds(events)).toEqual(['damaged', 'trapped', 'damaged']);
+    expect(inLast(battle) - battle.hp).toBe(EATER.damage.feed + EATER.damage.trap);
+  });
+
+  it('чужая фигура лечит, но не выше начала стадии', () => {
+    const battle = openScene('snag');
+    battle.order!.t = PIECE.I;
+    battle.hp = inLast(battle) - 5;
+    const events = press(battle, 'drop');
+    expect(events.find(e => e.kind === 'healed')).toMatchObject({ points: 5 });
+    expect(battle.hp).toBe(inLast(battle));
+    expect(battle.bud).not.toBeNull();
+  });
+
+  it('пропущенный заказ: грызёт, плюёт и тут же просит снова, без отдыха', () => {
+    const battle = openScene('snag');
+    battle.order!.left = 1;
+    battle.flyer!.x = 8;
+    battle.flyer!.y = 8;
+    expect(kinds(press(battle, 'drop'))).toEqual(expect.arrayContaining(['bitten', 'spat', 'ordered']));
+    expect(battle.order!.left).toBe(EATER.last.order.moves);
+  });
+
+  it('дорога завалена: прогрызает её и просит то, что теперь пролезет', () => {
+    const battle = createBattle(eater);
+    jumpToPhase(eater, battle, LAST_PHASE);
+    battle.steps = [];
+    eater.scenes.find(s => s.id === 'gnaw')!.set(battle);
+    const before = blocks(battle);
+    settle(eater, battle);
+    const gnawed = drainEvents(battle).find(e => e.kind === 'gnawed')!;
+    expect(gnawed.blocks.length).toBeGreaterThan(0);
+    expect(blocks(battle)).toBe(before - gnawed.blocks.length);
+    expect(battle.side).toBe('up');
+    expect(
+      canReach(
+        restingPlaces(battle.field, launch(battle.field, battle.order!.t, '', 0, 'down')),
+        openMouth(battle),
+      ),
+    ).toBe(true);
+  });
+
+  it('стадия начинается и посреди отдыха: он забыт, пасть открыта', () => {
+    const battle = openScene('trap');
+    battle.hp = inLast(battle) + EATER.damage.trap;
+    press(battle, 'right', 'drop');
+    expect(battle.phase).toBe(LAST_PHASE);
+    expect(battle.rest).toBeNull();
+    expect(battle.order).not.toBeNull();
+  });
+});
+
 describe('фазы и конец боя', () => {
   it('на половине здоровья начинается несварение, на нуле победа', () => {
     const battle = openScene('side');
@@ -257,10 +352,10 @@ describe('случайная игра', () => {
   const ACTIONS: ArenaAction[] = ['left', 'right', 'cw', 'ccw', 'half', 'hold', 'down'];
   it('тело не пересекается с блоками, вход свободен, приёмы не ломают бой', async () => {
     for (let seed = 1; seed <= 6; seed++) {
-      const battle = startBattle(eater, { seed, phase: seed % 2 });
+      const battle = startBattle(eater, { seed, phase: seed % 3 });
       battle.isImmortal = true;
       battle.hp = battle.maxHp = 1e6;
-      if (seed % 2) battle.phase = 1;
+      battle.phase = seed % 3;
       for (let i = 0; i < 60; i++) {
         for (let k = randomInt(0, 8); k > 0; k--) act(eater, battle, ACTIONS[randomInt(0, 6)]);
         if (random(0, 1) < 0.3) eater.tricks[randomInt(0, eater.tricks.length - 1)].run(battle);

@@ -7,8 +7,8 @@ import type { LegendTrick } from '../../../arena/legend';
 import { pickBud } from '../../../arena/mechanics/body-growth';
 import { pickSpot } from '../../../arena/mechanics/body-jump';
 import { digest } from '../../../arena/mechanics/digestion';
-import { type EaterBattle, mouthAt } from './eater-state';
-import { eat, fakeBlocks, jump, missOrder, placeOrder, ripen, springTrap } from './eater-turn';
+import { type EaterBattle, isLastBite, mouthAt } from './eater-state';
+import { eat, fakeBlocks, jump, missOrder, orderIfHungry, placeOrder, ripen, springTrap } from './eater-turn';
 
 const nothing = () => {};
 
@@ -20,6 +20,8 @@ function liftFlyer(battle: EaterBattle) {
       liftFlyer(battle);
       return;
     }
+    // в последней стадии пасть не закрывается и посреди полёта
+    if (isLastBite(battle)) orderIfHungry(battle);
     if (!flyer) return;
     while (!fits(field, flyer)) {
       if (flyer.y + flyer.m.length <= 0) return;
@@ -36,10 +38,10 @@ const ensureOrder = (battle: EaterBattle) => {
   return battle.order;
 };
 
-function treat(battle: EaterBattle, isRight: boolean) {
+function treat(battle: EaterBattle, isRight: boolean, willSnag = false) {
   const order = ensureOrder(battle),
     t = isRight ? order.t : (order.t + 1) % SHAPES.length;
-  eat(battle, fakeBlocks(mouthAt(battle, battle.side), COLORS[t]), { t, look: COLORS[t] });
+  eat(battle, fakeBlocks(mouthAt(battle, battle.side), COLORS[t]), { t, look: COLORS[t] }, willSnag);
   liftFlyer(battle);
 }
 
@@ -108,6 +110,14 @@ export const eaterTricks: LegendTrick<EaterBattle>[] = [
     run(battle) {
       springTrap(battle, nothing);
       liftFlyer(battle);
+    },
+  },
+  {
+    id: 'snag',
+    name: 'Подавился и попался',
+    text: 'Последняя стадия: три метки закрыты, а верная фигура застряла в пасти. Урон за кормление и за ловушку',
+    run(battle) {
+      if (isLastBite(battle)) treat(battle, true, true);
     },
   },
   {

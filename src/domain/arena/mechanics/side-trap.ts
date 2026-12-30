@@ -18,5 +18,9 @@ export const trapMarks = (field: ArenaField, body: FieldBody): TrapMark[] =>
     return { side, cell, isShut: !isFree(field, cell[0], cell[1]) };
   });
 
+// Последний открытый бок ещё можно заткнуть чем-то другим: остальные три уже закрыты
+export const isCaughtExcept = (field: ArenaField, body: FieldBody, side: Direction) =>
+  trapMarks(field, body).every(mark => mark.isShut || mark.side === side);
+
 export const isCaught = (field: ArenaField, body: FieldBody) =>
   trapMarks(field, body).every(mark => mark.isShut);

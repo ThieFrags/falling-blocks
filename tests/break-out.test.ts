@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { createField, fillField, putBlock } from '../src/domain/arena/field';
 import { standBody } from '../src/domain/arena/mechanics/body-in-field';
 import { breakOut } from '../src/domain/arena/mechanics/break-out';
+import { gnawWay } from '../src/domain/arena/mechanics/gnaw-way';
 import { drawnField } from './arena-helpers';
 
 const LOOKS = { '#': 'junk' };
@@ -33,6 +34,16 @@ it('задетая фигура разлетается целиком', () => {
   standBody(field, body);
   expect(breakOut(field, body, { sides: ['up'], perSide: 1, reach: 1 })).toHaveLength(4);
   expect(drawnField(field)[2]).toBe('..#....');
+});
+
+it('грызёт по нескольку блоков, пока дорога не откроется, и не дольше положенного', () => {
+  const field = createField(7, 4);
+  fillField(field, ['#######', '#######', '.......'], LOOKS);
+  const rules = { cells: 2, reach: 5, tries: 3 },
+    isOpen = () => !field.blocks[1][3];
+  expect(gnawWay(field, [3, 3], rules, isOpen)).toHaveLength(4);
+  expect(gnawWay(field, [3, 3], rules, () => false)).toHaveLength(6);
+  expect(gnawWay(createField(7, 4), [3, 3], rules, () => true)).toEqual([]);
 });
 
 it('блоков нет: ничего не случилось', () => {
