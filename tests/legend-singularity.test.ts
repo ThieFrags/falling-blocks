@@ -5,7 +5,7 @@ import { PIECE } from '../src/domain/config/shared/piece-shapes';
 import { drainEvents } from '../src/domain/arena/battle';
 import type { Direction } from '../src/domain/arena/direction';
 import { blockAt, blocksWhere, putBlock, rectCells } from '../src/domain/arena/field';
-import { flyerCells } from '../src/domain/arena/flight';
+import { canAdvance, flyerCells } from '../src/domain/arena/flight';
 import { type ArenaAction, act, createBattle, jumpToPhase, tickBattle } from '../src/domain/arena/legend';
 import { cornerCells, faceCells, shellCells } from '../src/domain/arena/mechanics/core-body';
 import { readyFaces } from '../src/domain/arena/mechanics/ready-faces';
@@ -295,9 +295,11 @@ describe('угрозы', () => {
 
   it('у входа башня: разрядка до поворота спасает, иначе нужен заряд', () => {
     const ready = openScene('spin');
-    play(ready, 'power', 'drop');
+    play(ready, 'power');
+    play(ready, 'power');
     play(ready, 'drop');
     expect([ready.status, ready.rescue]).toEqual(['play', null]);
+    expect(canAdvance(ready.field, ready.flyer!)).toBe(true);
     const late = openScene('spin');
     play(late, 'drop');
     expect(late.rescue).not.toBeNull();
