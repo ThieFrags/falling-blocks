@@ -1,6 +1,7 @@
 /** Холст боя, «Дальше», Hold и здоровье. */
 import { useRef } from 'react';
 import { SHAPES } from '../../src/domain/config/shared/piece-shapes';
+import { quarterOf, turnMatrix } from '../../src/domain/arena/direction';
 import type { QueuedPiece } from '../../src/domain/arena/piece-queue';
 import { matrixCells } from '../../src/domain/arena/legend';
 import { drawBlock } from '../../src/app/canvas/field/block';
@@ -43,21 +44,36 @@ export function ArenaCanvas() {
 }
 
 const ARROWS = { down: '↓', left: '←', up: '↑', right: '→' };
-const PREVIEW = 18; // клетка в «Дальше»
+const PREVIEW = { width: 72, height: 46, cell: 18 };
+
+// Как фигура влетит: с другой стороны она входит повёрнутой. Если босс выпускает её сам, она в обычном положении
+function matrixOf(piece: QueuedPiece, isHeld: boolean) {
+  let m = SHAPES[piece.t];
+  if (current().legend.launch || isHeld || piece.isDirHidden) return m;
+  for (let i = 0; i < quarterOf(piece.dir); i++) m = turnMatrix(m);
+  return m;
+}
 
 function Preview({ piece, isHeld = false }: { piece: QueuedPiece | null; isHeld?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useFrame(() => {
-    const c = ref.current!.getContext('2d')!;
-    c.clearRect(0, 0, 4 * PREVIEW, 2 * PREVIEW);
+    const c = ref.current!.getContext('2d')!,
+      { width, height } = PREVIEW;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, width, height);
     if (!piece) return;
-    const cells = matrixCells(SHAPES[piece.t]),
-      top = Math.min(...cells.map(([, y]) => y));
-    for (const [x, y] of cells) drawBlock(c, x, y - top, piece.look, PREVIEW);
+    const cells = matrixCells(matrixOf(piece, isHeld)),
+      xs = cells.map(([x]) => x),
+      ys = cells.map(([, y]) => y),
+      [left, top] = [Math.min(...xs), Math.min(...ys)],
+      [wide, tall] = [Math.max(...xs) - left + 1, Math.max(...ys) - top + 1],
+      cell = Math.floor(Math.min(PREVIEW.cell, width / wide, height / tall));
+    c.translate((width - wide * cell) >> 1, (height - tall * cell) >> 1);
+    for (const [x, y] of cells) drawBlock(c, x - left, y - top, piece.look, cell);
   });
   return (
     <span className="boss-preview">
-      <canvas ref={ref} width={4 * PREVIEW} height={2 * PREVIEW} />
+      <canvas ref={ref} width={PREVIEW.width} height={PREVIEW.height} />
       {/* у Hold стрелки нет: сторону задаёт ход, а не фигура */}
       <b>{piece && !isHeld ? (piece.isDirHidden ? '?' : ARROWS[piece.dir]) : ''}</b>
     </span>
