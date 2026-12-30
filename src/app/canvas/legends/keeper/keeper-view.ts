@@ -399,7 +399,8 @@ function poseOf(scene: Scene, battle: KeeperBattle): OwlPose {
     headY: Math.sin(motions.time / 1100) * 2,
     tilt: Math.sin(motions.time / 2600) * 0.035,
     spin: 0,
-    lid: lidOf(motions.time, isOpen),
+    // в передышку дремлет
+    lid: Math.max(lidOf(motions.time, isOpen), battle.cycle.rest ? 0.55 : 0),
     mood: 'calm',
     squash: 0,
     swing: Math.sin((clock / 1000) * Math.PI) * (isOpen ? 0.42 : 0.26),

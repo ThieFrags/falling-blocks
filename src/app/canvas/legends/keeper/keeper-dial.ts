@@ -209,12 +209,12 @@ export function drawDial(c: Canvas, look: DialLook) {
   c.beginPath();
   c.arc(DIAL.x, DIAL.y, 6.5, 0, Math.PI * 2);
   c.fill();
-  c.font = `10px ${DISPLAY_FONT}`;
+  c.font = `12px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   const half = c.measureText(look.text).width / 2 + 6;
   c.fillStyle = INK;
-  c.fillRect(DIAL.x - half, DIAL.y + 66, half * 2, 18);
+  c.fillRect(DIAL.x - half, DIAL.y + 65, half * 2, 21);
   c.fillStyle = look.mode === 'record' ? '#ffb3ba' : GHOST;
   c.fillText(look.text, DIAL.x, DIAL.y + 76);
 }
