@@ -24,14 +24,15 @@ export interface EaterPose {
   growths: Point[];
   growing: number; // последний нарост: от 0 до 1
   bud: Point | null;
+  isLast: boolean; // последняя стадия: другой рисунок, см. eater-last-sprite
 }
 
 // тело 45 на 45 пикселей: 15 на клетку, на холсте вдвое крупнее; вокруг место для наростов и языка
 export const CELL_PIXELS = 15;
-const SIZE = 45;
+export const SIZE = 45;
 const MARGIN = 20;
 export const SPRITE_SIZE = SIZE + 2 * MARGIN;
-const MIDDLE = 22;
+export const MIDDLE = 22;
 
 const channels = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const blend = (a: string, b: string, k: number) => {
@@ -53,7 +54,7 @@ const LOOKS = {
   belly: ['#f3c79b', '#dfe6a0'],
   bellyShade: ['#d39a72', '#a9b765'],
 };
-type Paints = Record<keyof typeof LOOKS, string>;
+export type Paints = Record<keyof typeof LOOKS, string>;
 const palettes = new Map<number, Paints>();
 function paintsFor(sick: number): Paints {
   const step = Math.round(sick * 20);
@@ -66,11 +67,11 @@ function paintsFor(sick: number): Paints {
     );
   return palettes.get(step)!;
 }
-const DARK = '#2a0f1f';
-const CLAW = '#fff3d6';
+export const DARK = '#2a0f1f';
+export const CLAW = '#fff3d6';
 
 // от края пасти в глубину: u вдоль бока, v внутрь тела
-const toSide = (side: Direction, u: number, v: number): Point => {
+export const toSide = (side: Direction, u: number, v: number): Point => {
   if (side === 'up') return [u, v + 3];
   if (side === 'down') return [u, SIZE - 1 - v];
   return side === 'left' ? [v, u] : [SIZE - 1 - v, u];
@@ -110,7 +111,7 @@ export function paintEater(c: CanvasRenderingContext2D, pose: EaterPose) {
 }
 
 // рисовать в координатах тела, не думая о полях вокруг
-function shifted(p: ReturnType<typeof pixelPainter>) {
+export function shifted(p: ReturnType<typeof pixelPainter>) {
   return {
     dot: (x: number, y: number, color: string) => p.dot(x + MARGIN, y + MARGIN, color),
     rect: (x0: number, y0: number, x1: number, y1: number, color: string) =>
@@ -127,7 +128,7 @@ function shifted(p: ReturnType<typeof pixelPainter>) {
     paint: (c: CanvasRenderingContext2D) => p.paint(c),
   };
 }
-type Painter = ReturnType<typeof shifted>;
+export type Painter = ReturnType<typeof shifted>;
 
 // ---------- тело ----------
 function paintBody(p: Painter, { fur, shade, light }: Paints, { sick, time, cheeks, belly }: EaterPose) {
@@ -454,7 +455,7 @@ function paintEyes(p: Painter, { fur, shade }: Paints, pose: EaterPose, [x, y]: 
 }
 
 // ---------- наросты ----------
-function paintGrowth(
+export function paintGrowth(
   p: Painter,
   [dx, dy]: Point,
   k: number,
@@ -486,7 +487,7 @@ function paintGrowth(
 }
 
 // почка: розовый пузырь, ещё не твёрдый
-function paintBud(p: Painter, [dx, dy]: Point, time: number) {
+export function paintBud(p: Painter, [dx, dy]: Point, time: number) {
   const x = dx * CELL_PIXELS + 7,
     y = dy * CELL_PIXELS + 7,
     r = 3.6 + Math.sin(time / 170) * 0.8;

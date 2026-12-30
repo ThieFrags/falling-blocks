@@ -11,7 +11,13 @@ import { bodyCells } from '../../../../domain/arena/mechanics/body-in-field';
 import { type ColumnDrop, landDrops } from '../../../../domain/arena/mechanics/column-drops';
 import { touches } from '../../../../domain/arena/mechanics/piece-reach';
 import { trapMarks } from '../../../../domain/arena/mechanics/side-trap';
-import { type EaterBattle, foresee, openMouth } from '../../../../domain/mechanics/legends/eater/eater-state';
+import {
+  type EaterBattle,
+  foresee,
+  isLastBite,
+  isReadyToSnag,
+  openMouth,
+} from '../../../../domain/mechanics/legends/eater/eater-state';
 import { DISPLAY_FONT, TEXT_FONT } from '../../../common/fonts';
 import { drawBlock } from '../../field/block';
 import { drawLanding, outlineCells } from '../arena-painter';
@@ -45,7 +51,14 @@ export function drawMouth(c: Canvas, battle: EaterBattle, time: number) {
   const cells = openMouth(battle).filter(([x, y]) => isInside(battle.field, x, y));
   if (!cells.length) return;
   const verdict = foresee(battle),
-    color = verdict === 'right' ? GOOD : verdict ? BAD : '#ff8fb0',
+    color =
+      isReadyToSnag(battle) && verdict !== 'wrong'
+        ? SNARE
+        : verdict === 'right'
+          ? GOOD
+          : verdict
+            ? BAD
+            : '#ff8fb0',
     dir = TOWARD[battle.side],
     [dx, dy] = vectorOf(dir);
   c.save();
@@ -72,7 +85,7 @@ export function drawTrapMarks(c: Canvas, battle: EaterBattle, time: number) {
       size = CELL / 2 - 4 - (isShut || willShut ? 0 : wave(time, left === 1 ? 110 : 260) * 3),
       [mx, my] = [(x + 0.5) * CELL, (y + 0.5) * CELL];
     c.save();
-    c.globalAlpha = isShut ? 0.75 : battle.order ? 0.65 : 1;
+    c.globalAlpha = isShut ? 0.75 : battle.order && !isLastBite(battle) ? 0.65 : 1;
     c.strokeStyle = isShut ? '#ffffff' : willShut ? GOOD : SNARE;
     c.lineWidth = isShut ? 2 : 3;
     c.beginPath();
@@ -98,10 +111,12 @@ export function drawTrapMarks(c: Canvas, battle: EaterBattle, time: number) {
 }
 
 // сюда прыгнет: силуэт и след
-export function drawJumpSpot(c: Canvas, { nextSpot, body, rest }: EaterBattle, time: number) {
-  if (!nextSpot || !rest) return;
+export function drawJumpSpot(c: Canvas, battle: EaterBattle, time: number) {
+  const { nextSpot, body, rest } = battle;
+  if (!nextSpot || (!rest && !isLastBite(battle))) return;
   const [x, y] = nextSpot,
-    isSoon = rest.left === 1,
+    // в последней стадии прыгнет, как только накормят
+    isSoon = rest ? rest.left === 1 : foresee(battle) === 'right',
     cells = bodyCells({ ...body, x, y });
   c.save();
   c.globalAlpha = isSoon ? 0.6 + wave(time, 140) * 0.4 : 0.6;
@@ -203,7 +218,7 @@ export function drawVerdictWord(c: Canvas, battle: EaterBattle, time: number) {
   c.lineWidth = 4;
   c.strokeStyle = INK;
   c.fillStyle = verdict === 'right' ? GOOD : BAD;
-  const label = verdict === 'right' ? 'НЯМ' : 'ФУ',
+  const label = verdict !== 'right' ? 'ФУ' : isReadyToSnag(battle) ? 'ДАВИСЬ' : 'НЯМ',
     top = y * CELL + sway(time / 160) * 1.5;
   c.strokeText(label, x * CELL, top);
   c.fillText(label, x * CELL, top);

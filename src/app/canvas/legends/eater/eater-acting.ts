@@ -5,13 +5,14 @@ import {
   DIGEST_PHASE,
   type EaterBattle,
   foresee,
+  isLastBite,
 } from '../../../../domain/mechanics/legends/eater/eater-state';
 import { matrixCells } from '../../../../domain/arena/legend';
 import { reducedMotion } from '../../../common/dom';
 import { shakeOffset } from '../effects/impact';
 import { easeIn, easeInOut, easeOut, mix, motionsOf, portion, progressOf, pulse } from '../motion';
 import type { EaterPose } from './eater-sprite';
-import { CELL, type EaterStage, type Jump, WIN_BURST, sway } from './eater-stage';
+import { CELL, type EaterStage, type Jump, SPLIT_BURST, UNRAVEL_BURST, WIN_BURST, sway } from './eater-stage';
 
 // где и как стоит спрайт: опорная точка между ступнями, в точках холста
 export interface EaterPlace {
@@ -36,6 +37,7 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
     { body } = battle,
     { time } = motions,
     isSick = battle.phase >= DIGEST_PHASE,
+    isLast = isLastBite(battle),
     verdict = foresee(battle),
     breath = Math.sin(time / 480) * 0.012;
   const meal = battle.meals[0] ?? (isSick ? null : stage.food);
@@ -44,7 +46,7 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
     sick: isSick ? 1 : 0,
     side: stage.side,
     open: stage.open,
-    tongue: verdict === 'right' ? 0.75 + sway(time / 90) * 0.2 : stage.open > 0.3 ? 0.15 : 0,
+    tongue: verdict === 'right' ? 0.75 + sway(time / 90) * 0.2 : isLast ? 0.55 : stage.open > 0.3 ? 0.15 : 0,
     lick: Math.sin(time / 420) * 0.35,
     gaze: stage.gaze,
     mood: verdict === 'right' ? 'greedy' : verdict ? 'disgust' : 'calm',
@@ -57,6 +59,7 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
     growths: body.growths,
     growing: 1,
     bud: battle.bud,
+    isLast,
   };
   if (pose.food) {
     const top = Math.min(...pose.food.cells.map(cell => cell[1]));
@@ -72,15 +75,22 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
   };
   const acting = { pose, place };
   // срок вышел почти: нервничает
-  if (battle.order?.left === 1 && !verdict) {
+  if (battle.order?.left === 1 && !verdict && !isLast) {
     pose.mood = 'angry';
     pose.paws = sway(time / 130) >= 0 ? 1 : -1;
+  }
+  if (isLast) {
+    // его трясёт не переставая
+    place.x += sway(time / 41) * 0.8;
+    squash(place, sway(time / 230) * 0.018);
+    if (!verdict) pose.lick = Math.sin(time / 300) * 0.7;
   }
   for (const [id, act] of Object.entries(ACTS)) {
     const k = progressOf(motions, id);
     if (k !== null) act(acting, k, stage, battle);
   }
-  if (battle.status === 'won' && progressOf(motions, 'win') === null) place.alpha = 0;
+  if (battle.status === 'won' && progressOf(motions, 'win') === null && progressOf(motions, 'split') === null)
+    place.alpha = 0;
   if (battle.status === 'lost' && progressOf(motions, 'lose') === null) {
     place.scaleX = place.scaleY = LOST_SCALE;
     sinkToFloor(place, battle, 1);
@@ -100,6 +110,27 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
 function sinkToFloor(place: EaterPlace, { field }: EaterBattle, k: number) {
   place.x = mix(place.x, (field.width / 2) * CELL, k);
   place.y = mix(place.y, field.height * CELL, k);
+}
+
+const reachedPaw = (k: number) => (Math.floor(k * 6) % 2 ? 1 : -1);
+
+// последняя стадия: хватает и заглатывает целиком, кусок ползёт по телу углами
+function gobble({ pose, place }: EaterActing, k: number) {
+  const pull = portion(k, 0, 0.26),
+    snap = portion(k, 0.26, 0.36),
+    gulp = portion(k, 0.36, 0.85);
+  pose.food = null;
+  pose.mood = 'greedy';
+  pose.open = snap < 1 ? 1.1 * (1 - snap) : 0;
+  pose.tongue = 1 - pull;
+  squash(place, -pull * (1 - snap) * 0.14 + pulse(snap) * 0.2);
+  if (gulp > 0 && gulp < 1) {
+    pose.gulp = easeInOut(gulp);
+    pose.mood = 'pain';
+    squash(place, -pulse(gulp) * 0.12);
+  }
+  // и сразу разевает пасть снова
+  if (gulp >= 1) pose.open = portion(k, 0.85, 1) * 0.8;
 }
 
 const squash = (place: EaterPlace, k: number) => {
@@ -133,7 +164,12 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
       pose.tongue = pulse(portion(k, 0.4, 1));
       pose.lick = Math.sin(portion(k, 0.4, 1) * Math.PI * 4);
     },
-    swallow({ pose, place }, k) {
+    swallow(acting, k) {
+      const { pose, place } = acting;
+      if (pose.isLast) {
+        gobble(acting, k);
+        return;
+      }
       pose.food = k > 0.92 ? pose.food : null;
       const pull = portion(k, 0, 0.25),
         snap = portion(k, 0.25, 0.32),
@@ -297,6 +333,71 @@ const ACTS: Record<string, (acting: EaterActing, k: number, stage: EaterStage, b
         pose.tongue = 0.6;
       }
       squash(place, pulse(rise) * 0.15 - pulse(portion(k, 0.32, 0.6)) * 0.16);
+    },
+    beg({ pose, place }, k) {
+      // тянется к фигуре всем телом, трижды, и каждый раз выше
+      const reach = Math.abs(Math.sin(k * Math.PI * 3)) * (0.5 + k * 0.5);
+      pose.open = 0.75 + reach * 0.25;
+      pose.tongue = 0.5 + reach * 0.5;
+      pose.mood = 'greedy';
+      pose.gaze = [Math.sin(k * Math.PI * 4) * 0.8, -0.8];
+      pose.paws = reachedPaw(k);
+      squash(place, -reach * 0.11 + (1 - reach) * 0.06);
+    },
+    healed({ pose, place }, k) {
+      // чужое тоже впрок: довольно оседает
+      pose.mood = 'happy';
+      pose.open = 0;
+      pose.belly = pulse(k) * 1.4;
+      squash(place, pulse(k) * 0.08);
+    },
+    gnaw({ pose, place }, k) {
+      // грызёт без передышки: щёлкает зубами вверх
+      const bites = k * Math.PI * 7;
+      pose.side = 'up';
+      pose.mood = 'angry';
+      pose.gaze = [0, -1];
+      pose.tongue = 0;
+      pose.open = k > 0.9 ? 0.7 : 0.25 + Math.abs(Math.cos(bites)) * 0.75;
+      squash(place, -Math.abs(Math.sin(bites)) * 0.1);
+    },
+    unravel({ pose, place }, k, { motions }) {
+      // старая кожа трещит всё сильнее, потом из неё лезет новый облик
+      const crack = portion(k, 0, UNRAVEL_BURST),
+        grow = portion(k, UNRAVEL_BURST, 0.75),
+        roar = portion(k, 0.7, 1);
+      if (crack < 1) {
+        Object.assign(pose, { isLast: false, mood: 'pain', open: 0, cheeks: crack, belly: 1 + crack * 3 });
+        const big = 1 + crack * 0.16 + Math.max(0, sway(crack * Math.PI * 7)) * 0.05;
+        place.scaleX *= big;
+        place.scaleY *= big;
+        place.x += sway(motions.time / 24) * 2.5 * crack;
+        return;
+      }
+      pose.mood = 'greedy';
+      pose.belly = 1 - grow;
+      pose.side = 'up';
+      pose.open = easeOut(roar);
+      pose.tongue = roar;
+      const pop = 1 + (1 - easeOut(grow)) * 0.3;
+      place.scaleX *= pop;
+      place.scaleY *= pop;
+      squash(place, -pulse(roar) * 0.12);
+    },
+    split({ pose, place }, k, { motions }) {
+      // три рывка: каждый шов расходится со своим толчком
+      const blow = portion(k, 0, SPLIT_BURST),
+        step = Math.floor(blow * 3.4);
+      pose.mood = 'pain';
+      pose.open = 0;
+      pose.tongue = 0;
+      pose.cheeks = 1;
+      pose.belly = step * 1.1 + blow;
+      const big = 1 + step * 0.1 + easeIn(blow) * 0.25;
+      place.scaleX *= big;
+      place.scaleY *= big;
+      place.x += sway(motions.time / 20) * 3.5 * blow;
+      if (blow >= 1) place.alpha = 0;
     },
     win({ pose, place }, k, { motions }) {
       // раздувается рывками и лопается
