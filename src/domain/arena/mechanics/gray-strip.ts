@@ -1,10 +1,10 @@
 /** серая полоса: полный ряд, который сам не собирается, а трескается, когда собран соседний */
 import type { AnyBattle } from '../battle';
-import { after, emit, hit } from '../battle';
+import { emit } from '../battle';
 import type { Direction } from '../direction';
 import { type ArenaField, NO_PIECE, type PlacedBlock } from '../field';
-import { clearLines, fullLines } from '../lines';
-import { CLEAR_MS, rowDamage } from './clear-rows';
+import { fullLines } from '../lines';
+import { CLEAR_MS, clearRows } from './clear-rows';
 
 export type StripEvent =
   | { kind: 'rowsLit'; rows: number[]; strips: number[] } // вот-вот исчезнут: собранные и треснувшие
@@ -33,28 +33,18 @@ interface StripOptions {
   done?: () => void;
 }
 
-// Очистка рядов, как clearRows, но полосы сами не считаются. Трещина идёт только на соседний ряд
-export function clearRowsWithStrips(battle: AnyBattle, options: StripOptions, wave = 1) {
-  const { look, crackMs, dir = 'down', damage = rowDamage, done } = options;
-  const find = () => {
-    const strips = stripLines(battle.field, look),
-      rows = fullLines(battle.field).filter(line => !strips.includes(line));
-    return { rows, strips: strips.filter(line => rows.includes(line - 1) || rows.includes(line + 1)) };
-  };
-  const lit = find();
-  if (!lit.rows.length) {
-    done?.();
-    return;
-  }
-  emit(battle, { kind: 'rowsLit', ...lit });
-  after(battle, lit.strips.length ? crackMs : CLEAR_MS, () => {
-    const { rows, strips } = find(),
-      gone = clearLines(battle.field, [...rows, ...strips], dir, 'row'),
-      broken = gone.filter(({ y }) => strips.includes(y));
-    if (broken.length) emit(battle, { kind: 'stripsBroken', blocks: broken });
-    emit(battle, { kind: 'cleared', blocks: gone.filter(b => !broken.includes(b)), lines: rows.length });
-    const middle = rows[rows.length >> 1] ?? 0;
-    hit(battle, damage(rows.length, wave), 'rows', [battle.field.width / 2, middle]);
-    if (battle.status === 'play') clearRowsWithStrips(battle, options, wave + 1);
+// Очистка рядов, но полосы сами не считаются. Трещина идёт только на соседний ряд
+export const clearRowsWithStrips = (battle: AnyBattle, { look, crackMs, ...options }: StripOptions) =>
+  clearRows(battle, {
+    ...options,
+    find(field) {
+      const strips = stripLines(field, look),
+        rows = fullLines(field).filter(line => !strips.includes(line));
+      return { rows, extra: strips.filter(line => rows.includes(line - 1) || rows.includes(line + 1)) };
+    },
+    lit({ rows, extra: strips }) {
+      emit(battle, { kind: 'rowsLit', rows, strips });
+      return strips.length ? crackMs : CLEAR_MS;
+    },
+    extraGone: blocks => emit(battle, { kind: 'stripsBroken', blocks }),
   });
-}
