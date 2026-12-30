@@ -105,6 +105,6 @@ export function startTrial() {
   else {
     const visit = PEACEFUL[scene];
     if (visit) visit();
-    else startRoom(scene, 'card');
+    else startRoom(scene);
   }
 }

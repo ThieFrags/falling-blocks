@@ -69,6 +69,6 @@ export function nextFloor() {
   run.room = 0;
   setFloorLook();
   banner('ЭТАЖ ' + run.floor, 'Впереди: ' + BOSSES[run.bosses[run.floor - 1]].name, () =>
-    startRoom(pickRoomType(), 'card'),
+    startRoom(pickRoomType()),
   );
 }

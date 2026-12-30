@@ -2,7 +2,6 @@
 import type { ReactNode } from 'react';
 import type { ToolKey } from '../../../domain/types';
 import {
-  bottomRows,
   decimal,
   keys,
   percent,
@@ -22,7 +21,7 @@ import { BOSS_JUNK, BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
-import { HEAL_ROWS, RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
+import { RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
@@ -421,10 +420,11 @@ export const GUIDE: GuidePage[] = [
     group: 'Рогалик',
     title: 'Рогалик: комнаты и двери',
     text: () => [
+      'За первую комнату этажа дают причмочку на выбор, потом викторина и две двери.',
       'За первой дверью обычная комната с наградой. За второй бывает лавка или сундук: там боя нет.',
       `Награда за дверью: ${Object.values(DOOR_REWARDS)
-        .map(r => r.name)
-        .join(', ')}. Передышка сжигает ${bottomRows(HEAL_ROWS)}.`,
+        .map(r => `${r.name} (${r.text.toLowerCase()})`)
+        .join(' или ')}.`,
       `Проклятие из сундука держится до конца этажа: ${Object.values(FLOOR_CURSES).join('; ')}.`,
       'Цели ниже для первого этажа, дальше они растут. На «Кошмаре» и в «Подъёме» цели свои, помягче.',
     ],

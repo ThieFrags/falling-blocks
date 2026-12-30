@@ -1,6 +1,7 @@
 /** викторина забега */
 import { shuffle } from '../../common/random';
 import { plural, resources, seconds } from '../../common/utils';
+import { RUN_FLOORS } from '../../config/modes/rogue-floors';
 import { TRIVIA } from '../../config/modes/rogue-rooms';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { UPGRADES, runIncome } from '../../content/cards';
@@ -70,7 +71,8 @@ export function answerTrivia(right: boolean, isAnswer = true) {
   const income = t.right * TRIVIA.resourcesPerAnswer,
     earned = resources(runIncome(income));
   gainResources(income);
-  run.lucky = wrong === 0; // без ошибок на следующем выборе карточек больше
+  // без ошибок на следующем выборе карточек больше; на последнем этаже выбора уже не будет
+  run.lucky = wrong === 0 && run.floor < RUN_FLOORS;
   const next = () => {
     if (wrong) raiseGarbage(triviaGarbage(wrong));
     if (game.state !== 'over') openDoors();
@@ -87,7 +89,7 @@ export function answerTrivia(right: boolean, isAnswer = true) {
     `ВЕРНО ${t.right} ИЗ ${TRIVIA.questions}`,
     wrong
       ? `Плюс ${earned}, снизу ${junkRows(triviaGarbage(wrong))}`
-      : `Плюс ${earned}, а на следующем выборе карточек: ${cardsOnChoice()}`,
+      : `Плюс ${earned}` + (run.lucky ? `, а на следующем выборе карточек: ${cardsOnChoice()}` : ''),
     next,
   );
 }
