@@ -1,5 +1,4 @@
 /** Близнецы: подсказки игроку. Полоса в центре, места посадки, здоровье, терпение и круг пар */
-import { TWINS } from '../../../../domain/config/modes/legend-twins';
 import type { Side } from '../../../../domain/arena/mechanics/split-field';
 import type { Flyer } from '../../../../domain/arena/flight';
 import { flyerCells } from '../../../../domain/arena/flight';
@@ -109,7 +108,7 @@ export function drawEyeHealth(c: Canvas, side: Side, hp: number, maxHp: number, 
 }
 
 function label(c: Canvas, text: string, x: number, y: number, align: CanvasTextAlign) {
-  c.font = `9px ${DISPLAY_FONT}`;
+  c.font = `11px ${DISPLAY_FONT}`;
   c.textAlign = align;
   c.textBaseline = 'middle';
   c.lineWidth = 4;
@@ -171,6 +170,3 @@ export function drawCircle(c: Canvas, circle: number) {
   }
   c.globalAlpha = 1;
 }
-
-export const patienceLimit = (phase: number) =>
-  phase === TWINS_PHASE.rage ? TWINS.rageMoves : TWINS.ignoredMoves;

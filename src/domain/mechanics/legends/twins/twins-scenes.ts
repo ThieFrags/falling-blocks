@@ -49,8 +49,8 @@ const SHOWCASE: Record<Side, string[]>[] = [
     down: ['LLLIIIISS.', 'L.OOTSS.JJ', '..OOTTZZJ.', '....T..ZZ.'],
   },
   {
-    up: ['##.#######', 'OOSSJZZTTT', 'OO.SSJZZT.', 'II.JJ....L'],
-    down: ['LLLJIIIIOO', 'L..JJJ.SOO', 'ZZ...TSS..', '.ZZ.TTT...'],
+    up: ['##.#######', 'OOSSJZZTT.', 'OO.SSJZZTT', 'II.JJ....L'],
+    down: ['LLLJIIII.O', 'L..JJJ.SSO', 'ZZ...TSS..', '.ZZ.TTT...'],
   },
   {
     up: [],

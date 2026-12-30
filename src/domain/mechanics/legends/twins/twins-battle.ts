@@ -55,7 +55,7 @@ export const patienceOf = (battle: TwinsBattle) =>
 export function favouriteOf(battle: TwinsBattle): Side {
   const { eyes, neglect } = battle,
     byHealth = openEyes(battle).sort((a, b) => eyes[b].hp - eyes[a].hp);
-  return mostNeglected(neglect, byHealth);
+  return byHealth.length ? mostNeglected(neglect, byHealth) : 'up';
 }
 
 export const CIRCLE_MOVES = TWINS.pairMoves + TWINS.singleMoves;
