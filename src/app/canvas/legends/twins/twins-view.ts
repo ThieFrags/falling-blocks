@@ -1,6 +1,6 @@
 /** Близнецы: заготовка картинки */
 import { TWINS } from '../../../../domain/config/modes/legend-twins';
-import type { TwinsBattle } from '../../../../domain/mechanics/legends/twins/twins';
+import type { TwinsBattle } from '../../../../domain/mechanics/legends/twins/twins-battle';
 import { drawBlocks, drawFlyer, drawLanding, drawWell } from '../arena-painter';
 import type { LegendView } from '../legend-view';
 import { createMotions } from '../motion';
