@@ -171,7 +171,6 @@ export function playMove(motions: Motions, battle: MagnitudeBattle, id: string) 
       break;
     case 'turn':
       start('fill', MS.fill, holes);
-      start<TurnData>('turn', MS.fill, { isPreview: true });
       break;
     case 'weld':
       if (strip >= 0) start('weld', 700, [strip]);
@@ -208,7 +207,16 @@ export function playMove(motions: Motions, battle: MagnitudeBattle, id: string) 
       );
       break;
   }
-  return { flip };
+  // что показать следом: перелёт после мусора, осколки после трещины
+  const shatter = () => {
+    if (strip >= 0)
+      start(
+        'shards',
+        900,
+        blocksWhere(field, (_, x, y) => y === strip),
+      );
+  };
+  return { flip, shatter };
 }
 
 // отмеченный блок прилетает на своё место от противоположной стены

@@ -51,7 +51,7 @@ export function drawInnerLines(c: Canvas, time: number, up: number, power: numbe
       run = height + length * 2,
       gone = (((time / 1000) * speed + scatter(i + 40) * run) % run) - length;
     const near = gone / height;
-    c.globalAlpha = Math.max(0, 0.05 + 0.2 * near) * power * Math.abs(way);
+    c.globalAlpha = Math.max(0, 0.12 + 0.3 * near) * power * Math.abs(way);
     const y = way > 0 ? height - gone - length : gone;
     c.fillRect(((i % STREAMS) + 0.5) * (width / STREAMS) - 1, y, 2, length);
   }

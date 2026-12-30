@@ -50,10 +50,15 @@ export function markPin(battle: MagnitudeBattle) {
   if (battle.pin) emit(battle, { kind: 'marked', at: placeOf(battle.field, battle.pin.block)! });
 }
 
+export function refreshHoles(battle: MagnitudeBattle) {
+  const { field, schedule, holeKind } = battle;
+  battle.holes = isWarning(battle) ? findHoles(field, schedule.dir, holeKind) : [];
+}
+
 // Поле изменилось: пересчитать дырки, отметку и стрелки у «Дальше»
 export function refreshThreat(battle: MagnitudeBattle, isFlying = false) {
-  const { schedule, holeKind } = battle;
-  battle.holes = isWarning(battle) ? findHoles(battle.field, schedule.dir, holeKind) : [];
+  const { schedule } = battle;
+  refreshHoles(battle);
   if (isWarning(battle) && rulesOf(battle).isPinning) markPin(battle);
   else if (!battle.pin?.isStuck) battle.pin = null;
   aimQueue(battle.queue, schedule, isFlying);

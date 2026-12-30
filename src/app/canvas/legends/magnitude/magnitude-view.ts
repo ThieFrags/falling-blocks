@@ -30,7 +30,7 @@ import {
   progressOf,
   pulse,
 } from '../motion';
-import { drawCountdown, drawDial, drawPickaxes, drawSteps, pickaxeIcon } from './magnet-badge';
+import { drawCountdown, drawDial, drawPickaxe, drawPickaxes, drawSteps } from './magnet-badge';
 import { SCRAP, drawBody, drawScrap } from './magnet-body';
 import {
   drawClamp,
@@ -70,6 +70,7 @@ type Canvas = CanvasRenderingContext2D;
 const SPARK_COLORS = ['#fff3b0', '#ffc23a', '#ff9d2e', '#ffffff'];
 const DUST = ['#c9ced9', '#939db3', '#6c7489', '#e8ecf5'];
 const ACCENT = '#ff5d6c';
+const PICKAXE_PIXEL = 2.5; // кирка над полем крупнее, чем в запасе
 
 // Перелёт в долях анимации: присесть, разогнаться, удариться, осесть
 const CROUCH = 0.16,
@@ -86,7 +87,7 @@ const previewPart = (k: number) => (k < 0.5 ? portion(k, 0, PREVIEW_PART) : port
 function createScene(): LegendScenery<MagnitudeBattle> {
   const motions = createMotions(),
     sparks: Spark[] = [];
-  let next: (() => void) | null = null; // вторая половина «Смены целиком»
+  let next: (() => void) | null = null; // что показать следом на «Облике»
 
   const at = (id: string) => progressOf(motions, id);
   const dataOf = <D>(id: string) => motionsOf<D>(motions, id)[0]?.data;
@@ -229,8 +230,8 @@ function createScene(): LegendScenery<MagnitudeBattle> {
         const away = pole === 'top' ? -1 : 1;
         c.save();
         c.translate(300, SIZE.height / 2 + away * 300);
-        c.rotate(away * 0.03 * gap);
-        c.translate(-300 - 4 * gap, -SIZE.height / 2 - away * 300 + away * 5 * gap);
+        c.rotate(away * 0.045 * gap);
+        c.translate(-300 - 4 * gap, -SIZE.height / 2 - away * 300 + away * 7 * gap);
         drawBody(c, look, pole);
         c.restore();
       }
@@ -238,7 +239,12 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     c.restore();
     if (battle.phase > 0) drawAllScrap(c, dead, phase);
     drawPulse(c, up);
-    if (dead < 0.4) drawDial(c, up, battle.schedule.left, battle.schedule.left <= MAGNITUDE.warningPieces);
+    // прибор вылетает из разлома и падает
+    const drop = portion(dead, 0.4, 0.95);
+    c.save();
+    c.translate(drop * 46, -150 * pulse(portion(drop, 0, 0.5)) + easeIn(drop) * 460);
+    if (drop < 1) drawDial(c, up + drop * 9, battle.schedule.left <= MAGNITUDE.warningPieces);
+    c.restore();
   }
 
   // во время перехода железки слетаются со всех сторон, а после победы осыпаются
@@ -517,7 +523,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     const { height } = battle.field;
     for (const block of dataOf<PlacedBlock[]>('lost')) {
       const { x, y, look } = block,
-        isUp = y < height / 2 === scatter(x * 5 + y) > 0.12,
+        isUp = scatter(x * 5 + y) > 0.5,
         start = 0.12 + scatter(x + y * 13) * 0.3,
         fly = easeIn(portion(k, start, start + 0.42)),
         rumble = reducedMotion() ? 0 : Math.sin(motions.time / 17 + x * 3 + y) * 0.07 * portion(k, 0, 0.12);
@@ -561,15 +567,15 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     const k = at('pickaxe');
     if (k === null) return;
     const { x, y, look } = dataOf<PlacedBlock>('pickaxe'),
-      swing = k < 0.5 ? mix(-1.3, 0.35, easeIn(portion(k, 0.1, 0.5))) : 0.35 - 0.5 * portion(k, 0.5, 0.8);
+      swing = k < 0.5 ? mix(1.1, -0.5, easeIn(portion(k, 0.1, 0.5))) : -0.5 + 0.4 * portion(k, 0.5, 0.8);
     if (k < 0.5) drawPosedBlock(c, x, y, look, CELL, {});
     c.save();
     c.globalAlpha = 1 - portion(k, 0.75, 1);
-    c.translate((x + 1.6) * CELL, (y + 1.1) * CELL);
+    // крутится вокруг конца рукояти
+    c.translate((x + 2.6) * CELL, (y + 1.1) * CELL);
     c.rotate(swing);
-    c.imageSmoothingEnabled = false;
-    c.scale(-1, 1);
-    c.drawImage(pickaxeIcon(), 0, -56, 56, 56);
+    c.translate(-21 * PICKAXE_PIXEL, -20 * PICKAXE_PIXEL);
+    drawPickaxe(c, PICKAXE_PIXEL);
     c.restore();
   }
 
@@ -579,8 +585,12 @@ function createScene(): LegendScenery<MagnitudeBattle> {
   function impact(cells: Point[], way: number) {
     for (const cell of cells) {
       const [x, y] = toCanvas(cell);
-      burst(sparks, x, y + (way * CELL) / 2, DUST, { count: 8, speed: 150, size: 6, life: 620 });
+      burst(sparks, x, y + (way * CELL) / 2, DUST, { count: 14, speed: 230, size: 8, life: 760 });
     }
+    // пыль сыплется со всей стены, даже если упёрся один столбец
+    const wall = FIELD.y + (way < 0 ? 0 : FIELD.height);
+    for (let x = 0; x < MAGNITUDE.field.width; x++)
+      burst(sparks, FIELD.x + (x + 0.5) * CELL, wall, DUST, { count: 5, speed: 110, size: 6, life: 700 });
   }
 
   return {
@@ -595,8 +605,8 @@ function createScene(): LegendScenery<MagnitudeBattle> {
           burst(sparks, ...toCanvas([x, y]), DUST, { count: 4, speed: 210, size: 5 });
     },
     play(battle, id) {
-      const { flip } = playMove(motions, battle, id);
-      next = id === 'turn' ? flip : null;
+      const { flip, shatter } = playMove(motions, battle, id);
+      next = id === 'turn' ? flip : id === 'crack' ? shatter : null;
       sparks.length = 0;
     },
     tick(battle, dt) {
@@ -614,7 +624,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
           impact(cells, isBack ? -data.way : data.way);
         }
       }
-      if (next && at('fill') === null) {
+      if (next && at('fill') === null && at('rows') === null) {
         next();
         next = null;
       }
@@ -668,8 +678,8 @@ function createScene(): LegendScenery<MagnitudeBattle> {
         way = dir === 'up' ? -1 : 1;
       if (battle.status === 'play' && !dead) {
         drawSteps(c, left, every, -way);
-        if ((left <= MAGNITUDE.warningPieces && !flip.isMoving) || at('badge') !== null)
-          drawCountdown(c, Math.min(left, MAGNITUDE.warningPieces), -way, motions.time, at('badge'));
+        if (left > 0 && left <= MAGNITUDE.warningPieces && !flip.isMoving)
+          drawCountdown(c, left, -way, motions.time, at('badge'));
         drawPickaxes(c, battle.pickaxes);
       }
       for (const { t, ms, data } of hurts) drawHit(c, t / ms, data, up);
@@ -695,7 +705,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     }
     const late = portion(k, 0.28, 1);
     drawShockwave(c, x, y, 90, Math.min(1, late * 2), '#ffffff');
-    drawDamage(c, x + 104, y + (up > 0.5 ? 30 : 4), points, late, ACCENT);
+    drawDamage(c, x, up > 0.5 ? FIELD.y + 74 : FIELD.y + FIELD.height - 24, points, late, ACCENT);
   }
 
   function drawPhase(c: Canvas, k: number) {
@@ -705,7 +715,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
     c.restore();
     if (k < 0.6) return;
     const late = portion(k, 0.6, 1);
-    drawFlash(c, SIZE.width, SIZE.height, late, '#fff3c0');
+    drawFlash(c, SIZE.width, SIZE.height, Math.min(1, late * 1.8), '#fff3c0');
     for (const pole of POLES)
       drawShockwave(c, ...headCenter(pole), 320, late, pole === 'top' ? '#ff6a5c' : '#5aa2ff');
   }

@@ -1,6 +1,5 @@
 /** Магнитуда: прибор на спинке подковы, отсчёт у края поля и запас кирок */
 import { DISPLAY_FONT } from '../../../common/fonts';
-import { icon } from '../../sprites/icons';
 import { easeOut } from '../motion';
 import { RAMPS, sprite } from './magnet-body';
 import { DIAL, FIELD, PIXEL, SIZE } from './magnitude-layout';
@@ -25,26 +24,21 @@ const dialSprite = () =>
       );
   });
 
-// up: 1 стрелка смотрит вверх, 0 вниз. left: фигур до смены
-export function drawDial(c: Canvas, up: number, left: number, isUrgent: boolean) {
+// up: 1 стрелка смотрит вверх, 0 вниз
+export function drawDial(c: Canvas, up: number, isUrgent: boolean) {
   const [x, y] = DIAL,
     size = DIAL_SIZE * PIXEL,
     angle = (up * 2 - 1) * (-Math.PI / 2) * 0.86;
   c.save();
   c.imageSmoothingEnabled = false;
   c.drawImage(dialSprite(), x - size / 2, y - size / 2, size, size);
-  c.translate(x - 8, y + 2);
-  c.save();
+  c.translate(x, y + 2);
   c.rotate(angle);
-  c.fillStyle = '#1b1420';
-  c.fillRect(-4, -2, 26, 4);
-  c.fillRect(-6, -5, 10, 10);
-  c.restore();
-  c.font = `14px ${DISPLAY_FONT}`;
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
   c.fillStyle = isUrgent ? '#d3152b' : '#1b1420';
-  c.fillText(String(left), 14, 1);
+  c.fillRect(-6, -2, 28, 4);
+  c.fillRect(-6, -6, 12, 12);
+  c.fillStyle = '#ffffff';
+  c.fillRect(-3, -3, 3, 3);
   c.restore();
 }
 
@@ -86,7 +80,7 @@ export function drawCountdown(c: Canvas, left: number, to: number, time: number,
   }
   c.globalAlpha = 1;
   c.scale(pop, pop);
-  c.font = `30px ${DISPLAY_FONT}`;
+  c.font = `38px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.lineWidth = 8;
@@ -98,15 +92,30 @@ export function drawCountdown(c: Canvas, left: number, to: number, time: number,
   c.restore();
 }
 
-let pickaxe: HTMLCanvasElement | null = null;
-export const pickaxeIcon = () => (pickaxe ??= icon('pickaxe'));
+const PICKAXE_SIZE = 24;
+// рукоять уходит вправо вниз от начала координат, бьёт левым остриём
+export function drawPickaxe(c: Canvas, pixel: number) {
+  const image = sprite('pickaxe', PICKAXE_SIZE, PICKAXE_SIZE, p => {
+    for (const [shift, color] of [
+      [0, '#c98a4a'],
+      [1, '#8a5a2f'],
+    ] as const)
+      p.line(9 + shift, 8, 20 + shift, 19, color);
+    p.arc(13, 14, 12, 180, 285, 3, RAMPS.steel[1]);
+    p.arc(13, 14, 12, 190, 275, 1.2, RAMPS.steel[0]);
+    p.oval(8.5, 7.5, 2, 2, RAMPS.steel[3]);
+  });
+  c.imageSmoothingEnabled = false;
+  c.drawImage(image, 0, 0, PICKAXE_SIZE * pixel, PICKAXE_SIZE * pixel);
+}
 
 export function drawPickaxes(c: Canvas, count: number) {
   const x = SIZE.width - 40;
   c.save();
-  c.imageSmoothingEnabled = false;
   c.globalAlpha = count ? 1 : 0.35;
-  c.drawImage(pickaxeIcon(), x, SIZE.height - 62, 28, 28);
+  c.translate(x - 4, SIZE.height - 64);
+  drawPickaxe(c, 1.5);
+  c.translate(4 - x, 64 - SIZE.height);
   c.font = `11px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.fillStyle = '#f2ecff';

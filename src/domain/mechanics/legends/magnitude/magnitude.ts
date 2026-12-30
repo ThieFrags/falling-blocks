@@ -9,7 +9,14 @@ import { swingPickaxe } from '../../../arena/mechanics/pickaxe';
 import { aimQueue, createSchedule, setPace } from '../../../arena/mechanics/turn-schedule';
 import { magnitudeScenes, showcase } from './magnitude-scenes';
 import { magnitudeTricks } from './magnitude-tricks';
-import { type MagnitudeBattle, finishMove, refreshThreat, releasePin } from './turn-poles';
+import {
+  type MagnitudeBattle,
+  finishMove,
+  isWarning,
+  refreshHoles,
+  refreshThreat,
+  releasePin,
+} from './turn-poles';
 
 export type { MagnitudeBattle, MagnitudeEvent } from './turn-poles';
 
@@ -62,6 +69,7 @@ export const magnitude: Legend<MagnitudeBattle> = {
   // после обмена с Hold стрелки у очереди другие
   tick: battle => aimQueue(battle.queue, battle.schedule, true),
   resolve(battle) {
+    refreshHoles(battle); // пока горят ряды, опилки уже на новых местах
     releasePin(battle);
     clearRowsWithStrips(battle, {
       look: MAGNITUDE_LOOKS.strip,
@@ -73,7 +81,7 @@ export const magnitude: Legend<MagnitudeBattle> = {
   beforeSpawn(battle) {
     refreshThreat(battle);
     const { left, dir, turn } = battle.schedule;
-    if (left <= MAGNITUDE.warningPieces) emit(battle, { kind: 'warned', left, to: turn(dir) });
+    if (isWarning(battle)) emit(battle, { kind: 'warned', left, to: turn(dir) });
   },
   enterPhase(battle) {
     setPace(battle.schedule, MAGNITUDE.phases[battle.phase].piecesPerTurn);

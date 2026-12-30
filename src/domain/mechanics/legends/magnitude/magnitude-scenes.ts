@@ -48,6 +48,7 @@ function arrange(battle: MagnitudeBattle, { rows, left, next = [], isHanging = f
   }
   if (left) schedule.left = left;
   stackQueue(queue, next, schedule.dir);
+  battle.events = []; // ситуация начинается сразу, без показа перехода в её фазу
 }
 
 const SIDE_CAVE = {
