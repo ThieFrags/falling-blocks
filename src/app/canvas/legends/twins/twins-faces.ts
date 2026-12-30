@@ -54,6 +54,7 @@ function moodOf(battle: TwinsBattle, side: Side, ignored: number): Mood {
 }
 
 function reachOf(battle: TwinsBattle, side: Side) {
+  if (battle.status === 'won') return 0;
   if (battle.phase === TWINS_PHASE.rage) return battle.eyes[side].hp ? 0.27 : 0.12;
   return battle.phase === TWINS_PHASE.unison ? 1 : 0;
 }

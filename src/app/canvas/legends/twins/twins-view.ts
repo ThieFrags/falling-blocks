@@ -141,7 +141,8 @@ function createScene(): LegendScenery<TwinsBattle> {
         break;
       }
       case 'grown':
-        startMotion(motions, 'grown', TWINS.nerveMs);
+        // стенд может открыть сразу ярость, а событие второй фазы придёт следом
+        if (battle.phase === TWINS_PHASE.unison) startMotion(motions, 'grown', TWINS.nerveMs);
         break;
       case 'unison':
         startMotion(motions, 'unison', TWINS.unisonMs);

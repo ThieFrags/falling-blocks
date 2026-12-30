@@ -26,12 +26,13 @@ const arrow = (c: Canvas, x: number, y: number, side: Side, size = 3) => {
 };
 
 // Светлая полоса, где ждёт фигура. Её края сходятся к середине: столько ещё можно думать
-export function drawBand(c: Canvas, { wait, phase }: TwinsBattle, time: number, favourite: Side) {
+export function drawBand(c: Canvas, { wait, phase, status }: TwinsBattle, time: number, favourite: Side) {
   const { x, width } = WELL;
   c.fillStyle = '#fff3d61c';
   c.fillRect(x, MIDDLE - CELL, width, CELL * 2);
   c.fillStyle = '#fff3d640';
   for (const side of [-1, 1]) c.fillRect(x, MIDDLE + side * CELL - 1, width, 2);
+  if (status !== 'play') return;
   if (!wait) {
     if (phase !== TWINS_PHASE.rage) return;
     c.fillStyle = EYE_ACCENT[favourite];

@@ -5,7 +5,7 @@ import { cellIndex, createField, fillField, isBody, setBody } from '../src/domai
 import { fits, flyerCells } from '../src/domain/arena/flight';
 import { aimed, landingAt, launchAtCenter } from '../src/domain/arena/mechanics/center-launch';
 import { countMove, mostNeglected } from '../src/domain/arena/mechanics/neglect';
-import { pushStack } from '../src/domain/arena/mechanics/push-stack';
+import { edgeHole, pushStack } from '../src/domain/arena/mechanics/push-stack';
 import { clearLines, fullLines } from '../src/domain/arena/lines';
 import { SIDES, halfOf, sideOfRow } from '../src/domain/arena/mechanics/split-field';
 import { drawnField } from './arena-helpers';
@@ -68,6 +68,11 @@ describe('выталкивание', () => {
     const bottom = drawn(['....', '...#', '..##']);
     pushStack(bottom, 'down', 'junk', 0);
     expect(drawnField(bottom)).toEqual(['...#', '..##', '.###']);
+  });
+
+  it('дырку у края видно, только если она одна', () => {
+    const field = drawn(['#.##', '....', '..##']);
+    expect([edgeHole(field, 'up'), edgeHole(field, 'down')]).toEqual([1, null]);
   });
 
   it('когда сдвигать некуда, поле остаётся прежним', () => {

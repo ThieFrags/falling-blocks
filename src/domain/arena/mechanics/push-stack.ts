@@ -25,3 +25,11 @@ export function pushStack(
     if (y === first) return moved;
   }
 }
+
+// Столбец единственной дырки в ряду у края: следующую можно поставить под неё, и получится колодец.
+// null: дырок несколько или нет ни одной
+export function edgeHole(field: ArenaField, edge: 'up' | 'down') {
+  const row = field.blocks[edge === 'up' ? 0 : field.height - 1],
+    holes = [...row.keys()].filter(x => !row[x]);
+  return holes.length === 1 ? holes[0] : null;
+}
