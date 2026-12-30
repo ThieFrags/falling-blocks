@@ -60,10 +60,12 @@ function eyeSprite(stage: number, { open, gaze, pupil, tilt }: EyePose) {
       height: Math.round(lerp(a.height, b.height, k)),
       iris: Math.round(lerp(a.iris, b.iris, k)),
     };
+  const isHorizon = look === STAGES.at(-1);
   // шаги, которые глаз ещё отличает: иначе каждый кадр был бы новой картинкой
   const snapped = {
     open: Math.round(open * 14) / 14,
-    gaze: gaze.map(v => Math.round(v * 6) / 6) as Point,
+    // дыра смотрит еле заметно: радужка у неё во весь глаз
+    gaze: gaze.map(v => Math.round(v * (isHorizon ? 0.45 : 1) * 6) / 6) as Point,
     pupil: [
       Math.round(lerp(a.pupil[0], b.pupil[0], k) * pupil * 2) / 2,
       Math.round(lerp(a.pupil[1], b.pupil[1], k) * Math.min(1.15, 0.6 + pupil * 0.4)),
@@ -98,7 +100,7 @@ const eyeColors = (look: StageLook): EyeColors =>
         ring: '#8fd8ff',
         spark: '#ffffff',
         pupil: '#fff4dc',
-        lid: '#0a1826',
+        lid: '#000000',
       }
     : {
         white: blend(look.light, '#050208', 0.78),

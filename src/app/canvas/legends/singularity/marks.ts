@@ -22,13 +22,16 @@ const TICK = 3; // толщина деления
 // Счётчик оболочки: деление на ребре куба горит, если клетка контура напротив занята
 export function drawTally(c: Canvas, scene: Scene, battle: SingularityBattle) {
   const { field, core, phase } = battle,
+    { motions } = scene,
     [left, top, side] = [core.x * CELL, core.y * CELL, core.size * CELL];
   const light = ([x, y]: Point) => {
     const isTaken = blockAt(field, x, y) !== null;
     c.fillStyle = isTaken ? MINT : STAGES[phase].light;
     c.globalAlpha = isTaken ? 0.95 : 0.22;
   };
-  for (const dir of DIRECTIONS)
+  // вмятая грань ушла внутрь: её деления висели бы в воздухе
+  const dented = motions.list.find(m => m.id === 'faceEcho')?.data as { dirs: Direction[] } | undefined;
+  for (const dir of DIRECTIONS.filter(d => !dented?.dirs.includes(d)))
     for (const [x, y] of faceCells(core, dir)) {
       light([x, y]);
       if (dir === 'down' || dir === 'up')

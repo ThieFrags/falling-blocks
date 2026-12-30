@@ -10,7 +10,7 @@ import { drawGlow } from '../effects/glow';
 import { drawDamage, drawFlash, drawShockwave } from '../effects/impact';
 import { type Shard, drawShatter } from '../effects/shatter';
 import { drawSparks } from '../effects/sparks';
-import { drawSucked } from '../effects/suction';
+import { drawDraught, drawIntake, drawSucked } from '../effects/suction';
 import { easeIn, easeOut, portion, pulse } from '../motion';
 import { CELL, MINT, STAGES } from './looks';
 import { WON_FALL } from './pose';
@@ -21,6 +21,7 @@ import {
   GROW_PUSH,
   type Gulp,
   type Scene,
+  WON_BLAST,
   type Wave,
   centerOf,
   facePoint,
@@ -112,11 +113,20 @@ function chokeOn({ c, k, battle }: Stage, { dir, blocks, shards }: Choked) {
 }
 
 // Пролетела мимо: повисла, задрожала и сорвалась обратно в глаз
-function swallowMiss({ c, k, center, calm }: Stage, { blocks }: { blocks: PlacedBlock[] }) {
+function swallowMiss({ c, k, battle, center, calm }: Stage, { blocks }: { blocks: PlacedBlock[] }) {
   const hang = portion(k, 0, 0.25),
-    fall = portion(k, 0.25, 1);
+    fall = portion(k, 0.25, 1),
+    [{ x: x0, y: y0 }] = blocks;
+  if (!calm)
+    drawDraught(c, [(x0 + 1) * CELL, (y0 + 1) * CELL], [(center[0] + 0.5) * CELL, (center[1] + 0.5) * CELL], {
+      time: k * 1500,
+      count: 18,
+      side: 2.2 * CELL,
+      color: STAGES[battle.phase].hot,
+      alpha: pulse(k),
+    });
   if (fall > 0) {
-    drawSucked(c, blocks, center, fall, CELL, { calm, stagger: 0.18, turns: 0.35, stretch: 2.6 });
+    drawSucked(c, blocks, center, fall, CELL, { calm, stagger: 0.18, turns: 0.16, stretch: 2.8 });
     return;
   }
   blocks.forEach(({ x, y, look }, i) =>
@@ -163,8 +173,8 @@ function fadeAway({ c, k }: Stage, { from }: { from: Flyer }) {
 function finish({ c, k, battle, center }: Stage) {
   const [x, y] = [(center[0] + 0.5) * CELL, (center[1] + 0.5) * CELL],
     { width, height } = battle.field,
-    point = portion(k, WON_FALL - 0.02, 0.75),
-    blast = portion(k, 0.75, 1);
+    point = portion(k, WON_FALL - 0.02, WON_BLAST),
+    blast = portion(k, WON_BLAST, 1);
   if (point > 0 && point < 1) {
     // всё, что осталось от мира
     drawGlow(c, x, y, 26 + 30 * easeIn(point), '#ffffff', 0.5 + 0.5 * point);
@@ -196,6 +206,24 @@ const SHOWS: Record<string, (stage: Stage, data: never) => void> = {
   face: pressInto,
   shellClosed: runAround,
   gulp: swallow,
+  // последняя волна «Вдоха» бьёт в куб вместе с блоками
+  inhale({ c, k, battle, center }) {
+    const [x, y] = [(center[0] + 0.5) * CELL, (center[1] + 0.5) * CELL],
+      wave = portion(k, 0, 0.62);
+    if (wave >= 1) return;
+    const { light, hot } = STAGES[battle.phase],
+      to = (battle.core.size / 2) * CELL;
+    drawIntake(c, x, y, { from: 9.8 * CELL, to, shift: wave, count: 1, color: hot, alpha: 0.9, width: 5 });
+    drawIntake(c, x, y, {
+      from: 11 * CELL,
+      to,
+      shift: wave * 0.92,
+      count: 1,
+      color: light,
+      alpha: 0.7,
+      width: 9,
+    });
+  },
   choke: chokeOn,
   miss: swallowMiss,
   won: finish,
@@ -234,11 +262,11 @@ export function drawNumbers(c: Canvas, { motions }: Scene, { phase }: Singularit
     const top = y * CELL - 58 - 30 * easeOut(k);
     c.save();
     c.globalAlpha = Math.min(1, (1 - k) * 3);
-    c.font = `15px ${DISPLAY_FONT}`;
+    c.font = `19px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
     c.lineWidth = 5;
     c.strokeStyle = '#120c16';
-    c.fillStyle = STAGES[phase].light;
+    c.fillStyle = STAGES[phase].hot;
     c.strokeText(`+${points}`, x * CELL, top);
     c.fillText(`+${points}`, x * CELL, top);
     c.restore();

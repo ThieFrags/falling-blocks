@@ -217,6 +217,7 @@ export function shotOf(scene: Scene, battle: SingularityBattle): Shot {
   }
   const turn = buildTurn(scene);
   if (turn) {
+    body.peek = null; // пока всё едет, он показывал бы не туда
     if (phase === 3) body.shardTurn += turn;
     else shot.turn = turn;
     if (k('spinCharge') !== null) body.eye.open = 0.4;
@@ -277,7 +278,7 @@ function endings({ motions }: Scene, battle: SingularityBattle, shot: Shot) {
     shot.scale = Math.max(0, 1 + 0.12 * panic - 1.12 * easeIn(fall));
     shot.turn = easeIn(fall) * 5;
     shot.offset = [Math.sin(won * 300) * shake, Math.cos(won * 260) * shake];
-    shot.pull += (isFalling ? 4.5 * easeInOut(fall) : 0) - 3.5 * pulse(portion(won, 0.74, 0.95));
+    shot.pull += (isFalling ? 4.5 * easeInOut(fall) : 0) - 2 * pulse(portion(won, 0.74, 0.95));
     shot.glow = isFalling ? 1.4 + fall : 0;
     shot.isGone = !isFalling;
     shot.dusk = 0.75 * portion(won, 0.4, WON_FALL) * (1 - portion(won, 0.74, 0.8));

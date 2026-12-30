@@ -81,7 +81,6 @@ const DEMOS: Demo[] = [
     name: 'Полёт к кубу',
     run(scene, battle) {
       clearLane(battle, 'down');
-      battle.threat = null;
       flyIn(battle, PIECE.T, 'down');
       for (let i = 1; i <= 4; i++) later(scene, i * STEP_MS, () => void advance(battle.field, battle.flyer!));
       later(scene, STEP_MS * 5, () => slam(singularity, battle));
@@ -92,7 +91,7 @@ const DEMOS: Demo[] = [
     name: 'Переход в эту стадию',
     phases: [1, 2, 3, 4],
     run(_, battle) {
-      Object.assign(battle, { threat: null, eye: null, flyer: null });
+      Object.assign(battle, { eye: null, flyer: null });
       if (battle.phase < LAST) emit(battle, { kind: 'phase', phase: battle.phase });
       else {
         shrink(battle);
@@ -215,7 +214,7 @@ const DEMOS: Demo[] = [
     id: 'won',
     name: 'Гибель',
     run(_, battle) {
-      Object.assign(battle, { flyer: null, eye: null, threat: null, status: 'won' });
+      Object.assign(battle, { flyer: null, eye: null, status: 'won' });
       emit(battle, { kind: 'won' });
     },
   },
@@ -223,7 +222,7 @@ const DEMOS: Demo[] = [
     id: 'lost',
     name: 'Поражение',
     run(_, battle) {
-      Object.assign(battle, { eye: null, threat: null });
+      battle.eye = null;
       lose(battle);
     },
   },
@@ -234,7 +233,7 @@ export const MOVES: LegendMove[] = DEMOS.map(({ id, name, phases }) =>
 
 export function playDemo(scene: Scene, battle: SingularityBattle, id: string) {
   endDemo(scene);
-  scene.demo = structuredClone({ ...battle, events: [], steps: [] });
+  scene.demo = structuredClone({ ...battle, threat: null, events: [], steps: [] });
   startMotion(scene.motions, 'demo', ENDLESS_MS);
   DEMOS.find(demo => demo.id === id)!.run(scene, scene.demo);
 }

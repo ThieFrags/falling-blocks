@@ -5,6 +5,7 @@ import { type Direction, vectorOf } from '../../../../domain/arena/direction';
 import type { MovedBlock, PlacedBlock } from '../../../../domain/arena/field';
 import { type Flyer, flyerCells } from '../../../../domain/arena/flight';
 import type { Core } from '../../../../domain/arena/mechanics/core-body';
+import { COLORS } from '../../../../domain/config/shared/piece-shapes';
 import { SINGULARITY } from '../../../../domain/config/modes/legend-singularity';
 import type {
   Quarter,
@@ -199,7 +200,9 @@ export function tickScene(scene: Scene, real: SingularityBattle, dt: number) {
   scene.gaze = [follow(scene.gaze[0], goal[0], dt, 120), follow(scene.gaze[1], goal[1], dt, 120)];
   followFlyer(scene, battle, dt);
   const [cx, cy] = centerOf(battle.core);
-  tickSparks(scene.sparks, dt, 0, { x: cx * CELL, y: cy * CELL, force: 500 + battle.phase * 130 });
+  // куба больше нет: тянуть искры некому
+  const force = battle.status === 'won' ? 0 : 500 + battle.phase * 130;
+  tickSparks(scene.sparks, dt, 0, { x: cx * CELL, y: cy * CELL, force });
 }
 
 // фигура шагает по клеткам, а глаз видит плавный полёт
@@ -277,7 +280,10 @@ const HANDLERS: Handlers = {
   faceDischarged(scene, battle, { faces, moves }) {
     start<FaceBurst>(scene, 'face', { faces, moves });
     start(scene, 'faceEcho', { dirs: faces.map(face => face.dir) });
-    for (const { dir } of faces) wave(scene, facePoint(battle.core, dir), 4.5, MINT);
+    for (const { dir, blocks } of faces) {
+      wave(scene, facePoint(battle.core, dir), 4.5, MINT);
+      for (const { x, y } of blocks) spray(scene, [x + 0.5, y + 0.5], [MINT, '#ffffff'], 3, 260);
+    }
   },
   dischargeRefused: scene => start(scene, 'refused'),
   turnRefused: scene => start(scene, 'refused'),
@@ -303,15 +309,18 @@ const HANDLERS: Handlers = {
   pulled(scene, battle, { reason, moves }) {
     start(scene, reason === 'inhale' ? 'inhale' : 'pull', { moves });
     if (reason !== 'inhale') return;
-    // постройка с размаху встаёт на новые места
+    // постройка с размаху встаёт на новые места: из-под блоков летит пыль
     scene.script.push({
       at: SHOW_MS.inhale * 0.62,
-      run: () => wave(scene, centerOf(battle.core), 8, lightOf(battle), 600),
+      run() {
+        for (const { x, y } of moves) spray(scene, [x + 0.5, y + 0.5], [lightOf(battle), '#ffffff'], 2, 150);
+      },
     });
   },
   missSwallowed(scene, battle, { blocks, healed }) {
     start(scene, 'miss', { blocks });
-    heal(scene, battle, healed);
+    startLater(scene.motions, 'digest', SHOW_MS.digest, SHOW_MS.miss * 0.8);
+    heal(scene, battle, healed, SHOW_MS.miss);
   },
   marked: (scene, _, event) => start(scene, 'mark', event),
   entryTurned: (scene, _, event) => start(scene, 'entryTurn', event),
@@ -327,7 +336,7 @@ const HANDLERS: Handlers = {
   gulped(scene, battle, { dir, eaten, moves, healed }) {
     start<Gulp>(scene, 'gulp', { dir, eaten, moves });
     startLater(scene.motions, 'digest', SHOW_MS.digest, SHOW_MS.gulp * 0.7, { dir });
-    heal(scene, battle, healed);
+    heal(scene, battle, healed, SHOW_MS.gulp * 0.7);
   },
   choked(scene, battle, { dir, blocks, moves }) {
     const mouth = facePoint(battle.core, dir);
@@ -356,15 +365,23 @@ const HANDLERS: Handlers = {
     });
   },
   courseReversed: scene => start(scene, 'reverse'),
-  won: scene => {
+  won(scene, battle) {
     // добили оболочкой или гранью: гибель начинается, когда удар доиграл
-    const wait = Math.max(0, ...['shellBurst', 'face', 'eyeHit'].map(id => leftOf(scene, id)));
+    const wait = Math.max(0, ...['shellBurst', 'face', 'eyeHit'].map(id => leftOf(scene, id))),
+      [x, y] = centerOf(battle.core);
     startLater(scene.motions, 'won', SHOW_MS.won, wait);
+    // всё, что он проглотил за бой, вылетает обратно
+    scene.script.push({
+      at: wait + SHOW_MS.won * WON_BLAST,
+      run: () =>
+        burst(scene.sparks, x * CELL, y * CELL, COLORS, { count: 170, speed: 640, size: 11, life: 1500 }),
+    });
   },
   lost: (scene, _, { blocks }) => start(scene, 'lost', { blocks }),
   rescued: (scene, _, { blocks }) => start(scene, 'rescued', { blocks }),
 };
 
+export const WON_BLAST = 0.75; // когда из точки вырывается всё проглоченное
 export const CHOKE_COUGH = 0.45; // когда куб откашливается
 export const GROW_PUSH = 0.7; // когда тело толчком становится больше
 
@@ -372,10 +389,12 @@ const leftOf = ({ motions }: Scene, id: string) => {
   const motion = motions.list.find(m => m.id === id);
   return motion ? (motion.ms - motion.t) * 0.6 : 0;
 };
-function heal(scene: Scene, battle: SingularityBattle, points: number) {
+// цифра всплывает, когда проглоченное дошло до середины
+function heal(scene: Scene, battle: SingularityBattle, points: number, delay: number) {
   if (points <= 0) return;
   const [x, y] = centerOf(battle.core);
   addMotion<Damage>(scene.motions, 'damage', SHOW_MS.damage, { x, y, points, isHeal: true });
+  scene.motions.list.at(-1)!.t = -delay;
 }
 
 export function reactTo(scene: Scene, battle: SingularityBattle, event: AnyEvent) {

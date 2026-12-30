@@ -19,6 +19,22 @@ import { drawNumbers, drawShows } from './shows';
 const WIDTH = SINGULARITY.field.width * CELL,
   HEIGHT = SINGULARITY.field.height * CELL;
 
+// пока блоки или тело едут, метки на рёбрах показывали бы не туда
+const QUIET = new Set([
+  'spinCharge',
+  'spin',
+  'grow',
+  'shift',
+  'shellClosed',
+  'miss',
+  'pull',
+  'inhaleCharge',
+  'inhale',
+  'face',
+  'gulp',
+  'choke',
+]);
+
 function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: SingularityBattle) {
   const calm = reducedMotion(),
     shot = shotOf(scene, battle),
@@ -53,8 +69,6 @@ function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: Singularit
   }
   drawNumbers(c, scene, battle);
 }
-// пока постройка или тело едут, метки на рёбрах показывали бы не туда
-const QUIET = new Set(['spinCharge', 'spin', 'grow', 'shift', 'shellClosed']);
 
 export const singularityView: LegendView<SingularityBattle> = {
   size: { width: WIDTH + 2 * MARGIN, height: HEIGHT + 2 * MARGIN },
