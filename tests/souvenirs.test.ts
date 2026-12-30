@@ -1,6 +1,5 @@
 /** Баланс забега: доход, «Трофеи взрыва», сувениры и причмочки, которым они нужны. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SouvenirId } from '../src/domain/types';
 import { keys } from '../src/domain/common/utils';
 import { RESOURCE_INCOME } from '../src/domain/config/shared/resource-income';
 import { CAT_FISH } from '../src/domain/config/modes/rogue-cat';
@@ -17,7 +16,7 @@ import { hooks } from '../src/domain/engine/hooks';
 import { damageBoss } from '../src/domain/mechanics/bosses/boss';
 import { feedCat } from '../src/domain/mechanics/field/cat';
 import { continueGame, gameOver, resetGame, togglePause } from '../src/domain/mechanics/match/match';
-import { confirmAim } from '../src/domain/mechanics/tools/tools';
+import { confirmAim, moveAim } from '../src/domain/mechanics/tools/tools';
 import { performAction } from '../src/domain/mechanics/match/actions';
 import { pickChoice } from '../src/domain/mechanics/rewards/choice';
 import { freeRelics, openUpgrades } from '../src/domain/mechanics/rewards/rewards';
@@ -104,19 +103,18 @@ describe('сувениры', () => {
     if (mode === 'rogue') pickChoice(1);
   };
 
-  it('забег начинается с одного из четырёх основных, и плашка его называет', () => {
-    const seen = new Set<SouvenirId>();
-    for (let i = 0; i < 60; i++) {
-      Object.assign(game, { mode: 'rogue' });
-      run.souvenirs = [];
-      beginRun();
-      pickChoice(1);
-      expect(run.souvenirs).toHaveLength(1);
-      seen.add(run.souvenirs[0]);
-      expect(lastCue()[0]).toMatchObject({ kind: 'banner', title: 'ТВОЙ СУВЕНИР' });
-      expect((lastCue()[0] as { text: string }).text).toContain(SOUVENIRS[run.souvenirs[0]].name);
-    }
-    expect([...seen].sort()).toEqual([...START_SOUVENIRS].sort());
+  it.each(['rogue', 'climb'] as const)('в %s игрок выбирает один из трёх разных основных сувениров', mode => {
+    start(mode);
+    expect(choice.open?.title).toBe('Выбери стартовый сувенир');
+    expect(run.souvenirs).toEqual([]);
+    const options = names();
+    expect(new Set(options).size).toBe(3);
+    const pool = START_SOUVENIRS.filter(id => options.includes(SOUVENIRS[id].name));
+    expect(pool).toHaveLength(3);
+    const picked = pool.find(id => SOUVENIRS[id].name === options[1]);
+    pickChoice(1);
+    expect(run.souvenirs).toEqual([picked]);
+    expect(choice.open?.title).toBe('С чего начнём?');
   });
 
   it('без сувенира предмета нет, вне забега все прежние', () => {
@@ -181,9 +179,52 @@ describe('сувениры', () => {
   it('покупки мастерской дают второй сувенир и рыбу', () => {
     climb.levels = { plan: 1, fed: 1 };
     start('climb');
+    const selected = names()[0];
+    pickChoice(0);
     expect(new Set(run.souvenirs).size).toBe(2);
+    expect(SOUVENIRS[run.souvenirs[0]].name).toBe(selected);
+    const [cue, next] = lastCue();
+    expect(cue).toMatchObject({ kind: 'banner', title: 'СТАРЫЙ ЧЕРТЁЖ' });
+    next!();
+    expect(choice.open?.title).toBe('С чего начнём?');
     if (!run.souvenirs.includes('cat')) takeSouvenir('cat');
     expect(cat.fish).toBe(WORKSHOP_POWER.fed.fish);
+  });
+});
+
+describe('кирка', () => {
+  beforeEach(() => {
+    takeSouvenir('pick');
+    Object.assign(tools.stock, toolCost('pick'));
+  });
+
+  it('ломает все девять блоков в выбранном квадрате за одно применение', () => {
+    setField('...###....', '..#####...', '...###....');
+    performAction('pick');
+    moveAim(4 - tools.aim!.x, 18 - tools.aim!.y);
+    confirmAim();
+    const [cue, hit] = lastCue();
+    expect(cue).toMatchObject({ kind: 'pickaxe', x: 4, y: 18 });
+    expect(stockTotal()).toBe(0);
+    hit!();
+    expect(game.grid.flat().filter(Boolean)).toHaveLength(2);
+    expect(game.grid[18][2]).toBe('junk');
+    expect(game.grid[18][6]).toBe('junk');
+  });
+
+  it('пустая область бесплатна, а у края можно ударить с пустым центром', () => {
+    setField('##........', '.##.......');
+    const stock = stockTotal();
+    performAction('pick');
+    moveAim(10, -20);
+    confirmAim();
+    expect(game.state).toBe('aim');
+    expect(stockTotal()).toBe(stock);
+    moveAim(-10, 20);
+    confirmAim();
+    lastCue()[1]!();
+    expect(game.grid.flat().filter(Boolean)).toHaveLength(1);
+    expect(game.grid[19][2]).toBe('junk');
   });
 });
 

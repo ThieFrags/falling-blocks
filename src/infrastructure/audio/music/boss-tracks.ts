@@ -9,27 +9,25 @@ import { jungle, wave } from './tracks';
 
 // Музыка боссов. Функция получает время, номер шестнадцатой (0–127), её длину и злится ли босс.
 
-// Гад из табакерки: цирковая шарманка, которая в ярости начинает фальшивить
+// Гад из табакерки: цирковая шарманка
 export const CARNIVAL = [
   69, 0, 72, 71, 69, 0, 64, 0, 68, 0, 71, 69, 68, 0, 64, 0, 69, 0, 72, 76, 75, 0, 76, 0, 77, 76, 74, 72, 71,
   0, 0, 0, 72, 0, 76, 74, 72, 0, 69, 0, 71, 0, 74, 72, 71, 0, 68, 0, 69, 72, 71, 74, 72, 76, 74, 77, 76, 0,
   68, 0, 69, 0, 0, 0,
 ];
-export function circus(t: number, i: number, dur: number, rage: boolean) {
+export function circus(t: number, i: number, dur: number) {
   const b = i % 8,
-    low = [45, 40, 45, 40, 41, 40, 38, 45][(i >> 4) % 8],
-    off = rage ? 1 + Math.sin(i * 0.9) * 0.018 : 1;
-  if (b === 0) tone(t, noteToHz(low) * off, 'triangle', 1, 0.24);
+    low = [45, 40, 45, 40, 41, 40, 38, 45][(i >> 4) % 8];
+  if (b === 0) tone(t, noteToHz(low), 'triangle', 1, 0.24);
   if (b === 4) {
-    for (const n of [12, 15, 19]) tone(t, noteToHz(low + n) * off, 'square', 0.09, 0.09);
+    for (const n of [12, 15, 19]) tone(t, noteToHz(low + n), 'square', 0.09, 0.09);
     hiss(t, 6000, 0.14, 0.05);
   }
   const n = CARNIVAL[(i >> 1) % 64];
   if (i % 2 === 0 && n) {
-    tone(t, noteToHz(n) * off, 'square', 0.13, dur * 2.2);
-    tone(t, noteToHz(n + 12) * off * 1.006, 'triangle', 0.16, dur * 1.8);
+    tone(t, noteToHz(n), 'square', 0.13, dur * 2.2);
+    tone(t, noteToHz(n + 12) * 1.006, 'triangle', 0.16, dur * 1.8);
   }
-  if (rage && i % 16 === 12) tone(t, 1300, 'sine', 0.1, dur * 4, 700);
 }
 
 // Баобабыч: джунгли, тяжёлые шаги и перекличка обезьян

@@ -28,11 +28,13 @@ export function GameScreen() {
           </div>
           <StreakPanel />
           {isRun && <RunPanel />}
-          {isRun && <FuryPanel />}
           {isFight && <Curses />}
           <Messages />
         </aside>
-        <Well />
+        <div className="field-column">
+          <Well />
+          {isRun && <FuryPanel />}
+        </div>
         <aside className="side">
           <div className="panel">
             <h2>Дальше</h2>

@@ -8,7 +8,7 @@ import {
   LAST_ROW,
   MIDDLE_COLUMN,
 } from '../../config/shared/board-size';
-import { BUCKET_HOLES } from '../../config/shared/tool-effects';
+import { BUCKET_HOLES, PICKAXE_REACH_CELLS } from '../../config/shared/tool-effects';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { boss, game, input, quiz, run, tools } from '../../state/state';
@@ -18,6 +18,7 @@ import { isBossRush } from '../../rules/mode';
 import { toolKeys } from '../../rules/perks';
 import { isLocked } from '../../rules/quiz';
 import { isRhythm } from '../../rules/rhythm';
+import { cellsWhere } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { collides, tntPiece, remakePiece } from '../../engine/pieces';
 import { resolve } from '../../engine/resolve';
@@ -109,7 +110,7 @@ export function applyBucket() {
   });
 }
 
-// кирка: игра ждёт, пока игрок выберет блок; прицел сразу на ближайшем
+// кирка: игра ждёт, пока игрок выберет область; прицел сразу на ближайшем блоке
 export function startAim() {
   if (!game.grid.some(r => r.some(c => c))) {
     emit('bonus', 'Ломать пока нечего');
@@ -134,10 +135,16 @@ export function cancelAim() {
   game.state = 'play';
 }
 
+const pickaxeTargets = (x: number, y: number) =>
+  cellsWhere(
+    (c, col, row) =>
+      c && Math.abs(col - x) <= PICKAXE_REACH_CELLS && Math.abs(row - y) <= PICKAXE_REACH_CELLS,
+  );
+
 export function confirmAim() {
   if (!tools.aim) return;
   const { x, y } = tools.aim;
-  if (!game.grid[y][x]) {
+  if (!pickaxeTargets(x, y).length) {
     emit('bonus', 'Тут пусто');
     return;
   }
@@ -145,8 +152,9 @@ export function confirmAim() {
   game.fallTime = 0;
   cancelAim();
   stage.play({ kind: 'pickaxe', x, y }, () => {
-    if (!game.grid[y][x]) return; // блок успел исчезнуть сам
-    emit('sparks', [[x, y]]);
-    game.grid[y][x] = null;
+    const broken = pickaxeTargets(x, y);
+    if (!broken.length) return;
+    emit('sparks', broken);
+    for (const [col, row] of broken) game.grid[row][col] = null;
   });
 }

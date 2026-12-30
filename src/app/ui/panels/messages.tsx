@@ -1,5 +1,7 @@
 /** плашки сбоку от поля */
 import { useLayoutEffect, useRef } from 'react';
+import { squareText } from '../../../domain/common/utils';
+import { PICKAXE_REACH_CELLS } from '../../../domain/config/shared/tool-effects';
 import { BOSSES, describeTrick } from '../../../domain/content/bosses';
 import { PRANKS } from '../../../domain/content/pranks';
 import { boss, game, prank, progress, quiz } from '../../../domain/state/state';
@@ -165,5 +167,11 @@ function GhostBadge() {
 
 function AimHint() {
   const isAiming = useGameState(() => game.state === 'aim');
-  return isAiming && <div id="aim">Кирка: выбери блок. Стрелки и Enter или клик, Esc отмена</div>;
+  return (
+    isAiming && (
+      <div id="aim">
+        Кирка: выбери квадрат {squareText(PICKAXE_REACH_CELLS)}. Стрелки и Enter или клик, Esc отмена
+      </div>
+    )
+  );
 }

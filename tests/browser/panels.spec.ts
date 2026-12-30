@@ -522,28 +522,73 @@ test('бой: здоровье, ярость и пакости видны сра
   expect(errors).toEqual([]);
 });
 
+test('кирка: можно навести квадрат мышью и сломать блоки кликом', async ({ page }) => {
+  const errors = await openGame(page);
+  await play(page, 'craft');
+  await page.evaluate(() => {
+    const { game, tools } = window.__game.state;
+    Object.assign(tools.stock, { I: 3, S: 2 });
+    for (let y = 17; y <= 19; y++) {
+      for (let x = 3; x <= 5; x++) game.grid[y][x] = 'junk';
+    }
+    game.grid[18][6] = 'junk';
+  });
+  await page.click('#tool-pick');
+  await expect(page.locator('#aim')).toContainText('3×3');
+  const board = (await page.locator('#board').boundingBox())!;
+  const x = board.x + (4.5 / 10) * board.width;
+  const y = board.y + (18.5 / 20) * board.height;
+  await page.mouse.move(x, y);
+  expect(await page.evaluate(() => window.__game.state.tools.aim)).toEqual({ x: 4, y: 18 });
+  await page.mouse.click(x, y);
+  await expect(page.locator('#aim')).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => window.__game.state.game.grid.flat().filter(Boolean).length))
+    .toBe(1);
+  expect(await page.evaluate(() => window.__game.state.game.grid[18][6])).toBe('junk');
+  expect(errors).toEqual([]);
+});
+
 test('забег: жизни, цель, ярость по клику и сборка на паузе', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
   const errors = await openGame(page);
   await play(page, 'rogue');
   await page.keyboard.press('Digit1'); // сложность
-  // плашка называет сувенир, потом первая карточка
+  await expect(page.locator('#choiceTitle')).toHaveText('Выбери стартовый сувенир');
+  await page.keyboard.press('Digit1');
   await expect(page.locator('#choiceTitle')).toHaveText('С чего начнём?', { timeout: 10_000 });
   await expect(page.locator('#tools button:visible')).toHaveCount(1);
   await page.keyboard.press('Digit1');
   await expect.poll(() => stateOf(page)).toBe('play');
   await expect(page.locator('#runFloor')).toHaveText('Этаж 1');
+  const fury = page.locator('#furyPanel');
+  const flames = fury.locator('.fury-flames');
+  await expect(fury).toHaveClass(/charging/);
+  const board = (await page.locator('#board').boundingBox())!;
+  const meter = (await fury.boundingBox())!;
+  const hotbar = (await page.locator('.hotbar').boundingBox())!;
+  expect(meter.x).toBeCloseTo(board.x);
+  expect(meter.width).toBeCloseTo(board.width);
+  expect(meter.y).toBeGreaterThan(board.y + board.height);
+  expect(meter.y + meter.height).toBeLessThan(hotbar.y);
+  expect(hotbar.y + hotbar.height).toBeLessThanOrEqual(600);
+  await expect(flames).toHaveCount(0);
   // первая карточка случайная и может подействовать сразу, поэтому сборку задаём сами
   await page.evaluate(() =>
     Object.assign(window.__game.state.run, { lives: 3, fury: 100, furyLeft: 0, cards: { temper: 1 } }),
   );
   await expect(page.locator('#runLives canvas')).toHaveCount(3);
-  await expect(page.locator('#furyPanel')).toHaveClass(/ready/);
+  await expect(fury).toHaveClass(/ready/);
+  await expect(fury).toContainText('Ярость готова');
+  await expect(flames).toBeVisible();
   await expect(page.locator('#runGoalName')).not.toBeEmpty();
   // плашка комнаты держит управление, поэтому жмём, пока ярость не начнётся
   await expect(async () => {
-    await page.click('#furyPanel');
+    await fury.click();
     expect(await page.evaluate(() => window.__game.state.run.furyLeft)).toBeGreaterThan(0);
   }).toPass({ timeout: 8000 });
+  await expect(fury).toHaveClass(/active/);
+  await expect(flames).toHaveCount(0);
   await expect(page.locator('#furyText')).toHaveText(/^\d с$/);
   await page.keyboard.press('KeyP');
   await expect(page.locator('#pauseBuild .build-item')).toHaveCount(1);

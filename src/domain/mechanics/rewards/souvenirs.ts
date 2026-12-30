@@ -31,21 +31,30 @@ export function loseSouvenir(id: SouvenirId) {
   if (id === 'cat') resetCat();
 }
 
-// в начале забега один случайный из основных, со «Старым чертежом» ещё один любой
-export function giveStartSouvenirs(next: () => void) {
-  takeSouvenir(missing(START_SOUVENIRS)[0]);
-  if (workshop('plan')) takeSouvenir(missing(keys(SOUVENIRS))[0]);
-  const got = run.souvenirs.map(id => SOUVENIRS[id]);
-  banner(
-    got.length > 1 ? 'ТВОИ СУВЕНИРЫ' : 'ТВОЙ СУВЕНИР',
-    got.length > 1 ? got.map(({ name }) => name).join(' и ') : `${got[0].name}. ${got[0].text}`,
-    next,
+export function offerStartSouvenirs(next: () => void) {
+  offerSouvenirs(
+    'Выбери стартовый сувенир',
+    () => {
+      const extra = workshop('plan') && missing(keys(SOUVENIRS))[0];
+      if (!extra) {
+        next();
+        return;
+      }
+      takeSouvenir(extra);
+      const { name, text } = SOUVENIRS[extra];
+      banner('СТАРЫЙ ЧЕРТЁЖ', `${name}. ${text}`, next);
+    },
+    START_SOUVENIRS,
   );
 }
 
 // за босса: один на выбор; всё уже собрано, идём дальше
-export function offerSouvenirs(title: string, next: () => void) {
-  const options = missing(keys(SOUVENIRS)).slice(0, REWARD_CHOICE.souvenirs);
+export function offerSouvenirs(
+  title: string,
+  next: () => void,
+  pool: readonly SouvenirId[] = keys(SOUVENIRS),
+) {
+  const options = missing(pool).slice(0, REWARD_CHOICE.souvenirs);
   if (!options.length) {
     next();
     return;
