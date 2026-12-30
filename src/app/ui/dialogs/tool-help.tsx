@@ -12,7 +12,7 @@ import { keysOf } from '../key-names';
 // у предметов, которые бывают только в забеге, описание с карточки сувенира
 const ABOUT: Record<ToolKey, string> = {
   tnt: `Фигура превращается в динамит. Он взрывает квадрат ${squareText(DYNAMITE_REACH_CELLS)} там, куда упал.`,
-  pick: 'Ломает один любой блок. Выбери его стрелками и Enter или кликом. Игра в это время стоит.',
+  pick: `${SOUVENIRS.pick.text}. Наведи прицел стрелками или мышью, подтверди Enter или кликом. При прицеливании игра стоит.`,
   bucket: `Волна заливает водой до ${plural(BUCKET_HOLES, 'пустоты', 'пустот', 'пустот')} под блоками, чтобы ряды можно было собрать.`,
   cart: SOUVENIRS.cart.text,
   magnet: SOUVENIRS.magnet.text,

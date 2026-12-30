@@ -522,11 +522,39 @@ test('бой: здоровье, ярость и пакости видны сра
   expect(errors).toEqual([]);
 });
 
+test('кирка: можно навести квадрат мышью и сломать блоки кликом', async ({ page }) => {
+  const errors = await openGame(page);
+  await play(page, 'craft');
+  await page.evaluate(() => {
+    const { game, tools } = window.__game.state;
+    Object.assign(tools.stock, { I: 3, S: 2 });
+    for (let y = 17; y <= 19; y++) {
+      for (let x = 3; x <= 5; x++) game.grid[y][x] = 'junk';
+    }
+    game.grid[18][6] = 'junk';
+  });
+  await page.click('#tool-pick');
+  await expect(page.locator('#aim')).toContainText('3×3');
+  const board = (await page.locator('#board').boundingBox())!;
+  const x = board.x + (4.5 / 10) * board.width;
+  const y = board.y + (18.5 / 20) * board.height;
+  await page.mouse.move(x, y);
+  expect(await page.evaluate(() => window.__game.state.tools.aim)).toEqual({ x: 4, y: 18 });
+  await page.mouse.click(x, y);
+  await expect(page.locator('#aim')).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => window.__game.state.game.grid.flat().filter(Boolean).length))
+    .toBe(1);
+  expect(await page.evaluate(() => window.__game.state.game.grid[18][6])).toBe('junk');
+  expect(errors).toEqual([]);
+});
+
 test('забег: жизни, цель, ярость по клику и сборка на паузе', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'rogue');
   await page.keyboard.press('Digit1'); // сложность
-  // плашка называет сувенир, потом первая карточка
+  await expect(page.locator('#choiceTitle')).toHaveText('Выбери стартовый сувенир');
+  await page.keyboard.press('Digit1');
   await expect(page.locator('#choiceTitle')).toHaveText('С чего начнём?', { timeout: 10_000 });
   await expect(page.locator('#tools button:visible')).toHaveCount(1);
   await page.keyboard.press('Digit1');

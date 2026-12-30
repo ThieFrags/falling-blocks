@@ -1,5 +1,6 @@
 /** удары киркой */
 import type { Show } from '../../canvas/field/fx';
+import { PICKAXE_REACH_CELLS } from '../../../domain/config/shared/tool-effects';
 import { game } from '../../../domain/state/state';
 import { random, reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
@@ -8,11 +9,11 @@ import { boardRect } from '../../canvas/field/canvas';
 import { icon } from '../../canvas/sprites/icons';
 import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
 
-// кирка: три удара по выбранному блоку, трещины растут, на третьем он разлетается
+// кирка: три удара в центр прицела, на третьем блоки разлетаются
 const PICKAXE_MS = 1150;
 export const PICKAXE_HITS = [190, 430, 670]; // моменты ударов, мс
 
-export function pickaxeShow(cellX: number, cellY: number, breakBlock: () => void) {
+export function pickaxeShow(cellX: number, cellY: number, breakBlocks: () => void) {
   const r = boardRect(),
     s = r.width / 10,
     x = r.left + (cellX + 0.5) * s,
@@ -43,7 +44,7 @@ export function pickaxeShow(cellX: number, cellY: number, breakBlock: () => void
         });
       }
       shakeScreen(320, 8);
-      breakBlock();
+      breakBlocks();
     },
     { x, y, s, cracks, sprite, struck: 0 },
   );
@@ -59,8 +60,8 @@ export function drawPickaxe(
 ) {
   const { x, y, s, cracks, sprite } = e.data,
     t = e.t;
-  // всё вокруг темнеет, выбранный блок остаётся на свету
-  const light = c.createRadialGradient(x, y, s * 1.2, x, y, s * 6);
+  // всё вокруг темнеет, выбранная область остаётся на свету
+  const light = c.createRadialGradient(x, y, s * Math.SQRT2 * (PICKAXE_REACH_CELLS + 0.5), x, y, s * 6);
   light.addColorStop(0, 'transparent');
   light.addColorStop(1, `rgba(0,0,0,${0.34 * Math.min(1, t / 120) * Math.min(1, (e.dur - t) / 250)})`);
   c.fillStyle = light;

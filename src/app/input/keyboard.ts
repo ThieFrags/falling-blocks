@@ -62,7 +62,7 @@ const AIM_ARROWS: Record<string, Point> = {
 };
 const AIM_ACTIONS: Partial<Record<Action, Point>> = { left: [-1, 0], right: [1, 0], down: [0, 1] };
 
-// выбор блока киркой
+// выбор области киркой
 export function aimKey(e: KeyboardEvent) {
   const a = actionOf(e.code);
   const step = AIM_ARROWS[e.code] ?? (a && AIM_ACTIONS[a]);

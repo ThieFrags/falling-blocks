@@ -341,6 +341,10 @@ for (const viewport of [
     };
     await inner();
     await page.keyboard.press('Digit2');
+    await expect(page.locator('#choiceTitle')).toHaveText('Выбери стартовый сувенир');
+    await expect(cards).toHaveCount(3);
+    await inner();
+    await cards.nth(1).click();
     await expect(page.locator('#choiceTitle')).toHaveText('С чего начнём?', { timeout: 10_000 });
     await inner();
   });
