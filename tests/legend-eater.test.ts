@@ -208,10 +208,9 @@ describe('несварение', () => {
     battle.phase = 1;
     press(battle, 'right', 'drop');
     expect(battle.meals).toMatchObject([{ t: PIECE.O, left: EATER.digestMoves }]);
-    battle.body.x = 2; // дальше бросаем в стороне от него
     for (let i = EATER.digestMoves; i > 0; i--) {
       expect(battle.meals[0].left).toBe(i);
-      const { events } = { events: press(battle, 'drop') };
+      const events = press(battle, 'drop');
       expect(kinds(events).includes('burped')).toBe(i === 1);
     }
   });

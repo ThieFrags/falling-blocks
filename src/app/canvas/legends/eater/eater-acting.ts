@@ -84,7 +84,14 @@ export function actEater(stage: EaterStage, battle: EaterBattle): EaterActing {
   if (battle.status === 'lost' && progressOf(motions, 'lose') === null) {
     place.scaleX = place.scaleY = LOST_SCALE;
     sinkToFloor(place, battle, 1);
-    Object.assign(pose, { mood: 'happy', open: 0, belly: 1, paws: 0, tongue: pulse((time / 1600) % 1) });
+    Object.assign(pose, {
+      mood: 'happy',
+      gaze: [0, 0.7],
+      open: 0,
+      belly: 1,
+      paws: 0,
+      tongue: pulse((time / 1600) % 1),
+    });
   }
   return acting;
 }

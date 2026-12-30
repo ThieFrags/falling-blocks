@@ -1,6 +1,7 @@
 /** Пожиратель фигур: готовые ситуации и поле для вкладки «Облик» */
 import type { Point } from '../../../types';
 import { COLORS, PIECE } from '../../../config/shared/piece-shapes';
+import { BOSS_DAMAGE } from '../../../config/modes/boss-fight';
 import { EATER, EATER_LEFTOVERS } from '../../../config/modes/legend-eater';
 import type { Direction } from '../../../arena/direction';
 import { fillField } from '../../../arena/field';
@@ -65,7 +66,7 @@ export const eaterScenes: LegendScene<EaterBattle>[] = [
   {
     id: 'well',
     name: 'Палка: в колодец или в пасть',
-    text: `Справа готов колодец. Палка туда: четыре ряда разом, −70, но заказ останется голодным. Палка в пасть: −${EATER.damage.feed}, ход он пропустит, а колодец подождёт следующую. Попробуй оба.`,
+    text: `Справа готов колодец. Палка туда: четыре ряда разом, −${BOSS_DAMAGE.rows.at(-1)}, но заказ останется голодным. Палка в пасть: −${EATER.damage.feed}, ход он пропустит, а колодец подождёт следующую. Попробуй оба.`,
     set: battle =>
       arrange(battle, {
         rows: [

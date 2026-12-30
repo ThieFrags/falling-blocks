@@ -1,12 +1,11 @@
 /** Пожиратель фигур: что помнит картинка между кадрами и как событие превращается в анимацию */
 import type { Point } from '../../../../domain/types';
-import { EATER_LEFTOVERS, EATER_MS } from '../../../../domain/config/modes/legend-eater';
+import { EATER, EATER_LEFTOVERS, EATER_MS } from '../../../../domain/config/modes/legend-eater';
 import { COLORS, PIECE } from '../../../../domain/config/shared/piece-shapes';
 import type { Direction } from '../../../../domain/arena/direction';
 import { NO_PIECE, type PlacedBlock } from '../../../../domain/arena/field';
 import { flyerCells } from '../../../../domain/arena/flight';
 import { nearestBlocks } from '../../../../domain/arena/mechanics/bite-blocks';
-import { EATER } from '../../../../domain/config/modes/legend-eater';
 import { bodyCenter } from '../../../../domain/arena/mechanics/body-in-field';
 import { trapMarks } from '../../../../domain/arena/mechanics/side-trap';
 import { landDrops } from '../../../../domain/arena/mechanics/column-drops';
