@@ -1,6 +1,6 @@
 /** Хранитель времени: заготовка картинки */
 import { KEEPER } from '../../../../domain/config/modes/legend-keeper';
-import type { KeeperBattle } from '../../../../domain/mechanics/legends/keeper/keeper';
+import type { KeeperBattle } from '../../../../domain/mechanics/legends/keeper/keeper-copy';
 import { drawBlocks, drawFlyer, drawLanding, drawWell } from '../arena-painter';
 import type { LegendView } from '../legend-view';
 import { createMotions } from '../motion';
