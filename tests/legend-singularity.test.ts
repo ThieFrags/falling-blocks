@@ -326,7 +326,7 @@ describe('последняя стадия', () => {
 
   it('в «Последнем заряде» без поворота бой проигран', () => {
     const battle = openScene('finale');
-    tickBattle(singularity, battle, ms.rescue + 1);
+    tickBattle(singularity, battle, battle.rescue!.left + 1);
     tickBattle(singularity, battle, 1);
     expect(battle.status).toBe('lost');
   });

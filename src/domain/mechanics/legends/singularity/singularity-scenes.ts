@@ -13,6 +13,7 @@ const { I, O, T, S, Z, J, L } = PIECE;
 const LOOKS = Object.fromEntries([...'IOTSZJL'].map((sign, t) => [sign, COLORS[t]]));
 const NO_EYE_MOVES = 50; // глаз в ситуации не нужен: пусть отдыхает весь пример
 const PHASE = { inhale: 1, hunger: 2, spin: 3, horizon: 4 };
+const READ_MS = 30_000; // окно спасения в ситуации длиннее, чем в бою: надо успеть прочитать подсказку
 const ALMOST_DEAD_HP = 100; // меньше урона одной оболочки
 
 interface Setup {
@@ -22,9 +23,10 @@ interface Setup {
   state?: Partial<SingularityBattle>;
   eye?: { cell: Point; dir: Direction };
   threat?: Threat;
+  rescueDirs?: Direction[]; // вход уже занят: откуда ещё можно зайти
 }
 
-function arrange(battle: SingularityBattle, { top, rows, pieces, state, eye, threat }: Setup) {
+function arrange(battle: SingularityBattle, { top, rows, pieces, state, eye, threat, rescueDirs }: Setup) {
   battle.events = []; // переход к стадии уже позади, показывать его не нужно
   const below = battle.field.height - top - rows.length;
   fillField(battle.field, [...rows, ...Array<string>(below).fill('')], LOOKS);
@@ -41,6 +43,10 @@ function arrange(battle: SingularityBattle, { top, rows, pieces, state, eye, thr
   if (threat) {
     battle.threat = { ...threat }; // отсчёт меняет её на месте
     battle.events.push({ kind: 'threatened', threat: { ...threat } });
+  }
+  if (rescueDirs) {
+    Object.assign(battle, { stage: 'flight', rescue: { left: READ_MS, dirs: rescueDirs } });
+    battle.events.push({ kind: 'rescueOpened', piece: battle.queue.next[0], dirs: rescueDirs });
   }
 }
 
@@ -304,6 +310,7 @@ export const SCENES = [
         [T, 'down'],
       ],
       state: { hp: ALMOST_DEAD_HP, charge: 1 },
+      rescueDirs: ['down', 'up'],
     },
   ),
 ];
