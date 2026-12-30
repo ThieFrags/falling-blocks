@@ -363,7 +363,8 @@ export function paintArchitect(pose: ArchitectPose) {
   const extra = easeInOut(portion(open, 0.45, 0.95));
   if (extra > 0) {
     squareArm(p, [mix(back[0] - 20, back[0] + 2, extra), back[1] + 4], Math.sin(time / 700) * 2);
-    if (strike === null) hammerArm(p, chest, mix(0, 0.62, extra) + Math.sin(time / 800) * 0.05);
+    if (strike === null)
+      hammerArm(p, [chest[0] + 6, chest[1] - 2], mix(0, 1, extra) + Math.sin(time / 800) * 0.05);
   }
   if (strike !== null) hammerArm(p, chest, strike);
 

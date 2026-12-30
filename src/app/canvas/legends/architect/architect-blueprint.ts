@@ -81,9 +81,16 @@ function chevron(c: Canvas, x: number, y: number, size: number, dx: number, dy: 
 // Риски: сколько укладок осталось. Прошедшие остаются бледными, последняя мигает
 function drawNotches(c: Canvas, x: number, y: number, item: PlannedWork<Work>, time: number) {
   const color = WORK_COLORS[item.work.kind],
+    side = item.work.kind === 'bridge' ? Math.sign(item.work.dx) : 0,
     width = item.notice * 9 + 5;
   c.fillStyle = '#0b1430e8';
-  c.fillRect(x - width / 2, y, width, 16);
+  c.fillRect(x - width / 2 - (side < 0 ? 26 : 0), y, width + (side ? 26 : 0), 16);
+  if (side) {
+    c.strokeStyle = color;
+    c.lineWidth = 3;
+    const run = ((time / 600) % 1) * 5;
+    for (const i of [0, 1]) chevron(c, x + side * (width / 2 + 9 + i * 8 + run), y + 8, 4, side, 0);
+  }
   for (let i = 0; i < item.notice; i++) {
     const isLeft = i < item.locks;
     c.globalAlpha = isLeft ? (item.locks === 1 && time % 500 < 200 ? 0.35 : 1) : 0.22;
@@ -191,19 +198,12 @@ export function drawCuts(c: Canvas, cuts: Point[], time: number) {
 }
 
 // k: насколько чертёж уже нарисован
-export function drawPlan(
-  c: Canvas,
-  field: ArenaField,
-  plan: PlannedWork<Work>[],
-  time: number,
-  k: number,
-  offset: number,
-) {
+export function drawPlan(c: Canvas, field: ArenaField, plan: PlannedWork<Work>[], time: number, k: number) {
   for (const item of plan) {
     const { work, locks } = item,
       color = WORK_COLORS[work.kind];
     if (work.kind === 'shift') {
-      drawSection(c, work.section, time, k, offset);
+      drawSection(c, work.section, time, k);
       drawCarried(c, field, work.section);
       if (k === 1) drawCuts(c, sectionCuts(field, work.section), time);
       drawNotches(c, FIELD.width / 2, (work.section.top + work.section.rows) * CELL - 8, item, time);
@@ -213,8 +213,7 @@ export function drawPlan(
     if (work.kind === 'scaffold') sketchBeam(c, work.cells, color, k);
     if (work.kind === 'bridge') {
       const { cells, dx } = work,
-        moved = cells.map(([x, row]): Point => [x + dx, row]).filter(([x]) => x >= 0 && x < field.width),
-        side = Math.sign(dx);
+        moved = cells.map(([x, row]): Point => [x + dx, row]).filter(([x]) => x >= 0 && x < field.width);
       sketchBeam(c, moved, color, k);
       markDrop(
         c,
@@ -222,10 +221,6 @@ export function drawPlan(
         color,
         time,
       );
-      c.strokeStyle = '#120c16';
-      c.lineWidth = 3;
-      const run = ((time / 500) % 1) * 10 * side;
-      for (let i = -1; i <= 1; i++) chevron(c, middleOf(cells) + i * 16 + run, y + 2, 4, side, 0);
     }
     if (work.kind === 'demolish' && locks === 1) markDrop(c, work.cells, color, time);
     drawNotches(c, middleOf(work.cells), y + 9, item, time);
