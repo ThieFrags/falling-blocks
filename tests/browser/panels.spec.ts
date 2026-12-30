@@ -555,6 +555,7 @@ test('вторая фаза: игра ждёт, пока читают, клав�
   await expect.poll(row).not.toBe(before);
   expect(await pieces()).toBe(count);
   await expect(page.locator('#bossSprite')).toHaveAttribute('data-phase', '2');
+  await expect(page.locator('#bossKit')).not.toContainText('Изредка кидает');
   expect(await page.evaluate(() => localStorage.getItem('blocks-boss-phases'))).toBe('["octopus"]');
   expect(errors).toEqual([]);
 });

@@ -109,6 +109,7 @@ function describeRound() {
 // виден только на широком экране, см. styles/boss
 export function BossKit() {
   useGameState(() => boss.key && bossTricks().join()); // список каждый раз новый
+  const isSecond = useGameState(() => boss.isSecondPhase); // во второй фазе предметов нет
   if (!boss.key) return null;
   return (
     <aside className="panel" id="bossKit">
@@ -118,12 +119,16 @@ export function BossKit() {
           <ThrowableRow key={kind} kind={kind} shift={i * 0.3} isTrick />
         ))}
       </div>
-      <h2>Изредка кидает</h2>
-      <div className="boss-kit-list">
-        {BOSSES[boss.key].items.map((kind, i) => (
-          <ThrowableRow key={kind} kind={kind} shift={i * 0.3} />
-        ))}
-      </div>
+      {!isSecond && (
+        <>
+          <h2>Изредка кидает</h2>
+          <div className="boss-kit-list">
+            {BOSSES[boss.key].items.map((kind, i) => (
+              <ThrowableRow key={kind} kind={kind} shift={i * 0.3} />
+            ))}
+          </div>
+        </>
+      )}
     </aside>
   );
 }
