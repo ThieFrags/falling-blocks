@@ -29,6 +29,7 @@ export const healSingularity = (battle: SingularityBattle, points: number) =>
 export function swallowFlyBy(battle: SingularityBattle, cells: Point[], done?: () => void) {
   const blocks = takeBlocks(battle.field, cells),
     healed = healSingularity(battle, SINGULARITY.heal.flyBy);
+  battle.fed = SINGULARITY.fedMoves + 1; // этот ход тоже отсчитается
   emit(battle, { kind: 'missSwallowed', blocks, healed });
   after(battle, ms.miss, () => {
     const moves = pullIn(battle.field, battle.core, SINGULARITY.flyByPullCells);
@@ -111,6 +112,7 @@ function tastiestFace({ field, core }: SingularityBattle): Direction {
 // Фигура улеглась, урон посчитан: ход босса
 export function takeTurn(battle: SingularityBattle) {
   if (battle.eye && --battle.eye.left <= 0) closeEye(battle);
+  battle.fed = Math.max(0, battle.fed - 1);
   const { threat } = battle,
     outcome = countThreat(battle);
   if (!threat) return;
