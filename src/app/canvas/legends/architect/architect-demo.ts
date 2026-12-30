@@ -1,8 +1,7 @@
 /** приём для вкладки «Облик»: настоящая логика на копии боя, поэтому показ не расходится с игрой */
 import { PIECE } from '../../../../domain/config/shared/piece-shapes';
 import { drainEvents } from '../../../../domain/arena/battle';
-import { place } from '../../../../domain/arena/flight';
-import { launch } from '../../../../domain/arena/flight';
+import { launch, place } from '../../../../domain/arena/flight';
 import { createBattle, jumpToPhase } from '../../../../domain/arena/legend';
 import { copyField } from '../../../../domain/arena/mechanics/collapse-forecast';
 import { settleWaves } from '../../../../domain/arena/mechanics/collapse-waves';

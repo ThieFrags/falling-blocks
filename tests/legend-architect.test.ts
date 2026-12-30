@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PIECE } from '../src/domain/config/shared/piece-shapes';
 import { ARCHITECT, DECK, FIRST_DEMOLISH_LOCKS, SECTION } from '../src/domain/config/modes/legend-architect';
+import { seededRandom } from '../src/domain/common/random';
 import { drainEvents, hit } from '../src/domain/arena/battle';
 import { cellAt, fillField } from '../src/domain/arena/field';
 import { fits } from '../src/domain/arena/flight';
 import { act, createBattle, jumpToPhase } from '../src/domain/arena/legend';
+import { looseFragments } from '../src/domain/arena/mechanics/collapse';
+import { widestPassage } from '../src/domain/arena/mechanics/ledges';
 import { sectionCuts } from '../src/domain/arena/mechanics/section-shift';
 import { architect } from '../src/domain/mechanics/legends/architect/architect';
 import { outlookOf } from '../src/domain/mechanics/legends/architect/architect-outlook';
@@ -97,6 +100,32 @@ describe('чертёж', () => {
     },
   );
 
+  it('и в случайной игре: предсказание верно, после хода ничего не висит', () => {
+    let compared = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const battle = startBattle(architect, { phase: seed % 2, seed });
+      battle.isImmortal = true;
+      battle.maxHp = battle.hp = 1e6;
+      const next = seededRandom(seed + 100);
+      for (let turn = 0; turn < 40; turn++) {
+        const side = next() < 0.5 ? 'left' : 'right';
+        if (next() < 0.5) act(architect, battle, 'cw');
+        for (let i = next(0, 6); i > 0; i--) act(architect, battle, side);
+        const forecast = outlookOf(battle);
+        drainEvents(battle);
+        press(battle, 'drop');
+        expect(looseFragments(battle.field)).toEqual([]);
+        const events = drainEvents(battle);
+        if (forecast?.locks !== 1 || events.some(e => e.kind === 'rescued' || e.kind === 'phase')) continue;
+        compared++;
+        const kept = forecast.blocks.filter(b => !b.isCleared);
+        expect(kept.every(b => battle.field.blocks[b.y][b.x]?.look === b.look)).toBe(true);
+        expect(battle.field.blocks.flat().filter(Boolean)).toHaveLength(kept.length);
+      }
+    }
+    expect(compared).toBeGreaterThan(60);
+  });
+
   it('клавиша чертежа только переключает вид', () => {
     const battle = startBattle(architect);
     const before = { ...battle.flyer! };
@@ -151,6 +180,10 @@ describe('ход боя', () => {
       fillField(battle.field, Array(height).fill('####.#####'), { '#': 'junk' });
       const work = pickScaffold(battle.field)!;
       expect(work.kind === 'scaffold' && work.cells.every(([, y]) => y >= SECTION.freeTopRows)).toBe(true);
+      const row = work.kind === 'scaffold' ? work.cells[0][1] : 0;
+      expect(
+        widestPassage(battle.field, work.kind === 'scaffold' ? work.cells : [], row),
+      ).toBeGreaterThanOrEqual(DECK.passageCells);
     }
   });
 

@@ -1,14 +1,14 @@
 /** чертёж поверх поля: опоры, будущие приёмы, риски укладок, предсказание */
 import type { Point } from '../../../../domain/types';
-import type { ArenaField } from '../../../../domain/arena/field';
-import { blocksWhere } from '../../../../domain/arena/field';
+import { type ArenaField, blocksWhere } from '../../../../domain/arena/field';
 import type { ForecastBlock } from '../../../../domain/arena/mechanics/collapse-forecast';
+import { wouldCutPiece } from '../../../../domain/arena/mechanics/ledges';
 import { type Section, isInSection, sectionCuts } from '../../../../domain/arena/mechanics/section-shift';
 import type { PlannedWork } from '../../../../domain/arena/mechanics/work-plan';
 import type { Outlook } from '../../../../domain/mechanics/legends/architect/architect-outlook';
 import type { Work } from '../../../../domain/mechanics/legends/architect/architect-works';
 import { drawPosedBlock, outlineCells } from '../arena-painter';
-import { portion } from '../motion';
+import { mix, portion } from '../motion';
 import { CELL, FIELD, WORK_COLORS } from './architect-layout';
 
 type Canvas = CanvasRenderingContext2D;
@@ -110,11 +110,15 @@ function sketchBeam(c: Canvas, cells: Point[], color: string, k: number) {
   if (!cells.length) return;
   const y = (cells[0][1] + 1) * CELL,
     left = Math.min(...cells.map(([x]) => x)) * CELL,
-    width = cells.length * CELL * k;
+    right = (Math.max(...cells.map(([x]) => x)) + 1) * CELL,
+    edge = mix(left, right, k);
   c.strokeStyle = color;
   c.lineWidth = 2;
   c.setLineDash([7, 5]);
-  c.strokeRect(left, y - 3, width, BEAM + 3);
+  for (const [x, length] of spans(cells)) {
+    const width = Math.min(length * CELL, edge - x * CELL);
+    if (width > 0) c.strokeRect(x * CELL, y - 3, width, BEAM + 3);
+  }
   c.setLineDash([]);
 }
 
@@ -123,7 +127,7 @@ function markDrop(c: Canvas, cells: Point[], color: string, time: number) {
   c.strokeStyle = color;
   c.lineWidth = 3;
   const run = ((time / 500) % 1) * 8;
-  for (const [x, y] of cells) chevron(c, (x + 0.5) * CELL, (y + 1) * CELL + 18 + run, 5, 0, 1);
+  for (const [x, y] of cells) chevron(c, (x + 0.5) * CELL, (y + 1) * CELL + 32 + run, 5, 0, 1);
 }
 
 // Полоса, которая уедет целиком: заливка, рельсы и зажимы за краями поля. Опора так не выглядит никогда
@@ -199,6 +203,8 @@ export function drawCuts(c: Canvas, cuts: Point[], time: number) {
 
 // k: насколько чертёж уже нарисован
 export function drawPlan(c: Canvas, field: ArenaField, plan: PlannedWork<Work>[], time: number, k: number) {
+  // там, где стоит фигура насквозь, опоры не будет
+  const whole = (cells: Point[]) => cells.filter(cell => !wouldCutPiece(field, cell));
   for (const item of plan) {
     const { work, locks } = item,
       color = WORK_COLORS[work.kind];
@@ -206,15 +212,15 @@ export function drawPlan(c: Canvas, field: ArenaField, plan: PlannedWork<Work>[]
       drawSection(c, work.section, time, k);
       drawCarried(c, field, work.section);
       if (k === 1) drawCuts(c, sectionCuts(field, work.section), time);
-      drawNotches(c, FIELD.width / 2, (work.section.top + work.section.rows) * CELL - 8, item, time);
+      drawNotches(c, FIELD.width / 2, work.section.top * CELL - 8, item, time);
       continue;
     }
     const y = (work.cells[0]?.[1] + 1) * CELL;
-    if (work.kind === 'scaffold') sketchBeam(c, work.cells, color, k);
+    if (work.kind === 'scaffold') sketchBeam(c, whole(work.cells), color, k);
     if (work.kind === 'bridge') {
       const { cells, dx } = work,
         moved = cells.map(([x, row]): Point => [x + dx, row]).filter(([x]) => x >= 0 && x < field.width);
-      sketchBeam(c, moved, color, k);
+      sketchBeam(c, whole(moved), color, k);
       markDrop(
         c,
         cells.filter(([x]) => !moved.some(([to]) => to === x)),
@@ -272,13 +278,25 @@ export function drawXray(c: Canvas, { blocks }: Outlook, scan: number) {
   c.fillStyle = '#ffffff12';
   for (let x = 0; x <= FIELD.width; x += CELL / 2) c.fillRect(x, 0, 1, FIELD.height);
   for (let y = 0; y <= FIELD.height; y += CELL / 2) c.fillRect(0, y, FIELD.width, 1);
-  for (const group of groups(blocks)) {
-    const cells = group.map(({ x, y }): Point => [x, y]),
-      [first] = group,
+  // сгоревшие только контуром: их места тут же займёт то, что упадёт следом
+  for (const group of groups(blocks.filter(block => block.isCleared)))
+    outlineCells(
+      c,
+      group.map(({ x, y }): Point => [x, y]),
+      CELL,
+      '#ffe27a90',
+      { dash: [4, 4] },
+    );
+  for (const group of groups(blocks.filter(block => !block.isCleared))) {
+    const [first] = group,
       hasMoved = first.x !== first.fromX || first.y !== first.fromY;
-    for (const { x, y, look, isCleared } of group)
-      drawPosedBlock(c, x, y, look, CELL, { alpha: isCleared ? 0.45 : hasMoved ? 0.9 : 0.4 });
-    outlineCells(c, cells, CELL, first.isCleared ? '#ffe27a' : hasMoved ? '#ffffff' : '#7fb2ff80');
+    for (const { x, y, look } of group) drawPosedBlock(c, x, y, look, CELL, { alpha: hasMoved ? 1 : 0.5 });
+    outlineCells(
+      c,
+      group.map(({ x, y }): Point => [x, y]),
+      CELL,
+      hasMoved ? '#ffffff' : '#7fb2ff80',
+    );
   }
   c.restore();
   if (scan >= 1) return;
