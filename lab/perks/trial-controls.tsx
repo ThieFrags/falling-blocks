@@ -7,7 +7,7 @@ import { SOUVENIRS } from '../../src/domain/content/cards';
 import { CLIMB_STEPS } from '../../src/domain/content/climb';
 import { game, run } from '../../src/domain/state/state';
 import { isFrozen } from '../../src/domain/rules/frozen';
-import { relicLimit } from '../../src/domain/mechanics/rewards/rewards';
+import { relicLimit } from '../../src/domain/rules/perks';
 import { stockTotal } from '../../src/domain/mechanics/tools/stock';
 import { Picture, PixelIcon } from '../../src/app/ui/common/picture';
 import { useGameState } from '../../src/app/ui/hooks/use-game-state';

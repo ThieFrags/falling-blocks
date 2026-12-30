@@ -2,7 +2,7 @@
 import type { Choice, ChoiceOption } from '../../types';
 import { REROLL_PRICE } from '../../config/modes/rogue-rewards';
 import { emit } from '../../events/events';
-import { choice, game, input, run } from '../../state/state';
+import { choice, game, input, run, upgrader } from '../../state/state';
 import { payAny, stockTotal } from '../tools/stock';
 
 // что сейчас на выбор, лежит в choice.open
@@ -16,6 +16,7 @@ export function openChoice(next: Choice) {
 
 export function closeChoice() {
   choice.open = null;
+  upgrader.open = null;
   emit('choiceClosed');
 }
 

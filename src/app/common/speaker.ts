@@ -2,7 +2,7 @@
 import type { ThrowKind, VoiceMood } from '../../domain/types';
 import type { SoundCue } from '../../domain/events/events';
 
-export type EffectSound = 'fury' | 'laserCharge' | 'laserHit' | 'rainbow' | 'cart' | 'rewind';
+export type EffectSound = 'fury' | 'laserCharge' | 'laserHit' | 'rainbow' | 'cart' | 'rewind' | 'tick';
 
 export interface Calibration {
   tap(ms: number): boolean; // нажатие в момент event.timeStamp; false, если жать ещё рано

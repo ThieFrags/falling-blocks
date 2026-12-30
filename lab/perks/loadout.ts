@@ -5,7 +5,8 @@ import { RELICS_POWER } from '../../src/domain/config/modes/rogue-upgrades';
 import { ACHIEVEMENTS } from '../../src/domain/content/achievements';
 import { cardOf, RELICS, SOUVENIRS, UPGRADES } from '../../src/domain/content/cards';
 import { game, run } from '../../src/domain/state/state';
-import { cardOption, relicLimit, takeRelic } from '../../src/domain/mechanics/rewards/rewards';
+import { relicLimit } from '../../src/domain/rules/perks';
+import { cardOption, takeRelic } from '../../src/domain/mechanics/rewards/rewards';
 import { takeSouvenir } from '../../src/domain/mechanics/rewards/souvenirs';
 
 export type PerkId = UpgradeId | RelicId;

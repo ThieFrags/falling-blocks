@@ -11,7 +11,18 @@ import type {
 } from '../types';
 
 export type SoundCue =
-  'thud' | 'boom' | 'doom' | 'prank' | 'deflect' | 'win' | 'magnet' | 'hiss' | 'purr' | 'click' | 'pick';
+  | 'thud'
+  | 'boom'
+  | 'doom'
+  | 'lose'
+  | 'prank'
+  | 'deflect'
+  | 'win'
+  | 'magnet'
+  | 'hiss'
+  | 'purr'
+  | 'click'
+  | 'pick';
 
 // Только последствия: кто слушает и слушает ли вообще, на ход партии не влияет.
 // Очки, урон и проигрыш вызываются напрямую, там важен порядок.

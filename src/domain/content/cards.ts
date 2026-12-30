@@ -392,6 +392,12 @@ const rooms = {
     kind: 'редкость и проклятие',
     text: () => 'Без боя: редкая причмочка вместе с проклятием на весь этаж',
   },
+  upgrader: {
+    name: 'UPGRADER',
+    icon: 'upgrader',
+    kind: 'риск',
+    text: () => 'Без боя: поставь свои вещи на лучшую. Не повезёт, и они сгорят',
+  },
 } satisfies Record<string, Room>;
 export const ROOMS: Record<keyof typeof rooms, Room> = rooms;
 

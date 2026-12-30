@@ -8,6 +8,7 @@ import type {
   Game,
   Input,
   Landing,
+  Machine,
   Piece,
   PrankState,
   Progress,
@@ -173,6 +174,7 @@ export const run: Run = {
   shelf: [], // товары в открытой лавке
   shopDry: 0, // этажей подряд без лавки
   heartsBought: 0,
+  sawUpgrader: false,
   climb: false, // забег в «Подъёме»
   step: 1,
   rules: null, // правила ступени вместо DIFFICULTIES
@@ -191,6 +193,9 @@ export const run: Run = {
 
 // что сейчас на выбор: карточки, двери, товары; null, если выбора нет
 export const choice: { open: Choice | null } = { open: null };
+
+// машина UPGRADER, см. mechanics/rewards/upgrader
+export const upgrader: { open: Machine | null } = { open: null };
 
 export const cat: Cat = {
   x: MIDDLE_COLUMN,

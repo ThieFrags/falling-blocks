@@ -50,6 +50,7 @@ export function resetRun(prepareRun?: () => void) {
     shelf: [],
     shopDry: 0,
     heartsBought: 0,
+    sawUpgrader: false,
     climb: game.mode === 'climb',
     step: climb.step,
     rules: game.mode === 'climb' ? climbRules(climb.step) : null,

@@ -270,6 +270,27 @@ export interface Choice {
   skipText?: string;
 }
 
+// UPGRADER: что ставят и что хотят получить
+export type UpgradeTarget = { kind: 'card'; id: UpgradeId } | { kind: 'relic'; id: RelicId };
+export type Stake = UpgradeTarget | { kind: 'souvenir'; id: SouvenirId };
+export interface Attempt {
+  stage: 'spin' | 'done';
+  chance: number;
+  roll: number; // 0…1: место стрелки на круге, до chance удача
+  isWon: boolean;
+  stakes: Stake[];
+  levels: Partial<Record<UpgradeId, number>>; // какими были поставленные причмочки
+  resources: number;
+}
+export interface Machine {
+  shelf: UpgradeTarget[];
+  stakes: Stake[];
+  portions: number; // порций ресурсов в ставке
+  target: UpgradeTarget | null;
+  triesLeft: number;
+  attempt: Attempt | null;
+}
+
 // подсказка викторины: option это номер неверного ответа, by чья помощь
 export interface Hint {
   option: number;
@@ -526,6 +547,7 @@ export interface Run {
   shelf: ShelfItem[]; // товары в открытой лавке
   shopDry: number; // этажей подряд без лавки
   heartsBought: number;
+  sawUpgrader: boolean; // дверь с машиной уже предлагали
   climb: boolean; // забег в «Подъёме»
   step: number;
   rules: Required<Rules> | null; // правила ступени вместо DIFFICULTIES

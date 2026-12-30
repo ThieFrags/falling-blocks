@@ -98,6 +98,21 @@ export function magnetSound() {
   if (audio.ctx) tone(audio.ctx.currentTime, 90, 'sawtooth', 0.5, 0.6, 500, audio.sfxBus);
 }
 
+// стрелка UPGRADER задела зубец
+export function tickSound() {
+  if (audio.ctx) tone(audio.ctx.currentTime, 1150, 'square', 0.12, 0.03, 700, audio.sfxBus);
+}
+
+// машина забрала ставку: три ноты вниз и шипение пара
+export function loseSound() {
+  if (!audio.ctx) return;
+  const t = audio.ctx.currentTime;
+  [58, 55, 50].forEach((n, i) =>
+    tone(t + i * 0.16, noteToHz(n), 'sawtooth', 0.22, i < 2 ? 0.15 : 0.5, noteToHz(n - 2), audio.sfxBus),
+  );
+  hiss(t + 0.3, 1800, 0.35, 0.6, audio.sfxBus, 'lowpass');
+}
+
 export function meow(angry: boolean) {
   if (!audio.ctx) return;
   const t = audio.ctx.currentTime;

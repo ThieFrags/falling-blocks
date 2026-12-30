@@ -174,3 +174,13 @@ test('журнал сохраняет замер между визитами, п
     ['blocks-mode', 'classic'],
   ]);
 });
+
+test('UPGRADER на стенде: машина открывается сценой', async ({ page }) => {
+  const { take, click, scene } = lab(page);
+  await take('hint');
+  await scene('upgrader');
+  await click('Запустить тест');
+  await expect(page.locator('#upgraderItems .upg-tile')).not.toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await click('← В каталог');
+});

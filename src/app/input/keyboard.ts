@@ -1,11 +1,12 @@
 /** клавиатура */
 import type { Action, Point } from '../../domain/types';
 import { isToolKey } from '../../domain/config/shared/tool-prices';
-import { game, input, quiz } from '../../domain/state/state';
+import { game, input, quiz, upgrader } from '../../domain/state/state';
 import { isRuledOut } from '../../domain/rules/quiz';
 import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/questions/answers';
 import { feedCat } from '../../domain/mechanics/field/cat';
 import { pickChoice, rerollChoice } from '../../domain/mechanics/rewards/choice';
+import { closeAttempt, leaveUpgrader, startUpgrade, stopSpin } from '../../domain/mechanics/rewards/upgrader';
 import { selectCraftItem } from '../../domain/mechanics/questions/craft';
 import { startFury } from '../../domain/mechanics/tools/fury';
 import { togglePause } from '../../domain/mechanics/match/match';
@@ -25,6 +26,7 @@ export function onKeyDown(e: KeyboardEvent) {
     return; // остальные окна разбираются с клавишами сами
   else if (game.state === 'quiz') quizKey(e);
   else if (game.state === 'aim') aimKey(e);
+  else if (upgrader.open) upgraderKey(e);
   else if (game.state === 'choice') choiceKey(e);
   else gameKey(e);
 }
@@ -78,6 +80,22 @@ export function choiceKey(e: KeyboardEvent) {
   if (e.repeat) return;
   if (n) pickChoice(n - 1);
   else if (e.code === 'KeyR') rerollChoice();
+  else return;
+  e.preventDefault();
+}
+
+// UPGRADER: Enter запускает стрелку, останавливает её и закрывает итог; пробел нажимает выбранную кнопку
+function upgraderKey(e: KeyboardEvent) {
+  const isEnter = e.code === 'Enter' || e.code === 'NumpadEnter';
+  if (e.repeat) {
+    if (isEnter) e.preventDefault();
+    return;
+  }
+  const stage = upgrader.open?.attempt?.stage;
+  if (stage === 'spin' && (isEnter || e.code === 'Space' || e.code === 'Escape')) stopSpin();
+  else if (isEnter && stage === 'done') closeAttempt();
+  else if (isEnter) startUpgrade();
+  else if (e.code === 'Escape' && !stage) leaveUpgrader();
   else return;
   e.preventDefault();
 }

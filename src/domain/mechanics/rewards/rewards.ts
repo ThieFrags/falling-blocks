@@ -4,19 +4,13 @@ import { dice, shuffle } from '../../common/random';
 import { keys, resources } from '../../common/utils';
 import { WORKSHOP_POWER } from '../../config/modes/climb-workshop';
 import { RUN_FLOORS } from '../../config/modes/rogue-floors';
-import {
-  HEAL_ROWS,
-  RARE_CARD_CHANCE,
-  RELIC_LIMIT,
-  REWARD_CHOICE,
-  SUPPLIES,
-} from '../../config/modes/rogue-rewards';
+import { HEAL_ROWS, RARE_CARD_CHANCE, REWARD_CHOICE, SUPPLIES } from '../../config/modes/rogue-rewards';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
 import { RELICS, UPGRADES } from '../../content/cards';
 import { emit } from '../../events/events';
 import { run } from '../../state/state';
 import { workshop } from '../../rules/climb';
-import { hasRelic, isUseful } from '../../rules/perks';
+import { isUseful, relicLimit } from '../../rules/perks';
 import { isUnlocked } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
@@ -65,11 +59,6 @@ export const openUpgrades = () =>
 
 export const freeRelics = () =>
   shuffle(keys(RELICS).filter(id => isUnlocked(id) && isUseful(id) && !run.relics.includes(id)));
-
-export const relicLimit = () =>
-  RELIC_LIMIT +
-  (hasRelic('sack') ? RELICS_POWER.sack.slots : 0) +
-  WORKSHOP_POWER.slot.relicSlots * workshop('slot');
 
 // сколько причмочек на выбор: больше с «Четвёртой картой» и после викторины без ошибок
 export const cardsOnChoice = () =>

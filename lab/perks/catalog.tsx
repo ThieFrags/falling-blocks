@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { cardOf, RELICS, UPGRADES } from '../../src/domain/content/cards';
 import { run } from '../../src/domain/state/state';
-import { relicLimit } from '../../src/domain/mechanics/rewards/rewards';
+import { relicLimit } from '../../src/domain/rules/perks';
 import { Picture, PixelIcon } from '../../src/app/ui/common/picture';
 import { Tabs } from '../../src/app/ui/common/tabs';
 import { useGameState } from '../../src/app/ui/hooks/use-game-state';

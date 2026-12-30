@@ -22,6 +22,7 @@ import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
 import { RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
+import { UPGRADER } from '../../../domain/config/modes/rogue-upgrader';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
@@ -421,7 +422,8 @@ export const GUIDE: GuidePage[] = [
     title: 'Рогалик: комнаты и двери',
     text: () => [
       'За первую комнату этажа дают причмочку на выбор, потом викторина и две двери.',
-      'За первой дверью обычная комната с наградой. За второй бывает лавка или сундук: там боя нет.',
+      'За первой дверью обычная комната с наградой. За второй бывает лавка, UPGRADER или сундук: там боя нет.',
+      `UPGRADER: поставь причмочки, сувениры или ресурсы и выбери цель. Чем дороже ставка, тем больше зелёный сектор на круге, но не больше ${percent(UPGRADER.maxChance)}%. Стрелка встала не на зелёное: ставка сгорела. Попыток за визит: ${UPGRADER.tries}.`,
       `Награда за дверью: ${Object.values(DOOR_REWARDS)
         .map(r => `${r.name} (${r.text.toLowerCase()})`)
         .join(' или ')}.`,

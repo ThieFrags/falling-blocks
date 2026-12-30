@@ -47,6 +47,7 @@ export interface ShowData {
   bossDeath: { x: number; y: number; w: number; h: number };
   banner: { title: string; text: string };
   stop: { title: string; effects: string[] };
+  spin: { clicks: number };
   cart: { rows: number[]; sprite: HTMLCanvasElement; tnt: HTMLCanvasElement };
 }
 export type ShowKind = keyof ShowData;
