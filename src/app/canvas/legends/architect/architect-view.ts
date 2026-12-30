@@ -1,6 +1,6 @@
 /** Архитектор: заготовка картинки */
 import { ARCHITECT } from '../../../../domain/config/modes/legend-architect';
-import type { ArchitectBattle } from '../../../../domain/mechanics/legends/architect/architect';
+import type { ArchitectBattle } from '../../../../domain/mechanics/legends/architect/architect-works';
 import { drawBlocks, drawFlyer, drawLanding, drawWell } from '../arena-painter';
 import type { LegendView } from '../legend-view';
 import { createMotions } from '../motion';
