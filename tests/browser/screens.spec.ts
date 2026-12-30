@@ -17,10 +17,13 @@ const START_BUTTONS = '.menu-actions .btn';
 test('меню: выбранный режим запоминается, рекорды видны на карточках', async ({ page }) => {
   const errors = await openGame(page, {
     best: '12345',
+    'classic-best': '678',
     'run-best': '4',
     climb: '{"shards":60,"open":4,"step":3,"best":3,"levels":{}}',
   });
-  await expect(page.locator('#menuBest')).toHaveText(/^Рекорд 12\s345$/);
+  await expect(page.locator('#menuBest')).toHaveText(/^Рекорд: 12\s345$/);
+  await page.click('[data-mode=classic]');
+  await expect(page.locator('#menuBest')).toHaveText('Рекорд «Классики»: 678');
   await expect(page.locator('#modes .scene-card')).toHaveCount(6);
   await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 6');
   await expect(page.locator('[data-mode=climb] .scene-info')).toHaveText('ступень 4, осколков: 60');
@@ -179,8 +182,9 @@ test('карточки: лишний клик вдогонку к двойном
 });
 
 test('меню после партии показывает новый рекорд', async ({ page }) => {
-  const errors = await openGame(page);
-  await expect(page.locator('#menuBest')).toBeEmpty();
+  const errors = await openGame(page, { best: '99999' });
+  await page.click('[data-mode=classic]');
+  await expect(page.locator('#menuBest')).toBeEmpty(); // общий рекорд классике не засчитан
   await launch(page, 'classic');
   await expect(page.locator('#menuScreen')).toHaveCount(0);
   await page.evaluate(async () => {
@@ -189,7 +193,8 @@ test('меню после партии показывает новый реко�
     (await import(path)).gameOver();
   });
   await page.click('#menu');
-  await expect(page.locator('#menuBest')).toHaveText('Рекорд 777');
+  await expect(page.locator('#menuBest')).toHaveText('Рекорд «Классики»: 777');
+  expect([await readSaved(page, 'classic-best'), await readSaved(page, 'best')]).toEqual(['777', '99999']);
   expect(errors).toEqual([]);
 });
 

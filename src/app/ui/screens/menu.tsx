@@ -6,6 +6,7 @@ import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { MODES } from '../../../domain/content/modes';
 import { loadNumber } from '../../../domain/ports/saves';
 import { climb, game } from '../../../domain/state/state';
+import { bestScore, isPure } from '../../../domain/rules/mode';
 import { openSelectedMode } from '../../../domain/mechanics/match/match';
 import { selectMode } from '../../../domain/mechanics/match/modes';
 import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
@@ -17,7 +18,8 @@ import { openGuide } from '../guide';
 import { useGameState } from '../hooks/use-game-state';
 
 export function MenuScreen() {
-  const best = useGameState(() => game.best);
+  const best = useGameState(bestScore);
+  const title = useGameState(() => (isPure() ? 'Рекорд «Классики»' : 'Рекорд'));
   return (
     <section className="menu" id="menuScreen" data-shake>
       <h1>Падающие блоки</h1>
@@ -36,7 +38,7 @@ export function MenuScreen() {
         <AchievementsButton />
         <BestiaryButton />
       </div>
-      <p id="menuBest">{best > 0 && 'Рекорд ' + best.toLocaleString('ru')}</p>
+      <p id="menuBest">{best > 0 && `${title}: ${best.toLocaleString('ru')}`}</p>
     </section>
   );
 }

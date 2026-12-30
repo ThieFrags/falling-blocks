@@ -335,7 +335,7 @@ export interface Game {
   level: number; // уровень скорости, см. rules/difficulty
   baseLevel: number;
   levelFrom: number;
-  best: number;
+  best: { common: number; classic: number }; // у «Классики» свой рекорд: бонусов в ней нет
 }
 
 export interface Landing {

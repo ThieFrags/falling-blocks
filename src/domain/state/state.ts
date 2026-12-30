@@ -50,7 +50,7 @@ export const game: Game = {
   level: 1, // уровень скорости, см. rules/difficulty
   baseLevel: 1,
   levelFrom: 0,
-  best: 0,
+  best: { common: 0, classic: 0 },
 };
 
 // фигура на опоре, см. engine/landing
