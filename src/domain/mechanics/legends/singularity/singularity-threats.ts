@@ -24,12 +24,21 @@ export const stageOf = (battle: SingularityBattle) => stages[battle.phase];
 export const healSingularity = (battle: SingularityBattle, points: number) =>
   heal(battle, points, battle.maxHp * phases[battle.phase]);
 
-// фигура пролетела мимо: ядро втягивает её обратно и лечится
+// Фигура пролетела мимо: ядро втягивает её обратно и лечится, а за ней дёргает и остальные блоки.
+// Для игрока это платный способ расправить постройку, если дыру засыпало
 export function swallowFlyBy(battle: SingularityBattle, cells: Point[], done?: () => void) {
   const blocks = takeBlocks(battle.field, cells),
     healed = healSingularity(battle, SINGULARITY.heal.flyBy);
   emit(battle, { kind: 'missSwallowed', blocks, healed });
-  after(battle, ms.miss, done);
+  after(battle, ms.miss, () => {
+    const moves = pullIn(battle.field, battle.core, SINGULARITY.flyByPullCells);
+    if (!moves.length) {
+      done?.();
+      return;
+    }
+    emit(battle, { kind: 'pulled', reason: 'vacuum', moves });
+    after(battle, ms.pull, () => settle(battle, cellsOf(moves), done));
+  });
 }
 
 // ---------- глаз ----------

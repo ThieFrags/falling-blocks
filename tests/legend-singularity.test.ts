@@ -215,6 +215,15 @@ describe('вход', () => {
   });
 });
 
+it('промах дёргает к ядру и постройку: засыпанная дыра закрывается', () => {
+  const battle = openScene('flyBy');
+  const before = battle.hp;
+  expect(readyFaces(battle.field, battle.core)).toEqual([]);
+  play(battle, ...Array<ArenaAction>(9).fill('left'), 'drop');
+  expect(battle.hp - before).toBe(SINGULARITY.heal.flyBy);
+  expect(readyFaces(battle.field, battle.core)).toEqual(['down']);
+});
+
 describe('угрозы', () => {
   it('вдох закрывает дыры и сам замыкает контур', () => {
     const battle = openScene('inhale');
