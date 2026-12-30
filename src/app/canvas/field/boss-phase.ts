@@ -5,6 +5,7 @@ import { boss } from '../../../domain/state/state';
 import { topOf } from '../../../domain/engine/board';
 import { reducedMotion } from '../../common/dom';
 import { CELL } from './canvas';
+import { drawBoxOpening } from './surprise-box';
 import { fx } from './fx';
 
 const FIELD_H = BOARD_ROWS * CELL;
@@ -13,6 +14,7 @@ const GRAB_MS = 420, // щупальце падает сверху до блок
   SEGMENT = 6; // высота одного кольца щупальца
 
 export function drawBossPhase(c: CanvasRenderingContext2D) {
+  drawBoxOpening(c);
   drawTentacle(c);
   drawStoneWave(c);
 }

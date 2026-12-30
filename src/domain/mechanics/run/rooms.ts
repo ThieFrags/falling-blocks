@@ -26,7 +26,7 @@ import { difficulty, setSpeedBase } from '../../rules/difficulty';
 import { perk } from '../../rules/perks';
 import { cellsWhere, topRow } from '../../engine/board';
 import { hooks } from '../../engine/hooks';
-import { collides, createPiece } from '../../engine/pieces';
+import { collides, remakePiece } from '../../engine/pieces';
 import { closeChoice } from '../rewards/choice';
 import { burnBottomRows, raiseGarbage } from '../field/garbage';
 import { gainResources } from '../tools/stock';
@@ -94,8 +94,7 @@ export function startRoom(type: RoomType, reward: RewardKind) {
 // фигура начинает с верха, чтобы пауза между комнатами не сбивала
 export function recallPiece() {
   if (game.piece?.tnt) return;
-  const { t, mark, el: element } = game.piece;
-  game.piece = createPiece(t, mark, element);
+  game.piece = remakePiece(game.piece);
   if (collides(game.piece.m, game.piece.x, game.piece.y)) hooks.toppedOut();
 }
 

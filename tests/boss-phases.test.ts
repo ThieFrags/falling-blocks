@@ -1,18 +1,21 @@
-// Вторая фаза боссов: щупальце Спрута, окаменение Гранита, замыкание Вольта.
+// Вторая фаза боссов: коробка Гада, щупальце Спрута, окаменение Гранита, замыкание Вольта.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PETRIFY, SHORT_CIRCUIT, TENTACLE } from '../src/domain/config/modes/boss-phases';
+import { PETRIFY, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../src/domain/config/modes/boss-phases';
 import { NEXT_PIECES } from '../src/domain/config/shared/board-size';
-import { COLORS } from '../src/domain/config/shared/piece-shapes';
+import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
 import type { BossKey, Cell } from '../src/domain/types';
+import { listen } from '../src/domain/events/events';
+import type { Listeners } from '../src/domain/events/events';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, game, progress, settings, tools } from '../src/domain/state/state';
-import { isShorted } from '../src/domain/rules/boss';
+import { boxCorner, isShorted } from '../src/domain/rules/boss';
 import { canWrap } from '../src/domain/engine/board';
-import { holdPiece, lockPiece, spawnPiece } from '../src/domain/engine/lock';
-import { movePiece } from '../src/domain/engine/movement';
-import { collides } from '../src/domain/engine/pieces';
+import { holdPiece, lockPiece, slamPiece, spawnPiece } from '../src/domain/engine/lock';
+import { movePiece, rotate180, rotatePiece } from '../src/domain/engine/movement';
+import { collides, createPiece } from '../src/domain/engine/pieces';
 import { resolve } from '../src/domain/engine/resolve';
 import { damageBoss, defeatBoss, enterBoss, healBoss, tickBoss } from '../src/domain/mechanics/bosses/boss';
+import { startPrank, tickPranks } from '../src/domain/mechanics/field/pranks';
 import { applyTool } from '../src/domain/mechanics/tools/tools';
 import { field, O, putPiece, setField, startMatch } from './helpers';
 
@@ -243,5 +246,119 @@ describe('Вольт: короткое замыкание', () => {
     enterBoss('robot', vi.fn());
     holdPiece();
     expect(boss.shorted).toEqual({});
+  });
+});
+
+describe('Гад: коробка с сюрпризом', () => {
+  const boxes = () => game.queue.map(p => !!p.isBoxed);
+  beforeEach(() => secondPhase('clown'));
+
+  it('едет каждая шестая, и метка приходит только с новой фигурой', () => {
+    expect(SURPRISE_BOX.every).toBeGreaterThan(NEXT_PIECES);
+    expect(boxes()).toEqual(Array(NEXT_PIECES).fill(false));
+    spawnPiece();
+    expect(boxes()).toEqual([false, false, false, false, true]);
+    const order = [false];
+    for (let n = 0; n < 17; n++) {
+      spawnPiece();
+      order.push(!!game.piece.isBoxed);
+    }
+    expect(order.flatMap((isBoxed, i) => (isBoxed ? [i] : []))).toEqual([5, 11, 17]);
+  });
+
+  it('открывается, когда пролетит треть поля', () => {
+    putPiece(O, 4, SURPRISE_BOX.openAfterRows - 1, { isBoxed: true });
+    wait(STEP);
+    expect(game.piece.isBoxed).toBe(true);
+    game.piece.y++;
+    wait(STEP);
+    expect(game.piece.isBoxed).toBe(false);
+  });
+
+  it('закрытую не повернуть; встала на блоки раньше: открывается, и её ещё можно повернуть', () => {
+    setField(...Array<string>(15).fill('####.#####'));
+    putPiece(PIECE.T, 3, 0, { isBoxed: true });
+    rotatePiece(1);
+    rotate180();
+    expect(game.piece.s).toBe(0);
+    while (!collides(game.piece.m, game.piece.x, game.piece.y + 1)) game.piece.y++;
+    wait(STEP);
+    expect([game.piece.isBoxed, game.piece.y < SURPRISE_BOX.openAfterRows]).toEqual([false, true]);
+    rotatePiece(1);
+    expect(game.piece.s).toBe(1);
+  });
+
+  it('место коробки не зависит от того, что внутри, и за стены она не выходит', () => {
+    const corners = new Set<string>();
+    for (let t = 0; t < COLORS.length; t++) {
+      const piece = createPiece(t);
+      corners.add(boxCorner(piece).join());
+      for (let x = -2; x < 10; x++) {
+        if (collides(piece.m, x, 5)) continue;
+        const [left, top] = boxCorner({ ...piece, x, y: 5 }),
+          cells = piece.m.flatMap((r, j) => r.flatMap((v, i) => (v ? [[x + i - left, 5 + j - top]] : [])));
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(left + SURPRISE_BOX.width).toBeLessThanOrEqual(10);
+        for (const [dx, dy] of cells)
+          expect(dx >= 0 && dx < SURPRISE_BOX.width && dy >= 0 && dy < SURPRISE_BOX.height).toBe(true);
+      }
+    }
+    expect([...corners]).toEqual(['3,0']);
+  });
+
+  it('сброс закрытой раскрывает её, сообщение только в первый раз за бой', () => {
+    const texts: string[] = [],
+      opened: boolean[] = [];
+    listen({
+      bonus: (text: string) => void texts.push(text),
+      boxOpened: ({ inHold }: { inHold: boolean }) => void opened.push(inHold),
+    } as unknown as Listeners);
+    for (let n = 0; n < 2; n++) {
+      putPiece(O, 4 * n, 0, { isBoxed: true });
+      slamPiece();
+    }
+    expect(opened).toEqual([false, false]);
+    expect(texts.filter(t => t.startsWith('Сюрприз'))).toHaveLength(1);
+  });
+
+  it('Hold открывает: там лежит обычная фигура', () => {
+    putPiece(PIECE.T, 3, 0, { isBoxed: true });
+    holdPiece();
+    expect(game.held!.t).toBe(PIECE.T);
+    game.canHold = true;
+    holdPiece();
+    expect(game.piece.t).toBe(PIECE.T);
+    expect(game.piece.isBoxed).toBeFalsy();
+  });
+
+  it('динамит возвращает коробку закрытой, и счёт шестых не сбивается', () => {
+    spawnPiece(); // коробка пришла в конец очереди
+    tools.stock = { S: 9, I: 9, Y: 9 };
+    putPiece(PIECE.T, 3, 0, { isBoxed: true });
+    applyTool('tnt');
+    expect(game.queue[0]).toMatchObject({ t: PIECE.T, isBoxed: true });
+    lockPiece();
+    expect(boxes()).toEqual([false, false, false, false, true]);
+    expect(boss.boxIn).toBe(SURPRISE_BOX.every);
+  });
+
+  it('подмена и гигант закрытую коробку не трогают', () => {
+    game.queue = [PIECE.T, PIECE.I, PIECE.I, PIECE.I, PIECE.S].map(t => createPiece(t));
+    game.queue[0].isBoxed = game.queue[1].isBoxed = true;
+    const [first, second, third] = game.queue;
+    Object.assign(boss, { lastTrick: 'ball', tricksDue: 1, trickRest: 0 });
+    tickBoss(STEP);
+    expect(boss.swap?.piece).toBe(third);
+    startPrank('giant');
+    tickPranks(60000);
+    expect(game.queue[0]).toBe(first);
+    expect(game.queue[1]).toBe(second);
+    expect(game.queue[2].prank).toBe('giant');
+  });
+
+  it('после победы коробок не остаётся', () => {
+    spawnPiece();
+    defeatBoss();
+    expect(boxes()).not.toContain(true);
   });
 });

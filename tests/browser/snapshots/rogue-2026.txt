@@ -56,109 +56,83 @@ I.TTIZZLLL
 J.IILZSSJI
 
 --- 60 с: play
-очки 12535, ряды 38, уровень 1, фигур 114, комбо 1
-фигура 6 x3 y0 s0, дальше 03524, hold 2
-ресурсы S:12 I:11 Y:12, серия 0, замок false
-босс clown 0/128, место -1, летит -
+очки 11209, ряды 36, уровень 1, фигур 111, комбо 1
+фигура 5 x3 y0 s0, дальше 62146, hold 2
+ресурсы S:12 I:10 Y:11, серия 0, замок false
+босс clown 22/128, место -1, летит -
 пакости -
-этаж 1, boss combo, жизней 3, ярость 94, рыба 1, пакость null
+этаж 1, boss combo, жизней 3, ярость 96, рыба 1, пакость null
 карточки fuse:1 rhythm:1; реликвии -; трофеи -; сувениры cat
-*....JTTT.
-Z....LJT.O
-S*OSSLJT.L
+.........I
+.........I
+........ZI
+.Z.T.TLZOO
+.OOIOOTTLL
+.*OIOLJT.L
 
 --- 70 с: play
-очки 13370, ряды 38, уровень 2, фигур 125, комбо 0
-фигура 0 x2 y-1 s1, дальше 51564, hold 4
-ресурсы S:12 I:11 Y:12, серия 0, замок false
-этаж 2, room rows, жизней 3, ярость 0, рыба 1, пакость null
-карточки fuse:1 rhythm:1; реликвии runup; трофеи clown; сувениры cat
-OO........
-OOS.......
-ZZSS.T....
-.ZZSTTT...
+очки 12685, ряды 37, уровень 2, фигур 122, комбо 1
+фигура 0 x3 y-1 s0, дальше 52165, hold 2
+ресурсы S:12 I:11 Y:11, серия 0, замок false
+этаж 2, room living, жизней 3, ярость 97, рыба 1, пакость null
+карточки fuse:1 rhythm:1; реликвии spinner; трофеи clown; сувениры cat
 
 --- 80 с: play
-очки 16282, ряды 42, уровень 2, фигур 149, комбо 0
-фигура 6 x7 y0 s3, дальше 15032, hold 6
-ресурсы S:13 I:12 Y:14, серия 0, замок false
-этаж 2, room rows, жизней 3, ярость 31, рыба 1, пакость null
-карточки fuse:1 rhythm:1; реликвии runup; трофеи clown; сувениры cat
-.i........
-ii........
-iZZ.......
-OOZZ......
-IOSJJ....L
-ISOJS.*Z..
-ISSJ..JZ..
-ZZSS.SJJZ.
-.ZZS.SJJJJ
+очки 15690, ряды 40, уровень 2, фигур 141, комбо 2
+фигура 1 sand x4 y0 s0, дальше 32056, hold 6
+ресурсы S:12 I:12 Y:12, серия 0, замок false
+этаж 2, done living, жизней 3, ярость 17, рыба 2, пакость null
+карточки fuse:1 rhythm:1; реликвии spinner; трофеи clown; сувениры cat
+....I.....
+....I....T
+....ISZZTT
+ii.vZvvvvn
 
---- 90 с: play
-очки 18330, ряды 45, уровень 2, фигур 155, комбо 1
-фигура 4 x3 y0 s0, дальше 53102, hold 6
-ресурсы S:15 I:15 Y:14, серия 0, замок false
-этаж 2, room dig, жизней 3, ярость 44, рыба 2, пакость null
-карточки fuse:1 rhythm:2; реликвии runup; трофеи clown; сувениры cat
-.i........
-ii.S......
-ISOJS.*Z.I
-ISSJ..JZiI
-ZZSS.SJJZI
-.ZZS.SJJJJ
-xxxx.xxxxx
+--- 90 с: choice
+очки 15690, ряды 40, уровень 2, фигур 141, комбо 2
+фигура 1 sand x4 y0 s0, дальше 32056, hold 6
+ресурсы S:4 I:5 Y:5, серия 0, замок false
+этаж 2, done living, жизней 3, ярость 17, рыба 4, пакость null
+карточки fuse:1 rhythm:1 prism:1; реликвии spinner twins; трофеи clown; сувениры cat
+....I.....
+....I....T
+....ISZZTT
+ii.vZvvvvn
 
 --- 100 с: play
-очки 21308, ряды 51, уровень 2, фигур 174, комбо 2
-фигура 3 x5 y0 s0, дальше 12503, hold 4
-ресурсы S:17 I:16 Y:16, серия 0, замок false
-этаж 2, room dig, жизней 3, ярость 88, рыба 1, пакость null
-карточки fuse:1 rhythm:2; реликвии runup; трофеи clown; сувениры cat
-I.........
-I.........
-I.........
-I.........
-n.........
-nn........
-nSS...J..L
-SSZZ..JLLL
-ii.ZTJOOLI
-.iZZTTLLLI
-.ZZSTSLTTT
-xxxx.xxxxx
-xxx.xxxxxx
-xxxx.xx.xx
-xxxx.xxxxx
-xx.xxxxxxx
-xxxx.xxxxx
-xx.xxxxxxx
+очки 17747, ряды 44, уровень 2, фигур 158, комбо 0
+фигура 1 sand x7 y0 s0, дальше 24513, hold 3
+ресурсы S:2 I:4 Y:3, серия 0, замок false
+босс monkey 122/176, место 1, летит -
+пакости -
+этаж 2, boss living, жизней 3, ярость 45, рыба 1, пакость null
+карточки fuse:1 rhythm:1 prism:1 fishing:1; реликвии spinner twins; трофеи clown; сувениры cat
+OO........
+OO....L...
+.ZZSLLL..I
+.ZZ*SJLLII
+.ZZLSJ.LII
+.ZJLJJTLII
 
 --- 110 с: play
-очки 27036, ряды 60, уровень 3, фигур 201, комбо 2
-фигура 4 x3 y0 s0, дальше 53310, hold 1
-ресурсы S:19 I:19 Y:19, серия 0, замок false
-этаж 2, room dig, жизней 3, ярость 35, рыба 1, пакость jelly
-карточки fuse:1 rhythm:2; реликвии runup; трофеи clown; сувениры cat
-.TTT.LLLJJ
-.*TZ.LL.J.
-xxxZ.Zx.xx
-xxxx.xx.xx
-xxxx.xxxxx
+очки 24615, ряды 51, уровень 2, фигур 177, комбо 3
+фигура 1 x1 y0 s0, дальше 32604, hold 4
+ресурсы S:4 I:6 Y:5, серия 0, замок false
+босс monkey 0/176, место -1, летит -
+пакости -
+этаж 2, boss living, жизней 3, ярость 100, рыба 1, пакость null
+карточки fuse:1 rhythm:1 prism:1 fishing:1; реликвии spinner twins; трофеи clown; сувениры cat
+JJ.LOOJ...
+.ZZSSJLZZ*
+.ZJ*JJTnnT
 
 --- 120 с: play
-очки 31787, ряды 66, уровень 3, фигур 227, комбо 0
-фигура 6 ice x8 y2 s3, дальше 20411, hold 1
-ресурсы S:20 I:22 Y:20, серия 0, замок false
-этаж 2, room dig, жизней 3, ярость 66, рыба 1, пакость jelly
-карточки fuse:1 rhythm:2; реликвии runup; трофеи clown; сувениры cat
-....S.....
-....SS....
-..LLJS....
-..OLJJJT..
-.TOLv.JTT.
-.TT.vv*TJ.
-.TTOSvLJJ.
-.TTO.SLOO.
-xxxT.LxJxx
-xxxx.xx.xx
-xxxx.xxxxx
+очки 26030, ряды 51, уровень 4, фигур 191, комбо 0
+фигура 0 ice x3 y-1 s0, дальше 16435, hold 4
+ресурсы S:4 I:6 Y:5, серия 0, замок false
+этаж 3, room living, жизней 3, ярость 0, рыба 1, пакость null
+карточки fuse:1 rhythm:1 prism:1 fishing:1; реликвии spinner twins shrapnel; трофеи clown monkey; сувениры cat tnt
+..n.......
+nnn*......
+Jnnn.v.*vv
+JJJivvvvS.

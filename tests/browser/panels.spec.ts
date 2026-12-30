@@ -521,7 +521,7 @@ test('забег: жизни, цель, ярость по клику и сбор
 });
 
 // сразу к половине здоровья, без приёмов и мусора
-async function toSecondPhase(page: Page, key: 'octopus' | 'golem' | 'robot') {
+async function toSecondPhase(page: Page, key: 'clown' | 'octopus' | 'golem' | 'robot') {
   await launchBoss(page, key);
   await page.evaluate(() => {
     const { boss, tools } = window.__game.state;
@@ -562,7 +562,8 @@ test('вторая фаза: игра ждёт, пока читают, клав�
 test('объяснение один раз: потом короткая заставка и запись в бестиарии', async ({ page }) => {
   const errors = await openGame(page, { 'boss-phases': '["robot"]' });
   await page.click('.bestiary-open');
-  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Гада второй фазы пока нет
+  await page.click('[data-beast=tree]');
+  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Баобабыча второй фазы пока нет
   await page.click('[data-beast=robot]');
   await expect(page.locator('.beast-phase')).toContainText('отключается на 15 секунд');
   await page.click('[data-beast=golem]');
@@ -582,5 +583,46 @@ test('объяснение один раз: потом короткая заст
   await page.keyboard.press('Escape');
   await page.click('.bestiary-open');
   await expect(page.locator('[data-beast=robot]')).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('коробка Гада: закрытая не выдаёт фигуру, поворот молчит, Hold открывает', async ({ page }) => {
+  const errors = await openGame(page, { 'boss-phases': '["clown"]' });
+  await toSecondPhase(page, 'clown');
+  const row = () => page.evaluate(() => window.__game.state.game.piece.y);
+  const before = await row();
+  await expect.poll(row, { timeout: 6000 }).not.toBe(before); // заставка закрылась
+  // на поле, в «Дальше» и внизу одно и то же, что бы ни лежало внутри
+  const looks = await page.evaluate(async () => {
+    const pieces = '/src/domain/engine/pieces.ts',
+      box = '/src/app/canvas/field/surprise-box.ts',
+      previews = '/src/app/canvas/field/previews.ts';
+    const { createPiece } = await import(pieces);
+    const { drawClosedPiece } = await import(box);
+    const { drawPreview } = await import(previews);
+    const { now } = performance;
+    performance.now = () => 500; // крышка на месте
+    const shots = [0, 1, 2, 3, 4, 5, 6].map(t => {
+      const view = document.createElement('canvas');
+      Object.assign(view, { width: 300, height: 700 });
+      const c = view.getContext('2d')!,
+        piece = { ...createPiece(t), isBoxed: true };
+      drawClosedPiece(c, piece);
+      c.translate(0, 610);
+      drawPreview(c, piece, 0, 3);
+      return view.toDataURL();
+    });
+    performance.now = now;
+    const { game } = window.__game.state;
+    game.piece = { ...createPiece(2), isBoxed: true };
+    game.canHold = true;
+    return shots;
+  });
+  expect(new Set(looks).size).toBe(1);
+  await page.keyboard.press('ArrowUp');
+  expect(await page.evaluate(() => window.__game.state.game.piece.s)).toBe(0);
+  await page.keyboard.press('KeyC');
+  await expect(page.locator('.message').first()).toHaveText('Сюрприз! Коробка открылась');
+  expect(await page.evaluate(() => window.__game.state.game.held?.t)).toBe(2);
   expect(errors).toEqual([]);
 });

@@ -93,7 +93,8 @@ export interface Fx {
   shows: Show[];
   rainbowUntil: number;
   stone: { cells: Point[]; start: number } | null; // фигура каменеет
+  box: { x: number; y: number; inHold: boolean; start: number } | null; // коробка открылась
 }
 
 // эффекты
-export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0, stone: null };
+export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0, stone: null, box: null };

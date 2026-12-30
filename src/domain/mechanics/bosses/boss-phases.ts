@@ -2,14 +2,15 @@
 import type { BossKey, Point, ToolKey } from '../../types';
 import { shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
-import { PETRIFY, SHORT_CIRCUIT, TENTACLE } from '../../config/modes/boss-phases';
+import { PETRIFY, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../../config/modes/boss-phases';
 import { BOSSES } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { save } from '../../ports/saves';
 import { boss, game, progress } from '../../state/state';
-import { inPhase, isWounded } from '../../rules/boss';
+import { boxCorner, inPhase, isWounded } from '../../rules/boss';
 import { canWrap, petrified, topOf } from '../../engine/board';
+import { isLanded } from '../../engine/landing';
 
 // новый бой
 export const freshPhase = () => ({
@@ -17,14 +18,23 @@ export const freshPhase = () => ({
   grab: null,
   grabRest: 0,
   lastGrab: -1,
+  boxIn: 0,
+  lastQueued: null,
+  isBoxSeen: false,
   shorted: {},
 });
 
 const STARTS: Partial<Record<BossKey, () => void>> = {
+  // помечаем только новую: остальные игрок в «Дальше» уже видел
+  clown: () => Object.assign(boss, { boxIn: 1, lastQueued: lastInQueue() }),
   octopus: () => (boss.grabRest = TENTACLE.firstPauseMs),
   golem: markStone,
 };
-const TICKS: Partial<Record<BossKey, (dt: number) => void>> = { octopus: tickTentacle, robot: tickShorts };
+const TICKS: Partial<Record<BossKey, (dt: number) => void>> = {
+  clown: tickBox,
+  octopus: tickTentacle,
+  robot: tickShorts,
+};
 
 export function tickPhase(dt: number) {
   if (boss.dying) return;
@@ -47,6 +57,40 @@ function startPhase() {
   }
   STARTS[key]?.();
   stage.play({ kind: 'bossPhase', boss: key, isNew });
+}
+
+// босса больше нет: метки с непоставленных фигур снимаются
+export function clearMarks() {
+  for (const p of [game.piece, game.held, ...game.queue])
+    if (p) Object.assign(p, { isStone: false, isBoxed: false });
+}
+
+// ---------- Гад: коробка с сюрпризом ----------
+
+const lastInQueue = () => game.queue[game.queue.length - 1];
+
+// В «Дальше» пришла новая фигура. После динамита и часов очередь длиннее, и новой нет: такой выход не в счёт
+export function markBox() {
+  if (!inPhase('clown') || lastInQueue() === boss.lastQueued) return;
+  const piece = lastInQueue();
+  boss.lastQueued = piece;
+  if (--boss.boxIn > 0) return;
+  boss.boxIn = SURPRISE_BOX.every;
+  piece.isBoxed = true;
+}
+
+// на опоре открывается сразу: пока время на опоре идёт, фигуру ещё можно повернуть
+function tickBox() {
+  if (game.piece.isBoxed && (boxCorner(game.piece)[1] >= SURPRISE_BOX.openAfterRows || isLanded())) openBox();
+}
+
+export function openBox(inHold = false) {
+  if (!game.piece.isBoxed) return;
+  const [x, y] = boxCorner(game.piece);
+  game.piece.isBoxed = false;
+  emit('boxOpened', { x, y, inHold });
+  if (!boss.isBoxSeen) emit('bonus', 'Сюрприз! Коробка открылась');
+  boss.isBoxSeen = true;
 }
 
 // ---------- Спрут: щупальце ----------
@@ -108,11 +152,6 @@ export function markStone() {
   if (!inPhase('golem') || game.piece.isStone || game.queue.some(p => p.isStone)) return;
   const piece = game.queue[PETRIFY.every - 2]; // текущая уже на поле, эта выйдет через every − 1 фигур
   if (piece) piece.isStone = true;
-}
-
-// босса больше нет: непоставленные камни снова обычные
-export function clearStones() {
-  for (const p of [game.piece, game.held, ...game.queue]) if (p) p.isStone = false;
 }
 
 // фигура легла: её клетки каменеют

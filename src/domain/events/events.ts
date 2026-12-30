@@ -31,6 +31,7 @@ export interface GameEvents {
   bossMood: VoiceMood;
   bossNumber: { text: string; color: string };
   itemLanded: ThrowKind;
+  boxOpened: { x: number; y: number; inHold: boolean }; // коробка Гада: где была на поле
   petrified: Point[]; // фигура окаменела
   shorted: ToolKey | 'hold'; // Вольт отключил
   // вопросы, карточки

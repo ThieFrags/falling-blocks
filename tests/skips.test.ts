@@ -11,7 +11,7 @@ import { boss, climb, game, landing, quiz, run, settings } from '../src/domain/s
 import { isEnraged } from '../src/domain/rules/boss';
 import { skipWarning } from '../src/domain/rules/skips';
 import { lockPiece, tickLanding } from '../src/domain/engine/lock';
-import { damageBoss, tickBoss } from '../src/domain/mechanics/bosses/boss';
+import { damageBoss, enterBoss, tickBoss } from '../src/domain/mechanics/bosses/boss';
 import { performAction } from '../src/domain/mechanics/match/actions';
 import { suspendGame, togglePause } from '../src/domain/mechanics/match/match';
 import { cancelQuiz, reply, submitCraft } from '../src/domain/mechanics/questions/answers';
@@ -279,6 +279,7 @@ describe('штраф в битве', () => {
   });
 
   it('о своей ярости босс сообщает, даже если злится за пропуск', () => {
+    enterBoss('tree', vi.fn()); // у него нет второй фазы: с ней вместо сообщения заставка
     skip();
     damageBoss(boss.maxHp * 0.6);
     expect(bonus).toHaveBeenCalledWith(expect.stringContaining('в ярости!'));

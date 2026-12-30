@@ -93,7 +93,7 @@ function castTrick(kind: TrickKind) {
 function swapTarget() {
   if (hasCurse('hive') || floorCurse('blind')) return null;
   const { fromPlace, toPlace, favourites } = PIECE_SWAP,
-    near = game.queue.slice(fromPlace, toPlace + 1).filter(p => !p.prank),
+    near = game.queue.slice(fromPlace, toPlace + 1).filter(p => !p.prank && !p.isBoxed),
     shape = favourites.find(t => near.some(p => p.t === t));
   return near.find(p => p.t === shape) ?? null;
 }

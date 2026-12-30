@@ -42,7 +42,7 @@ import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
 import { landItem } from './boss-effects';
-import { clearStones, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
+import { clearMarks, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
 import { freshTricks, passNotches, stolenTrick, tickTricks } from './boss-tricks';
 import { gainFury } from '../tools/fury';
 import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
@@ -66,7 +66,7 @@ export function moveBoss(dt: number) {
 
 // боя больше нет. Сбрасываем и dying: пока он стоит, проигрыш не засчитывается
 export function leaveBoss() {
-  clearStones();
+  clearMarks();
   Object.assign(boss, {
     key: null,
     dying: false,
@@ -311,7 +311,7 @@ export function onBossPiece() {
 }
 
 export function defeatBoss() {
-  clearStones();
+  clearMarks();
   if (boss.key === 'octopus' && !boss.missed) achieve('dry');
   Object.assign(boss, {
     dying: true,

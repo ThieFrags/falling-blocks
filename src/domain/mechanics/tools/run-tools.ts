@@ -10,7 +10,7 @@ import { cat, game, run } from '../../state/state';
 import { updateLevel } from '../../rules/difficulty';
 import { cellsWhere, commonColor, dropCell, removeCells, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
-import { createPiece } from '../../engine/pieces';
+import { createPiece, remakePiece } from '../../engine/pieces';
 import { resolve } from '../../engine/resolve';
 import { damageBoss } from '../bosses/boss';
 import { gainFury } from './fury';
@@ -98,8 +98,7 @@ export function applyRewind() {
   }
   payFor('rewind');
   run.history.pop();
-  const { t, mark, el: element, isStone } = game.piece;
-  game.queue.unshift({ ...createPiece(t, mark, element), isStone });
+  game.queue.unshift(remakePiece(game.piece));
   game.grid = last.grid;
   game.score = last.score;
   game.lines = last.lines;

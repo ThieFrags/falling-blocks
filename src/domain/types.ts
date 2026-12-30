@@ -96,6 +96,7 @@ export interface Piece {
   tnt?: boolean;
   prank?: PrankKind | null;
   isStone?: boolean; // Гранит: окаменеет, когда ляжет
+  isBoxed?: boolean; // Гад: едет в закрытой коробке
 }
 
 // ---------- таблицы ----------
@@ -437,6 +438,9 @@ export interface BossFight {
   grab: Tentacle | null;
   grabRest: number; // мс до следующего захвата
   lastGrab: number; // какой столбец хватал в прошлый раз
+  boxIn: number; // Гад: через сколько новых фигур в «Дальше» придёт коробка
+  lastQueued: Piece | null; // последняя в «Дальше»: сменилась, значит пришла новая
+  isBoxSeen: boolean; // коробка в этом бою уже открывалась
   shorted: Partial<Record<ToolKey | 'hold', number>>; // Вольт: что отключено и на сколько мс
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
 }

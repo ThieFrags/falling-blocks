@@ -66,105 +66,121 @@ LLSS.J...I
 .*LLOOIIII
 
 --- 60 с: play
-очки 23583, ряды 36, уровень 3, фигур 119, комбо 1
-фигура 3 x3 y0 s1, дальше 64132, hold 2
-ресурсы S:12 I:11 Y:11, серия 0, замок false
-босс clown 42/180, место 1, летит cake@4 toss
+очки 22453, ряды 34, уровень 2, фигур 114, комбо 0
+фигура 1 x2 y0 s0, дальше 50643, hold 2
+ресурсы S:11 I:11 Y:11, серия 0, замок false
+босс clown 71/180, место 0, летит -
 пакости -
-этаж 1, boss combo, жизней 1, ярость 100, рыба 1, пакость null
+этаж 1, boss combo, жизней 1, ярость 92, рыба 1, пакость null
 карточки rhythm:1 fuse:1 star:1; реликвии -; трофеи -; сувениры cat
 подъём: ступень 1, осколков 4
-I.........
-I.........
-I.........
-I.........
-ZZ........
-JZZ....ZZ.
-O.ZZ.OOJJ.
-I.TJS*JOOJ
+LLL.......
+LZZ......Z
+OOZZ..S.ZZ
+OO.LJ.SSZT
+I.TJS*JOOL
 
 --- 70 с: play
-очки 26674, ряды 37, уровень 3, фигур 130, комбо 1
-фигура 2 x-1 y0 s1, дальше 45162, hold 3
-ресурсы S:12 I:12 Y:11, серия 0, замок false
-этаж 2, room living, жизней 1, ярость 5, рыба 1, пакость null
-карточки rhythm:1 fuse:1 star:1; реликвии breath; трофеи clown; сувениры cat
+очки 25894, ряды 36, уровень 3, фигур 130, комбо 0
+фигура 0 x3 y-1 s0, дальше 12643, hold 2
+ресурсы S:12 I:11 Y:11, серия 0, замок false
+этаж 2, done combo, жизней 1, ярость 74, рыба 1, пакость null
+карточки rhythm:1 fuse:1 star:1; реликвии berserk; трофеи clown; сувениры cat
 подъём: ступень 1, осколков 10
-.v........
 
---- 80 с: quiz
-очки 29197, ряды 40, уровень 3, фигур 140, комбо 2
-фигура 4 lava x3 y0 s0, дальше 15604, hold 3
-ресурсы S:13 I:12 Y:13, серия 0, замок false
-этаж 2, trivia living, жизней 1, ярость 21, рыба 2, пакость null
-карточки rhythm:1 fuse:1 star:2; реликвии breath; трофеи clown; сувениры cat
+--- 80 с: play
+очки 29338, ряды 39, уровень 3, фигур 149, комбо 1
+фигура 5 ice x3 y0 s0, дальше 01234, hold 3
+ресурсы S:12 I:13 Y:12, серия 0, замок false
+этаж 2, done living, жизней 1, ярость 17, рыба 1, пакость null
+карточки rhythm:1 fuse:1 star:1; реликвии berserk; трофеи clown; сувениры cat
 подъём: ступень 1, осколков 12
-i.........
-iiOO......
-.iOO......
-.J.nn.....
+I.........
+IT...n*..i
+IT.ITvOO..
+vvvIv.OOnn
 
 --- 90 с: play
-очки 31663, ряды 44, уровень 3, фигур 149, комбо 0
-фигура 6 x6 y0 s0, дальше 31054, hold 3
-ресурсы S:15 I:15 Y:14, серия 0, замок false
-этаж 2, room dig, жизней 1, ярость 47, рыба 1, пакость null
-карточки rhythm:1 fuse:1 star:2; реликвии breath; трофеи clown; сувениры cat
+очки 29739, ряды 40, уровень 3, фигур 156, комбо 0
+фигура 6 x3 y0 s3, дальше 03125, hold 3
+ресурсы S:14 I:13 Y:12, серия 0, замок false
+этаж 2, room dig, жизней 1, ярость 21, рыба 1, пакость null
+карточки rhythm:1 fuse:1 star:2; реликвии berserk; трофеи clown; сувениры cat
 подъём: ступень 1, осколков 12
-*ii.......
-.i........
-nn.S......
-ivvSST....
-ivvOSTT...
-.iOOnTiiii
-.J..nnvJvv
-x.xxxxxxxx
+......Z.ii
+..ZZ.*Z.ii
+I.nZZZv.ii
+ITnIvvOvi.
+vvvIv.OOnn
+xxx.xx.xxx
 xxx.xxxxxx
+xxxxxx.xxx
+xx.xxxxxxx
+xxxxxxxxx.
+xxxx.xxxxx
+xxx.xxxxxx
+.xxxxxxxxx
 
 --- 100 с: play
-очки 36434, ряды 51, уровень 4, фигур 173, комбо 2
-фигура 3 x3 y0 s0, дальше 41246, hold 6
-ресурсы S:17 I:16 Y:17, серия 0, замок false
-этаж 2, room dig, жизней 1, ярость 84, рыба 1, пакость null
-карточки rhythm:1 fuse:1 star:2; реликвии breath; трофеи clown; сувениры cat
+очки 33813, ряды 46, уровень 3, фигур 180, комбо 1
+фигура 6 x3 y0 s1, дальше 51305, hold 1
+ресурсы S:15 I:14 Y:16, серия 0, замок false
+этаж 2, room dig, жизней 1, ярость 54, рыба 1, пакость null
+карточки rhythm:1 fuse:1 star:2; реликвии berserk; трофеи clown; сувениры cat
 подъём: ступень 1, осколков 12
-....TIL...
-...TTIL...
-JJOOTILL..
-Ji.LLnZTTS
-.i..LZZJTn
-...OLZJJJJ
-nJ..nnvJvv
-x.xxxxxxxx
+I.....TTT.
+IILL.ZZTS.
+IIZL.SZZSS
+JI.SZZSLii
+JnnZvvZ.i.
+vvv.v.vvnn
+xxx.xx.xxx
 xxx.xxxxxx
+xxxxxx.xxx
+xx.xxxxxxx
+xxxxxxxxx.
+xxxx.xxxxx
+xxx.xxxxxx
+.xxxxxxxxx
 
 --- 110 с: play
-очки 43268, ряды 57, уровень 5, фигур 201, комбо 2
-фигура 6 jelly x3 y0 s1, дальше 21126, hold 6
-ресурсы S:18 I:18 Y:19, серия 0, замок false
-этаж 2, room dig, жизней 1, ярость 12, рыба 1, пакость jelly
-карточки rhythm:1 fuse:1 star:2; реликвии breath; трофеи clown; сувениры cat
+очки 43325, ряды 54, уровень 4, фигур 206, комбо 0
+фигура 2 x3 y0 s0, дальше 65036, hold 6
+ресурсы S:16 I:18 Y:17, серия 0, замок false
+этаж 2, room dig, жизней 1, ярость 2, рыба 1, пакость null
+карточки rhythm:1 fuse:1 star:2; реликвии berserk; трофеи clown; сувениры cat
 подъём: ступень 1, осколков 12
-S.........
-SS.nnn.*S.
-**Tn*OOJ.*
-..ZZZOOJJJ
-.ZZZLvJJJJ
-.ZLLLZvJvv
-.IIII.xxxx
+.....v....
+.........n
+.....x.xxx
+.....x.xxx
+.....xxxxx
+.....xxxx.
+.....xxxxx
+....xxxxxx
+...xxxxxxx
 
 --- 120 с: play
-очки 54434, ряды 63, уровень 3, фигур 216, комбо 5
-фигура 6 x3 y0 s0, дальше 20451, hold 3
-ресурсы S:20 I:21 Y:22, серия 0, замок false
-босс monkey 228/228, место 0, летит -
-пакости -
-этаж 2, boss dig, жизней 1, ярость 79, рыба 1, пакость jelly
-карточки rhythm:1 fuse:1 star:2; реликвии breath stick; трофеи clown; сувениры cat
-подъём: ступень 1, осколков 14
-...I......
-...I......
-.Z.I......
-.TLLL.....
-I*Tn*...Z.
-I.ZZZv.ZZ*
+очки 46882, ряды 58, уровень 5, фигур 229, комбо 0
+фигура 1 x4 y0 s0, дальше 04243, hold 0
+ресурсы S:19 I:19 Y:19, серия 0, замок false
+этаж 2, room dig, жизней 1, ярость 18, рыба 1, пакость giant
+карточки rhythm:1 fuse:1 star:2; реликвии berserk; трофеи clown; сувениры cat
+подъём: ступень 1, осколков 12
+.........i
+........ii
+.........i
+.........Z
+........ZZ
+.....JJ.Zs
+.....JOOss
+....SJOOss
+....SSssss
+....SSsss.
+...LSSss..
+.LLLOSssSS
+vvLLOvJ.SS
+vLIOJ.JJJn
+vTIOvx.xxx
+SSIJvxxxx.
+TSIJvxxxx.

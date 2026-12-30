@@ -57,6 +57,13 @@ export const collides = (m: Matrix, x: number, y: number) =>
     ),
   );
 
+// та же фигура с начала: наверху и не повёрнута, но с метками босса
+export const remakePiece = (p: Pick<Piece, 't' | 'mark' | 'el' | 'isStone' | 'isBoxed'>): Piece => ({
+  ...createPiece(p.t, p.mark, p.el),
+  isStone: p.isStone,
+  isBoxed: p.isBoxed,
+});
+
 export const tntPiece = (x: number, y: number): Piece => ({
   m: [[1]],
   t: -1,

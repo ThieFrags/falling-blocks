@@ -1,6 +1,10 @@
 /** что сейчас с боссом */
-import type { BossItem, BossKey, ThrowKind, ToolKey } from '../types';
+import type { BossItem, BossKey, Piece, Point, ThrowKind, ToolKey } from '../types';
+import { clamp } from '../common/utils';
+import { BOARD_COLUMNS } from '../config/shared/board-size';
+import { PIECE } from '../config/shared/piece-shapes';
 import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
+import { SURPRISE_BOX } from '../config/modes/boss-phases';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
 import { boss } from '../state/state';
 import { difficulty } from './difficulty';
@@ -55,3 +59,12 @@ export const inPhase = (key: BossKey) => boss.key === key && boss.isSecondPhase 
 export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;
 
 export const isShorted = (what: ToolKey | 'hold') => (boss.shorted[what] ?? 0) > 0;
+
+// Левый верхний угол коробки на поле. Не выдаёт, что внутри: место у любой фигуры одно и то же
+export function boxCorner(p: Piece): Point {
+  const { width } = SURPRISE_BOX,
+    spawnX = (BOARD_COLUMNS - p.m[0].length) >> 1,
+    middle = (BOARD_COLUMNS - width) >> 1;
+  // у палки в матрице сверху пустой ряд
+  return [clamp(p.x - spawnX + middle, 0, BOARD_COLUMNS - width), p.y + (p.t === PIECE.I ? 1 : 0)];
+}

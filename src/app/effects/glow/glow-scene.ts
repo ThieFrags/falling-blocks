@@ -1,12 +1,14 @@
 /** слой света: сцена PixiJS. Импортировать только лениво, см. effects/glow/glow */
 import { Container, Sprite, Texture, Ticker, WebGLRenderer } from 'pixi.js';
+import { SURPRISE_BOX } from '../../../domain/config/modes/boss-phases';
 import { boss, game } from '../../../domain/state/state';
-import { hasCurse } from '../../../domain/rules/boss';
+import { boxCorner, hasCurse } from '../../../domain/rules/boss';
 import { reducedMotion } from '../../common/dom';
 import { hexOf } from '../../canvas/field/block';
 import { CELL, boardRect } from '../../canvas/field/canvas';
 import type { Flash } from '../../canvas/field/fx';
 import { fx } from '../../canvas/field/fx';
+import { BOX_COLOR } from '../../canvas/field/surprise-box';
 import { createCrt } from './glow-crt';
 import { paintEdges, paintHalo, paintWave } from './glow-textures';
 
@@ -138,7 +140,13 @@ type Pool = ReturnType<typeof createPool>;
 // фигура, которой управляет игрок, светится своим цветом; из-под чернил босса свет её не выдаёт
 function lightPiece(halo: Pool) {
   if (game.state === 'idle' || game.state === 'over' || boss.dying || hasCurse('ink')) return;
-  const { m, x, y, c } = game.piece;
+  const { m, x, y, c, isBoxed } = game.piece;
+  if (isBoxed) {
+    const [left, top] = boxCorner(game.piece),
+      { width, height } = SURPRISE_BOX;
+    halo.put((left + width / 2) * CELL, (top + height / 2) * CELL, 90, BOX_COLOR, 0.5);
+    return;
+  }
   const color = hexOf(c);
   m.forEach((row, j) =>
     row.forEach((cell, i) => {

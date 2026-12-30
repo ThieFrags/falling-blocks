@@ -12,7 +12,7 @@ import { topRow } from './board';
 import { hooks } from './hooks';
 import { fallStep, isLanded, lockDelay, syncLanding } from './landing';
 import { cutDas, isTspin } from './movement';
-import { collides, createPiece, makePiece } from './pieces';
+import { collides, makePiece, remakePiece } from './pieces';
 import { resolve } from './resolve';
 
 export function lockPiece() {
@@ -116,6 +116,7 @@ export function holdPiece() {
     floorCurse('hold')
   )
     return;
+  hooks.beforeHold();
   const h = game.held;
   game.held = {
     t: game.piece.t,
@@ -127,7 +128,7 @@ export function holdPiece() {
   if (h === null) spawnPiece();
   else {
     cutDas();
-    game.piece = { ...createPiece(h.t, h.mark, h.el), isStone: h.isStone };
+    game.piece = remakePiece(h);
     if (collides(game.piece.m, game.piece.x, game.piece.y)) hooks.toppedOut();
   }
   game.canHold = false;

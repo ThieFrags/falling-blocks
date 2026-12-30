@@ -132,6 +132,9 @@ export const boss: BossFight = {
   grab: null, // щупальце: { col, stage, left, damage }
   grabRest: 0,
   lastGrab: -1,
+  boxIn: 0,
+  lastQueued: null,
+  isBoxSeen: false,
   shorted: {}, // что отключил Вольт: ключ → сколько мс осталось
   swap: null, // какую фигуру в очереди подменяет Гад
 };

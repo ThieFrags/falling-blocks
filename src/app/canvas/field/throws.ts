@@ -1,8 +1,9 @@
 /** летящие предметы, метки, клякса и темнота */
 import type { BossItem } from '../../../domain/types';
 import { BOSS_THROW, PARRY } from '../../../domain/config/modes/boss-fight';
+import { SURPRISE_BOX } from '../../../domain/config/modes/boss-phases';
 import { boss, game } from '../../../domain/state/state';
-import { bossSide, hasCurse, itemCenter } from '../../../domain/rules/boss';
+import { bossSide, boxCorner, hasCurse, itemCenter } from '../../../domain/rules/boss';
 import { topOf } from '../../../domain/engine/board';
 import { $ } from '../../common/dom';
 import { DISPLAY_FONT } from '../../common/fonts';
@@ -129,8 +130,9 @@ export function drawCurses(c: CanvasRenderingContext2D) {
   const p = game.piece,
     now = performance.now();
   if (hasCurse('lamp')) {
-    const x = (p.x + p.m[0].length / 2) * CELL,
-      y = (p.y + p.m.length / 2) * CELL,
+    const [left, top] = boxCorner(p), // у закрытой коробки свет не выдаёт, что внутри
+      x = (p.isBoxed ? left + SURPRISE_BOX.width / 2 : p.x + p.m[0].length / 2) * CELL,
+      y = (p.isBoxed ? top + SURPRISE_BOX.height / 2 : p.y + p.m.length / 2) * CELL,
       fade = Math.min(1, boss.curses.lamp! / 500),
       g = c.createRadialGradient(x, y, 55, x, y, 120 + 8 * Math.sin(now / 130));
     g.addColorStop(0, 'rgba(4,3,8,0)');

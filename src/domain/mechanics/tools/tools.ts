@@ -18,7 +18,7 @@ import { toolKeys } from '../../rules/perks';
 import { isLocked } from '../../rules/quiz';
 import { isRhythm } from '../../rules/rhythm';
 import { unstick } from '../../engine/movement';
-import { collides, createPiece, tntPiece } from '../../engine/pieces';
+import { collides, tntPiece, remakePiece } from '../../engine/pieces';
 import { resolve } from '../../engine/resolve';
 import { applyCart, applyMagnet, applyRewind } from './run-tools';
 import { openQuiz } from '../questions/quiz';
@@ -68,8 +68,7 @@ export function applyDynamite() {
   ].find(([x, y]) => !collides([[1]], x, y));
   if (!at) return;
   payFor('tnt');
-  const { t, mark, el, isStone } = game.piece;
-  game.queue.unshift({ ...createPiece(t, mark, el), isStone }); // текущая фигура вернётся следующей
+  game.queue.unshift(remakePiece(game.piece)); // текущая фигура вернётся следующей
   game.piece = tntPiece(at[0], at[1]);
   quiz.locked = false;
   game.fallTime = 0;
