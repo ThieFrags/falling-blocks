@@ -4,9 +4,9 @@ import { $, dropFocus } from '../../src/app/common/dom';
 import { Tabs } from '../../src/app/ui/common/tabs';
 import { notifyUi, useGameState } from '../../src/app/ui/hooks/use-game-state';
 import { tickPainters } from '../../src/app/ui/hooks/use-paint';
+import { ArenaCanvas, Health, Queue } from '../../src/app/ui/legends/arena';
 import { themeStyle } from '../../src/app/ui/theme';
-import { ArenaCanvas, Health, Queue } from './arena-screen';
-import { TABS, lab, openBoss, openFromAddress, openTab, tickLab } from './arena-state';
+import { TABS, arena, countPaint, lab, openBoss, openFromAddress, openTab, tickLab } from './arena-state';
 import { Clock, FightPanel, LookPanel, MechanicsPanel } from './controls';
 import { initKeys, tickHeld } from './keys';
 import { Remarks } from './remarks';
@@ -36,10 +36,10 @@ function BossLab() {
         ))}
       </nav>
       <main>
-        <Health />
+        <Health of={arena} />
         <div className="boss-stage">
-          <ArenaCanvas />
-          {tab !== 'look' && <Queue />}
+          <ArenaCanvas of={arena} onPaint={countPaint} />
+          {tab !== 'look' && <Queue of={arena} />}
         </div>
       </main>
       <aside className="boss-panel">

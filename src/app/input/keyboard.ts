@@ -1,7 +1,7 @@
 /** клавиатура */
 import type { Action, Point } from '../../domain/types';
 import { isToolKey } from '../../domain/config/shared/tool-prices';
-import { game, input, quiz, upgrader } from '../../domain/state/state';
+import { game, input, legend, quiz, upgrader } from '../../domain/state/state';
 import { isRuledOut } from '../../domain/rules/quiz';
 import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/questions/answers';
 import { feedCat } from '../../domain/mechanics/field/cat';
@@ -11,10 +11,13 @@ import { selectCraftItem } from '../../domain/mechanics/questions/craft';
 import { startFury } from '../../domain/mechanics/tools/fury';
 import { togglePause } from '../../domain/mechanics/match/match';
 import { bindKey } from '../../domain/mechanics/match/settings';
+import { pressLegend, skipLegendIntro } from '../../domain/mechanics/legends/legend-control';
 import { cancelAim, confirmAim, moveAim, applyTool } from '../../domain/mechanics/tools/tools';
 import { actionOf } from '../ui/key-names';
+import { arenaCodes } from '../ui/legends/arena-codes';
 import { toggleMusic } from '../ui/settings';
 import { uiState } from '../ui/state';
+import { pressArenaKey, releaseArenaKey, releaseArenaKeys } from './arena-keys';
 import { pressAction, releaseAction } from './autoshift';
 
 export const digitOf = (code: string) => +(/^(?:Digit|Numpad)([1-9])$/.exec(code)?.[1] ?? 0);
@@ -24,6 +27,7 @@ export function onKeyDown(e: KeyboardEvent) {
   if (uiState.dialog === 'settings') settingsKey(e);
   else if (uiState.dialog)
     return; // остальные окна разбираются с клавишами сами
+  else if (uiState.screen === 'legend') legendKey(e);
   else if (game.state === 'quiz') quizKey(e);
   else if (game.state === 'aim') aimKey(e);
   else if (upgrader.open) upgraderKey(e);
@@ -100,6 +104,22 @@ function upgraderKey(e: KeyboardEvent) {
   e.preventDefault();
 }
 
+const INTRO_KEYS = ['Space', 'Enter', 'NumpadEnter', 'Escape'];
+
+// бой с легендарным боссом: заставку пропускаем, остальное решает арена
+function legendKey(e: KeyboardEvent) {
+  const { logic, stage, isPaused } = legend;
+  if (!logic) return;
+  const isKeyOf = (action: Action) => arenaCodes(action, logic).includes(e.code);
+  if (stage === 'intro' && !isPaused && INTRO_KEYS.includes(e.code)) {
+    e.preventDefault();
+    if (!e.repeat) skipLegendIntro();
+  } else if (isKeyOf('music') || isKeyOf('pause')) {
+    e.preventDefault();
+    if (!e.repeat) (isKeyOf('pause') ? togglePause : toggleMusic)();
+  } else if (stage === 'fight' && !isPaused) pressArenaKey(e, logic, pressLegend);
+}
+
 export function gameKey(e: KeyboardEvent) {
   const a = actionOf(e.code);
   if (!a || !(['play', 'pause'].includes(game.state) || a === 'music')) return;
@@ -119,8 +139,12 @@ export function gameKey(e: KeyboardEvent) {
 
 export function initKeyboard() {
   addEventListener('keydown', onKeyDown);
-  addEventListener('keyup', e => releaseAction(actionOf(e.code)));
+  addEventListener('keyup', e => {
+    releaseAction(actionOf(e.code));
+    releaseArenaKey(e.code);
+  });
   addEventListener('blur', () => {
+    releaseArenaKeys();
     input.dirs = [];
     input.soft = false;
   });

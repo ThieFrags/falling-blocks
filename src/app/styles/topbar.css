@@ -19,6 +19,7 @@ body[data-screen='menu'] #matchTitle,
 body[data-screen='setup'] #matchTitle,
 body[data-screen='boss'] #matchTitle,
 body[data-screen='climb'] #matchTitle,
+body[data-screen='legend'] #matchTitle,
 body.boss #matchTitle {
   visibility: hidden;
 }

@@ -1,9 +1,7 @@
 /** Правая колонка: анимации, готовые ситуации, приёмы и настройки боя. */
-import type { ArenaAction } from '../../src/domain/arena/legend';
-import { keys } from '../../src/domain/common/utils';
 import { useGameState } from '../../src/app/ui/hooks/use-game-state';
+import { PowerHelp } from '../../src/app/ui/legends/power-help';
 import { SPEEDS, current, lab, openScene, playMove, restart, showLook, startFight } from './arena-state';
-import { KEY_LABELS } from './keys';
 
 const Check = ({ field, label }: { field: 'isRepeating' | 'isWaiting' | 'isImmortal'; label: string }) => {
   const checked = useGameState(() => lab[field]);
@@ -161,20 +159,10 @@ export function FightPanel() {
   );
 }
 
-const USUAL_STEERING = 'Стрелки двигают, стрелка по полёту ускоряет, навстречу поворачивает.';
-
-function KeyHelp() {
-  const powers: Partial<Record<ArenaAction, string>> = current().legend.powers ?? {};
-  return (
-    <section>
-      <h2>Клавиши</h2>
-      <p>{current().legend.steering ?? USUAL_STEERING}</p>
-      <p>X и Z поворот, A на 180°, пробел сброс, C или Shift Hold.</p>
-      {keys(powers).map(action => (
-        <p key={action} className="boss-help">
-          {KEY_LABELS[action]}: {powers[action]}
-        </p>
-      ))}
-    </section>
-  );
-}
+const KeyHelp = () => (
+  <section>
+    <h2>Клавиши</h2>
+    <PowerHelp legend={current().legend} />
+    <p>X и Z поворот, A на 180°, пробел сброс, C или Shift Hold.</p>
+  </section>
+);

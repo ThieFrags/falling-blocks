@@ -1,21 +1,33 @@
-/** Холст боя, «Дальше», Hold и здоровье. */
+/** бой с легендарным боссом: холст, «Дальше», Hold и здоровье. Общее для игры и стенда боссов */
 import { useRef } from 'react';
-import { SHAPES } from '../../src/domain/config/shared/piece-shapes';
-import { quarterOf, turnMatrix } from '../../src/domain/arena/direction';
-import type { QueuedPiece } from '../../src/domain/arena/piece-queue';
-import { matrixCells } from '../../src/domain/arena/legend';
-import { drawBlock } from '../../src/app/canvas/field/block';
-import { useGameState } from '../../src/app/ui/hooks/use-game-state';
-import { useFrame } from '../../src/app/ui/hooks/use-paint';
-import { current, lab } from './arena-state';
+import { SHAPES } from '../../../domain/config/shared/piece-shapes';
+import { quarterOf, turnMatrix } from '../../../domain/arena/direction';
+import type { AnyBattle } from '../../../domain/arena/battle';
+import type { QueuedPiece } from '../../../domain/arena/piece-queue';
+import { type Legend, matrixCells } from '../../../domain/arena/legend';
+import { drawBlock } from '../../canvas/field/block';
+import type { LegendScenery, LegendView } from '../../canvas/legends/legend-view';
+import { useGameState } from '../hooks/use-game-state';
+import { useFrame } from '../hooks/use-paint';
+
+export interface Arena {
+  legend: Legend;
+  view: LegendView;
+  battle: AnyBattle;
+  scenery: LegendScenery;
+}
+// Бой сменяется, пока компонент на странице, поэтому каждый раз спрашиваем, какой он сейчас
+interface ArenaProps {
+  of: () => Arena;
+  onPaint?: (ms: number) => void; // сколько рисовался кадр
+}
 
 const MAX_DENSITY = 2; // плотнее не видно, а рисовать вчетверо дольше
-const FRAME_WEIGHT = 0.05; // насколько последний кадр меняет среднее
 
-export function ArenaCanvas() {
+export function ArenaCanvas({ of, onPaint }: ArenaProps) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const boss = useGameState(() => lab.boss);
-  const { width, height } = current().view.size;
+  const key = useGameState(() => of().legend.key);
+  const { width, height } = of().view.size;
   useFrame(() => {
     const canvas = ref.current!,
       density = Math.min(MAX_DENSITY, (canvas.clientWidth / width) * devicePixelRatio) || 1,
@@ -28,13 +40,14 @@ export function ArenaCanvas() {
     c.clearRect(0, 0, w, h);
     c.setTransform(w / width, 0, 0, h / height, 0, 0);
     c.save();
-    lab.scenery.draw(c, lab.battle);
+    const { scenery, battle } = of();
+    scenery.draw(c, battle);
     c.restore();
-    lab.frameMs += (performance.now() - start - lab.frameMs) * FRAME_WEIGHT;
+    onPaint?.(performance.now() - start);
   });
   return (
     <canvas
-      key={boss}
+      key={key}
       ref={ref}
       id="arena"
       aria-label="Поле боя"
@@ -47,14 +60,20 @@ const ARROWS = { down: '↓', left: '←', up: '↑', right: '→' };
 const PREVIEW = { width: 72, height: 46, cell: 18 };
 
 // Как фигура влетит: с другой стороны она входит повёрнутой. Если босс выпускает её сам, она в обычном положении
-function matrixOf(piece: QueuedPiece, isHeld: boolean) {
+function matrixOf(legend: Legend, piece: QueuedPiece, isHeld: boolean) {
   let m = SHAPES[piece.t];
-  if (current().legend.launch || isHeld || piece.isDirHidden) return m;
+  if (legend.launch || isHeld || piece.isDirHidden) return m;
   for (let i = 0; i < quarterOf(piece.dir); i++) m = turnMatrix(m);
   return m;
 }
 
-function Preview({ piece, isHeld = false }: { piece: QueuedPiece | null; isHeld?: boolean }) {
+interface PreviewProps {
+  legend: Legend;
+  piece: QueuedPiece | null;
+  isHeld?: boolean;
+}
+
+function Preview({ legend, piece, isHeld = false }: PreviewProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   useFrame(() => {
     const c = ref.current!.getContext('2d')!,
@@ -62,7 +81,7 @@ function Preview({ piece, isHeld = false }: { piece: QueuedPiece | null; isHeld?
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, width, height);
     if (!piece) return;
-    const cells = matrixCells(matrixOf(piece, isHeld)),
+    const cells = matrixCells(matrixOf(legend, piece, isHeld)),
       xs = cells.map(([x]) => x),
       ys = cells.map(([, y]) => y),
       [left, top] = [Math.min(...xs), Math.min(...ys)],
@@ -80,21 +99,22 @@ function Preview({ piece, isHeld = false }: { piece: QueuedPiece | null; isHeld?
   );
 }
 
-export function Queue() {
+export function Queue({ of }: ArenaProps) {
   // «Дальше» логика меняет на месте: следим за номерами и сторонами
   useGameState(() =>
-    [lab.battle.queue.held, ...lab.battle.queue.next]
+    [of().battle.queue.held, ...of().battle.queue.next]
       .map(p => (p ? `${p.id}${p.dir}${p.look}${p.isDirHidden}` : ''))
       .join(),
   );
-  const { held, next } = lab.battle.queue;
+  const { legend, battle } = of(),
+    { held, next } = battle.queue;
   return (
     <aside className="boss-queue">
       <h3>Hold</h3>
-      <Preview piece={held} isHeld />
+      <Preview legend={legend} piece={held} isHeld />
       <h3>Дальше</h3>
       {next.map(piece => (
-        <Preview key={piece.id} piece={piece} />
+        <Preview key={piece.id} legend={legend} piece={piece} />
       ))}
     </aside>
   );
@@ -102,12 +122,12 @@ export function Queue() {
 
 const RESULT = { play: '', won: 'Победа', lost: 'Поражение' };
 
-export function Health() {
-  const hp = useGameState(() => lab.battle.hp);
-  const phase = useGameState(() => lab.battle.phase);
-  const status = useGameState(() => lab.battle.status);
-  const { legend, view } = current(),
-    max = lab.battle.maxHp;
+export function Health({ of }: ArenaProps) {
+  const hp = useGameState(() => of().battle.hp);
+  const phase = useGameState(() => of().battle.phase);
+  const status = useGameState(() => of().battle.status);
+  const { legend, view, battle } = of(),
+    max = battle.maxHp;
   return (
     <header className="boss-health" style={{ '--accent': view.accent } as React.CSSProperties}>
       <h1>{legend.name}</h1>

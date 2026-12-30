@@ -23,6 +23,7 @@ import { loadParts } from '../ui/common/lazy-part';
 import { mountUi } from '../ui/mount';
 import { initKeyboard } from '../input/keyboard';
 import { initPointer } from '../input/pointer';
+import { loadLegends, tickLegends } from './legends';
 import { LISTENERS } from './listeners';
 import { loop } from './loop';
 
@@ -52,10 +53,13 @@ export function createGame(storage = browserStorage) {
 
   addEventListener('resize', drawBackground);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) suspendGame();
+    if (!document.hidden) return;
+    suspendGame();
+    tickLegends(0); // кадров в скрытой вкладке нет, а звук боя надо остановить сейчас
   });
   startMusicLoop();
   requestAnimationFrame(loop);
   void loadParts();
+  void loadLegends();
   if (canStore() && !load('guide')) openGuide(); // в первый раз показываем сами
 }

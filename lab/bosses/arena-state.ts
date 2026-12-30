@@ -47,6 +47,10 @@ export const lab = {
 };
 
 export const current = () => ROSTER[lab.boss];
+export const arena = () => ({ ...current(), battle: lab.battle, scenery: lab.scenery });
+
+const FRAME_WEIGHT = 0.05; // насколько последний кадр меняет среднее
+export const countPaint = (ms: number) => void (lab.frameMs += (ms - lab.frameMs) * FRAME_WEIGHT);
 
 function freshBattle() {
   const { legend, view } = current();

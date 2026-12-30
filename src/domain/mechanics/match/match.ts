@@ -5,7 +5,7 @@ import { MODES } from '../../content/modes';
 import { emit } from '../../events/events';
 import { sound, stage } from '../../ports/ports';
 import { load } from '../../ports/saves';
-import { boss, game, input, quiz, rhythm, run, tools } from '../../state/state';
+import { boss, game, input, legend, quiz, rhythm, run, tools } from '../../state/state';
 import { isBossFight } from '../../rules/boss';
 import { setSpeedBase } from '../../rules/difficulty';
 import { spawnPiece } from '../../engine/lock';
@@ -13,6 +13,7 @@ import { collides, makePiece } from '../../engine/pieces';
 import { resetAchievements } from './achievements';
 import { leaveBoss } from '../bosses/boss';
 import { resetBoss, selectBossMode } from '../bosses/campaign';
+import { closeLegend, selectLegend, setLegendPause, toggleLegendPause } from '../legends/legend-control';
 import { closeChoice } from '../rewards/choice';
 import { resetPranks } from '../field/pranks';
 import { closeQuiz } from '../questions/quiz';
@@ -101,6 +102,10 @@ export function gameOver() {
 }
 
 export function togglePause() {
+  if (legend.key) {
+    toggleLegendPause();
+    return;
+  }
   if (game.state === 'play') {
     game.state = 'pause';
     rhythmStop();
@@ -110,6 +115,7 @@ export function togglePause() {
 
 // окно или скрытая вкладка: закрыть всё, что ждёт игрока, и встать на паузу
 export function suspendGame() {
+  setLegendPause(true);
   if (game.state === 'quiz' && !run.trivia) closeQuiz();
   if (game.state === 'aim') cancelAim();
   if (game.state === 'play') togglePause();
@@ -121,6 +127,7 @@ export function openMenu() {
   rhythmStop();
   stage.clear();
   game.state = 'idle';
+  closeLegend();
   leaveBoss();
   run.active = false;
   closeChoice();
@@ -132,9 +139,12 @@ export function openMenu() {
 export function openBattle() {
   stage.clear();
   game.state = 'idle';
+  closeLegend();
   leaveBoss();
+  const { choice } = legend; // после боя с легендарным выбран он же
   const saved = load('boss-mode'); // в boss.mode мог остаться босс из забега
   selectBossMode(saved && isBossKey(saved) ? saved : 'campaign');
+  if (choice) selectLegend(choice);
   emit('battleOpened');
 }
 

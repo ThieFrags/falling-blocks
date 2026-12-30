@@ -1,5 +1,8 @@
 /** Запись звука босса в память, без колонок: для замеров громкости и проверок. */
+import type { LegendKey } from '../../src/domain/types';
+import { LEGEND_INTRO_MS } from '../../src/domain/config/modes/legend-match';
 import { settings } from '../../src/domain/state/state';
+import { playIntro } from '../../src/infrastructure/audio/legends/intro-sounds';
 import { STEPS, cuesOf, stepSeconds } from '../../src/infrastructure/audio/legends/legend-player';
 import { audio } from '../../src/infrastructure/audio/state';
 import { applyVolumes, connectBuses } from '../../src/infrastructure/audio/synth';
@@ -42,5 +45,8 @@ export function renderMusic(key: string, phase: number, tension: number) {
 
 export const renderCue = (key: string, id: string, power = 1) =>
   render(TAIL_SECONDS, t => cuesOf(soundOf(key))[id].play(t, power));
+
+// заставка перед боем
+export const renderIntro = (key: LegendKey) => render(LEGEND_INTRO_MS[key] / 1000, () => playIntro(key));
 
 export const peakOf = (samples: Float32Array) => samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);

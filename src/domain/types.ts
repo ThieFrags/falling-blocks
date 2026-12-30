@@ -1,6 +1,9 @@
 /** типы предметной области */
 // Здесь только типы: ключи таблиц выводятся из самих таблиц, поэтому новый босс или причмочка
 // сразу попадают в проверку.
+import type { AnyBattle } from './arena/battle';
+import type { Legend } from './arena/legend';
+import type { LEGEND_INTRO_MS } from './config/modes/legend-match';
 import type { RHYTHM_MODES } from './config/modes/rhythm-timing';
 import type { RUN_BOSS_HP } from './config/modes/rogue-floors';
 import type { DIFFICULTIES } from './config/shared/difficulty-levels';
@@ -23,6 +26,7 @@ import type { SHOP_GOODS } from './content/shop';
 export type Action = keyof typeof ACTIONS;
 export type DifficultyKey = keyof typeof DIFFICULTIES;
 export type FloorSet = keyof typeof RUN_BOSS_HP; // насколько круто растут этажи забега
+export type LegendKey = keyof typeof LEGEND_INTRO_MS;
 export type RhythmMode = keyof typeof RHYTHM_MODES;
 export type ToolKey = keyof typeof TOOLS;
 export type ThemeKey =
@@ -422,6 +426,19 @@ export interface BossNumber {
   color: string;
   t: number; // сколько мс уже видна
   dx: number;
+}
+
+// бои с легендарными боссами: свой движок (arena), поэтому game во время них стоит в idle
+export interface LegendMatch {
+  choice: 'rush' | LegendKey | null; // выбор на экране «Битвы»; null: выбран обычный босс
+  isRush: boolean;
+  round: number; // какой по счёту в БОСС РАШ
+  key: LegendKey | null; // с кем бой; null: боя нет
+  logic: Legend | null;
+  battle: AnyBattle | null;
+  stage: 'intro' | 'fight' | 'outro' | 'over';
+  left: number; // мс до конца заставки или концовки
+  isPaused: boolean;
 }
 
 export interface BossFight {

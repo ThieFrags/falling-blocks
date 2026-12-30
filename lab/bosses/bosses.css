@@ -66,67 +66,6 @@
   gap: 12px;
   min-height: 0;
 }
-.boss-health h1 {
-  font-size: 1.3rem;
-  color: var(--accent);
-}
-.boss-health p {
-  margin: 6px 0;
-}
-.boss-health [role='meter'] {
-  position: relative;
-  height: 22px;
-  background: var(--well);
-  overflow: hidden;
-}
-.boss-health :is(i, u) {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--accent);
-}
-.boss-health u {
-  width: 2px;
-  background: var(--fg);
-}
-.boss-health b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 0.8rem;
-  text-shadow: 0 1px 2px #000;
-}
-.boss-stage {
-  container-type: size;
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  min-height: 0;
-}
-#arena {
-  /* во всю высоту, но не шире места рядом с «Дальше» */
-  height: min(100cqh, calc((100cqw - var(--queue, 0px)) / var(--ratio)));
-  width: auto;
-}
-.boss-stage:has(.boss-queue) {
-  --queue: 120px;
-}
-.boss-queue {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.boss-queue h3 {
-  font-size: 0.8rem;
-  color: var(--dim);
-}
-.boss-preview {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--panel);
-  padding: 6px;
-}
 .boss-panel {
   display: flex;
   flex-direction: column;
