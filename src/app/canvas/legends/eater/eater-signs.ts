@@ -4,12 +4,13 @@ import { EATER } from '../../../../domain/config/modes/legend-eater';
 import { COLORS, SHAPES } from '../../../../domain/config/shared/piece-shapes';
 import { plural } from '../../../../domain/common/utils';
 import { type Direction, vectorOf } from '../../../../domain/arena/direction';
-import { isInside } from '../../../../domain/arena/field';
-import { flyerCells, landingOf } from '../../../../domain/arena/flight';
+import { type ArenaField, isInside } from '../../../../domain/arena/field';
+import { flyerCells, landingOf, place } from '../../../../domain/arena/flight';
 import { matrixCells } from '../../../../domain/arena/legend';
 import { bodyCells } from '../../../../domain/arena/mechanics/body-in-field';
 import { type ColumnDrop, landDrops } from '../../../../domain/arena/mechanics/column-drops';
 import { touches } from '../../../../domain/arena/mechanics/piece-reach';
+import { copyField } from '../../../../domain/arena/mechanics/landing-forecast';
 import { trapMarks } from '../../../../domain/arena/mechanics/side-trap';
 import { type EaterBattle, foresee, openMouth } from '../../../../domain/mechanics/legends/eater/eater-state';
 import { DISPLAY_FONT, TEXT_FONT } from '../../../common/fonts';
@@ -123,13 +124,13 @@ export function drawJumpSpot(c: Canvas, { nextSpot, body, rest }: EaterBattle, t
 
 function drawDrops(
   c: Canvas,
-  battle: EaterBattle,
+  field: ArenaField,
   drops: ColumnDrop[],
   color: string,
   isSoon: boolean,
   time: number,
 ) {
-  const parts = landDrops(battle.field, drops, EATER.topRows);
+  const parts = landDrops(field, drops, EATER.topRows);
   c.save();
   c.globalAlpha = isSoon ? 0.7 + wave(time, 120) * 0.3 : 0.5;
   for (const part of parts) {
@@ -151,9 +152,20 @@ function drawDrops(
   c.restore();
 }
 
+// Падать будет уже после укладки: показываем, куда ляжет вместе с фигурой, если сбросить её сейчас
+function fieldAfterDrop(battle: EaterBattle) {
+  const { field, flyer } = battle;
+  if (!flyer || foresee(battle)) return field;
+  const later = copyField(field);
+  place(later, landingOf(field, flyer));
+  return later;
+}
+
 export function drawWarnings(c: Canvas, battle: EaterBattle, time: number) {
-  if (battle.order) drawDrops(c, battle, battle.spits, BAD, battle.order.left === 1, time);
-  for (const meal of battle.meals) drawDrops(c, battle, meal.drops, meal.look, meal.left === 1, time);
+  if (!battle.order && !battle.meals.length) return;
+  const field = fieldAfterDrop(battle);
+  if (battle.order) drawDrops(c, field, battle.spits, BAD, battle.order.left === 1, time);
+  for (const meal of battle.meals) drawDrops(c, field, meal.drops, meal.look, meal.left === 1, time);
 }
 
 // место посадки: видно, проглотит ли, до сброса
