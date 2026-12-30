@@ -79,6 +79,16 @@ describe('полёт', () => {
   });
 });
 
+it('палка на опоре от разворота не проваливается под неё', () => {
+  const field = createField(10, 20);
+  for (let x = 0; x < 10; x++) field.ledges.add(cellIndex(field, x, 12));
+  const lying = landingOf(field, launch(field, PIECE.I, 'red', 0, 'down')),
+    before = flyerCells(lying);
+  rotateHalf(field, lying);
+  expect(Math.max(...flyerCells(lying).map(([, y]) => y))).toBeLessThanOrEqual(12);
+  expect(before.every(([, y]) => y === 12)).toBe(true);
+});
+
 describe('ряды', () => {
   it('ряд через тело босса собран без его клеток, и блоки сквозь тело не падают', () => {
     const field = createField(5, 4);

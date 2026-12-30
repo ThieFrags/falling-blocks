@@ -42,8 +42,9 @@ export function drawDamage(c: Canvas, x: number, y: number, points: number, k: n
   c.lineWidth = 5;
   c.strokeStyle = '#120c16';
   c.fillStyle = color;
+  // в пиксельном шрифте нет длинного минуса: Firefox рисует вместо него пустой квадрат
   const top = y - 40 * easeOut(k);
-  c.strokeText(`−${points}`, x, top);
-  c.fillText(`−${points}`, x, top);
+  c.strokeText(`-${points}`, x, top);
+  c.fillText(`-${points}`, x, top);
   c.restore();
 }

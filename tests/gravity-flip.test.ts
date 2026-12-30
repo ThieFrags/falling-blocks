@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIRECTIONS } from '../src/domain/arena/direction';
-import { blockAt, createField, fillField, setBody } from '../src/domain/arena/field';
-import { copyField, hasEntryRoom } from '../src/domain/arena/mechanics/entry-room';
+import { blockAt, createField, fillField, setBody, copyField } from '../src/domain/arena/field';
+import { hasEntryRoom } from '../src/domain/arena/mechanics/entry-room';
 import { flipDistance, flipStructure } from '../src/domain/arena/mechanics/gravity-flip';
 import { drawnField } from './arena-helpers';
 

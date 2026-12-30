@@ -1,6 +1,6 @@
 /** прогноз: что останется на поле после нескольких укладок подряд; само поле не меняется */
 import type { Direction } from '../direction';
-import { type ArenaField, isInside } from '../field';
+import { type ArenaField, isInside, copyField } from '../field';
 import { type Flyer, flyerCells, place } from '../flight';
 import { clearLines, fullLines } from '../lines';
 
@@ -20,11 +20,6 @@ export interface Forecast {
   field: ArenaField;
   turns: ForecastResult[];
 }
-
-export const copyField = (field: ArenaField): ArenaField => ({
-  ...field,
-  blocks: field.blocks.map(row => [...row]),
-});
 
 function clearFull(field: ArenaField, dir: Direction = 'down') {
   const rows = fullLines(field);

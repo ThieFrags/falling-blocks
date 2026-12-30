@@ -1,6 +1,6 @@
 /** предсказание: где окажется каждый блок после объявленных изменений; само поле не меняется */
 import type { Point } from '../../types';
-import type { ArenaField, Block, MovedBlock } from '../field';
+import { type ArenaField, type Block, type MovedBlock, copyField } from '../field';
 import { settleWaves } from './collapse-waves';
 
 // x, y: последнее место, а у сгоревшего то, где он сгорел
@@ -15,14 +15,6 @@ export interface Forecast {
   waves: number;
   left: ArenaField; // каким станет поле
 }
-
-// сами блоки общие с полем: по ним и видно, кто куда попал
-export const copyField = (field: ArenaField): ArenaField => ({
-  ...field,
-  blocks: field.blocks.map(row => [...row]),
-  body: new Set(field.body),
-  ledges: new Set(field.ledges),
-});
 
 const placesOf = (field: ArenaField) => {
   const places = new Map<Block, Point>();

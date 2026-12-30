@@ -36,6 +36,14 @@ export const createField = (width: number, height: number): ArenaField => ({
   ledges: new Set(),
 });
 
+// для предсказаний: сами блоки общие, поэтому на копии их можно только двигать и убирать
+export const copyField = (field: ArenaField): ArenaField => ({
+  ...field,
+  blocks: field.blocks.map(row => [...row]),
+  body: new Set(field.body),
+  ledges: new Set(field.ledges),
+});
+
 export const cellIndex = (field: ArenaField, x: number, y: number) => y * field.width + x;
 export const cellAt = (field: ArenaField, index: number): Point => [
   index % field.width,

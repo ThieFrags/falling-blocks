@@ -2,10 +2,9 @@
 import type { Point } from '../../../../domain/types';
 import { MAGNITUDE_LOOKS, MAGNITUDE_MS as MS } from '../../../../domain/config/modes/legend-magnitude';
 import { opposite } from '../../../../domain/arena/direction';
-import { type MovedBlock, blockAt, blocksWhere } from '../../../../domain/arena/field';
+import { type MovedBlock, blockAt, blocksWhere, copyField } from '../../../../domain/arena/field';
 import { flyerCells } from '../../../../domain/arena/flight';
 import { CLEAR_MS } from '../../../../domain/arena/mechanics/clear-rows';
-import { copyField } from '../../../../domain/arena/mechanics/entry-room';
 import { flipStructure } from '../../../../domain/arena/mechanics/gravity-flip';
 import { findHoles } from '../../../../domain/arena/mechanics/holes';
 import { placeOf } from '../../../../domain/arena/mechanics/pinned-block';

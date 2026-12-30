@@ -1,7 +1,6 @@
 /** тонкие опоры между клетками: построить, сдвинуть вбок, убрать; уложенную фигуру они не режут */
 import type { Point } from '../../types';
-import { type ArenaField, NO_PIECE, blockAt, cellAt, cellIndex, isFree, isInside } from '../field';
-import { type Flyer, flyerCells } from '../flight';
+import { type ArenaField, NO_PIECE, blockAt, cellIndex, isFree, isInside } from '../field';
 
 // Опора хранится клетками, под которыми она проходит: снизу до них не дойти, сверху на них стоят
 export const deckCells = (x: number, row: number, width: number): Point[] =>
@@ -46,16 +45,4 @@ export function widestPassage(field: ArenaField, cells: Point[], row: number) {
     widest = Math.max(widest, run);
   }
   return widest;
-}
-
-// Поворот перекинул фигуру на другую сторону опоры: место свободно, но пройти туда можно только сквозь неё
-export function hopsLedge(field: ArenaField, before: Flyer, after: Flyer) {
-  const from = flyerCells(before),
-    to = flyerCells(after);
-  return [...field.ledges].some(index => {
-    const [x, y] = cellAt(field, index),
-      isAbove = (cells: Point[]) => cells.filter(cell => cell[0] === x).map(cell => cell[1] <= y);
-    const [was, now] = [isAbove(from), isAbove(to)];
-    return was.length > 0 && now.length > 0 && was[0] !== now[0];
-  });
 }

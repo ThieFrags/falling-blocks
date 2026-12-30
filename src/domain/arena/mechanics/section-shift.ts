@@ -1,8 +1,8 @@
 /** сдвиг секции: полоса рядов уезжает вбок вместе с блоками, крайний столбец переходит на другой край */
 import type { Point } from '../../types';
-import { type ArenaField, NO_PIECE, blockAt, cellAt, cellIndex } from '../field';
+import { type ArenaField, NO_PIECE, blockAt, cellAt, cellIndex, copyField } from '../field';
 import { type Fragment, fragmentsOf } from './collapse';
-import { copyField, foresee } from './collapse-forecast';
+import { foresee } from './collapse-forecast';
 
 export interface Section {
   top: number; // верхний ряд полосы

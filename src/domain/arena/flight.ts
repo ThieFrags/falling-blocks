@@ -2,7 +2,7 @@
 import type { Matrix, Point } from '../types';
 import { KICKS, KICKS_HALF_TURN, KICKS_I, PIECE, SHAPES } from '../config/shared/piece-shapes';
 import { type Direction, isSideways, quarterOf, turnMatrix, turnVector, vectorOf } from './direction';
-import { type ArenaField, blockAt, cellIndex, isBody, isInside, putBlock } from './field';
+import { type ArenaField, blockAt, cellAt, cellIndex, isBody, isInside, putBlock } from './field';
 
 export interface Flyer {
   id: number; // номер фигуры, останется на её блоках
@@ -72,8 +72,20 @@ const moved = (flyer: Flyer, [dx, dy]: Point): Flyer => ({ ...flyer, x: flyer.x 
 export const canAdvance = (field: ArenaField, flyer: Flyer) =>
   !isHeldByLedge(field, flyer) && fits(field, moved(flyer, vectorOf(flyer.dir)));
 
+// Поворот перенёс бы фигуру через опору целиком: само место свободно, поэтому fits этого не видит
+function hopsLedge(field: ArenaField, before: Flyer, next: Flyer) {
+  const from = flyerCells(before),
+    to = flyerCells(next);
+  return [...field.ledges].some(index => {
+    const [x, y] = cellAt(field, index),
+      isAbove = (cells: Point[]) => cells.filter(cell => cell[0] === x).map(cell => cell[1] <= y);
+    const [was, now] = [isAbove(from), isAbove(to)];
+    return was.length > 0 && now.length > 0 && was[0] !== now[0];
+  });
+}
+
 function apply(field: ArenaField, flyer: Flyer, next: Flyer) {
-  if (!fits(field, next)) return false;
+  if (!fits(field, next) || hopsLedge(field, flyer, next)) return false;
   Object.assign(flyer, next);
   return true;
 }

@@ -3,9 +3,9 @@ import { MAGNITUDE, MAGNITUDE_LOOKS, MAGNITUDE_MS as MS } from '../../../config/
 import type { Point } from '../../../types';
 import { type Battle, after, emit } from '../../../arena/battle';
 import type { Direction } from '../../../arena/direction';
-import type { Block, MovedBlock, PlacedBlock } from '../../../arena/field';
+import { type Block, type MovedBlock, type PlacedBlock, copyField } from '../../../arena/field';
 import { type Flip, flipStructure } from '../../../arena/mechanics/gravity-flip';
-import { copyField, hasEntryRoom } from '../../../arena/mechanics/entry-room';
+import { hasEntryRoom } from '../../../arena/mechanics/entry-room';
 import { type HoleKind, fillHoles, findHoles } from '../../../arena/mechanics/holes';
 import { type StripEvent, turnToStrips } from '../../../arena/mechanics/gray-strip';
 import { type Pin, choosePin, letGo, placeOf } from '../../../arena/mechanics/pinned-block';

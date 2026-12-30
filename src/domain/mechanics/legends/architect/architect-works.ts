@@ -12,10 +12,9 @@ import {
   WORK_MS,
 } from '../../../config/modes/legend-architect';
 import { type Battle, after, emit } from '../../../arena/battle';
-import { type ArenaField, blocksWhere } from '../../../arena/field';
+import { type ArenaField, blocksWhere, copyField } from '../../../arena/field';
 import { rowDamage } from '../../../arena/mechanics/clear-rows';
 import { type WaveEvent, runWaves } from '../../../arena/mechanics/collapse-waves';
-import { copyField } from '../../../arena/mechanics/collapse-forecast';
 import {
   addLedges,
   deckCells,
