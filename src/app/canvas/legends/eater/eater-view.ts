@@ -11,7 +11,7 @@ import { drawSparks } from '../effects/sparks';
 import type { LegendView } from '../legend-view';
 import { easeIn, easeInOut, easeOut, mix, motionsOf, portion, progressOf, pulse } from '../motion';
 import { type EaterPlace, actEater } from './eater-acting';
-import { drawShards } from './block-shards';
+import { drawShards } from '../effects/block-shards';
 import {
   drawBubble,
   drawJumpSpot,
