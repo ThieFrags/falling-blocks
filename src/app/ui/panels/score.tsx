@@ -1,6 +1,7 @@
 /** счёт и серия */
 import type { CSSProperties } from 'react';
 import { game, quiz, rhythm, run } from '../../../domain/state/state';
+import { isPure } from '../../../domain/rules/mode';
 import { isRhythm } from '../../../domain/rules/rhythm';
 import { useGameState } from '../hooks/use-game-state';
 
@@ -41,14 +42,14 @@ function BigNumber({ id, name, value }: { id: string; name: string; value: numbe
 // пять ступенек серии: на третьей замедление, на пятой лазер
 const PIPS = ['', '', '⏳', '', '⚡'];
 
-// серия верных ответов, а в ритме без вопросов серия точных нажатий; в забеге её место занимает этаж
+// серия верных ответов, а в ритме без вопросов серия точных нажатий; в забеге её место занимает этаж, а в классике считать нечего
 export function StreakPanel() {
-  const isRun = useGameState(() => run.active);
+  const isHidden = useGameState(() => run.active || isPure());
   const hasQuiz = useGameState(() => quiz.enabled);
   const isCombo = useGameState(() => isRhythm() && !quiz.enabled);
   const streak = useGameState(() => quiz.streak);
   const text = useGameState(streakText);
-  if (isRun) return null;
+  if (isHidden) return null;
   return (
     <div className="panel stat" id="streakPanel">
       <h2 id="streakName">{isCombo ? 'Комбо' : 'Серия'}</h2>

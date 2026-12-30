@@ -140,6 +140,7 @@ export interface Mode {
   info: string;
   theme: ThemeKey;
   themeWithQuestions?: ThemeKey;
+  isPure?: boolean; // только фигуры, ряды и уровни: без крафта, взрывов, радуги, комбо и T-spin
   track: TrackKey;
   music: string;
 }

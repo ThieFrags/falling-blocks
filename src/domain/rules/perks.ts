@@ -7,6 +7,7 @@ import { DYNAMITE_REACH_CELLS } from '../config/shared/tool-effects';
 import { TOOLS } from '../config/shared/tool-prices';
 import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { run } from '../state/state';
+import { isPure } from './mode';
 
 // Что сейчас даёт сборка игрока. Вне забега все проверки возвращают ноль или false.
 export const perk = (id: UpgradeId) => (run.active ? run.cards[id] || 0 : 0);
@@ -20,11 +21,13 @@ export const hasTrophy = (id: BossKey) => run.active && run.trophies.includes(id
 
 export const floorCurse = (id: FloorCurse) => run.active && run.curse === id;
 
-export const clusterSize = () => COLOR_BLAST.minCells - UPGRADES_POWER.prism.fewerCells * perk('prism');
+// сколько клеток одного цвета взрываются; в чистом режиме никакой группы не хватит
+export const clusterSize = () =>
+  isPure() ? Infinity : COLOR_BLAST.minCells - UPGRADES_POWER.prism.fewerCells * perk('prism');
 
 // какие предметы крафта доступны и сколько стоят с учётом сборки
 export const toolKeys = () =>
-  keys(TOOLS).filter(k => (run.active ? run.souvenirs.includes(k) : !TOOLS[k].runOnly));
+  keys(TOOLS).filter(k => !isPure() && (run.active ? run.souvenirs.includes(k) : !TOOLS[k].runOnly));
 
 export const hasCat = () => run.active && run.souvenirs.includes('cat');
 
