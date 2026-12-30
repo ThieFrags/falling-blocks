@@ -51,7 +51,7 @@ function arrange(battle: MagnitudeBattle, { rows, left, next = [], isHanging = f
 }
 
 const SIDE_CAVE = {
-  rows: ['..........', '...JJJJJJ.', 'TT......J.', 'TTT.....LL', 'SSTT.OO.LL', 'SSSS.OOLLL'].slice(1),
+  rows: ['...JJJJJJ.', 'TT......J.', 'TTT.....LL', 'SSTT.OO.LL', 'SSSS.OOLLL'],
   left: 1,
   next: [O, T, L],
 };

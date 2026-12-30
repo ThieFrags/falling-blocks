@@ -1,0 +1,115 @@
+/** Магнитуда: прибор на спинке подковы, отсчёт у края поля и запас кирок */
+import { DISPLAY_FONT } from '../../../common/fonts';
+import { icon } from '../../sprites/icons';
+import { easeOut } from '../motion';
+import { RAMPS, sprite } from './magnet-body';
+import { DIAL, FIELD, PIXEL, SIZE } from './magnitude-layout';
+
+type Canvas = CanvasRenderingContext2D;
+
+const DIAL_SIZE = 44;
+const dialSprite = () =>
+  sprite('dial', DIAL_SIZE, DIAL_SIZE, p => {
+    const m = DIAL_SIZE / 2;
+    p.oval(m, m, 18, 18, RAMPS.steel[2]);
+    p.oval(m - 1, m - 1, 16.5, 16.5, RAMPS.steel[1]);
+    p.oval(m, m, 14, 14, '#241a2c');
+    p.oval(m, m + 1, 13, 12.5, '#f3ead2');
+    p.arc(m, m + 1, 12, 210, 330, 3, RAMPS.top[1]);
+    p.arc(m, m + 1, 12, 30, 150, 3, RAMPS.bottom[1]);
+    for (const a of [0, 45, 135, 180, 225, 315])
+      p.dot(
+        m + Math.cos((a * Math.PI) / 180) * 15.5,
+        m + Math.sin((a * Math.PI) / 180) * 15.5,
+        RAMPS.steel[4],
+      );
+  });
+
+// up: 1 стрелка смотрит вверх, 0 вниз. left: фигур до смены
+export function drawDial(c: Canvas, up: number, left: number, isUrgent: boolean) {
+  const [x, y] = DIAL,
+    size = DIAL_SIZE * PIXEL,
+    angle = (up * 2 - 1) * (-Math.PI / 2) * 0.86;
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(dialSprite(), x - size / 2, y - size / 2, size, size);
+  c.translate(x - 8, y + 2);
+  c.save();
+  c.rotate(angle);
+  c.fillStyle = '#1b1420';
+  c.fillRect(-4, -2, 26, 4);
+  c.fillRect(-6, -5, 10, 10);
+  c.restore();
+  c.font = `14px ${DISPLAY_FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = isUrgent ? '#d3152b' : '#1b1420';
+  c.fillText(String(left), 14, 1);
+  c.restore();
+}
+
+// лесенка у правого края: сколько фигур осталось до смены
+export function drawSteps(c: Canvas, left: number, every: number, to: number) {
+  const x = FIELD.x + FIELD.width + 10,
+    gap = 16,
+    middle = SIZE.height / 2;
+  for (let i = 0; i < every; i++) {
+    const y = middle + (i - (every - 1) / 2) * gap,
+      isLit = (to < 0 ? i : every - 1 - i) < left;
+    c.fillStyle = '#120c16';
+    c.fillRect(x - 2, y - 6, 14, 12);
+    c.fillStyle = isLit ? (left <= 2 ? '#ffc23a' : '#8fd4f5') : '#2c2a3a';
+    c.fillRect(x, y - 4, 10, 8);
+    if (isLit) {
+      c.fillStyle = '#ffffff90';
+      c.fillRect(x, y - 4, 10, 2);
+    }
+  }
+}
+
+// Большая цифра со стрелкой туда, куда всё улетит. to: −1 вверх, 1 вниз; k: только что сменилась
+export function drawCountdown(c: Canvas, left: number, to: number, time: number, k: number | null) {
+  const x = FIELD.x + FIELD.width + 46,
+    y = SIZE.height / 2,
+    pop = k === null ? 1 : 1 + 0.7 * (1 - easeOut(k)),
+    color = left > 1 ? '#ffc23a' : '#ff5148';
+  c.save();
+  c.translate(x, y);
+  // шевроны бегут в сторону будущего полюса
+  for (let i = 0; i < 4; i++) {
+    const run = (time / 420 + i / 4) % 1,
+      ahead = (34 + run * 58) * to;
+    c.globalAlpha = Math.sin(run * Math.PI);
+    c.fillStyle = color;
+    for (let s = 0; s < 6; s++)
+      for (const side of [-1, 1]) c.fillRect(side * s * 3 - 2, ahead - s * 3 * to - 3, 4, 7);
+  }
+  c.globalAlpha = 1;
+  c.scale(pop, pop);
+  c.font = `30px ${DISPLAY_FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineWidth = 8;
+  c.lineJoin = 'round';
+  c.strokeStyle = '#120c16';
+  c.strokeText(String(left), 2, 2);
+  c.fillStyle = color;
+  c.fillText(String(left), 2, 2);
+  c.restore();
+}
+
+let pickaxe: HTMLCanvasElement | null = null;
+export const pickaxeIcon = () => (pickaxe ??= icon('pickaxe'));
+
+export function drawPickaxes(c: Canvas, count: number) {
+  const x = SIZE.width - 40;
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.globalAlpha = count ? 1 : 0.35;
+  c.drawImage(pickaxeIcon(), x, SIZE.height - 62, 28, 28);
+  c.font = `11px ${DISPLAY_FONT}`;
+  c.textAlign = 'center';
+  c.fillStyle = '#f2ecff';
+  c.fillText(`×${count}`, x + 14, SIZE.height - 16);
+  c.restore();
+}
