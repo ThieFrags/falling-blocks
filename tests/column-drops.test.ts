@@ -32,7 +32,10 @@ describe('падение в столбцы', () => {
     const field = createField(10, 5);
     for (let seed = 1; seed < 10; seed++) {
       setRandomSource(seededRandom(seed));
-      const drops = scatterDrops(field, Array(10).fill({ shape: DOT, look: 'junk' }));
+      const drops = scatterDrops(
+        field,
+        Array.from({ length: 10 }, () => ({ shape: DOT, look: 'junk' })),
+      );
       expect(new Set(drops.map(d => d.x)).size).toBe(10);
     }
   });
