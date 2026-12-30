@@ -39,28 +39,16 @@ export const createSwirl = (
 export function drawSwirl(
   c: CanvasRenderingContext2D,
   { motes, inner, outer }: Swirl,
-  {
-    x,
-    y,
-    angle,
-    fall = 0,
-    flat = 1,
-    tilt = 0,
-    alpha = 1,
-    grid = 1,
-    tail = 0,
-    together = false,
-  }: SwirlOptions,
+  { x, y, angle, fall = 0, flat = 1, tilt = 0, alpha = 1, grid = 1, tail = 0, color }: SwirlOptions,
 ) {
   const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
   c.save();
   for (const mote of motes) {
-    // together: все на одном расстоянии сдвигаются к центру вместе, а не по кругу
-    const far = together ? mote.far * (1 - fall) : (((mote.far - fall * mote.speed) % 1) + 1) % 1,
-      r = together ? (inner + (outer - inner) * mote.far) * (1 - fall) : inner + (outer - inner) * far,
-      turned = mote.angle + angle * (together ? 1 : mote.speed) + (tail ? (1 - far) ** 2 * 2.2 : 0),
-      fade = together ? 1 : Math.min(1, far * 5, (1 - far) * 3);
-    c.fillStyle = mote.color;
+    const far = (((mote.far - fall * mote.speed) % 1) + 1) % 1,
+      r = inner + (outer - inner) * far,
+      turned = mote.angle + angle * mote.speed + (tail ? (1 - far) ** 2 * 2.2 : 0),
+      fade = Math.min(1, far * 5, (1 - far) * 3);
+    c.fillStyle = color ?? mote.color;
     for (let i = 0; i <= tail; i++) {
       const back = r + i * mote.size * 1.4,
         a = turned - i * 0.02,
@@ -87,5 +75,5 @@ interface SwirlOptions {
   alpha?: number;
   grid?: number; // сторона пикселя, к которой прилипают частицы
   tail?: number; // сколько следов тянется за каждой
-  together?: boolean;
+  color?: string; // вместо собственных цветов частиц
 }

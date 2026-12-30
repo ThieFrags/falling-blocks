@@ -15,6 +15,7 @@ export const ENTRY = '#eef0ff';
 export interface StageLook {
   light: string; // цвет стадии: чем ближе конец, тем горячее
   hot: string;
+  halo: string; // свет вокруг тела
   edge: string; // ребро куба
   plate: string;
   bevels: { down: string; left: string; up: string; right: string }; // грань по полёту, которым в неё бьют
@@ -29,8 +30,8 @@ export interface StageLook {
 }
 
 const DARK_CUBE = {
-  plate: '#0d0a18',
-  bevels: { down: '#332a5c', left: '#1a1433', up: '#120e25', right: '#251d45' },
+  plate: '#1a1530',
+  bevels: { down: '#40357a', left: '#241b47', up: '#181233', right: '#322860' },
 };
 
 export const STAGES: StageLook[] = [
@@ -38,10 +39,11 @@ export const STAGES: StageLook[] = [
     ...DARK_CUBE,
     light: '#7f6cf0',
     hot: '#d8d0ff',
+    halo: '#7f6cf0',
     edge: '#5a4bb0',
     well: '#090b17',
     grid: '#8f97ff1c',
-    eye: { width: 24, height: 6, iris: 4, pupil: [1, 4] },
+    eye: { width: 28, height: 8, iris: 5, pupil: [1, 4] },
     breathMs: 4200,
     blinkMs: 5200,
     glow: 5,
@@ -50,13 +52,15 @@ export const STAGES: StageLook[] = [
   },
   {
     ...DARK_CUBE,
-    bevels: { down: '#3a2660', left: '#1e1236', up: '#150c27', right: '#2a1a49' },
+    plate: '#1d1130',
+    bevels: { down: '#4a2c78', left: '#28164a', up: '#1b0f33', right: '#381f60' },
     light: '#d45cff',
     hot: '#ffe3ff',
+    halo: '#d45cff',
     edge: '#8a3fc0',
     well: '#0b0a18',
     grid: '#d79bff1e',
-    eye: { width: 28, height: 16, iris: 6, pupil: [1, 5] },
+    eye: { width: 32, height: 20, iris: 8, pupil: [1, 7] },
     breathMs: 3500,
     blinkMs: 6500,
     glow: 6,
@@ -68,10 +72,11 @@ export const STAGES: StageLook[] = [
     bevels: { down: '#46264f', left: '#26132f', up: '#1b0d22', right: '#341b3d' },
     light: '#ff5fa2',
     hot: '#ffe0ec',
+    halo: '#ff5fa2',
     edge: '#b03f78',
     well: '#0d0915',
     grid: '#ff9cc822',
-    eye: { width: 22, height: 17, iris: 6, pupil: [1, 6] },
+    eye: { width: 24, height: 19, iris: 7, pupil: [1, 6] },
     breathMs: 2900,
     blinkMs: 8000,
     glow: 6.5,
@@ -83,10 +88,11 @@ export const STAGES: StageLook[] = [
     bevels: { down: '#5c3a3e', left: '#331f28', up: '#26171f', right: '#472c33' },
     light: '#ffa94a',
     hot: '#fff0cf',
+    halo: '#ff8a3c',
     edge: '#c76a3c',
     well: '#0e0a12',
     grid: '#ffc58a22',
-    eye: { width: 19, height: 19, iris: 8, pupil: [1, 8] },
+    eye: { width: 24, height: 23, iris: 9, pupil: [1, 8] },
     breathMs: 2300,
     blinkMs: 11_000,
     glow: 7.5,
@@ -98,10 +104,11 @@ export const STAGES: StageLook[] = [
     bevels: { down: '#000000', left: '#000000', up: '#000000', right: '#000000' },
     light: '#fff4dc',
     hot: '#ffffff',
+    halo: '#ff8f5a',
     edge: '#8fd8ff',
     well: '#08090f',
     grid: '#cfe9ff26',
-    eye: { width: 46, height: 46, iris: 21, pupil: [3, 16] },
+    eye: { width: 52, height: 52, iris: 20, pupil: [2, 14] },
     breathMs: 1800,
     blinkMs: 0,
     glow: 9,

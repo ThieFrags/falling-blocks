@@ -7,7 +7,7 @@ import type { SingularityBattle } from '../../../../domain/mechanics/legends/sin
 import { type BlockPose, drawFlyer, drawPosedBlock, outlineCells } from '../arena-painter';
 import { drawGlow } from '../effects/glow';
 import { drawBentGrid } from '../effects/lens';
-import { drawSucked, slidePose, stretchPose } from '../effects/suction';
+import { drawSucked, leanPose, slidePose, stretchPose } from '../effects/suction';
 import { drawSwirl } from '../effects/swirl';
 import { easeIn, easeOut, portion, progressOf, pulse } from '../motion';
 import { drawBody } from './body';
@@ -29,7 +29,7 @@ export function drawGround(c: Canvas, scene: Scene, battle: SingularityBattle, s
   c.fillRect(0, 0, width * CELL, height * CELL);
   if (!shot.isGone) {
     const radius = look.glow * CELL * (0.95 + 0.05 * breath) * (0.9 + shot.glow * 0.1);
-    drawGlow(c, cx, cy, radius, look.light, 0.2 * shot.glow);
+    drawGlow(c, cx, cy, radius, look.halo, 0.34 * shot.glow);
   }
   // сетка дышит вместе с кубом: проседает на вдохе. Без куба остаётся только отдача от взрыва
   const pull = (shot.isGone ? 0 : look.pull * (1 + 0.14 * breath)) + (calm ? 0 : shot.pull),
@@ -41,8 +41,9 @@ export function drawGround(c: Canvas, scene: Scene, battle: SingularityBattle, s
     y: cy,
     angle: scene.angle * 0.25,
     fall: scene.fall * 6,
-    alpha: 0.16 + 0.05 * battle.phase + scene.tension * 0.1,
+    alpha: 0.3 + 0.05 * battle.phase + scene.tension * 0.1,
     grid: PIXEL,
+    color: look.light,
     tail: Math.min(3, battle.phase + (battle.threat?.kind === 'inhale' ? 1 : 0)),
   });
 }
@@ -96,10 +97,11 @@ function movingBlocks({ motions }: Scene, { field, core }: SingularityBattle) {
   const charge = progressOf(motions, 'inhaleCharge') ?? progressOf(motions, 'miss');
   if (charge !== null)
     for (const { x, y } of blocksWhere(field, () => true)) {
-      const [dx, dy] = [center[0] - x - 0.5, center[1] - y - 0.5],
-        far = Math.hypot(dx, dy),
-        lean = 0.16 * easeOut(charge) + 0.02 * Math.sin(charge * 70 + x * 3 + y);
-      put(x, y, { dx: (dx / far) * lean, dy: (dy / far) * lean });
+      const far = Math.hypot(center[0] - x - 0.5, center[1] - y - 0.5),
+        // ближних тянет сильнее, дрожат все
+        near = 1 - 0.5 * portion(far, 4, 11),
+        shiver = 0.05 * Math.sin(charge * 70 + x * 3 + y) * charge;
+      put(x, y, leanPose([x + 0.5, y + 0.5], center, 0.34 * easeOut(charge) * near + shiver));
     }
   // перед взрывом оболочка сжимается
   const closing = motions.list.find(m => m.id === 'shellClosed');

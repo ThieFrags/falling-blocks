@@ -11,7 +11,7 @@ import type {
   SingularityBattle,
 } from '../../../../domain/mechanics/legends/singularity/singularity-state';
 import { outlineCells } from '../arena-painter';
-import { drawDraught } from '../effects/suction';
+import { drawDraught, drawIntake } from '../effects/suction';
 import { easeOut, progressOf } from '../motion';
 import { CELL, MINT, STAGES } from './looks';
 import { type Scene, centerOf, facePoint } from './scene';
@@ -153,7 +153,7 @@ function drawFunnel(c: Canvas, core: Core, dir: Direction, phase: number, time: 
     [x, y] = facePoint(core, dir),
     from: Point = [(x - dx * 4.4) * CELL, (y - dy * 4.4) * CELL],
     side = (core.size / 2) * CELL;
-  drawDraught(c, from, [x * CELL, y * CELL], { time, count: 16, side, color: hot, alpha: 0.8 * strength });
+  drawDraught(c, from, [x * CELL, y * CELL], { time, count: 26, side, color: hot, alpha: 0.9 * strength });
   c.save();
   c.globalAlpha = 0.5 + 0.4 * Math.sin(time / 160);
   c.lineDashOffset = -time / 40;
@@ -164,13 +164,21 @@ function drawFunnel(c: Canvas, core: Core, dir: Direction, phase: number, time: 
 function drawInflow(c: Canvas, core: Core, color: string, time: number, strength: number) {
   const [cx, cy] = centerOf(core),
     half = core.size / 2;
+  drawIntake(c, cx * CELL, cy * CELL, {
+    from: 9.8 * CELL,
+    to: half * CELL,
+    shift: time / (strength < 1 ? 1500 : 700),
+    count: strength < 1 ? 2 : 4,
+    color,
+    alpha: 0.35 * strength,
+  });
   for (const dir of DIRECTIONS) {
     const [dx, dy] = vectorOf(dir);
     drawDraught(
       c,
-      [(cx - dx * 9.6) * CELL, (cy - dy * 9.6) * CELL],
+      [(cx - dx * 9.8) * CELL, (cy - dy * 9.8) * CELL],
       [(cx - dx * half) * CELL, (cy - dy * half) * CELL],
-      { time, count: Math.round(8 + 14 * strength), side: 7 * CELL, color, alpha: 0.8 * strength },
+      { time, count: Math.round(12 + 20 * strength), side: 8.5 * CELL, color, alpha: 0.9 * strength },
     );
   }
 }

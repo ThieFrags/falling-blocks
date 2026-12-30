@@ -223,7 +223,7 @@ export function drawShows(c: Canvas, { motions, sparks }: Scene, battle: Singula
 // цифры последними: их ничто не закрывает
 export function drawNumbers(c: Canvas, { motions }: Scene, { phase }: SingularityBattle) {
   for (const { id, t, ms, data } of motions.list) {
-    if (id !== 'damage') continue;
+    if (id !== 'damage' || t < 0) continue;
     const { x, y, points, isHeal } = data as Damage,
       k = t / ms;
     if (!isHeal) {

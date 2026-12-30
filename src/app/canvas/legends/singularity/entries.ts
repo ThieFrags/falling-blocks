@@ -68,7 +68,7 @@ export function drawEntries(c: Canvas, scene: Scene, battle: SingularityBattle) 
   queue.next.slice(rescue ? 1 : 0, SINGULARITY.knownEntries).forEach(({ dir, isDirHidden }, i) => {
     if (isDirHidden) return;
     atSide(c, dir, () => {
-      const x = 80 - HALF + i * 44;
+      const x = 112 - HALF + i * 44;
       c.globalAlpha = 0.75 - i * 0.18;
       c.fillStyle = ENTRY;
       chevron(c, x, -9, 8, 5);

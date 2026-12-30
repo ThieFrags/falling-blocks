@@ -77,19 +77,16 @@ function paintBevels(p: PixelPainter, look: StageLook, { size, shift, inset, den
     ],
     look.bevels.left,
   );
-  // швы по клеткам: грань набрана из плит и уходит вглубь
-  const cells = size / CELL_PIXELS;
-  for (let i = 1; i < cells; i++) {
-    const at = i * CELL_PIXELS,
-      [ix, iy] = [x0 + ((x1 - x0) * i) / cells, y0 + ((y1 - y0) * i) / cells];
+  // засечки по клеткам у внешнего края: видно, где кончается каждая
+  for (let at = CELL_PIXELS; at < size; at += CELL_PIXELS)
     for (const dir of DIRECTIONS) {
-      const seam = blend(look.bevels[dir], '#000000', 0.45);
-      if (dir === 'down') p.line(at, 1 + dent(dir), ix, y0, seam);
-      if (dir === 'up') p.line(at, last - 1 - dent(dir), ix, y1, seam);
-      if (dir === 'right') p.line(1 + dent(dir), at, x0, iy, seam);
-      if (dir === 'left') p.line(last - 1 - dent(dir), at, x1, iy, seam);
+      const seam = blend(look.bevels[dir], '#000000', 0.5),
+        [from, to] = [1 + dent(dir), 4 + dent(dir)];
+      if (dir === 'down') p.line(at, from, at, to, seam);
+      if (dir === 'up') p.line(at, last - from, at, last - to, seam);
+      if (dir === 'right') p.line(from, at, to, at, seam);
+      if (dir === 'left') p.line(last - from, at, last - to, at, seam);
     }
-  }
   // рёбра от углов к плите
   const rib = blend(look.edge, look.plate, 0.35);
   p.line(0, 0, x0, y0, look.edge);
@@ -101,6 +98,13 @@ function paintBevels(p: PixelPainter, look: StageLook, { size, shift, inset, den
 
 function paintPlate(p: PixelPainter, look: StageLook, x0: number, y0: number, x1: number, y1: number) {
   p.rect(x0, y0, x1, y1, look.plate);
+  // свет падает слева сверху: плита выпуклая, а не яма
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const shine = 1 - (x - x0 + (y - y0) * 1.4) / ((x1 - x0) * 1.15),
+        step = Math.floor(shine * 4 + ((x + y) % 2) * 0.5);
+      if (step > 0) p.dot(x, y, blend(look.plate, look.bevels.down, step * 0.13));
+    }
   const relief = blend(look.plate, look.bevels.down, 0.4),
     low = blend(look.plate, '#000000', 0.5);
   p.line(x0, y0, x1, y0, look.edge);
@@ -239,7 +243,7 @@ export function shardSprites(size: number) {
 // ---------- пятая стадия: дыра, которая помнит, что была кубом ----------
 const FLOW_FRAMES = 24;
 export const HORIZON_PAD = 6; // свет выходит за тело
-const RING = ['#5a3a52', '#d98a5a', '#ffd9a0', '#ffffff', '#fff4dc', '#8fd8ff', '#33587a'];
+const RING = ['#4a2038', '#e0643c', '#ffc27a', '#fff4dc', '#ffffff', '#d8f2ff', '#8fd8ff', '#3f7fb0'];
 
 // расстояние до скруглённого квадрата: 1 на его крае
 const squareness = (dx: number, dy: number, half: number) => ((dx / half) ** 6 + (dy / half) ** 6) ** (1 / 6);
@@ -261,13 +265,13 @@ export function horizonSprite(size: number, frame: number, light: number) {
             turn = (flow / FLOW_FRAMES) * Math.PI * 2,
             // сгустки света бегут по кольцу: три больших и пять мелких
             wave = Math.sin(angle * 3 - turn * 1) * 0.5 + Math.sin(angle * 5 - turn * 2 + 1) * 0.3,
-            depth = (far - 0.86 + wave * 0.022) / 0.2,
+            depth = (far - 0.84 + wave * 0.03) / 0.22,
             shade = Math.floor(depth * RING.length);
           if (shade < 0) p.dot(x, y, '#000000');
           else if (shade < RING.length && bright > 0) {
             const color = RING[shade];
             if (far > 1.02 && (x + y + flow) % 2) continue; // снаружи свет редеет
-            p.dot(x, y, blend('#000000', color, Math.min(1, (bright / 6) * (0.78 + wave * 0.4))));
+            p.dot(x, y, blend('#000000', color, Math.min(1, (bright / 6) * (0.92 + wave * 0.3))));
           } else if (far <= 1) p.dot(x, y, '#000000');
         }
     }),

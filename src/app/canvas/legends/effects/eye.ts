@@ -5,6 +5,8 @@ import type { PixelPainter } from '../../sprites/pixels';
 export interface EyeColors {
   white: string; // белок
   iris: string;
+  glow: string; // радужка у самого зрачка
+  fleck: string; // лучики на радужке
   ring: string; // край радужки
   spark: string; // блик
   pupil: string;
@@ -22,6 +24,8 @@ export interface EyeLook {
   tilt?: number; // поворот зрачка в радианах
 }
 
+const FLECKS = 11;
+
 export function paintEye(p: PixelPainter, look: EyeLook, colors: EyeColors) {
   const { x, y, width, height, open, gaze, iris, pupil, tilt = 0 } = look,
     a = width / 2,
@@ -31,8 +35,8 @@ export function paintEye(p: PixelPainter, look: EyeLook, colors: EyeColors) {
     for (let i = -a; i <= a; i++) p.dot(x + i, y + Math.round((1 - (i / a) ** 2) * 1.6), colors.lid);
     return;
   }
-  const reachX = Math.max(0, a - iris * 0.75),
-    reachY = Math.max(0, b - iris * 0.6),
+  const reachX = Math.max(0, a - iris * 1.15),
+    reachY = Math.max(0, b - iris * 0.75),
     [ix, iy] = [x + gaze[0] * reachX, y + gaze[1] * reachY],
     [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
   const edge = (dx: number) => b * Math.sqrt(Math.max(0, 1 - (dx / (a + 0.5)) ** 2)) ** 1.15;
@@ -47,7 +51,17 @@ export function paintEye(p: PixelPainter, look: EyeLook, colors: EyeColors) {
         far = Math.hypot(fromX, fromY),
         [px, py] = [fromX * cos + fromY * sin, -fromX * sin + fromY * cos];
       let color = colors.white;
-      if (far <= iris) color = far > iris - 1.3 ? colors.ring : colors.iris;
+      if (far <= iris) {
+        const isFleck = Math.sin(Math.atan2(fromY, fromX) * FLECKS + far * 0.3) > 0.45;
+        color =
+          far > iris - 1.4
+            ? colors.ring
+            : far <= iris * 0.6
+              ? colors.glow
+              : isFleck
+                ? colors.fleck
+                : colors.iris;
+      }
       if ((px / (pupil[0] + 0.3)) ** 2 + (py / (pupil[1] + 0.3)) ** 2 <= 1) color = colors.pupil;
       p.dot(x + dx, y + dy, color);
     }

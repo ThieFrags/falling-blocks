@@ -119,11 +119,11 @@ export const createScene = (): Scene => ({
     size: [PIXEL, PIXEL * 2 - 1],
     colors: ['#ffffff'],
   }),
-  chips: createSwirl(30, {
-    inner: 41,
-    outer: 55,
-    size: [1, 4],
-    colors: ['#6b3f9a', '#d45cff', '#3a2660', '#8a3fc0'],
+  chips: createSwirl(46, {
+    inner: 38,
+    outer: 62,
+    size: [2, 5],
+    colors: ['#8a3fc0', '#d45cff', '#4a2c78', '#321d54', '#b98ae0'],
   }),
   embers: createSwirl(16, { inner: 9, outer: 21, size: [1, 1], colors: ['#ff5fa2', '#ffe0ec', '#ffa94a'] }),
   angle: 0,
@@ -256,9 +256,11 @@ const lightOf = (battle: SingularityBattle) => STAGES[battle.phase].light;
 const HANDLERS: Handlers = {
   slammed: (scene, _, { from, to }) => start(scene, 'slam', { from, to }),
   locked: (scene, _, { cells }) => start(scene, 'locked', { cells }),
-  damaged(scene, battle, { points, at }) {
+  damaged(scene, battle, { points, at, source }) {
     const [x, y] = at ?? centerOf(battle.core);
     addMotion<Damage>(scene.motions, 'damage', SHOW_MS.damage, { x: x + 0.5, y, points, isHeal: false });
+    // подавился: урон виден, когда закашлялся
+    if (source === 'choke') scene.motions.list.at(-1)!.t = -SHOW_MS.choke * CHOKE_COUGH;
   },
   phase(scene, battle, { phase }) {
     if (!isShown(scene, battle)) return;
@@ -298,7 +300,15 @@ const HANDLERS: Handlers = {
     if (number > 1) wave(scene, center, 13, lightOf(battle), 900);
     spray(scene, center, [MINT, '#ffffff', lightOf(battle)], 50, 520);
   },
-  pulled: (scene, _, { reason, moves }) => start(scene, reason === 'inhale' ? 'inhale' : 'pull', { moves }),
+  pulled(scene, battle, { reason, moves }) {
+    start(scene, reason === 'inhale' ? 'inhale' : 'pull', { moves });
+    if (reason !== 'inhale') return;
+    // постройка с размаху встаёт на новые места
+    scene.script.push({
+      at: SHOW_MS.inhale * 0.62,
+      run: () => wave(scene, centerOf(battle.core), 8, lightOf(battle), 600),
+    });
+  },
   missSwallowed(scene, battle, { blocks, healed }) {
     start(scene, 'miss', { blocks });
     heal(scene, battle, healed);

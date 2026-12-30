@@ -2,7 +2,7 @@
 import { type Direction, quarterOf, vectorOf } from '../../../../domain/arena/direction';
 import type { Point } from '../../../../domain/types';
 import { createDisc, drawDisc } from '../effects/disc';
-import { paintEye } from '../effects/eye';
+import { type EyeColors, paintEye } from '../effects/eye';
 import { type PixelLayer, createSpriteStore, pixelSprite } from '../effects/pixel-layer';
 import {
   type CubeShape,
@@ -13,7 +13,7 @@ import {
   mawSprite,
   shardSprites,
 } from './body-sprites';
-import { MIDDLE, STAGES } from './looks';
+import { MIDDLE, STAGES, type StageLook, blend } from './looks';
 
 type Canvas = CanvasRenderingContext2D;
 
@@ -70,7 +70,6 @@ function eyeSprite(stage: number, { open, gaze, pupil, tilt }: EyePose) {
     ] as Point,
     tilt: Math.round(tilt * 10) / 10,
   };
-  const isHorizon = look === STAGES[4];
   const key = [
     size.width,
     size.height,
@@ -83,30 +82,34 @@ function eyeSprite(stage: number, { open, gaze, pupil, tilt }: EyePose) {
   ];
   return eyes.get(key.join(), () =>
     pixelSprite(EYE_BOX, EYE_BOX, p =>
-      paintEye(
-        p,
-        { x: EYE_BOX / 2, y: EYE_BOX / 2, ...size, ...snapped },
-        isHorizon
-          ? {
-              white: '#000000',
-              iris: '#0b1420',
-              ring: '#8fd8ff',
-              spark: '#ffffff',
-              pupil: '#fff4dc',
-              lid: '#33587a',
-            }
-          : {
-              white: '#07040d',
-              iris: look.light,
-              ring: look.hot,
-              spark: '#ffffff',
-              pupil: '#000000',
-              lid: look.light,
-            },
-      ),
+      paintEye(p, { x: EYE_BOX / 2, y: EYE_BOX / 2, ...size, ...snapped }, eyeColors(look)),
     ),
   );
 }
+
+// В последней стадии глаз это сама дыра: белка нет, зрачок светится
+const eyeColors = (look: StageLook): EyeColors =>
+  look === STAGES.at(-1)
+    ? {
+        white: '#000000',
+        iris: '#0b1c2b',
+        fleck: '#2d6488',
+        glow: '#05090f',
+        ring: '#8fd8ff',
+        spark: '#ffffff',
+        pupil: '#fff4dc',
+        lid: '#0a1826',
+      }
+    : {
+        white: blend(look.light, '#050208', 0.78),
+        iris: look.light,
+        fleck: blend(look.light, look.hot, 0.45),
+        glow: look.hot,
+        ring: blend(look.light, '#050208', 0.35),
+        spark: '#ffffff',
+        pupil: '#08030c',
+        lid: look.light,
+      };
 
 // глазок уязвимой клетки: маленький, поэтому без радужки
 function peekSprite(stage: number, open: number) {
