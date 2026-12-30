@@ -6,7 +6,7 @@ import { type Flyer, flyerCells } from '../../../../domain/arena/flight';
 import { fullLines } from '../../../../domain/arena/lines';
 import { CLEAR_MS } from '../../../../domain/arena/mechanics/clear-rows';
 import { type CopyAim, aimCopy } from '../../../../domain/arena/mechanics/copy-drop';
-import { type MoveRecord, moveMs, poseAt } from '../../../../domain/arena/mechanics/move-record';
+import { type MoveRecord, isTapeFull, moveMs, poseAt } from '../../../../domain/arena/mechanics/move-record';
 import {
   type KeeperBattle,
   type KeeperEvent,
@@ -41,6 +41,7 @@ import {
   drawRailMark,
   drawReplay,
   drawRowPlans,
+  drawWarning,
 } from './keeper-field';
 import { BRASS, CELL, DIAL, FIELD, GHOST, GLOW, SIZE, TEAL, fieldPoint } from './keeper-layout';
 import {
@@ -75,6 +76,7 @@ const MS = {
 };
 const COPY_HOLD_MS = 80; // копия висит на месте, пока логика не положит её на поле
 const QUARTER = 90;
+const CRACK_SHARE = 0.17; // столько здоровья стоит каждая новая трещина
 
 interface FallingGear {
   x: number;
@@ -111,14 +113,19 @@ interface Scene {
 
 const sectorAngle = (sector: number) => sector * QUARTER + QUARTER / 2;
 
-const modeOf = (battle: KeeperBattle): DialMode =>
-  battle.cycle.turn !== null ? 'repeat' : battle.copy ? 'echo' : 'record';
+// полная запись держится, пока эхо не улеглось и не собрало ряды
+const modeOf = ({ cycle, copy }: KeeperBattle): DialMode =>
+  cycle.turn !== null ? 'repeat' : copy || isTapeFull(cycle.tape) ? 'echo' : 'record';
 
 // на каком делении стрелка: копия, которую ждём или роняем, иначе следующее пустое
 function activeSector(scene: Scene, battle: KeeperBattle) {
   const { copy, cycle } = battle,
     [falling] = motionsOf<CopyMove>(scene.motions, 'copyFall');
-  const sector = copy?.sector ?? falling?.data.sector ?? cycle.turn ?? cycle.tape.records.length;
+  const sector =
+    copy?.sector ??
+    falling?.data.sector ??
+    cycle.turn ??
+    (isTapeFull(cycle.tape) ? scene.handAt : cycle.tape.records.length);
   return Math.min(sector, cycle.tape.size - 1);
 }
 
@@ -205,6 +212,12 @@ function spillGears(scene: Scene) {
 function react(scene: Scene, battle: KeeperBattle, event: Told) {
   const { motions, sparks } = scene;
   switch (event.kind) {
+    case 'spawned':
+      // стенд начинает со второй фазы без ожидания: фигура уже летит, превращение закрыло бы поле
+      if (progressOf(motions, 'phase') === null) break;
+      stopMotion(motions, 'phase');
+      scene.later = [];
+      break;
     case 'slammed':
       startMotion(motions, 'slam', MS.slam, event);
       break;
@@ -510,6 +523,7 @@ function drawArena(c: Canvas, scene: Scene, battle: KeeperBattle) {
     drawCopyFall(c, aim, start, falling.t, hardenMs, fallMs);
   }
   if (flyer) drawFlyer(c, flyer, CELL);
+  if (plan && strike === null) drawWarning(c, plan);
   for (const { data, t, ms } of motionsOf<CopyAim>(motions, 'crumble')) drawBreak(c, data, t / ms);
 }
 
@@ -568,7 +582,7 @@ function draw(scene: Scene, c: Canvas, battle: KeeperBattle) {
 
   drawTower(c, scene.clock);
   drawFrame(c, battle.field);
-  if (copy) {
+  if (copy && lose === null && win === null) {
     drawRailMark(c, copy.record, copy.sector, false, motions.time);
     const next = cycle.turn === null ? null : cycle.tape.records[cycle.turn + 1];
     if (next) drawRailMark(c, next, cycle.turn! + 1, true, motions.time);
@@ -585,11 +599,12 @@ function draw(scene: Scene, c: Canvas, battle: KeeperBattle) {
   drawDial(c, {
     records: cycle.tape.records.map((record, i) => (recording?.data.sector === i ? null : record)),
     active,
-    mode: motionsOf(motions, 'copyFall').length && cycle.turn === null ? 'echo' : modeOf(battle),
+    mode: modeOf(battle),
     doneBefore: cycle.turn ?? 0,
     hand: scene.hand + tremble - (rewind === null ? 0 : 1080 * easeInOut(rewind)),
     isOpen: pose.isOpen,
-    cracks: hurt !== null || share < 1 ? Math.ceil((1 - share) / 0.17) : 0,
+    cracks: Math.max(Math.ceil((1 - share) / CRACK_SHARE), hurt === null ? 0 : 1),
+    isEmpty: win !== null && win > 0.36,
     clock: Math.abs(scene.clock),
     flash:
       strike !== null

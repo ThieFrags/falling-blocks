@@ -17,6 +17,8 @@ type Canvas = CanvasRenderingContext2D;
 
 export const REPLAY_PAUSE_MS = 700; // призрак показал ход и замер, прежде чем показать снова
 
+const COLUMNS = WINDOW.columns;
+
 const middle = (cells: Point[]): Point => [
   cells.reduce((sum, [x]) => sum + x, 0) / cells.length + 0.5,
   cells.reduce((sum, [, y]) => sum + y, 0) / cells.length + 0.5,
@@ -50,20 +52,26 @@ export function drawContour(c: Canvas, plan: CopyForecast, sector: number, time:
   c.arc(x, y, 12, 0, Math.PI * 2);
   c.fill();
   drawRoman(c, sector, x, y, color, 10);
-  if (isBad) {
-    const text = plan.isCramped ? 'не влезет, рассыплется' : 'перекроет вход!',
-      ty = Math.max(...cells.map(cell => cell[1])) * CELL + CELL + 14;
-    c.font = `700 14px ${TEXT_FONT}`;
-    c.textBaseline = 'middle';
-    c.textAlign = 'left';
-    const width = c.measureText(text).width,
-      tx = Math.min(Math.max(4, x - width / 2), 10 * CELL - width - 4);
-    c.lineWidth = 5;
-    c.strokeStyle = '#120c16';
-    c.strokeText(text, tx, ty);
-    c.fillStyle = '#ffd0d5';
-    c.fillText(text, tx, ty);
-  }
+  c.restore();
+}
+
+// чем опасна копия: поверх всего, иначе слова закрыла бы летящая фигура
+export function drawWarning(c: Canvas, plan: CopyForecast) {
+  if (!plan.isCramped && !plan.isDeadly) return;
+  const cells = flyerCells(plan.copy),
+    text = plan.isCramped ? 'не влезет' : 'перекроет вход!',
+    x = middle(cells)[0] * CELL,
+    y = Math.max(...cells.map(cell => cell[1])) * CELL + CELL + 16;
+  c.save();
+  c.font = `700 15px ${TEXT_FONT}`;
+  c.textBaseline = 'middle';
+  c.textAlign = 'left';
+  const width = c.measureText(text).width,
+    left = Math.min(Math.max(4, x - width / 2), COLUMNS * CELL - width - 4);
+  c.fillStyle = '#120c16e0';
+  c.fillRect(left - 4, y - 11, width + 8, 22);
+  c.fillStyle = '#ffd0d5';
+  c.fillText(text, left, y);
   c.restore();
 }
 
@@ -121,15 +129,15 @@ export function drawReplay(c: Canvas, record: MoveRecord, floorY: number, ms: nu
   };
   // шлейф из прошлых положений
   for (const [back, share] of [
-    [260, 0.1],
-    [130, 0.18],
+    [260, 0.07],
+    [130, 0.12],
   ])
     if (at < length + back) {
       const { m, x, y } = poseOf(at - back);
       ghostBlocks(c, m, x, y, GLOW, alpha * share);
     }
   const { m, x, y } = poseOf(at);
-  ghostBlocks(c, m, x, y, record.look, alpha * 0.42);
+  ghostBlocks(c, m, x, y, record.look, alpha * 0.36);
   const cells = matrixCells(m).map(([i, j]): Point => [x + i, y + j]);
   c.save();
   c.globalAlpha *= alpha * 0.8;

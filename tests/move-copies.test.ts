@@ -194,6 +194,13 @@ describe('прогноз', () => {
     expect(drawnField(field)).toEqual(before);
   });
 
+  it('ряд уже собран, но ещё горит: копия ляжет так, будто его нет', () => {
+    const copy = record(PIECE.O, { side: -1 }),
+      aim = (rows: string[]) => forecast(picture(rows), [{ land: now => aimCopy(now, copy).to }]);
+    expect(aim(['##########']).turns[0].flyer.y).toBe(18);
+    expect(aim(['##########']).turns[0].rows).toEqual([]);
+  });
+
   it('фигура, которой нет места, в прогнозе не ложится', () => {
     const field = picture(Array(19).fill('##........')),
       copy = record(PIECE.O, { side: -1 });

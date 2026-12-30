@@ -31,6 +31,7 @@ export interface DialLook {
   hand: number; // градусы от верха по часовой
   isOpen: boolean;
   cracks: number;
+  isEmpty: boolean; // шестерни высыпались
   clock: number;
   flash: number; // 0…1 выбранное деление вспыхнуло
   wipe: number | null; // 0…1 запись стирается
@@ -112,7 +113,7 @@ function drawWindow(c: Canvas, look: DialLook, sector: number) {
   }
   if (record) {
     c.save();
-    c.globalAlpha *= isIdle ? 0.38 : 1;
+    c.globalAlpha *= isIdle ? 0.5 : 1;
     for (const [bx, by] of miniCells(record, sector)) {
       c.save();
       c.translate(bx, by);
@@ -179,7 +180,9 @@ export function drawRoman(c: Canvas, sector: number, x: number, y: number, color
 
 export function drawDial(c: Canvas, look: DialLook) {
   put(c, rimSprite(look.isOpen), DIAL.x, DIAL.y);
-  if (look.isOpen) drawInside(c, look.clock);
+  if (look.isOpen && !look.isEmpty) drawInside(c, look.clock);
+  // под окошками: силуэты должны читаться и на разбитых часах
+  if (!look.isOpen && look.cracks) put(c, cracksSprite(Math.min(MAX_CRACKS, look.cracks)), DIAL.x, DIAL.y);
   drawHand(c, look.hand, look.isOpen ? GLOW : '#8e2f3c');
   for (let sector = 0; sector < NUMERALS.length; sector++) {
     drawWindow(c, look, sector);
@@ -203,5 +206,4 @@ export function drawDial(c: Canvas, look: DialLook) {
   c.fillRect(DIAL.x - half, DIAL.y + 66, half * 2, 18);
   c.fillStyle = look.mode === 'record' ? '#ffb3ba' : GHOST;
   c.fillText(text, DIAL.x, DIAL.y + 76);
-  if (!look.isOpen && look.cracks) put(c, cracksSprite(Math.min(MAX_CRACKS, look.cracks)), DIAL.x, DIAL.y);
 }
