@@ -122,6 +122,8 @@ export const singularity: Legend<SingularityBattle> = {
   hp: SINGULARITY.hp,
   size: SINGULARITY.field,
   phases: PHASE_TEXTS.map((texts, i) => ({ ...texts, from: phases[i] })),
+  steering:
+    'Стрелки поперёк полёта двигают, по полёту ускоряют, навстречу поворачивают. Фигуру, пущенную мимо, куб втянет, подлечится и дёрнет к себе все блоки. Потом он ненадолго сыт.',
   powers: {
     power: 'разрядить готовые грани',
     powerLeft: 'впустить фигуру с соседнего края против часовой, нужен заряд',
