@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  // страницы для разработки: sound.html и perks.html
-  "entry": ["src/main.ts", "lab/main.tsx", "lab/perks/perk-lab.tsx"],
+  // страницы для разработки: sound.html, perks.html и bosses.html
+  "entry": ["src/main.ts", "lab/main.tsx", "lab/perks/perk-lab.tsx", "lab/bosses/boss-lab.tsx"],
   "ignoreExportsUsedInFile": true,
   // подключены в app/styles/fonts.css, а стили knip не читает
   "ignoreDependencies": ["@fontsource(-variable)?/.*"],
