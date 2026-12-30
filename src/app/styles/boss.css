@@ -25,6 +25,17 @@ body.boss .game {
   pointer-events: none;
   z-index: 3;
 }
+/* вторая фаза: крупнее, светится и дышит */
+#bossSprite[data-phase='2'] {
+  --bs: calc(58px + var(--boss));
+  filter: drop-shadow(0 0 6px #ff5046) drop-shadow(0 0 12px var(--accent));
+  animation: phase-glow 1.1s steps(3) infinite alternate;
+}
+@keyframes phase-glow {
+  to {
+    filter: drop-shadow(0 0 2px #ff5046) drop-shadow(0 0 5px var(--accent));
+  }
+}
 .boss-info {
   display: grid;
   gap: 5px;

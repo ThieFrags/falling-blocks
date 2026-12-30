@@ -42,6 +42,7 @@ import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
 import { landItem } from './boss-effects';
+import { clearStones, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
 import { freshTricks, passNotches, stolenTrick, tickTricks } from './boss-tricks';
 import { gainFury } from '../tools/fury';
 import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
@@ -65,6 +66,7 @@ export function moveBoss(dt: number) {
 
 // боя больше нет. Сбрасываем и dying: пока он стоит, проигрыш не засчитывается
 export function leaveBoss() {
+  clearStones();
   Object.assign(boss, {
     key: null,
     dying: false,
@@ -74,6 +76,7 @@ export function leaveBoss() {
     bombLeft: 0,
     rageLeft: 0,
     ...freshTricks(),
+    ...freshPhase(),
   });
 }
 
@@ -111,6 +114,7 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     pieceSeen: game.pieces,
     stallTold: false,
     ...freshTricks(),
+    ...freshPhase(),
   });
   boss.junkLeft = junkPause(key);
   resetAchievements('fight');
@@ -132,6 +136,7 @@ export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
   boss.rageLeft = Math.max(0, boss.rageLeft - dt);
   moveBoss(dt);
+  tickPhase(dt);
   tickTricks(dt);
   tickJunk(dt);
   // бонго: фигура приплясывает
@@ -140,6 +145,7 @@ export function tickBoss(dt: number) {
     movePiece(coin() ? -1 : 1);
   }
   const before = boss.timer;
+  if (boss.isSecondPhase) return; // во второй фазе мешает правило поля, а не предметы
   boss.timer -= dt;
   if (before > BOSS_THROW.windupMs && boss.timer <= BOSS_THROW.windupMs) {
     emit('bossMood', 'windup');
@@ -274,7 +280,8 @@ export function damageBoss(points: number) {
     return;
   }
   passNotches();
-  if (!wasWounded && isWounded()) {
+  hurtTentacle(points);
+  if (!wasWounded && isWounded() && !BOSSES[boss.key!].phase) {
     emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
     emit('bossMood', 'laugh');
   }
@@ -304,8 +311,17 @@ export function onBossPiece() {
 }
 
 export function defeatBoss() {
+  clearStones();
   if (boss.key === 'octopus' && !boss.missed) achieve('dry');
-  Object.assign(boss, { dying: true, items: [], curses: {}, slippery: 0, bombLeft: 0, ...freshTricks() });
+  Object.assign(boss, {
+    dying: true,
+    items: [],
+    curses: {},
+    slippery: 0,
+    bombLeft: 0,
+    ...freshTricks(),
+    ...freshPhase(),
+  });
   gainFury(FURY_GAIN.bossDefeated);
   game.score += SCORE_POINTS.bossPerNumber * (BOSS_ORDER.indexOf(boss.key!) + 1);
   emit('bossMood', 'hurt');

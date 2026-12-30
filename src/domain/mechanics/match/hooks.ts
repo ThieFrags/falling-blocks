@@ -15,6 +15,7 @@ import { achieve } from './achievements';
 import { rememberMove } from '../tools/run-tools';
 import { blastReward, explodeTnt, furyBlast } from '../tools/bonuses';
 import { damageBoss, onBossPiece } from '../bosses/boss';
+import { markStone, petrifyPiece, shortCircuit } from '../bosses/boss-phases';
 import { catchFish } from '../field/cat';
 import { meltLava, rollElement, settleSand } from '../field/elements';
 import { gainFury } from '../tools/fury';
@@ -43,6 +44,7 @@ export const mechanics: EngineHooks = {
     dressPiece();
     if (game.piece.prank === 'giant' && collides(game.piece.m, game.piece.x, game.piece.y)) shrinkGiant();
     trophyTnt();
+    markStone();
   },
 
   pieceSlammed: smashJunk,
@@ -55,6 +57,7 @@ export const mechanics: EngineHooks = {
     else if (game.piece.el === 'lava') meltLava();
     settleSand();
     settlePrank(placed);
+    petrifyPiece(placed);
   },
 
   rowsCleared(rows, bombs, heavy) {
@@ -86,6 +89,8 @@ export const mechanics: EngineHooks = {
     growAcorn();
     if (hasCat()) catchFish();
   },
+
+  pieceHeld: () => shortCircuit('hold'),
 
   toppedOut: gameOver,
 };

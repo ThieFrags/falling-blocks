@@ -2,6 +2,7 @@
 import type { AchievementId, AchievementScope, Progress, RelicId, UpgradeId } from '../../types';
 import { keys } from '../../common/utils';
 import { ACHIEVEMENTS } from '../../content/achievements';
+import { isBossKey } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { loadJson, save } from '../../ports/saves';
 import { progress } from '../../state/state';
@@ -9,6 +10,8 @@ import { progress } from '../../state/state';
 // Счётчики достижений. Механики сообщают о событиях через achieve(), остальное решается здесь.
 export function loadProgress() {
   progress.done = (loadJson('achievements') as Progress['done'] | null) ?? {};
+  const phases = loadJson('boss-phases');
+  progress.phases = Array.isArray(phases) ? phases.filter(isBossKey) : [];
   progress.count = { ...(loadJson('achievement-count') as Progress['count'] | null) };
 }
 

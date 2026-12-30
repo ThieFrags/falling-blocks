@@ -1,5 +1,5 @@
 /** события игры: о чём логика сообщает картинке, звуку и окнам */
-import type { Achievement, CraftCell, Matrix, Point, ThrowKind, VoiceMood } from '../types';
+import type { Achievement, CraftCell, Matrix, Point, ThrowKind, ToolKey, VoiceMood } from '../types';
 
 export type SoundCue =
   'thud' | 'boom' | 'doom' | 'prank' | 'deflect' | 'win' | 'magnet' | 'hiss' | 'purr' | 'click' | 'pick';
@@ -31,6 +31,8 @@ export interface GameEvents {
   bossMood: VoiceMood;
   bossNumber: { text: string; color: string };
   itemLanded: ThrowKind;
+  petrified: Point[]; // фигура окаменела
+  shorted: ToolKey | 'hold'; // Вольт отключил
   // вопросы, карточки
   quizOpened: void;
   quizClosed: void;

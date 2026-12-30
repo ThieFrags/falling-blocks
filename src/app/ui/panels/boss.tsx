@@ -24,6 +24,7 @@ import { useFrame, useSprite } from '../hooks/use-paint';
 // Холст на странице всегда: по нему эффекты узнают, откуда летят предметы и где взрывается босс.
 export function BossSprite() {
   const isFight = useGameState(isBossFight);
+  const isSecond = useGameState(() => boss.isSecondPhase);
   const canvas = useRef<HTMLCanvasElement>(null);
   useFrame(() => {
     if (isBossFight()) canvas.current!.style.setProperty('--at', boss.x.toFixed(3)); // едет вслед за boss.x
@@ -39,6 +40,7 @@ export function BossSprite() {
       role="img"
       aria-label="Босс"
       hidden={!isFight}
+      data-phase={isSecond ? 2 : undefined}
       ref={canvas}
     />
   );
@@ -97,6 +99,8 @@ function JunkTimer() {
 }
 
 function describeRound() {
+  const phase = boss.isSecondPhase && boss.key && BOSSES[boss.key].phase;
+  if (phase) return 'фаза 2: ' + phase.name.toLowerCase();
   if (run.active) return 'этаж ' + run.floor;
   const round = isHardBoss() ? 'усиленный' : `раунд ${boss.round + 1} из ${BOSS_ORDER.length}`;
   return `${round}, ${difficulty().name.toLowerCase()}`;

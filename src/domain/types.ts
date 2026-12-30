@@ -95,6 +95,7 @@ export interface Piece {
   el: ElementKind | null;
   tnt?: boolean;
   prank?: PrankKind | null;
+  isStone?: boolean; // Гранит: окаменеет, когда ляжет
 }
 
 // ---------- таблицы ----------
@@ -162,6 +163,14 @@ export interface Boss {
   tricks: TrickKind[]; // чем бьёт на засечках здоровья
   items: ThrowKind[]; // что изредка кидает
   line: string;
+  phase?: BossPhase;
+}
+// вторая фаза: новое правило поля
+export interface BossPhase {
+  name: string;
+  rule: string; // что меняется
+  help: string; // как с этим жить
+  icon: ThrowKind;
 }
 
 export interface Throwable {
@@ -275,6 +284,7 @@ export interface HeldPiece {
   t: number;
   mark: number;
   el: ElementKind | null;
+  isStone?: boolean;
 }
 
 export interface Game {
@@ -423,7 +433,20 @@ export interface BossFight {
   trick: { kind: TrickKind; left: number } | null; // что готовит и сколько мс осталось
   trickRest: number; // мс до следующей подготовки
   lastTrick: TrickKind | null;
+  isSecondPhase: boolean;
+  grab: Tentacle | null;
+  grabRest: number; // мс до следующего захвата
+  lastGrab: number; // какой столбец хватал в прошлый раз
+  shorted: Partial<Record<ToolKey | 'hold', number>>; // Вольт: что отключено и на сколько мс
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
+}
+
+// щупальце Спрута: готовится, держит столбец, уползает
+export interface Tentacle {
+  col: number;
+  stage: 'warn' | 'hold' | 'leave';
+  left: number; // мс до следующей стадии
+  damage: number; // сколько урона получил босс за этот захват
 }
 
 export interface Goal {
@@ -511,6 +534,7 @@ export interface PrankState {
 export interface Progress {
   done: Partial<Record<AchievementId, boolean>>;
   count: Partial<Record<AchievementId, number>>;
+  phases: BossKey[]; // чью вторую фазу уже видел: объяснение только в первый раз
 }
 
 export interface Climb {

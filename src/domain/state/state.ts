@@ -128,6 +128,11 @@ export const boss: BossFight = {
   trick: null, // что готовит: { kind, left }
   trickRest: 0, // мс до следующей подготовки
   lastTrick: null,
+  isSecondPhase: false,
+  grab: null, // щупальце: { col, stage, left, damage }
+  grabRest: 0,
+  lastGrab: -1,
+  shorted: {}, // что отключил Вольт: ключ → сколько мс осталось
   swap: null, // какую фигуру в очереди подменяет Гад
 };
 
@@ -191,7 +196,7 @@ export const cat: Cat = {
 export const prank: PrankState = { next: null, warn: 0, kind: null, left: 0, wait: 0, sway: 0, steps: 0 };
 
 // достижения: done навсегда, count счётчики
-export const progress: Progress = { done: {}, count: {} };
+export const progress: Progress = { done: {}, count: {}, phases: [] };
 
 // «Подъём»: осколки, открытые ступени и покупки в мастерской
 export const climb: Climb = { shards: 0, open: 1, step: 1, best: 0, levels: {} };

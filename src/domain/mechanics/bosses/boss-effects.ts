@@ -1,5 +1,5 @@
 /** что делает каждый предмет */
-import type { Cell, Point, ThrowKind } from '../../types';
+import type { Point, ThrowKind } from '../../types';
 import { coin, dice, randomInt, shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
 import { BOARD_COLUMNS, BOARD_ROWS, LAST_COLUMN } from '../../config/shared/board-size';
@@ -10,13 +10,10 @@ import { emit } from '../../events/events';
 import { boss, game } from '../../state/state';
 import { hasCurse } from '../../rules/boss';
 import { hasTrophy } from '../../rules/perks';
-import { cellsWhere, dropCell, glued, junkRow, topOf } from '../../engine/board';
+import { canWrap, cellsWhere, dropCell, glued, junkRow, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
 import { startPrank } from '../field/pranks';
-
-// крем не склеивает другой крем, бомбу, кристалл и живые блоки
-const canGlue = (c: Cell) => !!c && (c === 'junk' || c === 'stone' || c.startsWith('rb') || isColor(c));
 
 // сначала сосед сбоку, а если там нечего клеить, то снизу
 function glueNeighbour([x, y]: Point) {
@@ -27,7 +24,7 @@ function glueNeighbour([x, y]: Point) {
       ]),
       [x, y + 1] as Point,
     ],
-    found = near.find(([nx, ny]) => canGlue(game.grid[ny]?.[nx] ?? null));
+    found = near.find(([nx, ny]) => canWrap(game.grid[ny]?.[nx] ?? null));
   if (found) game.grid[found[1]][found[0]] = glued(game.grid[found[1]][found[0]]!);
 }
 

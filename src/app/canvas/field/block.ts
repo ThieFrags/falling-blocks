@@ -1,8 +1,8 @@
 /** один блок */
-import type { Cell } from '../../../domain/types';
+import type { Cell, Piece } from '../../../domain/types';
 import { isColor } from '../../../domain/config/shared/piece-shapes';
 import { boss } from '../../../domain/state/state';
-import { unglued } from '../../../domain/engine/board';
+import { isPetrified, petrified, unwrapped } from '../../../domain/engine/board';
 import { fx } from './fx';
 import { icon } from '../sprites/icons';
 import { DISPLAY_FONT } from '../../common/fonts';
@@ -125,6 +125,37 @@ export function drawDebris(c: CanvasRenderingContext2D, X: number, Y: number, ki
   }
 }
 
+// чем рисовать клетку фигуры: v из её матрицы
+export function pieceCell(p: Piece, v: number) {
+  const cell = v === 2 ? 'rb' : p.tnt ? 'tnt' : p.c;
+  return p.isStone ? petrified(cell) : cell;
+}
+
+// камень поверх блока: цвет еле виден, трещины и заклёпки
+function drawStone(c: CanvasRenderingContext2D, X: number, Y: number, u: number) {
+  const put = (color: string, cells: number[][]) => {
+    c.fillStyle = color;
+    for (const [x, y, w, h] of cells) c.fillRect(X + x * u, Y + y * u, w * u, h * u);
+  };
+  put('#6d7080d0', [[0.2, 0.2, 9.6, 9.6]]);
+  put('#b9bcc9', [
+    [0.2, 0.2, 9.6, 1],
+    [0.2, 0.2, 1, 9.6],
+  ]);
+  put('#3c3e4a', [
+    [0.2, 8.8, 9.6, 1],
+    [8.8, 0.2, 1, 9.6],
+    [3, 2, 1, 2],
+    [4, 4, 2, 1],
+    [6, 5, 1, 2],
+    [2, 6, 2, 1],
+  ]);
+  put('#d6d8e2', [
+    [6, 2, 1, 1],
+    [4, 7, 1, 1],
+  ]);
+}
+
 // подтёки крема на склеенном блоке
 function drawGlue(c: CanvasRenderingContext2D, X: number, Y: number, u: number) {
   const [base, detail] = DEBRIS.cream;
@@ -164,10 +195,10 @@ export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, col
     c.fillRect(X + u * 4.5, Y + u * 6.5, u * 4, u);
     return;
   }
-  const inside = unglued(color);
+  const inside = unwrapped(color);
   if (inside) {
     drawBlock(c, x, y, inside, s);
-    drawGlue(c, X, Y, u);
+    (isPetrified(color) ? drawStone : drawGlue)(c, X, Y, u);
     return;
   }
   if (color in DEBRIS) {
@@ -208,4 +239,8 @@ export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, col
 
 // основной цвет клетки
 export const hexOf = (c: Cell) =>
-  isColor(c) ? c : c === 'water' ? '#4a9cff' : (DEBRIS[unglued(c) ? 'cream' : (c ?? '')]?.[0] ?? '#ffffff');
+  isColor(c)
+    ? c
+    : c === 'water'
+      ? '#4a9cff'
+      : (DEBRIS[isPetrified(c) ? 'stone' : unwrapped(c) ? 'cream' : (c ?? '')]?.[0] ?? '#ffffff');

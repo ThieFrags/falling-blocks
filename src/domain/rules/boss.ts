@@ -1,5 +1,5 @@
 /** что сейчас с боссом */
-import type { BossItem, BossKey, ThrowKind } from '../types';
+import type { BossItem, BossKey, ThrowKind, ToolKey } from '../types';
 import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
 import { boss } from '../state/state';
@@ -47,3 +47,11 @@ export const isStalling = () => boss.pieceMs > BOSS_JUNK.stallMs;
 
 // во сколько раз быстрее обычного лезет мусор
 export const junkSpeed = () => (isStalling() ? BOSS_JUNK.faster : isEnraged() ? BOSS_RAGE.junkSpeed : 1);
+
+// идёт вторая фаза этого босса
+export const inPhase = (key: BossKey) => boss.key === key && boss.isSecondPhase && !boss.dying;
+
+// столбец занят щупальцем
+export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;
+
+export const isShorted = (what: ToolKey | 'hold') => (boss.shorted[what] ?? 0) > 0;

@@ -1,5 +1,5 @@
 /** что летит и взрывается прямо сейчас */
-import type { Boss, BossKey } from '../../../domain/types';
+import type { Boss, BossKey, Point } from '../../../domain/types';
 
 // искра летит, вспышка стоит на месте и расходится
 export interface Spark {
@@ -42,6 +42,8 @@ export interface ShowData {
   };
   tsunami: { end: number };
   bossIntro: { sprite: HTMLCanvasElement; b: Boss; round: string; look: BossKey; landed?: boolean };
+  bossPhase: { key: BossKey; isNew: boolean; sprite: HTMLCanvasElement };
+  zap: { x: number; y: number; toX: number; toY: number };
   bossDeath: { x: number; y: number; w: number; h: number };
   banner: { title: string; text: string };
   stop: { title: string; effects: string[] };
@@ -90,7 +92,8 @@ export interface Fx {
   particles: (Spark | Flash)[];
   shows: Show[];
   rainbowUntil: number;
+  stone: { cells: Point[]; start: number } | null; // фигура каменеет
 }
 
 // эффекты
-export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0 };
+export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0, stone: null };

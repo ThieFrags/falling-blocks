@@ -5,7 +5,7 @@ import { isColor } from '../config/shared/piece-shapes';
 import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { game, input, landing, rhythm } from '../state/state';
-import { hasCurse } from '../rules/boss';
+import { hasCurse, isShorted } from '../rules/boss';
 import { floorCurse } from '../rules/perks';
 import { isRhythm } from '../rules/rhythm';
 import { topRow } from './board';
@@ -112,17 +112,24 @@ export function holdPiece() {
     game.piece.tnt ||
     game.piece.prank === 'giant' ||
     hasCurse('lock') ||
+    isShorted('hold') ||
     floorCurse('hold')
   )
     return;
   const h = game.held;
-  game.held = { t: game.piece.t, mark: game.piece.mark, el: game.piece.el };
+  game.held = {
+    t: game.piece.t,
+    mark: game.piece.mark,
+    el: game.piece.el,
+    isStone: game.piece.isStone,
+  };
   game.fallTime = 0;
   if (h === null) spawnPiece();
   else {
     cutDas();
-    game.piece = createPiece(h.t, h.mark, h.el);
+    game.piece = { ...createPiece(h.t, h.mark, h.el), isStone: h.isStone };
     if (collides(game.piece.m, game.piece.x, game.piece.y)) hooks.toppedOut();
   }
   game.canHold = false;
+  hooks.pieceHeld();
 }

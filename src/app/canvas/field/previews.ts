@@ -1,12 +1,13 @@
 /** окошки Hold и Дальше */
 import type { Piece } from '../../../domain/types';
+import { SHORT_CIRCUIT } from '../../../domain/config/modes/boss-phases';
 import { PIECE_SWAP } from '../../../domain/config/modes/boss-tricks';
 import { boss, game } from '../../../domain/state/state';
-import { hasCurse } from '../../../domain/rules/boss';
+import { hasCurse, isShorted } from '../../../domain/rules/boss';
 import { floorCurse } from '../../../domain/rules/perks';
 import { createPiece } from '../../../domain/engine/pieces';
 import { $ } from '../../common/dom';
-import { drawBlock } from './block';
+import { drawBlock, pieceCell } from './block';
 import { SPRITE_SIZE, spinFrames } from '../items/voxels';
 
 const SWAP_COLOR = '#ff5fa8'; // розовый, как у Гада
@@ -27,9 +28,7 @@ export function drawPreview(c: CanvasRenderingContext2D, piece: Piece, top: numb
     shown = piece.m.filter(r => r.some(v => v)),
     ox = (5 * k - shown[0].length) / 2,
     oy = top * k + (rows * k - shown.length) / 2;
-  shown.forEach((r, j) =>
-    r.forEach((v, i) => v && drawBlock(c, ox + i, oy + j, v === 2 ? 'rb' : piece.c, size)),
-  );
+  shown.forEach((r, j) => r.forEach((v, i) => v && drawBlock(c, ox + i, oy + j, pieceCell(piece, v), size)));
 }
 
 export function drawHold() {
@@ -41,8 +40,28 @@ export function drawHold() {
   }
   if (!game.held) return;
   c.globalAlpha = game.canHold ? 1 : 0.35; // тусклая, пока обмен недоступен
-  drawPreview(c, createPiece(game.held.t, game.held.mark, game.held.el), 0, 4);
+  const { t, mark, el, isStone } = game.held;
+  drawPreview(c, { ...createPiece(t, mark, el), isStone }, 0, 4);
   c.globalAlpha = 1;
+  if (isShorted('hold')) drawShort(c, boss.shorted.hold! / SHORT_CIRCUIT.offMs);
+}
+
+// Вольт отключил Hold: искрит, полоска показывает, сколько ждать
+function drawShort(c: CanvasRenderingContext2D, left: number) {
+  c.fillStyle = '#0a1230b0';
+  c.fillRect(0, 0, 80, 64);
+  c.fillStyle = Math.floor(performance.now() / 120) % 5 ? '#ffe14d' : '#ffffff';
+  for (const [x, y, w] of [
+    [42, 12, 10],
+    [38, 18, 10],
+    [34, 24, 18],
+    [40, 30, 10],
+    [36, 36, 10],
+    [33, 42, 7],
+  ])
+    c.fillRect(x, y, w, 6);
+  c.fillStyle = '#5ce1ff';
+  c.fillRect(6, 56, 68 * left, 4);
 }
 
 // пчёлы закрывают очередь

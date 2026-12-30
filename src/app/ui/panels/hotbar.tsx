@@ -4,7 +4,7 @@ import type { Action, Resource, ToolKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { ITEMS } from '../../../domain/content/recipes';
-import { cat, settings, tools } from '../../../domain/state/state';
+import { boss, cat, settings, tools } from '../../../domain/state/state';
 import { hasCat, toolCost, toolKeys } from '../../../domain/rules/perks';
 import { feedCat } from '../../../domain/mechanics/field/cat';
 import { canAfford } from '../../../domain/mechanics/tools/stock';
@@ -53,15 +53,17 @@ function ToolSlot({ tool }: { tool: ToolKey }) {
   const isAvailable = useGameState(() => toolKeys().includes(tool));
   const isAffordable = useGameState(() => canAfford(tool));
   const isFree = useGameState(() => !keys(toolCost(tool)).length);
+  const offFor = useGameState(() => Math.ceil((boss.shorted[tool] ?? 0) / 1000)); // отключил Вольт
   const about = useGameState(() => `${name}: ${describeCost(tool)}`);
   return (
     <button
       className={isFree ? 'tool-slot free' : 'tool-slot'}
+      data-shorted={offFor > 0 || undefined}
       id={`tool-${tool}`}
       type="button"
       aria-label={about}
       hidden={!isAvailable}
-      disabled={!isAffordable}
+      disabled={!isAffordable || offFor > 0}
       // судим по нажатию, а не по отпусканию: в ритме это важно
       onPointerDown={e => {
         e.preventDefault();
@@ -73,6 +75,7 @@ function ToolSlot({ tool }: { tool: ToolKey }) {
     >
       <KeyCap action={tool} />
       <PixelIcon name={pic} color={color} />
+      {offFor > 0 && <b className="shorted">⚡ {offFor}</b>}
       <SlotText name={name}>
         {keys(cost).map(resource => (
           <Need key={resource} tool={tool} resource={resource} />

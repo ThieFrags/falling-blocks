@@ -15,6 +15,7 @@ export interface EngineHooks {
   rainbowBurned(cells: number): void;
   clusterBurned(cells: number, chain: number, paint: number): void; // chain: какой по счёту взрыв подряд
   moveFinished(spin: boolean): void; // ряды и взрывы посчитаны
+  pieceHeld(): void; // обмен через Hold уже сделан
   toppedOut(): void; // фигуре нет места
 }
 

@@ -2,6 +2,7 @@
 import type { Boss, BossKey, Throwable, ThrowKind, TrickKind } from '../types';
 import { plural, seconds } from '../common/utils';
 import { BOSS_ITEMS } from '../config/modes/boss-items';
+import { SHORT_CIRCUIT, TENTACLE } from '../config/modes/boss-phases';
 import { PIECE_SWAP } from '../config/modes/boss-tricks';
 
 // Боссы в порядке БОСС РАШ. tricks: приёмы на засечках здоровья, items: что изредка кидает (см. THROWABLES).
@@ -41,6 +42,12 @@ const bosses = {
     tricks: ['ink', 'lamp'],
     items: ['anchor', 'puffer'],
     line: 'Свистать всех на дно!',
+    phase: {
+      name: 'Щупальце',
+      icon: 'ink',
+      rule: `Хватает столбец у стены и держит ${seconds(TENTACLE.holdMs)}. Ставить туда нельзя. Какой столбец, видно заранее.`,
+      help: `Нанеси ${TENTACLE.releaseDamage} урона, например убери два ряда, и щупальце отпустит раньше.`,
+    },
   },
   golem: {
     name: 'Гранит Кристаллыч',
@@ -50,6 +57,12 @@ const bosses = {
     tricks: ['rock', 'lamp'],
     items: ['crystal'],
     line: 'Каменный. Век. Твой.',
+    phase: {
+      name: 'Окаменение',
+      icon: 'rock',
+      rule: 'Каждая пятая фигура каменеет, когда ляжет, и убирается только со второго собранного ряда.',
+      help: 'Каменную видно заранее в «Дальше». Ставь её с умом или разбей киркой и динамитом.',
+    },
   },
   robot: {
     name: 'DJ Вольт',
@@ -59,6 +72,12 @@ const bosses = {
     tricks: ['vinyl', 'mic'],
     items: ['disco'],
     line: 'Сейчас будет дроп!',
+    phase: {
+      name: 'Короткое замыкание',
+      icon: 'mic',
+      rule: `Использовал Hold или инструмент, и он отключается на ${seconds(SHORT_CIRCUIT.offMs)}.`,
+      help: 'Чередуй их и береги нужное на трудный момент.',
+    },
   },
   king: {
     name: 'Король Черепан',

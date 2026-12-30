@@ -98,8 +98,8 @@ export function applyRewind() {
   }
   payFor('rewind');
   run.history.pop();
-  const { t, mark, el: element } = game.piece;
-  game.queue.unshift(createPiece(t, mark, element));
+  const { t, mark, el: element, isStone } = game.piece;
+  game.queue.unshift({ ...createPiece(t, mark, element), isStone });
   game.grid = last.grid;
   game.score = last.score;
   game.lines = last.lines;

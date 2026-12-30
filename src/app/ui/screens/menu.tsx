@@ -12,6 +12,7 @@ import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { el } from '../../common/dom';
 import { SceneCard } from '../common/scene-card';
 import { AchievementsButton } from '../dialogs/achievements';
+import { BestiaryButton } from '../dialogs/bestiary';
 import { openGuide } from '../guide';
 import { useGameState } from '../hooks/use-game-state';
 
@@ -33,6 +34,7 @@ export function MenuScreen() {
           Как играть и бонусы
         </button>
         <AchievementsButton />
+        <BestiaryButton />
       </div>
       <p id="menuBest">{best > 0 && 'Рекорд ' + best.toLocaleString('ru')}</p>
     </section>
