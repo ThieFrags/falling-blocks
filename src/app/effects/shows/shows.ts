@@ -65,6 +65,8 @@ export function clearShows() {
   fx.shows = [];
   fx.rainbowUntil = 0;
   fx.stone = null;
+  fx.returned = null;
+  fx.box = null;
   const cv = $<HTMLCanvasElement>('epic');
   cv.getContext('2d')!.clearRect(0, 0, cv.width, cv.height);
   shakeTargets().forEach(stopAnimations);

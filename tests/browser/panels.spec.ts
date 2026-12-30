@@ -168,9 +168,39 @@ test('проигрыш: итоги, рекорд и новая партия с �
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [
+  [1500, 900],
+  [800, 600],
+])
+  test(`классика: без крафта и «Серии», поле выше и всё помещается: ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await play(page, 'classic');
+    await expect(page.locator('.hotbar, #streakPanel, .message')).toHaveCount(0);
+    for (const box of await page.locator('#board, .side > .panel').all()) {
+      const { x, y, width: w, height: h } = (await box.boundingBox())!;
+      expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
+      expect(x + w).toBeLessThanOrEqual(width);
+      expect(y + h).toBeLessThanOrEqual(height);
+    }
+    const tall = (await page.locator('#board').boundingBox())!.height;
+    // клавиши предметов молчат, даже если ресурсы откуда-то взялись
+    await page.evaluate(() => Object.assign(window.__game.state.tools.stock, { S: 9, I: 9, Y: 9 }));
+    for (const key of ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'])
+      await page.keyboard.press(key);
+    expect(await page.evaluate(() => Boolean(window.__game.state.game.piece.tnt))).toBe(false);
+    expect(await stateOf(page)).toBe('play');
+    await expect(page.locator('.message')).toHaveCount(0);
+    await call(page, 'match/match', 'openMenu');
+    await play(page, 'nature');
+    await expect(page.locator('.hotbar')).toBeVisible();
+    expect((await page.locator('#board').boundingBox())!.height).toBeLessThan(tall);
+    expect(errors).toEqual([]);
+  });
+
 test('крафтовая панель: предмет срабатывает по нажатию мышью и списывает ресурсы', async ({ page }) => {
   const errors = await openGame(page);
-  await play(page, 'classic');
+  await play(page, 'nature');
   const tnt = page.locator('#tool-tnt');
   await expect(tnt).toBeDisabled();
   await expect(page.locator('#tool-cart')).toBeHidden(); // только по чертежу в забеге
@@ -521,7 +551,7 @@ test('забег: жизни, цель, ярость по клику и сбор
 });
 
 // сразу к половине здоровья, без приёмов и мусора
-async function toSecondPhase(page: Page, key: 'octopus' | 'golem' | 'robot') {
+async function toSecondPhase(page: Page, key: 'clown' | 'monkey' | 'octopus' | 'golem' | 'robot' | 'king') {
   await launchBoss(page, key);
   await page.evaluate(() => {
     const { boss, tools } = window.__game.state;
@@ -555,14 +585,54 @@ test('вторая фаза: игра ждёт, пока читают, клав�
   await expect.poll(row).not.toBe(before);
   expect(await pieces()).toBe(count);
   await expect(page.locator('#bossSprite')).toHaveAttribute('data-phase', '2');
+  await expect(page.locator('#bossKit')).not.toContainText('Изредка кидает');
   expect(await page.evaluate(() => localStorage.getItem('blocks-boss-phases'))).toBe('["octopus"]');
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [
+  [1500, 900],
+  [800, 600],
+])
+  test(`Король: призрак за плечом и плашка с правилом, поле свободно, окно ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openGame(page);
+    await toSecondPhase(page, 'king');
+    await page.waitForTimeout(1500); // раньше клавиша заставку не закроет
+    await page.keyboard.press('ArrowLeft');
+    const ghost = page.locator('#bossGhost'),
+      badge = page.locator('#ghost');
+    // самое длинное объяснение у Гранита: он и придёт первым
+    await page.evaluate(() => {
+      const { boss } = window.__game.state;
+      Object.assign(boss, { summoned: ['clown', 'tree', 'octopus', 'robot'], summonRest: 100 });
+    });
+    await expect(badge).toContainText('Гранит Кристаллыч');
+    await expect(badge.locator('.help')).toBeVisible(); // его фазу ещё не встречали
+    await expect(ghost).toBeVisible();
+    for (const kind of ['ink', 'mic', 'fire']) await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
+    expect(await overlaps(page)).toEqual([]);
+    const [low, top] = await page.evaluate(() => [
+      document.querySelector('#bossGhost')!.getBoundingClientRect().bottom,
+      document.querySelector('#board')!.getBoundingClientRect().top,
+    ]);
+    expect(low).toBeLessThanOrEqual(top + 1);
+    await page.evaluate(() => {
+      Object.assign(window.__game.state.boss.summon!, { stage: 'active', left: 3000 });
+      window.__game.state.progress.phases.push('golem');
+    });
+    await expect(badge).toContainText(/·\s[1-3]\sс/);
+    await expect(badge.locator('.help')).toHaveCount(0); // знакомому хватает правила
+    await expect(ghost).toHaveCount(0, { timeout: 8000 });
+    await expect(badge).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
 test('объяснение один раз: потом короткая заставка и запись в бестиарии', async ({ page }) => {
   const errors = await openGame(page, { 'boss-phases': '["robot"]' });
   await page.click('.bestiary-open');
-  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Гада второй фазы пока нет
   await page.click('[data-beast=robot]');
   await expect(page.locator('.beast-phase')).toContainText('отключается на 15 секунд');
   await page.click('[data-beast=golem]');
@@ -582,5 +652,74 @@ test('объяснение один раз: потом короткая заст
   await page.keyboard.press('Escape');
   await page.click('.bestiary-open');
   await expect(page.locator('[data-beast=robot]')).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('коробка Гада: закрытая не выдаёт фигуру, поворот молчит, Hold открывает', async ({ page }) => {
+  const errors = await openGame(page, { 'boss-phases': '["clown"]' });
+  await toSecondPhase(page, 'clown');
+  const row = () => page.evaluate(() => window.__game.state.game.piece.y);
+  const before = await row();
+  await expect.poll(row, { timeout: 6000 }).not.toBe(before); // заставка закрылась
+  // на поле, в «Дальше» и внизу одно и то же, что бы ни лежало внутри
+  const looks = await page.evaluate(async () => {
+    const pieces = '/src/domain/engine/pieces.ts',
+      box = '/src/app/canvas/field/surprise-box.ts',
+      previews = '/src/app/canvas/field/previews.ts';
+    const { createPiece } = await import(pieces);
+    const { drawClosedPiece } = await import(box);
+    const { drawPreview } = await import(previews);
+    const { now } = performance;
+    performance.now = () => 500; // крышка на месте
+    const shots = [0, 1, 2, 3, 4, 5, 6].map(t => {
+      const view = document.createElement('canvas');
+      Object.assign(view, { width: 300, height: 700 });
+      const c = view.getContext('2d')!,
+        piece = { ...createPiece(t), isBoxed: true };
+      drawClosedPiece(c, piece);
+      c.translate(0, 610);
+      drawPreview(c, piece, 0, 3);
+      return view.toDataURL();
+    });
+    performance.now = now;
+    const { game } = window.__game.state;
+    game.piece = { ...createPiece(2), isBoxed: true };
+    game.canHold = true;
+    return shots;
+  });
+  expect(new Set(looks).size).toBe(1);
+  await page.keyboard.press('ArrowUp');
+  expect(await page.evaluate(() => window.__game.state.game.piece.s)).toBe(0);
+  await page.keyboard.press('KeyC');
+  await expect(page.locator('.message').first()).toHaveText('Сюрприз! Коробка открылась');
+  expect(await page.evaluate(() => window.__game.state.game.held?.t)).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+test('Бабиздюля крадёт фигуру из Hold, а за два ряда роняет обратно', async ({ page }) => {
+  const errors = await openGame(page, { 'boss-phases': '["monkey"]' });
+  await toSecondPhase(page, 'monkey');
+  const theft = () =>
+    page.evaluate(() => {
+      const { boss, game } = window.__game.state;
+      return { stage: boss.theft?.stage, held: game.held?.t ?? null, piece: game.piece.t };
+    });
+  const row = () => page.evaluate(() => window.__game.state.game.piece.y);
+  const before = await row();
+  await expect.poll(row, { timeout: 6000 }).not.toBe(before); // заставка закрылась
+  const { piece } = await theft();
+  await page.keyboard.press('KeyC');
+  expect((await theft()).held).toBe(piece);
+  await page.evaluate(() => (window.__game.state.boss.theftRest = 1));
+  await expect.poll(async () => (await theft()).stage).toBe('warn');
+  await expect(page.locator('#throws')).toBeVisible(); // рука тянется к Hold
+  await page.evaluate(() => (window.__game.state.boss.theft!.left = 1));
+  await expect.poll(async () => (await theft()).stage).toBe('away');
+  await expect(page.locator('.message').first()).toHaveText('Украла фигуру из Hold!');
+  await page.keyboard.press('KeyC');
+  expect((await theft()).held).toBeNull();
+  await call(page, 'bosses/boss-phases', 'countTheftRows', 2);
+  expect(await theft()).toMatchObject({ stage: undefined, held: piece });
+  await expect(page.locator('.message').first()).toHaveText('Уронила твою фигуру!');
   expect(errors).toEqual([]);
 });

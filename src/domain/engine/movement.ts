@@ -30,8 +30,11 @@ export function movePiece(side: number) {
   } while (boss.slippery || game.piece.el === 'ice'); // после банана фигура скользит до упора, лёд всегда
 }
 
+// квадрату поворот не нужен, а закрытую коробку не повернуть
+const canRotate = () => game.piece.t !== PIECE.O && !game.piece.tnt && !game.piece.isBoxed;
+
 export function rotatePiece(dir: number) {
-  if (game.piece.t === PIECE.O || game.piece.tnt) return;
+  if (!canRotate()) return;
   const n = game.piece.m.length;
   const m = game.piece.m.map((r, y) =>
     r.map((_, x) => (dir > 0 ? game.piece.m[n - 1 - x][y] : game.piece.m[x][n - 1 - y])),
@@ -55,7 +58,7 @@ export function rotatePiece(dir: number) {
 
 // поворот на 180
 export function rotate180() {
-  if (game.piece.t === PIECE.O || game.piece.tnt) return;
+  if (!canRotate()) return;
   const m = game.piece.m.map(r => [...r].reverse()).reverse();
   for (const [dx, dy] of KICKS_HALF_TURN)
     if (!collides(m, game.piece.x + dx, game.piece.y + dy)) {

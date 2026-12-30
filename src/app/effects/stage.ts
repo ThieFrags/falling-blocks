@@ -23,6 +23,7 @@ import {
   drawRewind,
   rewindFx,
 } from './shows/show-run';
+import { spinShow, tickSpin } from './shows/show-spin';
 import { drawStop, stopShow } from './shows/show-stop';
 import { drawTsunami, tsunamiShow } from './shows/show-tsunami';
 import { clearShows } from './shows/shows';
@@ -49,6 +50,7 @@ export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
   bossDeath: drawBossDeath,
   bossPhase: drawPhase,
   zap: drawZap,
+  spin: tickSpin,
 };
 
 // фигура и её тень поверх любых взрывов: игрок всегда видит, чем управляет
@@ -100,6 +102,7 @@ export function tickShows() {
 export const showStage: Stage = {
   play(cue, next = () => {}) {
     if (cue.kind === 'banner') bannerShow(cue.title, cue.text, next);
+    else if (cue.kind === 'spin') spinShow(cue.ms, next);
     else if (cue.kind === 'stop') stopShow(cue.title, cue.effects, cue.isLong, next);
     else if (cue.kind === 'bossIntro') bossIntroShow(cue.boss);
     else if (cue.kind === 'bossPhase') phaseShow(cue.boss, cue.isNew);

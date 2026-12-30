@@ -75,7 +75,7 @@ export type TrackKey =
   | 'throne';
 
 // ---------- поле и фигуры ----------
-// null, цвет, 'junk', 'water' и другие особые клетки или 'rb' + цвет у радужной; 'gl' + клетка у склеенной кремом
+// null, цвет, 'junk', 'water' и другие особые клетки или 'rb' + цвет у радужной; 'gl' + клетка у склеенной кремом, 'pt' + клетка у окаменевшей
 export type Cell = string | null;
 export type Grid = Cell[][];
 export type Point = [x: number, y: number];
@@ -96,6 +96,7 @@ export interface Piece {
   tnt?: boolean;
   prank?: PrankKind | null;
   isStone?: boolean; // Гранит: окаменеет, когда ляжет
+  isBoxed?: boolean; // Гад: едет в закрытой коробке
 }
 
 // ---------- таблицы ----------
@@ -139,6 +140,7 @@ export interface Mode {
   info: string;
   theme: ThemeKey;
   themeWithQuestions?: ThemeKey;
+  isPure?: boolean; // только фигуры, ряды и уровни: без крафта, взрывов, радуги, комбо и T-spin
   track: TrackKey;
   music: string;
 }
@@ -163,13 +165,14 @@ export interface Boss {
   tricks: TrickKind[]; // чем бьёт на засечках здоровья
   items: ThrowKind[]; // что изредка кидает
   line: string;
-  phase?: BossPhase;
+  phase: BossPhase;
 }
 // вторая фаза: новое правило поля
 export interface BossPhase {
   name: string;
   rule: string; // что меняется
   help: string; // как с этим жить
+  brief?: string; // правило в двух словах, для плашки призрака
   icon: ThrowKind;
 }
 
@@ -266,6 +269,27 @@ export interface Choice {
   reroll?(): ChoiceOption[];
   skip?(): void;
   skipText?: string;
+}
+
+// UPGRADER: что ставят и что хотят получить
+export type UpgradeTarget = { kind: 'card'; id: UpgradeId } | { kind: 'relic'; id: RelicId };
+export type Stake = UpgradeTarget | { kind: 'souvenir'; id: SouvenirId };
+export interface Attempt {
+  stage: 'spin' | 'done';
+  chance: number;
+  roll: number; // 0…1: место стрелки на круге, до chance удача
+  isWon: boolean;
+  stakes: Stake[];
+  levels: Partial<Record<UpgradeId, number>>; // какими были поставленные причмочки
+  resources: number;
+}
+export interface Machine {
+  shelf: UpgradeTarget[];
+  stakes: Stake[];
+  portions: number; // порций ресурсов в ставке
+  target: UpgradeTarget | null;
+  triesLeft: number;
+  attempt: Attempt | null;
 }
 
 // подсказка викторины: option это номер неверного ответа, by чья помощь
@@ -434,19 +458,50 @@ export interface BossFight {
   trickRest: number; // мс до следующей подготовки
   lastTrick: TrickKind | null;
   isSecondPhase: boolean;
+  summon: Summon | null; // Король: чей призрак сейчас на поле
+  summonRest: number; // мс до следующего
+  summoned: BossKey[]; // кто уже приходил, по порядку
+  root: Root | null;
+  rootRest: number; // мс до следующего корня
+  lastRoot: number; // в каком столбце был прошлый
+  theft: Theft | null;
+  theftRest: number; // мс до следующей кражи
   grab: Tentacle | null;
   grabRest: number; // мс до следующего захвата
   lastGrab: number; // какой столбец хватал в прошлый раз
+  boxIn: number; // Гад: через сколько новых фигур в «Дальше» придёт коробка
+  lastQueued: Piece | null; // последняя в «Дальше»: сменилась, значит пришла новая
+  isBoxSeen: boolean; // коробка в этом бою уже открывалась
   shorted: Partial<Record<ToolKey | 'hold', number>>; // Вольт: что отключено и на сколько мс
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
 }
 
+// призрак павшего босса: пришёл, его правило работает, тает
+export interface Summon {
+  key: BossKey;
+  stage: 'wait' | 'active' | 'fade';
+  left: number; // мс до конца стадии
+}
+// корень Баобабыча: cells клеток уже выросло, следующая через left мс
+export interface Root {
+  col: number;
+  cells: number;
+  left: number;
+}
+// кража Бабиздюли: warn тянется к Hold, away держит фигуру у себя
+export interface Theft {
+  stage: 'warn' | 'away';
+  left: number; // мс до кражи или до возврата
+  rows: number; // сколько рядов убрано с кражи
+  piece: HeldPiece | null;
+}
 // щупальце Спрута: готовится, держит столбец, уползает
 export interface Tentacle {
   col: number;
   stage: 'warn' | 'hold' | 'leave';
   left: number; // мс до следующей стадии
   damage: number; // сколько урона получил босс за этот захват
+  holdMs: number; // на сколько хватает
 }
 
 export interface Goal {
@@ -493,6 +548,7 @@ export interface Run {
   shelf: ShelfItem[]; // товары в открытой лавке
   shopDry: number; // этажей подряд без лавки
   heartsBought: number;
+  sawUpgrader: boolean; // дверь с машиной уже предлагали
   climb: boolean; // забег в «Подъёме»
   step: number;
   rules: Required<Rules> | null; // правила ступени вместо DIFFICULTIES

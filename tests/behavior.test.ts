@@ -260,6 +260,7 @@ describe('вопросы', () => {
 });
 
 describe('режим, тема и сложность', () => {
+  beforeEach(() => startMatch('classic')); // незнакомый пак оставляет режим, который был
   const open = (saved: Record<string, string>) => {
     vi.mocked(storage.load).mockImplementation(key => saved[key] ?? null);
     loadMode();

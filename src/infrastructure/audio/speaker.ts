@@ -7,7 +7,9 @@ import {
   clickSound,
   doomSound,
   furySound,
+  loseSound,
   magnetSound,
+  tickSound,
   meow,
   pickaxeHits,
   prankSound,
@@ -36,6 +38,8 @@ const SOUNDS = {
   rainbow: rainbowSound,
   cart: cartSound,
   rewind: rewindSound,
+  tick: tickSound,
+  lose: loseSound,
 };
 
 export const gameSpeaker = {

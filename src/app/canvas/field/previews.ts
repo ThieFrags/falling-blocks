@@ -3,11 +3,13 @@ import type { Piece } from '../../../domain/types';
 import { SHORT_CIRCUIT } from '../../../domain/config/modes/boss-phases';
 import { PIECE_SWAP } from '../../../domain/config/modes/boss-tricks';
 import { boss, game } from '../../../domain/state/state';
-import { hasCurse, isShorted } from '../../../domain/rules/boss';
+import { hasCurse, isHoldStolen, isShorted } from '../../../domain/rules/boss';
 import { floorCurse } from '../../../domain/rules/perks';
-import { createPiece } from '../../../domain/engine/pieces';
+import { remakePiece } from '../../../domain/engine/pieces';
 import { $ } from '../../common/dom';
 import { drawBlock, pieceCell } from './block';
+import { drawBox, drawHoldFlash } from './surprise-box';
+import { drawStolen, isHeldFlying, shakeHeld } from './theft';
 import { SPRITE_SIZE, spinFrames } from '../items/voxels';
 
 const SWAP_COLOR = '#ff5fa8'; // розовый, как у Гада
@@ -22,6 +24,10 @@ export function previewContext(id: string) {
 
 // фигура по центру полосы высотой rows клеток, начиная с клетки top
 export function drawPreview(c: CanvasRenderingContext2D, piece: Piece, top: number, rows: number) {
+  if (piece.isBoxed) {
+    drawBox(c, 8, top * 16 + 8, 1.6);
+    return;
+  }
   // гигантская в окошко целиком не влезает, рисуем мельче
   const size = piece.prank === 'giant' ? 10 : 16,
     k = 16 / size,
@@ -38,10 +44,19 @@ export function drawHold() {
     c.drawImage(spinFrames('lock')[0], 18, 10, SPRITE_SIZE, SPRITE_SIZE);
     return;
   }
-  if (!game.held) return;
-  c.globalAlpha = game.canHold ? 1 : 0.35; // тусклая, пока обмен недоступен
-  const { t, mark, el, isStone } = game.held;
-  drawPreview(c, { ...createPiece(t, mark, el), isStone }, 0, 4);
+  if (isHoldStolen()) {
+    drawStolen(c);
+    return;
+  }
+  const { held } = game;
+  if (!held || isHeldFlying()) return;
+  const drawHeld = () => {
+    c.globalAlpha = game.canHold ? 1 : 0.35; // тусклая, пока обмен недоступен
+    drawPreview(c, remakePiece(held), 0, 4);
+  };
+  if (boss.theft) shakeHeld(c, drawHeld);
+  else drawHeld();
+  drawHoldFlash(c);
   c.globalAlpha = 1;
   if (isShorted('hold')) drawShort(c, boss.shorted.hold! / SHORT_CIRCUIT.offMs);
 }

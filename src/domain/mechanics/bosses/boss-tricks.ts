@@ -7,7 +7,7 @@ import { BOSS_TRICK, PIECE_SWAP } from '../../config/modes/boss-tricks';
 import { BOSSES } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { boss, game } from '../../state/state';
-import { bossTricks, hasCurse, notchShares } from '../../rules/boss';
+import { bossTricks, ghosts, hasCurse, notchShares } from '../../rules/boss';
 import { floorCurse } from '../../rules/perks';
 import { createPiece } from '../../engine/pieces';
 import { umbrellaBlocks } from '../field/garbage';
@@ -54,7 +54,7 @@ export function tickTricks(dt: number) {
     return;
   }
   boss.trickRest = Math.max(0, boss.trickRest - dt);
-  if (boss.tricksDue && !boss.trickRest) prepareTrick();
+  if (boss.tricksDue && !boss.trickRest && !ghosts().length) prepareTrick(); // засечки Короля тратит армия павших
 }
 
 // то, что ещё действует, второй раз не вешаем
@@ -93,7 +93,7 @@ function castTrick(kind: TrickKind) {
 function swapTarget() {
   if (hasCurse('hive') || floorCurse('blind')) return null;
   const { fromPlace, toPlace, favourites } = PIECE_SWAP,
-    near = game.queue.slice(fromPlace, toPlace + 1).filter(p => !p.prank),
+    near = game.queue.slice(fromPlace, toPlace + 1).filter(p => !p.prank && !p.isBoxed),
     shape = favourites.find(t => near.some(p => p.t === t));
   return near.find(p => p.t === shape) ?? null;
 }

@@ -14,6 +14,7 @@ import { CELL } from './canvas';
 import { drawCat } from './cat';
 import { drawParticles } from './particles';
 import { drawHold, drawQueue } from './previews';
+import { drawClosedPiece } from './surprise-box';
 import { drawCurses, drawThreats } from './throws';
 
 export function drawGame() {
@@ -61,6 +62,10 @@ export function wobble(p: Piece, i: number, j: number): Point {
 // фигура и её тень там, где она приземлится
 export function drawActivePiece(c: CanvasRenderingContext2D) {
   const p = game.piece;
+  if (p.isBoxed) {
+    drawClosedPiece(c, p);
+    return;
+  }
   let floor = p.y;
   while (!collides(p.m, p.x, floor + 1)) floor++;
   p.m.forEach((r, j) =>

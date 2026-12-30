@@ -25,6 +25,12 @@ export function takeSouvenir(id: SouvenirId) {
   });
 }
 
+// проиграл в UPGRADER
+export function loseSouvenir(id: SouvenirId) {
+  run.souvenirs = run.souvenirs.filter(s => s !== id);
+  if (id === 'cat') resetCat();
+}
+
 // в начале забега один случайный из основных, со «Старым чертежом» ещё один любой
 export function giveStartSouvenirs(next: () => void) {
   takeSouvenir(missing(START_SOUVENIRS)[0]);

@@ -11,7 +11,7 @@ export const I = 0,
   T = 2;
 
 // новая партия в выбранном режиме; случайность всегда одна и та же
-export function startMatch(mode: ModeKey = 'classic') {
+export function startMatch(mode: ModeKey = 'quiz') {
   vi.clearAllMocks();
   setRandomSource(seededRandom(1));
   Object.assign(boss, { mode: 'campaign', round: 0 });

@@ -1,8 +1,12 @@
 /** что сейчас с боссом */
-import type { BossItem, BossKey, ThrowKind, ToolKey } from '../types';
+import type { BossItem, BossKey, Piece, Point, ThrowKind, ToolKey } from '../types';
+import { clamp } from '../common/utils';
+import { BOARD_COLUMNS } from '../config/shared/board-size';
+import { PIECE } from '../config/shared/piece-shapes';
 import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
+import { SURPRISE_BOX } from '../config/modes/boss-phases';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
-import { boss } from '../state/state';
+import { boss, run } from '../state/state';
 import { difficulty } from './difficulty';
 
 export const isBossFight = () => boss.key !== null;
@@ -48,10 +52,32 @@ export const isStalling = () => boss.pieceMs > BOSS_JUNK.stallMs;
 // во сколько раз быстрее обычного лезет мусор
 export const junkSpeed = () => (isStalling() ? BOSS_JUNK.faster : isEnraged() ? BOSS_RAGE.junkSpeed : 1);
 
-// идёт вторая фаза этого босса
-export const inPhase = (key: BossKey) => boss.key === key && boss.isSecondPhase && !boss.dying;
+// призрак этого босса пришёл к Королю и ещё не тает
+export const isSummoned = (key: BossKey) => boss.summon?.key === key && boss.summon.stage !== 'fade';
+
+// действует правило второй фазы этого босса: своей или у призрака
+export const inPhase = (key: BossKey) =>
+  boss.isSecondPhase && !boss.dying && (boss.key === key || isSummoned(key));
+
+// Кого Король может позвать. Если некого, на засечках остаются его обычные приёмы
+export const ghosts = () =>
+  boss.key === 'king' && inPhase('king')
+    ? BOSS_ORDER.filter(k => k !== 'king' && (!run.active || run.trophies.includes(k)))
+    : [];
 
 // столбец занят щупальцем
 export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;
 
+// фигура из Hold у Бабиздюли, обмен закрыт
+export const isHoldStolen = () => boss.theft?.stage === 'away';
+
 export const isShorted = (what: ToolKey | 'hold') => (boss.shorted[what] ?? 0) > 0;
+
+// Левый верхний угол коробки на поле. Не выдаёт, что внутри: место у любой фигуры одно и то же
+export function boxCorner(p: Piece): Point {
+  const { width } = SURPRISE_BOX,
+    spawnX = (BOARD_COLUMNS - p.m[0].length) >> 1,
+    middle = (BOARD_COLUMNS - width) >> 1;
+  // у палки в матрице сверху пустой ряд
+  return [clamp(p.x - spawnX + middle, 0, BOARD_COLUMNS - width), p.y + (p.t === PIECE.I ? 1 : 0)];
+}

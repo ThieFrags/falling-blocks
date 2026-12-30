@@ -19,6 +19,7 @@ export const DEBRIS: Record<string, [base: string, detail: string]> = {
   crack: ['#4d7f8c', '#1d3a44'],
   bomb: ['#34333f', '#e5303a'],
   stone: ['#8b7fa8', '#5d5378'], // гигантская фигура
+  root: ['#8a5a2f', '#5a3617'], // корень Баобабыча
   // живые блоки
   ice: ['#8fd4f5', '#ffffff'],
   sand: ['#e0bd6a', '#b08a42'],
@@ -80,6 +81,17 @@ export function drawDebris(c: CanvasRenderingContext2D, X: number, Y: number, ki
       put(x, y, w, h);
     put(2, 2, 1, 1, '#c8bfe0');
     put(6, 2, 1, 1, '#c8bfe0');
+  } else if (kind === 'root') {
+    for (const [x, y, w, h] of [
+      [2, 0.2, 1, 6],
+      [3, 6, 1, 3.8],
+      [5, 0.2, 1, 3],
+      [6, 3, 1, 6.8],
+      [8, 1, 1, 5],
+    ])
+      put(x, y, w, h);
+    put(4, 1, 1, 5, '#b07a45');
+    put(7, 4, 1, 4, '#b07a45');
   } else if (kind === 'ice') {
     for (const [x, y, w, h] of [
       [2, 2, 3, 1],

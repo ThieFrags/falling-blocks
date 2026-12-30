@@ -1,18 +1,31 @@
-// Вторая фаза боссов: щупальце Спрута, окаменение Гранита, замыкание Вольта.
+// Вторая фаза боссов: коробка Гада, щупальце Спрута, окаменение Гранита, замыкание Вольта.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PETRIFY, SHORT_CIRCUIT, TENTACLE } from '../src/domain/config/modes/boss-phases';
+import {
+  PETRIFY,
+  ROOTS,
+  SHORT_CIRCUIT,
+  SURPRISE_BOX,
+  TENTACLE,
+  THEFT,
+} from '../src/domain/config/modes/boss-phases';
 import { NEXT_PIECES } from '../src/domain/config/shared/board-size';
-import { COLORS } from '../src/domain/config/shared/piece-shapes';
+import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
 import type { BossKey, Cell } from '../src/domain/types';
+import { keys } from '../src/domain/common/utils';
+import { BOSSES } from '../src/domain/content/bosses';
+import { listen } from '../src/domain/events/events';
+import type { Listeners } from '../src/domain/events/events';
 import { stage, storage } from '../src/domain/ports/ports';
-import { boss, game, progress, settings, tools } from '../src/domain/state/state';
-import { isShorted } from '../src/domain/rules/boss';
-import { canWrap } from '../src/domain/engine/board';
-import { holdPiece, lockPiece, spawnPiece } from '../src/domain/engine/lock';
-import { movePiece } from '../src/domain/engine/movement';
-import { collides } from '../src/domain/engine/pieces';
+import { boss, game, progress, run, settings, tools } from '../src/domain/state/state';
+import { boxCorner, inPhase, isShorted } from '../src/domain/rules/boss';
+import { canWrap, topOf } from '../src/domain/engine/board';
+import { hooks } from '../src/domain/engine/hooks';
+import { holdPiece, lockPiece, slamPiece, spawnPiece } from '../src/domain/engine/lock';
+import { movePiece, rotate180, rotatePiece } from '../src/domain/engine/movement';
+import { collides, createPiece } from '../src/domain/engine/pieces';
 import { resolve } from '../src/domain/engine/resolve';
 import { damageBoss, defeatBoss, enterBoss, healBoss, tickBoss } from '../src/domain/mechanics/bosses/boss';
+import { startPrank, tickPranks } from '../src/domain/mechanics/field/pranks';
 import { applyTool } from '../src/domain/mechanics/tools/tools';
 import { field, O, putPiece, setField, startMatch } from './helpers';
 
@@ -82,9 +95,12 @@ describe('начало второй фазы', () => {
     expect(boss.items).toEqual([]);
   });
 
-  it('у остальных боссов второй фазы пока нет', () => {
-    secondPhase('tree');
-    expect([boss.isSecondPhase, phaseCues()]).toEqual([false, []]);
+  it('у каждого босса своя: начинается и не ломает бой', () => {
+    for (const key of keys(BOSSES)) {
+      secondPhase(key);
+      wait(5000);
+      expect(inPhase(key), key).toBe(true);
+    }
   });
 });
 
@@ -243,5 +259,267 @@ describe('Вольт: короткое замыкание', () => {
     enterBoss('robot', vi.fn());
     holdPiece();
     expect(boss.shorted).toEqual({});
+  });
+});
+
+describe('Гад: коробка с сюрпризом', () => {
+  const boxes = () => game.queue.map(p => !!p.isBoxed);
+  beforeEach(() => secondPhase('clown'));
+
+  it('едет каждая шестая, и метка приходит только с новой фигурой', () => {
+    expect(SURPRISE_BOX.every).toBeGreaterThan(NEXT_PIECES);
+    expect(boxes()).toEqual(Array(NEXT_PIECES).fill(false));
+    spawnPiece();
+    expect(boxes()).toEqual([false, false, false, false, true]);
+    const order = [false];
+    for (let n = 0; n < 17; n++) {
+      spawnPiece();
+      order.push(!!game.piece.isBoxed);
+    }
+    expect(order.flatMap((isBoxed, i) => (isBoxed ? [i] : []))).toEqual([5, 11, 17]);
+  });
+
+  it('открывается, когда пролетит треть поля', () => {
+    putPiece(O, 4, SURPRISE_BOX.openAfterRows - 1, { isBoxed: true });
+    wait(STEP);
+    expect(game.piece.isBoxed).toBe(true);
+    game.piece.y++;
+    wait(STEP);
+    expect(game.piece.isBoxed).toBe(false);
+  });
+
+  it('закрытую не повернуть; встала на блоки раньше: открывается, и её ещё можно повернуть', () => {
+    setField(...Array<string>(15).fill('####.#####'));
+    putPiece(PIECE.T, 3, 0, { isBoxed: true });
+    rotatePiece(1);
+    rotate180();
+    expect(game.piece.s).toBe(0);
+    while (!collides(game.piece.m, game.piece.x, game.piece.y + 1)) game.piece.y++;
+    wait(STEP);
+    expect([game.piece.isBoxed, game.piece.y < SURPRISE_BOX.openAfterRows]).toEqual([false, true]);
+    rotatePiece(1);
+    expect(game.piece.s).toBe(1);
+  });
+
+  it('место коробки не зависит от того, что внутри, и за стены она не выходит', () => {
+    const corners = new Set<string>();
+    for (let t = 0; t < COLORS.length; t++) {
+      const piece = createPiece(t);
+      corners.add(boxCorner(piece).join());
+      for (let x = -2; x < 10; x++) {
+        if (collides(piece.m, x, 5)) continue;
+        const [left, top] = boxCorner({ ...piece, x, y: 5 }),
+          cells = piece.m.flatMap((r, j) => r.flatMap((v, i) => (v ? [[x + i - left, 5 + j - top]] : [])));
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(left + SURPRISE_BOX.width).toBeLessThanOrEqual(10);
+        for (const [dx, dy] of cells)
+          expect(dx >= 0 && dx < SURPRISE_BOX.width && dy >= 0 && dy < SURPRISE_BOX.height).toBe(true);
+      }
+    }
+    expect([...corners]).toEqual(['3,0']);
+  });
+
+  it('сброс закрытой раскрывает её, сообщение только в первый раз за бой', () => {
+    const texts: string[] = [],
+      opened: boolean[] = [];
+    listen({
+      bonus: (text: string) => void texts.push(text),
+      boxOpened: ({ inHold }: { inHold: boolean }) => void opened.push(inHold),
+    } as unknown as Listeners);
+    for (let n = 0; n < 2; n++) {
+      putPiece(O, 4 * n, 0, { isBoxed: true });
+      slamPiece();
+    }
+    expect(opened).toEqual([false, false]);
+    expect(texts.filter(t => t.startsWith('Сюрприз'))).toHaveLength(1);
+  });
+
+  it('Hold открывает: там лежит обычная фигура', () => {
+    putPiece(PIECE.T, 3, 0, { isBoxed: true });
+    holdPiece();
+    expect(game.held!.t).toBe(PIECE.T);
+    game.canHold = true;
+    holdPiece();
+    expect(game.piece.t).toBe(PIECE.T);
+    expect(game.piece.isBoxed).toBeFalsy();
+  });
+
+  it('динамит возвращает коробку закрытой, и счёт шестых не сбивается', () => {
+    spawnPiece(); // коробка пришла в конец очереди
+    tools.stock = { S: 9, I: 9, Y: 9 };
+    putPiece(PIECE.T, 3, 0, { isBoxed: true });
+    applyTool('tnt');
+    expect(game.queue[0]).toMatchObject({ t: PIECE.T, isBoxed: true });
+    lockPiece();
+    expect(boxes()).toEqual([false, false, false, false, true]);
+    expect(boss.boxIn).toBe(SURPRISE_BOX.every);
+  });
+
+  it('подмена и гигант закрытую коробку не трогают', () => {
+    game.queue = [PIECE.T, PIECE.I, PIECE.I, PIECE.I, PIECE.S].map(t => createPiece(t));
+    game.queue[0].isBoxed = game.queue[1].isBoxed = true;
+    const [first, second, third] = game.queue;
+    Object.assign(boss, { lastTrick: 'ball', tricksDue: 1, trickRest: 0 });
+    tickBoss(STEP);
+    expect(boss.swap?.piece).toBe(third);
+    startPrank('giant');
+    tickPranks(60000);
+    expect(game.queue[0]).toBe(first);
+    expect(game.queue[1]).toBe(second);
+    expect(game.queue[2].prank).toBe('giant');
+  });
+
+  it('после победы коробок не остаётся', () => {
+    spawnPiece();
+    defeatBoss();
+    expect(boxes()).not.toContain(true);
+  });
+});
+
+describe('Баобабыч: корни', () => {
+  const column = (x: number) =>
+    field()
+      .map(r => r[x])
+      .filter(Boolean);
+  const start = () => {
+    secondPhase('tree');
+    putPiece(O, 4, 0);
+  };
+  const firstCell = () => wait(ROOTS.firstPauseMs + ROOTS.warningMs + 2 * STEP);
+
+  it('поднимает столбец на клетку каждые 8 секунд, но не выше предела', () => {
+    start();
+    setField('#.........', '##########'.replace(/#$/, '.'));
+    firstCell();
+    expect(column(0)).toEqual(['junk', 'junk', 'root']);
+    wait(ROOTS.growMs);
+    expect(column(0)).toEqual(['junk', 'junk', 'root', 'root']);
+    wait(ROOTS.growMs * 12);
+    expect(column(0).filter(c => c === 'root')).toHaveLength(ROOTS.maxCells);
+  });
+
+  it('лезет там, где столбец выше: колодец у стены не засыпает', () => {
+    start();
+    setField('.........#', '.#########');
+    firstCell();
+    expect(boss.root!.col).toBe(9);
+    expect(column(0)).toEqual([]);
+  });
+
+  it('собран ряд через корень: он засох, столбец опустился, новый у другой стены', () => {
+    start();
+    setField('#.........', '#........#', '#........#');
+    firstCell();
+    expect(boss.root!.col).toBe(0);
+    wait(ROOTS.growMs);
+    game.grid[19] = game.grid[19].map(c => c ?? 'junk');
+    resolve();
+    wait(STEP);
+    expect(boss.root).toBeNull();
+    expect(field().flat()).not.toContain('root');
+    expect(column(0)).toHaveLength(3); // собранный ряд был из корня, сам столбец цел
+    setField('#........#');
+    wait(ROOTS.restMs + STEP);
+    expect(boss.root!.col).toBe(9);
+  });
+
+  it('у самого верха столбец не толкает', () => {
+    start();
+    setField(...Array<string>(20 - ROOTS.freeRows).fill('#.........'));
+    firstCell();
+    wait(ROOTS.growMs * 3);
+    expect(column(0)).not.toContain('root');
+    expect(topOf(0)).toBe(ROOTS.freeRows);
+  });
+
+  it('фигуру у стены не давит и после победы корня на поле нет', () => {
+    start();
+    setField('#.........', '#.........');
+    putPiece(O, 0, 16);
+    game.piece.x = 0;
+    firstCell();
+    expect(collides(game.piece.m, game.piece.x, game.piece.y)).toBe(false);
+    defeatBoss();
+    expect(field().flat()).not.toContain('root');
+    expect(boss.root).toBeNull();
+  });
+});
+
+describe('Бабиздюля: воровка', () => {
+  const held = (extra: object = {}) => ({ t: 2, mark: 1, el: null, ...extra });
+  beforeEach(() => {
+    secondPhase('monkey');
+    putPiece(O, 4, 0);
+  });
+  const stealNow = () => wait(THEFT.firstPauseMs + THEFT.warningMs + 2 * STEP);
+
+  it('предупреждает, потом уносит фигуру и закрывает Hold', () => {
+    const mine = (game.held = held());
+    wait(THEFT.firstPauseMs + STEP);
+    expect([boss.theft!.stage, game.held]).toEqual(['warn', mine]);
+    wait(THEFT.warningMs + STEP);
+    expect([boss.theft!.stage, boss.theft!.piece, game.held]).toEqual(['away', mine, null]);
+    holdPiece();
+    expect([game.held, game.piece.t]).toEqual([null, O]);
+  });
+
+  it('за время предупреждения можно подсунуть другую', () => {
+    game.held = held();
+    wait(THEFT.firstPauseMs + STEP);
+    holdPiece();
+    wait(THEFT.warningMs + STEP);
+    expect([boss.theft!.piece!.t, game.piece.t]).toEqual([O, 2]);
+  });
+
+  it('два ряда возвращают фигуру со всеми метками, ряды до кражи не в счёт', () => {
+    const mine = (game.held = held({ isStone: true }));
+    wait(THEFT.firstPauseMs + STEP);
+    hooks.rowsCleared(4, 0, 1);
+    wait(THEFT.warningMs + STEP);
+    hooks.rowsCleared(1, 0, 1);
+    expect(game.held).toBeNull();
+    hooks.rowsCleared(1, 0, 1);
+    expect([game.held, boss.theft]).toEqual([mine, null]);
+    wait(THEFT.restMs - 2 * STEP);
+    expect(boss.theft).toBeNull();
+    wait(3 * STEP);
+    expect(boss.theft!.stage).toBe('warn');
+  });
+
+  it('без рядов возвращает сама через 30 секунд', () => {
+    const mine = (game.held = held());
+    stealNow();
+    wait(THEFT.maxMs);
+    expect([game.held, boss.theft]).toEqual([mine, null]);
+  });
+
+  it('из пустого и закрытого Hold не крадёт', () => {
+    stealNow();
+    expect(boss.theft).toBeNull();
+    game.held = held();
+    boss.curses.lock = 60000;
+    wait(3000);
+    expect(boss.theft).toBeNull();
+    delete boss.curses.lock;
+    run.active = true;
+    run.curse = 'hold';
+    wait(3000);
+    expect(boss.theft).toBeNull();
+    Object.assign(run, { active: false, curse: null });
+    wait(STEP);
+    expect(boss.theft!.stage).toBe('warn');
+  });
+
+  it('после победы фигура снова в Hold, в новую партию не переходит', () => {
+    const mine = (game.held = held());
+    stealNow();
+    defeatBoss();
+    expect([game.held, boss.theft]).toEqual([mine, null]);
+    secondPhase('monkey');
+    game.held = held();
+    stealNow();
+    expect(boss.theft!.stage).toBe('away');
+    startMatch('boss');
+    expect([game.held, boss.theft]).toEqual([null, null]);
   });
 });

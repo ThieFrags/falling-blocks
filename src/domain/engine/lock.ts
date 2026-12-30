@@ -5,14 +5,14 @@ import { isColor } from '../config/shared/piece-shapes';
 import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { game, input, landing, rhythm } from '../state/state';
-import { hasCurse, isShorted } from '../rules/boss';
+import { hasCurse, isHoldStolen, isShorted } from '../rules/boss';
 import { floorCurse } from '../rules/perks';
 import { isRhythm } from '../rules/rhythm';
 import { topRow } from './board';
 import { hooks } from './hooks';
 import { fallStep, isLanded, lockDelay, syncLanding } from './landing';
 import { cutDas, isTspin } from './movement';
-import { collides, createPiece, makePiece } from './pieces';
+import { collides, makePiece, remakePiece } from './pieces';
 import { resolve } from './resolve';
 
 export function lockPiece() {
@@ -113,9 +113,11 @@ export function holdPiece() {
     game.piece.prank === 'giant' ||
     hasCurse('lock') ||
     isShorted('hold') ||
+    isHoldStolen() ||
     floorCurse('hold')
   )
     return;
+  hooks.beforeHold();
   const h = game.held;
   game.held = {
     t: game.piece.t,
@@ -127,7 +129,7 @@ export function holdPiece() {
   if (h === null) spawnPiece();
   else {
     cutDas();
-    game.piece = { ...createPiece(h.t, h.mark, h.el), isStone: h.isStone };
+    game.piece = remakePiece(h);
     if (collides(game.piece.m, game.piece.x, game.piece.y)) hooks.toppedOut();
   }
   game.canHold = false;

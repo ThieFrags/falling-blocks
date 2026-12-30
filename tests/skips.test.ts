@@ -278,12 +278,6 @@ describe('штраф в битве', () => {
     expect(effects()).toHaveLength(1);
   });
 
-  it('о своей ярости босс сообщает, даже если злится за пропуск', () => {
-    skip();
-    damageBoss(boss.maxHp * 0.6);
-    expect(bonus).toHaveBeenCalledWith(expect.stringContaining('в ярости!'));
-  });
-
   it('фигура добила босса: штрафа нет, а новый бой начинается спокойно', () => {
     boss.hp = 1;
     damageBoss(1);

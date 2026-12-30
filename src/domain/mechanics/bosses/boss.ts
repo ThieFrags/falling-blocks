@@ -29,7 +29,6 @@ import {
   hasCurse,
   isBossFight,
   isEnraged,
-  isWounded,
   isHardBoss,
   itemCenter,
   isStalling,
@@ -42,7 +41,7 @@ import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
 import { landItem } from './boss-effects';
-import { clearStones, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
+import { clearMarks, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
 import { freshTricks, passNotches, stolenTrick, tickTricks } from './boss-tricks';
 import { gainFury } from '../tools/fury';
 import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
@@ -66,7 +65,7 @@ export function moveBoss(dt: number) {
 
 // боя больше нет. Сбрасываем и dying: пока он стоит, проигрыш не засчитывается
 export function leaveBoss() {
-  clearStones();
+  clearMarks();
   Object.assign(boss, {
     key: null,
     dying: false,
@@ -271,7 +270,6 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
-  const wasWounded = isWounded(); // ярость за пропуск не в счёт
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });
@@ -281,10 +279,6 @@ export function damageBoss(points: number) {
   }
   passNotches();
   hurtTentacle(points);
-  if (!wasWounded && isWounded() && !BOSSES[boss.key!].phase) {
-    emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
-    emit('bossMood', 'laugh');
-  }
 }
 
 export function healBoss(points: number) {
@@ -311,7 +305,7 @@ export function onBossPiece() {
 }
 
 export function defeatBoss() {
-  clearStones();
+  clearMarks();
   if (boss.key === 'octopus' && !boss.missed) achieve('dry');
   Object.assign(boss, {
     dying: true,

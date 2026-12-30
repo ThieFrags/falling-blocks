@@ -43,6 +43,7 @@
 #penalty,
 #prank,
 #trick,
+#ghost,
 #aim {
   display: flex;
   align-items: center;
@@ -88,6 +89,7 @@
 /* в низком окне три сообщения вместе с замком дошли бы до крафта: старые прячем */
 @media (max-height: 680px) {
   #badge ~ .message ~ .message,
+  #ghost ~ .message ~ .message,
   .message:has(.effect) ~ .message {
     display: none;
   }
@@ -104,6 +106,18 @@
 #trick {
   background: #a8326e;
   color: #fff;
+}
+#ghost {
+  flex-direction: column;
+  gap: 4px;
+  background: #2b3f8f;
+  color: #fff;
+}
+#ghost strong {
+  font-weight: inherit;
+}
+#ghost .help {
+  color: #ffe08a;
 }
 #trick .px {
   flex: none;

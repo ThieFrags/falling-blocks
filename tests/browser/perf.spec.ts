@@ -96,7 +96,7 @@ for (const isLit of [false, true]) {
 
   for (const [scene, effect] of Object.entries(EFFECTS))
     test(scene + suffix, async ({ page }) => {
-      await openMatch(page, 'classic', isLit);
+      await openMatch(page, 'nature', isLit);
       await page.waitForTimeout(1500); // слой света успевает загрузиться
       const frames = await page.evaluate(
         async ({ cues, rows, repeats }) => {

@@ -37,7 +37,7 @@ beforeEach(() => {
 
 describe('доход забега', () => {
   it('в остальных режимах ряд даёт три ресурса, как раньше', () => {
-    startMatch('classic');
+    startMatch('quiz');
     hooks.rowsCleared(2, 0, 1);
     expect(stockTotal()).toBe(6);
     expect(tools.change).toBe(0);
@@ -122,7 +122,7 @@ describe('сувениры', () => {
     expect(toolKeys()).toEqual(['tnt']);
     performAction('tnt');
     expect(game.piece.tnt).toBe(true);
-    startMatch('classic');
+    startMatch('quiz');
     expect(toolKeys()).toEqual(['tnt', 'pick', 'bucket']);
   });
 

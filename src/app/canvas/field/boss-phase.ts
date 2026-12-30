@@ -1,10 +1,11 @@
-/** вторая фаза босса на поле: щупальце и каменная волна */
-import { TENTACLE } from '../../../domain/config/modes/boss-phases';
+/** вторая фаза босса на поле: корень, щупальце и каменная волна */
+import { ROOTS, TENTACLE } from '../../../domain/config/modes/boss-phases';
 import { BOARD_ROWS } from '../../../domain/config/shared/board-size';
-import { boss } from '../../../domain/state/state';
+import { boss, game } from '../../../domain/state/state';
 import { topOf } from '../../../domain/engine/board';
 import { reducedMotion } from '../../common/dom';
 import { CELL } from './canvas';
+import { drawBoxOpening } from './surprise-box';
 import { fx } from './fx';
 
 const FIELD_H = BOARD_ROWS * CELL;
@@ -13,8 +14,55 @@ const GRAB_MS = 420, // щупальце падает сверху до блок
   SEGMENT = 6; // высота одного кольца щупальца
 
 export function drawBossPhase(c: CanvasRenderingContext2D) {
+  drawBoxOpening(c);
+  drawRoot(c);
   drawTentacle(c);
   drawStoneWave(c);
+}
+
+const GROW_MS = 320; // новая клетка корня вылезает снизу
+
+function drawRoot(c: CanvasRenderingContext2D) {
+  const { root } = boss;
+  if (!root) return;
+  const x = root.col * CELL,
+    calm = reducedMotion(),
+    now = performance.now();
+  const soon = root.cells < ROOTS.maxCells && root.left < ROOTS.warningMs;
+  if (soon) drawSoil(c, x, root.left);
+  // столбец приподнимается рывком: светлая волна от дна вверх
+  const k = (now - fx.rootAt) / GROW_MS;
+  if (k < 1 && !calm) {
+    const top = topOf(root.col) * CELL,
+      y = FIELD_H - (FIELD_H - top) * k;
+    c.fillStyle = `rgba(190,240,130,${0.55 * (1 - k)})`;
+    c.fillRect(x, y, CELL, FIELD_H - y);
+  }
+  // листья на стороне поля
+  const inside = root.col === 0 ? 1 : -1;
+  game.grid.forEach((r, row) => {
+    if (r[root.col] !== 'root') return;
+    const sway = calm ? 0 : Math.sin(now / 340 + row * 1.7) * 2,
+      edge = x + (inside > 0 ? CELL - 7 : 1) + sway,
+      y = row * CELL + 6 + (row % 2) * 9;
+    c.fillStyle = '#3f8f35';
+    c.fillRect(edge, y, 9, 6);
+    c.fillStyle = '#7fd35a';
+    c.fillRect(edge + 1.5, y, 5, 3);
+  });
+}
+
+// перед каждой клеткой внизу столбца дрожит земля
+function drawSoil(c: CanvasRenderingContext2D, x: number, left: number) {
+  const blink = Math.floor(left / 160) % 2;
+  c.fillStyle = blink ? '#7fd35a55' : '#7fd35a22';
+  c.fillRect(x, FIELD_H - CELL, CELL, CELL);
+  if (reducedMotion()) return;
+  c.fillStyle = '#b07a45';
+  for (let i = 0; i < 5; i++) {
+    const k = (1 - left / ROOTS.warningMs + i * 0.23) % 1;
+    c.fillRect(x + 3 + i * 6, FIELD_H - 4 - Math.sin(k * Math.PI) * 24, 4, 4);
+  }
 }
 
 function drawTentacle(c: CanvasRenderingContext2D) {
@@ -27,9 +75,7 @@ function drawTentacle(c: CanvasRenderingContext2D) {
     return;
   }
   const reach =
-    grab.stage === 'hold'
-      ? Math.min(1, (TENTACLE.holdMs - grab.left) / GRAB_MS)
-      : grab.left / TENTACLE.leaveMs;
+    grab.stage === 'hold' ? Math.min(1, (grab.holdMs - grab.left) / GRAB_MS) : grab.left / TENTACLE.leaveMs;
   c.fillStyle = '#ff5fa822';
   c.fillRect(x, 0, CELL, FIELD_H);
   drawArm(c, x + CELL / 2, floor * reach);
@@ -38,7 +84,7 @@ function drawTentacle(c: CanvasRenderingContext2D) {
   c.fillStyle = '#0008';
   c.fillRect(x + 3, 4, CELL - 6, 5);
   c.fillStyle = '#ffd23f';
-  c.fillRect(x + 3, 4, (CELL - 6) * (grab.left / TENTACLE.holdMs), 5);
+  c.fillRect(x + 3, 4, (CELL - 6) * (grab.left / grab.holdMs), 5);
 }
 
 // столбец мигает всё чаще, сверху высовывается кончик, снизу идут пузыри

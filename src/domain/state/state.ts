@@ -8,6 +8,7 @@ import type {
   Game,
   Input,
   Landing,
+  Machine,
   Piece,
   PrankState,
   Progress,
@@ -129,9 +130,20 @@ export const boss: BossFight = {
   trickRest: 0, // мс до следующей подготовки
   lastTrick: null,
   isSecondPhase: false,
+  summon: null, // призрак: { key, stage, left }
+  summonRest: 0,
+  summoned: [],
+  root: null, // корень: { col, cells, left }
+  rootRest: 0,
+  lastRoot: -1,
+  theft: null, // кража: { stage, left, rows, piece }
+  theftRest: 0,
   grab: null, // щупальце: { col, stage, left, damage }
   grabRest: 0,
   lastGrab: -1,
+  boxIn: 0,
+  lastQueued: null,
+  isBoxSeen: false,
   shorted: {}, // что отключил Вольт: ключ → сколько мс осталось
   swap: null, // какую фигуру в очереди подменяет Гад
 };
@@ -162,6 +174,7 @@ export const run: Run = {
   shelf: [], // товары в открытой лавке
   shopDry: 0, // этажей подряд без лавки
   heartsBought: 0,
+  sawUpgrader: false,
   climb: false, // забег в «Подъёме»
   step: 1,
   rules: null, // правила ступени вместо DIFFICULTIES
@@ -180,6 +193,9 @@ export const run: Run = {
 
 // что сейчас на выбор: карточки, двери, товары; null, если выбора нет
 export const choice: { open: Choice | null } = { open: null };
+
+// машина UPGRADER, см. mechanics/rewards/upgrader
+export const upgrader: { open: Machine | null } = { open: null };
 
 export const cat: Cat = {
   x: MIDDLE_COLUMN,

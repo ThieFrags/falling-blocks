@@ -2,7 +2,7 @@
 import type { Boss, BossKey, Throwable, ThrowKind, TrickKind } from '../types';
 import { plural, seconds } from '../common/utils';
 import { BOSS_ITEMS } from '../config/modes/boss-items';
-import { SHORT_CIRCUIT, TENTACLE } from '../config/modes/boss-phases';
+import { ROOTS, SHORT_CIRCUIT, SUMMON, TENTACLE, THEFT } from '../config/modes/boss-phases';
 import { PIECE_SWAP } from '../config/modes/boss-tricks';
 
 // Боссы в порядке БОСС РАШ. tricks: приёмы на засечках здоровья, items: что изредка кидает (см. THROWABLES).
@@ -15,6 +15,13 @@ const bosses = {
     tricks: ['swap', 'ball'],
     items: ['cake', 'gift'],
     line: 'Сюрпри-и-из!',
+    phase: {
+      name: 'Коробка с сюрпризом',
+      brief: 'Фигуры едут в закрытых коробках.',
+      icon: 'gift',
+      rule: 'Каждая шестая фигура едет в закрытой коробке. Она откроется, когда пролетит треть поля или встанет на блоки, а до этого не крутится.',
+      help: 'Обменяй коробку через Hold: она сразу откроется.',
+    },
   },
   tree: {
     name: 'Баобабыч',
@@ -24,6 +31,13 @@ const bosses = {
     tricks: ['hive', 'banana'],
     items: ['coconut'],
     line: 'Кто топчет мои корни?',
+    phase: {
+      name: 'Корни',
+      brief: 'Корень поднимает столбец у стены.',
+      icon: 'coconut',
+      rule: `У стены лезет корень и каждые ${seconds(ROOTS.growMs)} поднимает свой столбец на клетку.`,
+      help: 'Собери любой ряд, через который он прошёл: корень засохнет, и столбец опустится.',
+    },
   },
   monkey: {
     name: 'Бабиздюля',
@@ -33,6 +47,13 @@ const bosses = {
     tricks: ['slipper', 'bongo'],
     items: ['pineapple'],
     line: 'У-у! А-а! Бабиздюля!',
+    phase: {
+      name: 'Воровка',
+      brief: 'Крадёт фигуру из Hold.',
+      icon: 'lock',
+      rule: `Крадёт фигуру из Hold и держит его закрытым, пока не уберёшь ${plural(THEFT.rowsToReturn, 'ряд', 'ряда', 'рядов')} или не пройдёт ${seconds(THEFT.maxMs)}.`,
+      help: `За ${seconds(THEFT.warningMs)} до кражи к Hold тянется рука: подсунь ненужную фигуру. Из пустого Hold красть нечего.`,
+    },
   },
   octopus: {
     name: 'Капитан Спрут',
@@ -44,6 +65,7 @@ const bosses = {
     line: 'Свистать всех на дно!',
     phase: {
       name: 'Щупальце',
+      brief: 'Держит столбец у стены.',
       icon: 'ink',
       rule: `Хватает столбец у стены и держит ${seconds(TENTACLE.holdMs)}. Ставить туда нельзя. Какой столбец, видно заранее.`,
       help: `Нанеси ${TENTACLE.releaseDamage} урона, например убери два ряда, и щупальце отпустит раньше.`,
@@ -59,6 +81,7 @@ const bosses = {
     line: 'Каменный. Век. Твой.',
     phase: {
       name: 'Окаменение',
+      brief: 'Фигуры каменеют и уходят только со второго ряда.',
       icon: 'rock',
       rule: 'Каждая пятая фигура каменеет, когда ляжет, и убирается только со второго собранного ряда.',
       help: 'Каменную видно заранее в «Дальше». Ставь её с умом или разбей киркой и динамитом.',
@@ -74,6 +97,7 @@ const bosses = {
     line: 'Сейчас будет дроп!',
     phase: {
       name: 'Короткое замыкание',
+      brief: 'Использовал Hold или инструмент: он отключается.',
       icon: 'mic',
       rule: `Использовал Hold или инструмент, и он отключается на ${seconds(SHORT_CIRCUIT.offMs)}.`,
       help: 'Чередуй их и береги нужное на трудный момент.',
@@ -87,6 +111,12 @@ const bosses = {
     tricks: ['lock', 'fire'],
     items: ['bomb'],
     line: 'На колени, кубик!',
+    phase: {
+      name: 'Армия павших',
+      icon: 'fire',
+      rule: `На каждой засечке зовёт призрака другого босса, и ${seconds(SUMMON.durationMs)} действует его правило. В забеге приходят только те, кого ты победил.`,
+      help: 'Кто пришёл и что делать, написано сбоку. Щупальце и корень можно прогнать раньше срока.',
+    },
   },
 } satisfies Record<string, Boss>;
 export const BOSSES: Record<keyof typeof bosses, Boss> = bosses;

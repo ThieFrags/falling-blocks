@@ -56,6 +56,7 @@ export function resetGame(prepareRun?: () => void) {
   Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, change: 0, bag: [] });
   Object.assign(rhythm, { combo: 0, misses: 0, bar: 0, pos: null });
   boss.numbers = [];
+  boss.theft = null; // украденное в прошлой партии в новую не возвращается
   resetPranks();
   resetAchievements('game');
   resetBoss();

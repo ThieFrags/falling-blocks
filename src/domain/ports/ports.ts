@@ -16,7 +16,8 @@ export type Cue =
   | { kind: 'tsunami' }
   | { kind: 'cart'; rows: number[] }
   | { kind: 'burst'; x: number; y: number; size: number }
-  | { kind: 'rewind' };
+  | { kind: 'rewind' }
+  | { kind: 'spin'; ms: number }; // стрелка UPGRADER
 
 export interface Stage {
   play(cue: Cue, next?: () => void): void;

@@ -179,7 +179,24 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
     press('Enter');
   }
 
+  // UPGRADER: первая вещь на случайную цель или сразу к боссу
+  function useMachine(machine: HTMLElement) {
+    if (machine.dataset.result) return press('Enter');
+    const free = (id: string) => [
+      ...document.querySelectorAll<HTMLButtonElement>(`#${id} .upg-tile:enabled`),
+    ];
+    const items = free('upgraderItems'),
+      targets = free('upgraderShelf');
+    const start = document.getElementById('upgraderStart') as HTMLButtonElement;
+    if (!start.disabled) return press('Enter');
+    if (chance(0.3) || !items.length || !targets.length) return press('Escape');
+    items[0].click();
+    targets[pickOf(targets.length)].click();
+  }
+
   function choose() {
+    const machine = document.getElementById('upgrader');
+    if (machine) return useMachine(machine);
     const cards = [...document.querySelectorAll<HTMLButtonElement>('#choiceCards .card')];
     const open = cards.map((c, i) => (c.disabled ? -1 : i)).filter(i => i >= 0);
     const skip = document.getElementById('choiceSkip')!;

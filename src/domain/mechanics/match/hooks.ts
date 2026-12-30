@@ -15,7 +15,14 @@ import { achieve } from './achievements';
 import { rememberMove } from '../tools/run-tools';
 import { blastReward, explodeTnt, furyBlast } from '../tools/bonuses';
 import { damageBoss, onBossPiece } from '../bosses/boss';
-import { markStone, petrifyPiece, shortCircuit } from '../bosses/boss-phases';
+import {
+  countTheftRows,
+  markBox,
+  markStone,
+  openBox,
+  petrifyPiece,
+  shortCircuit,
+} from '../bosses/boss-phases';
 import { catchFish } from '../field/cat';
 import { meltLava, rollElement, settleSand } from '../field/elements';
 import { gainFury } from '../tools/fury';
@@ -38,18 +45,26 @@ export const mechanics: EngineHooks = {
   },
 
   pieceSpawned() {
-    // квадрат не крутится, на нём замок не бросаем
+    // квадрат и закрытая коробка не крутятся, на них замок не бросаем
     quiz.locked =
-      quiz.enabled && game.pieces > QUIZ_LOCK.freePieces && game.piece.t !== PIECE.O && rollQuizLock();
+      quiz.enabled &&
+      game.pieces > QUIZ_LOCK.freePieces &&
+      game.piece.t !== PIECE.O &&
+      !game.piece.isBoxed &&
+      rollQuizLock();
     dressPiece();
     if (game.piece.prank === 'giant' && collides(game.piece.m, game.piece.x, game.piece.y)) shrinkGiant();
     trophyTnt();
     markStone();
+    markBox();
   },
 
   pieceSlammed: smashJunk,
   tntLanded: explodeTnt,
-  beforeLock: rememberMove,
+  beforeLock() {
+    rememberMove();
+    openBox(); // уронили закрытой
+  },
 
   pieceLocked(placed) {
     noteSkip();
@@ -70,6 +85,7 @@ export const mechanics: EngineHooks = {
       boss.bombLeft = 0;
       emit('bonus', 'Бомба рванула в босса!');
     }
+    countTheftRows(rows);
     const damage = BOSS_DAMAGE.rows[Math.min(rows, BOSS_DAMAGE.rows.length - 1)];
     damageBoss(damage * heavy + bombs * BOSS_DAMAGE.bomb);
   },
@@ -90,6 +106,7 @@ export const mechanics: EngineHooks = {
     if (hasCat()) catchFish();
   },
 
+  beforeHold: () => openBox(true),
   pieceHeld: () => shortCircuit('hold'),
 
   toppedOut: gameOver,
