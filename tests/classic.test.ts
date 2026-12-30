@@ -7,11 +7,13 @@ import { listen } from '../src/domain/events/events';
 import type { Listeners } from '../src/domain/events/events';
 import { stage } from '../src/domain/ports/ports';
 import { game, progress, quiz, tools } from '../src/domain/state/state';
+import { bestScore } from '../src/domain/rules/mode';
 import { toolKeys } from '../src/domain/rules/perks';
 import { hooks } from '../src/domain/engine/hooks';
 import { holdPiece, lockPiece, slamPiece } from '../src/domain/engine/lock';
 import { makePiece } from '../src/domain/engine/pieces';
 import { resolve } from '../src/domain/engine/resolve';
+import { saveRecord } from '../src/domain/mechanics/match/record';
 import { stockTotal } from '../src/domain/mechanics/tools/stock';
 import { applyTool } from '../src/domain/mechanics/tools/tools';
 import { field, filledCells, I, piece, putPiece, setField, startMatch } from './helpers';
@@ -111,5 +113,19 @@ describe('в «Вопросах» всё по-прежнему', () => {
     for (let i = 0; i < 2; i++) hooks.moveFinished(false);
     expect(game.combo).toBe(2);
     expect(game.score).toBeGreaterThan(0);
+  });
+});
+
+describe('рекорд', () => {
+  it('у классики свой, у остальных режимов общий', () => {
+    game.best = { common: 5000, classic: 0 };
+    startMatch('classic');
+    game.score = 700;
+    expect([saveRecord(), game.best]).toEqual([true, { common: 5000, classic: 700 }]);
+    startMatch('quiz');
+    game.score = 900;
+    expect([saveRecord(), bestScore()]).toEqual([false, 5000]);
+    game.score = 6000;
+    expect([saveRecord(), game.best]).toEqual([true, { common: 6000, classic: 700 }]);
   });
 });

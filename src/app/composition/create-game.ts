@@ -1,8 +1,8 @@
 /** сборка игры: подключить порты, окна и ввод, запустить цикл */
 import { listen } from '../../domain/events/events';
 import { connectPorts } from '../../domain/ports/ports';
-import { load, loadNumber } from '../../domain/ports/saves';
-import { game } from '../../domain/state/state';
+import { load } from '../../domain/ports/saves';
+import { loadRecords } from '../../domain/mechanics/match/record';
 import { setHooks } from '../../domain/engine/hooks';
 import { loadProgress } from '../../domain/mechanics/match/achievements';
 import { loadClimb } from '../../domain/mechanics/run/climb';
@@ -40,7 +40,7 @@ export function createGame(storage = browserStorage) {
   loadSettings();
   loadProgress();
   loadClimb();
-  game.best = loadNumber('best', 0);
+  loadRecords();
   mountUi();
   loadGlow();
   initKeyboard();

@@ -1,7 +1,7 @@
 /** счёт и серия */
 import type { CSSProperties } from 'react';
 import { game, quiz, rhythm, run } from '../../../domain/state/state';
-import { isPure } from '../../../domain/rules/mode';
+import { bestScore, isPure } from '../../../domain/rules/mode';
 import { isRhythm } from '../../../domain/rules/rhythm';
 import { useGameState } from '../hooks/use-game-state';
 
@@ -9,7 +9,7 @@ export function ScorePanel() {
   const score = useGameState(() => game.score);
   const lines = useGameState(() => game.lines);
   const level = useGameState(() => game.level);
-  const best = useGameState(() => Math.max(game.best, game.score));
+  const best = useGameState(() => Math.max(bestScore(), game.score));
   return (
     <dl className="panel stats">
       <BigNumber id="score" name="Счёт" value={score} />
