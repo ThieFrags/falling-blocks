@@ -206,6 +206,22 @@ describe('вход', () => {
     expect(has(battle, 'holdRefused')).toBe(true);
   });
 
+  it('сытое ядро второй промах не втягивает, а через несколько фигур снова может', () => {
+    const battle = quiet();
+    const miss = () => putAndSettle(singularity, battle, PIECE.O, 0, 18);
+    miss();
+    expect(battle.fed).toBe(SINGULARITY.fedMoves);
+    miss();
+    expect(count(battle)).toBe(4);
+    for (let i = 0; i < SINGULARITY.fedMoves; i++) {
+      battle.field.blocks.forEach(row => row.fill(null));
+      play(battle, 'drop');
+    }
+    battle.field.blocks.forEach(row => row.fill(null));
+    miss();
+    expect(count(battle)).toBe(0);
+  });
+
   it('фигуру, пролетевшую мимо, ядро всасывает и лечится не выше порога стадии', () => {
     const battle = quiet();
     battle.hp = FULL_HP - 5;

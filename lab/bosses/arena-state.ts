@@ -75,6 +75,7 @@ export function openScene(id: string) {
   lab.sceneId = id;
   if (scene.phase) jumpToPhase(legend, lab.battle, scene.phase);
   lab.battle.steps = [];
+  drainEvents(lab.battle);
   scene.set(lab.battle);
   lab.battle.isImmortal = lab.isImmortal;
 }
@@ -85,7 +86,9 @@ export function startFight(phase = 0) {
   lab.battle.isImmortal = lab.isImmortal;
   if (!phase) return;
   jumpToPhase(current().legend, lab.battle, phase);
-  lab.battle.steps = []; // переходы всех прошлых фаз подряд не ждём
+  // переходы всех прошлых фаз подряд не ждём и не показываем
+  lab.battle.steps = [];
+  drainEvents(lab.battle);
 }
 
 export function restart() {

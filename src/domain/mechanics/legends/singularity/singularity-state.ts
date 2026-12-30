@@ -62,4 +62,5 @@ export interface SingularityBattle extends Battle<SingularityEvent> {
   rest: number; // фигур передышки
   rescue: { left: number; dirs: Direction[] } | null; // вход занят, ждём поворота; left в мс
   driftTime: number;
+  fed: number; // ещё столько фигур ядро не втягивает промахи
 }

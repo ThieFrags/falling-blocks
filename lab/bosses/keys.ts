@@ -18,7 +18,16 @@ const KEYS: Record<string, ArenaAction> = {
   KeyQ: 'powerLeft',
   KeyE: 'powerRight',
 };
-export const POWER_KEYS: Partial<Record<ArenaAction, string>> = {
+export const KEY_LABELS: Record<ArenaAction, string> = {
+  left: '←',
+  right: '→',
+  up: '↑',
+  down: '↓',
+  drop: 'Пробел',
+  cw: 'X',
+  ccw: 'Z',
+  half: 'A',
+  hold: 'C',
   power: 'F',
   powerLeft: 'Q',
   powerRight: 'E',

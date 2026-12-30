@@ -44,7 +44,18 @@ export function isBehindEntry(field: ArenaField, dir: Direction, x: number, y: n
   return x >= field.width && y >= 0 && y < field.height;
 }
 
+// Опора прошла бы сквозь фигуру: в такое место не сдвинуть и не повернуть, пробуем следующий отскок
+export const isPierced = (field: ArenaField, flyer: Flyer) =>
+  field.ledges.size > 0 &&
+  flyerCells(flyer).some(
+    ([x, y]) =>
+      isInside(field, x, y) &&
+      field.ledges.has(cellIndex(field, x, y)) &&
+      flyer.m[y - flyer.y + 1]?.[x - flyer.x],
+  );
+
 export const fits = (field: ArenaField, flyer: Flyer) =>
+  !isPierced(field, flyer) &&
   flyerCells(flyer).every(([x, y]) =>
     isInside(field, x, y)
       ? !blockAt(field, x, y) && !isBody(field, x, y)

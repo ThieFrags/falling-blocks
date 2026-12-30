@@ -10,6 +10,8 @@ src/
     types.ts         типы предметной области и состояния
     common/          чистые помощники, случайность партии
     config/          числа баланса: shared для всех режимов, modes по режимам; таблица «что где менять» ниже
+    arena/           поле любого размера для легендарных боссов: чистые функции, состояние приходит аргументом
+      mechanics/     модульные приёмы, по файлу на приём; без имён боссов и чисел баланса
     content/         вопросы (questions), рецепты, боссы, карточки, патчноут, рисунки иконок строками
     events/          события логики и их типы
     ports/           stage, sound, storage, clock; saves: чтение и запись сохранений через порт
@@ -20,6 +22,7 @@ src/
       match/         партия: старт, пауза, действия игрока, очки, рекорд, достижения, порядок механик (hooks)
       questions/     вопросы, ответы, крафт
       bosses/        бой, предметы боссов, БОСС РАШ
+      legends/       легендарные боссы: каждый собран из приёмов arena/mechanics, пока только на стенде
       run/           рогалик и «Подъём»: этажи, комнаты, двери, викторина, босс этажа, конец забега
       rewards/       причмочки, лавка, UPGRADER, трофеи и их выбор
       tools/         предметы, ресурсы, взрывы, ярость
@@ -38,6 +41,7 @@ src/
       sprites/       боссы, иконки, рисование по пикселям
       items/         псевдо-3D предметы
       scenery/       пейзажи и цвета видов
+      legends/       облик и анимации легендарных боссов; effects: общие эффекты, пригодные любому боссу
     effects/         порт stage, искры внутри поля, движения босса
       shows/         эффекты на весь экран: по файлу на каждый
       glow/          слой света на PixiJS и ЭЛТ на обычном холсте
@@ -52,7 +56,7 @@ src/
 | Решение | Выбор |
 |---|---|
 | Кто кого импортирует | `domain` только себя. `infrastructure` только `domain`. `app` импортирует `domain`, а `infrastructure` лишь из `app/composition` |
-| Внутри `domain` | `common` → `config` → `content` → `events` → `ports` → `state` → `rules` → `engine` → `mechanics`: папка видит только то, что левее; обратно через точки расширения движка |
+| Внутри `domain` | `common` → `config` → `arena` → `content` → `events` → `ports` → `state` → `rules` → `engine` → `mechanics`: папка видит только то, что левее; обратно через точки расширения движка |
 | Внутри `app` | `common` → `canvas` → `effects` → `ui` → `input` → `composition`, так же |
 | Режим, тема, сложность | три отдельных выбора: `content/modes`, `content/topics`, `config/shared/difficulty-levels`. Новая тема это запись в `topics`, она сама появится во всех режимах и в случайном выборе |
 | Код, который нужен не сразу | экраны и окна через `ui/common/lazy-part`: они грузятся заранее, пока открыто меню. Не `React.lazy`: он прячет место на 300 мс |
@@ -117,6 +121,7 @@ src/
 | Ярость игрока, пакости, кот, живые фигуры | `modes/rogue-fury`, `rogue-pranks`, `rogue-cat`, `rogue-elements` |
 | Ступени «Подъёма» | `modes/climb-steps` |
 | Мастерская и осколки | `modes/climb-workshop` |
+| Легендарные боссы: здоровье, размер поля, сроки приёмов, урон | `modes/legend-<босс>` |
 
 ## Осознанные исключения
 
@@ -137,3 +142,27 @@ src/
 ## Стенд причмочек
 
 `perks.html` и `lab/perks/` запускают игру через `createGame(storage)` с сохранениями в памяти. Каталог и поле читают одни и те же `run.cards`, `run.relics` и `run.souvenirs`; сувениры на стенде сначала собраны все. Стартовые причмочки нужно выдавать в `resetGame(prepareRun)`, пока не созданы фигуры в «Дальше». После старта смена сборки не пересчитывает уже выпавшие фигуры и награды за вход.
+
+## Стенд боссов и арена
+
+`bosses.html` и `lab/bosses/`: облик, механики и бой легендарных боссов. Адрес помнит место: `/bosses.html#singularity/fight`. В меню игры и в сборке этих боссов нет.
+
+- **Договор логики:** `arena/legend` (фазы, ход боя, приёмы и ситуации для стенда), `arena/battle` (состояние, события, `after`: подождать анимацию). Обычный движок `engine` рассчитан на одно поле 10×20 и падение вниз, арена от него не зависит.
+- **Договор картинки:** `canvas/legends/legend-view`. Картинка узнаёт о происходящем из `battle.events`, логику не меняет. Время только из `motion`, без `performance.now()`: иначе на стенде не работают замедление и пауза.
+- **Новый босс:** папка в `mechanics/legends`, папка в `canvas/legends`, числа в `config/modes/legend-<босс>`, строка в `lab/bosses/roster`. Фаза на стенде включается сразу, поэтому `enterPhase` меняет поле сам, а не внутри `after`.
+
+Готовые приёмы в `arena/mechanics`, в первой строке каждого файла написано, что он делает:
+
+| Что нужно | Файлы |
+|---|---|
+| Сменить направление падения, повернуть поле | `gravity-flip`, `spin-field`, `turn-schedule`, `entry-order` |
+| Притянуть, всосать, вырастить тело | `pull-in`, `grow-core`, `core-body`, `fly-by` |
+| Окружить босса, попасть в точку, накопить заряд | `closed-shell`, `ready-faces`, `weak-spot`, `side-trap`, `turn-charge`, `entry-rescue` |
+| Тело босса в поле | `body-in-field`, `body-jump`, `body-growth` |
+| Заказать, съесть и вернуть фигуру | `piece-order`, `piece-reach`, `feeding`, `digestion`, `bite-blocks`, `column-drops` |
+| Опоры и обрушение | `ledges`, `collapse`, `collapse-waves`, `section-shift`, `work-plan` |
+| Повторить прошлые ходы | `move-record`, `copy-drop`, `echo-choice`, `ghost-cycle` |
+| Две половины и две фигуры сразу | `split-field`, `center-launch`, `mirror-pair`, `push-stack`, `neglect` |
+| Мусор и помехи | `holes`, `gray-strip`, `pinned-block`, `pickaxe` |
+| Предсказать исход, проверить место | `landing-forecast`, `collapse-forecast`, `entry-room` |
+| Ряды, здоровье, предупреждения | `clear-rows`, `health-parts`, `heal`, `threat-clock` |

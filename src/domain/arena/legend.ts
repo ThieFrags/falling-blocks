@@ -48,6 +48,7 @@ export interface Legend<B extends AnyBattle = AnyBattle> {
   hp: number;
   size: { width: number; height: number };
   phases: LegendPhase[];
+  steering?: string; // чем управление отличается от обычного, если отличается
   powers?: Partial<Record<ArenaAction, string>>; // подписи к своим клавишам
   // свои поля состояния; зовётся на каждый новый бой
   extra: () => Omit<B, keyof AnyBattle>;

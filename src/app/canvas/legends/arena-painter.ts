@@ -1,7 +1,7 @@
 /** поле арены: сетка, блоки, фигура и её тень */
 import type { Point } from '../../../domain/types';
 import type { AnyBattle } from '../../../domain/arena/battle';
-import { type ArenaField, cellAt } from '../../../domain/arena/field';
+import type { ArenaField } from '../../../domain/arena/field';
 import { type Flyer, flyerCells, landingOf } from '../../../domain/arena/flight';
 import { drawBlock } from '../field/block';
 
@@ -95,13 +95,4 @@ export function drawLanding(c: Canvas, { field, flyer }: AnyBattle, cell: number
   c.fillStyle = flyer.look + '2e';
   for (const [x, y] of cells) c.fillRect(x * cell, y * cell, cell, cell);
   outlineCells(c, cells, cell, flyer.look);
-}
-
-// тонкие опоры на нижней границе клеток
-export function drawLedges(c: Canvas, field: ArenaField, cell: number, color: string) {
-  c.fillStyle = color;
-  for (const index of field.ledges) {
-    const [x, y] = cellAt(field, index);
-    c.fillRect(x * cell, (y + 1) * cell - 2, cell, 4);
-  }
 }

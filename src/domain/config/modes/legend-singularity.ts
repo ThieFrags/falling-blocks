@@ -1,7 +1,13 @@
 /** Сингулярность: легендарный босс, пока только на стенде /bosses.html */
 type StagePlan = ('inhale' | 'gulp' | 'spin')[];
 interface SingularityConfig {
-  stages: { order: 'circle' | 'random'; reverseEvery: number; plan: StagePlan; calmMoves: number }[];
+  stages: {
+    order: 'circle' | 'random';
+    reverseEvery: number;
+    plan: StagePlan;
+    firstCalmMoves: number;
+    calmMoves: number;
+  }[];
   [field: string]: unknown;
 }
 
@@ -12,20 +18,21 @@ export const SINGULARITY = {
   grownBy: 1, // на столько клеток ядро растёт в каждую сторону в последней стадии
   phases: [1, 0.75, 0.5, 0.25, 0.1], // доли здоровья, с которых начинаются стадии
   // Что делает босс в каждой стадии. Стороны входа: 'circle' по кругу, 'random' как попало.
-  // plan: угрозы по очереди, calmMoves: фигур передышки между ними
+  // plan: угрозы по очереди, firstCalmMoves и calmMoves: фигур передышки до первой и между ними
   stages: [
-    { order: 'circle', reverseEvery: 0, plan: [], calmMoves: 0 },
-    { order: 'circle', reverseEvery: 7, plan: ['inhale'], calmMoves: 6 },
-    { order: 'random', reverseEvery: 0, plan: ['gulp', 'gulp', 'inhale'], calmMoves: 5 },
-    { order: 'random', reverseEvery: 0, plan: ['spin', 'gulp', 'spin'], calmMoves: 5 },
-    { order: 'random', reverseEvery: 0, plan: ['inhale'], calmMoves: 3 },
+    { order: 'circle', reverseEvery: 0, plan: [], firstCalmMoves: 0, calmMoves: 0 },
+    { order: 'circle', reverseEvery: 7, plan: ['inhale'], firstCalmMoves: 3, calmMoves: 4 },
+    { order: 'random', reverseEvery: 0, plan: ['gulp', 'gulp', 'inhale'], firstCalmMoves: 3, calmMoves: 4 },
+    { order: 'random', reverseEvery: 0, plan: ['spin', 'gulp', 'spin'], firstCalmMoves: 3, calmMoves: 4 },
+    { order: 'random', reverseEvery: 0, plan: ['inhale'], firstCalmMoves: 0, calmMoves: 3 },
   ],
   maxRepeats: 2, // случайная сторона подряд не чаще
   knownEntries: 3, // при случайных сторонах столько ближайших входов видно в «Дальше»
-  restMoves: 4, // без новых угроз после оболочки и после смены стадии
+  restMoves: 4, // без новых угроз после оболочки
   warnMoves: { threat: 2, grow: 4 }, // за сколько фигур босс предупреждает
-  damage: { face: 12, eye: 25, shell: 120, choke: 24 },
-  eye: { openMoves: 4, restMoves: 3 },
+  // В заметке для пробы 12, 25 и 120. Грань, глаз и «подавился» подняты: иначе бьёт только оболочка
+  damage: { face: 18, eye: 30, shell: 120, choke: 60 },
+  eye: { openMoves: 4, restMoves: 2 },
   charge: { marks: 3, max: 1 }, // разряженных граней на поворот входа и сколько поворотов хранится
   slideAfterFace: true, // столбики над разряженной гранью съезжают к ядру, иначе вход не освободится
   // Клеток, на которые остатки втягивает после взрыва оболочки. 0: всё висит на месте, как в заметке,
@@ -43,7 +50,10 @@ export const SINGULARITY = {
   // достать засыпанную дыру там, где «Вдоха» нет: без него бой в первой стадии может встать навсегда
   flyByPullCells: 1,
   driftPauseMs: 900, // раз в столько фигуру сносит на клетку
-  heal: { flyBy: 20, gulpBlock: 4 }, // не выше порога текущей стадии; 0 выключает
+  // Сколько фигур ядро сыто после промаха. Пока сыто, следующая промахнувшаяся остаётся у дальнего края:
+  // иначе бросать мимо можно без конца, а при полном здоровье стадии ещё и бесплатно
+  fedMoves: 4,
+  heal: { flyBy: 30, gulpBlock: 4 }, // не выше порога текущей стадии; 0 выключает
   // Сколько бой ждёт картинку. Пары: подготовка и удар
   ms: {
     face: 380,
