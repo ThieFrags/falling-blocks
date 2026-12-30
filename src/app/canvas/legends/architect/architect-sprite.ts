@@ -18,6 +18,7 @@ export interface ArchitectPose {
   crouch: number; // приседает, пиксели
   lean: number; // корпус вбок, пиксели; минус к полю
   hat: number; // каска подпрыгнула, пиксели
+  isStill: boolean; // без тряски и частых движений
   strike: number | null; // молот: 0 внизу, 1 занесён; null: молота нет
 }
 
@@ -197,7 +198,7 @@ function head(p: PixelPainter, [x, y]: Point, pose: ArchitectPose) {
   const isAngry = mood === 'angry',
     isBlinking = mood === 'hurt' || time % 3400 < 130;
   // усы-антенны из проволоки
-  const swing = Math.sin(time / 460) * 2 + (isAngry ? Math.sin(time / 40) * 2 : 0);
+  const swing = Math.sin(time / 460) * 2 + (isAngry && !pose.isStill ? Math.sin(time / 40) * 2 : 0);
   for (const [side, far] of [
     [-1, 24],
     [1, 19],
@@ -271,7 +272,13 @@ function head(p: PixelPainter, [x, y]: Point, pose: ArchitectPose) {
     if (mood === 'glad') p.rect(ex - 7, ey + 3, ex + 7, ey + 8, BLUE);
   }
   // жвалы
-  const bite = isAngry ? Math.abs(Math.sin(time / 60)) * 3 : mood === 'glad' ? 2 : Math.sin(time / 900) * 0.7;
+  const bite = isAngry
+    ? pose.isStill
+      ? 2
+      : Math.abs(Math.sin(time / 60)) * 3
+    : mood === 'glad'
+      ? 2
+      : Math.sin(time / 900) * 0.7;
   p.line(x - 6, y + 18, x - 9 - bite, y + 23, STEEL);
   p.line(x + 1, y + 18, x + 4 + bite, y + 23, STEEL);
   p.line(x - 9 - bite, y + 23, x - 5, y + 25, '#ffffff');
@@ -310,7 +317,7 @@ export function paintArchitect(pose: ArchitectPose) {
   const { time, open, hand, crouch, lean, strike, mood } = pose;
   const p = pixelPainter(SPRITE_W, SPRITE_H);
   const breath = Math.sin(time / 620) * 1.3,
-    shake = mood === 'angry' ? Math.sin(time / 28) * 1.2 : 0;
+    shake = mood === 'angry' && !pose.isStill ? Math.sin(time / 28) * 1.2 : 0;
   const hip: Point = [82 + lean * 0.3, 146 + breath * 0.4 + crouch],
     neck: Point = [60 + open * 6 + lean + shake, mix(94, 78, open) + breath + crouch * 1.4],
     chest = between(neck, hip, 0.26),

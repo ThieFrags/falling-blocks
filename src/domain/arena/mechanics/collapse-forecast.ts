@@ -6,12 +6,14 @@ import { settleWaves } from './collapse-waves';
 // x, y: последнее место, а у сгоревшего то, где он сгорел
 export interface ForecastBlock extends MovedBlock {
   isCleared: boolean; // сгорит вместе с рядом
+  landY: number; // куда долетит сразу, пока собранные ряды ещё не сгорели
 }
 
 export interface Forecast {
   blocks: ForecastBlock[];
   lines: number; // сколько рядов соберётся после изменений
   waves: number;
+  left: ArenaField; // каким станет поле
 }
 
 // сами блоки общие с полем: по ним и видно, кто куда попал
@@ -40,11 +42,17 @@ export function foresee(
   const from = placesOf(copy),
     burned = new Map<Block, Point>();
   let lines = 0,
-    waves = 0;
-  const settle = () =>
-    settleWaves(copy, full =>
-      full.forEach(y => copy.blocks[y].forEach((block, x) => block && burned.set(block, [x, y]))),
-    );
+    waves = 0,
+    landed = from;
+  const settle = () => {
+    let beforeFire: typeof from | null = null;
+    const result = settleWaves(copy, full => {
+      beforeFire ??= placesOf(copy);
+      full.forEach(y => copy.blocks[y].forEach((block, x) => block && burned.set(block, [x, y])));
+    });
+    landed = beforeFire ?? placesOf(copy);
+    return result;
+  };
   settle();
   for (const change of changes) {
     change(copy);
@@ -56,9 +64,10 @@ export function foresee(
   return {
     blocks: [...from].map(([block, [fromX, fromY]]) => {
       const [x, y] = to.get(block) ?? burned.get(block)!;
-      return { ...block, fromX, fromY, x, y, isCleared: !to.has(block) };
+      return { ...block, fromX, fromY, x, y, isCleared: !to.has(block), landY: landed.get(block)?.[1] ?? y };
     }),
     lines,
     waves,
+    left: copy,
   };
 }

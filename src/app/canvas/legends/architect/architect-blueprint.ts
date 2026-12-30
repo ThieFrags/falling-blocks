@@ -82,20 +82,20 @@ function chevron(c: Canvas, x: number, y: number, size: number, dx: number, dy: 
 function drawNotches(c: Canvas, x: number, y: number, item: PlannedWork<Work>, time: number) {
   const color = WORK_COLORS[item.work.kind],
     side = item.work.kind === 'bridge' ? Math.sign(item.work.dx) : 0,
-    width = item.notice * 9 + 5;
+    width = item.notice * 12 + 6;
   c.fillStyle = '#0b1430e8';
-  c.fillRect(x - width / 2 - (side < 0 ? 26 : 0), y, width + (side ? 26 : 0), 16);
+  c.fillRect(x - width / 2 - (side < 0 ? 30 : 0), y, width + (side ? 30 : 0), 20);
   if (side) {
     c.strokeStyle = color;
     c.lineWidth = 3;
     const run = ((time / 600) % 1) * 5;
-    for (const i of [0, 1]) chevron(c, x + side * (width / 2 + 9 + i * 8 + run), y + 8, 4, side, 0);
+    for (const i of [0, 1]) chevron(c, x + side * (width / 2 + 10 + i * 9 + run), y + 10, 5, side, 0);
   }
   for (let i = 0; i < item.notice; i++) {
     const isLeft = i < item.locks;
-    c.globalAlpha = isLeft ? (item.locks === 1 && time % 500 < 200 ? 0.35 : 1) : 0.22;
+    c.globalAlpha = isLeft ? (item.locks === 1 && time % 500 < 200 ? 0.55 : 1) : 0.22;
     c.fillStyle = isLeft ? color : '#ffffff';
-    c.fillRect(x - width / 2 + 5 + i * 9, y + 3, 4, 10);
+    c.fillRect(x - width / 2 + 6 + i * 12, y + 3, 6, 14);
   }
   c.globalAlpha = 1;
 }
@@ -127,7 +127,7 @@ function markDrop(c: Canvas, cells: Point[], color: string, time: number) {
   c.strokeStyle = color;
   c.lineWidth = 3;
   const run = ((time / 500) % 1) * 8;
-  for (const [x, y] of cells) chevron(c, (x + 0.5) * CELL, (y + 1) * CELL + 32 + run, 5, 0, 1);
+  for (const [x, y] of cells) chevron(c, (x + 0.5) * CELL, (y + 1) * CELL + 36 + run, 5, 0, 1);
 }
 
 // Полоса, которая уедет целиком: заливка, рельсы и зажимы за краями поля. Опора так не выглядит никогда
@@ -234,8 +234,8 @@ export function drawPlan(c: Canvas, field: ArenaField, plan: PlannedWork<Work>[]
 }
 
 // блоки одной фигуры, которые переехали одинаково, обводим вместе
-function groups(blocks: ForecastBlock[]) {
-  const found = new Map<string, ForecastBlock[]>();
+function groups<B extends ForecastBlock>(blocks: B[]) {
+  const found = new Map<string, B[]>();
   for (const block of blocks) {
     const key = `${block.piece < 0 ? `${block.x},${block.y}` : block.piece}:${block.x - block.fromX}:${block.y - block.fromY}`;
     found.set(key, [...(found.get(key) ?? []), block]);
@@ -243,16 +243,25 @@ function groups(blocks: ForecastBlock[]) {
   return [...found.values()];
 }
 
-// Куда упадёт то, что сейчас потеряет опору. Собранные ряды подсвечены золотом
+// Куда упадёт то, что сейчас потеряет опору, золотом клетки собранных рядов. То, что осядет потом,
+// когда ряды сгорят, видно только в рентгене, а здесь остаются лишь клетки, которые соберут следующую волну
 export function drawGhosts(c: Canvas, { blocks, locks }: Outlook, time: number) {
   c.save();
   c.globalAlpha = locks === 1 ? 1 : 0.4;
-  for (const group of groups(blocks.filter(b => b.y !== b.fromY))) {
+  const falling = blocks
+      .filter(b => b.landY !== b.fromY)
+      .map(b => ({ ...b, y: b.landY, isGold: b.isCleared && b.y === b.landY })),
+    later = blocks
+      .filter(b => b.isCleared && b.landY === b.fromY && b.y !== b.fromY)
+      .map(b => ({ ...b, isGold: true }));
+  for (const group of [...groups(falling), ...groups(later)]) {
     const cells = group.map(({ x, y }): Point => [x, y]);
-    c.fillStyle = group[0].isCleared ? '#ffd23f40' : '#ffffff14';
-    for (const [x, y] of cells) c.fillRect(x * CELL, y * CELL, CELL, CELL);
+    for (const { x, y, isGold } of group) {
+      c.fillStyle = isGold ? '#ffd23f40' : '#ffffff14';
+      c.fillRect(x * CELL, y * CELL, CELL, CELL);
+    }
     outlineCells(c, cells, CELL, '#120c16', { width: 5 });
-    outlineCells(c, cells, CELL, group[0].isCleared ? '#ffe27a' : '#ffffff', { dash: [6, 5] });
+    outlineCells(c, cells, CELL, group.some(b => b.isGold) ? '#ffe27a' : '#ffffff', { dash: [6, 5] });
   }
   if (locks === 1) {
     const rows = new Set(blocks.filter(b => b.isCleared).map(b => b.y));

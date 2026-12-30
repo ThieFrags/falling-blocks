@@ -31,9 +31,14 @@ import { type ActiveWork, activeWork } from './architect-moments';
 
 type Canvas = CanvasRenderingContext2D;
 
+const STILL_TIME = 450; // в этот миг ни одна риска не погашена
+
 export function createFieldPainter(motions: Motions) {
   let outlook: Outlook | null = null,
     outlookKey = '';
+
+  // Без лишнего движения мигание и бегущие стрелки замирают в видимом положении
+  const clock = () => (reducedMotion() ? STILL_TIME : motions.time);
 
   // предсказание дорогое для каждого кадра и меняется, только когда меняется поле или место посадки
   function currentOutlook(battle: ArchitectBattle) {
@@ -90,7 +95,7 @@ export function createFieldPainter(motions: Motions) {
     const active = activeWork(motions);
     if (!active || active.work.kind === 'shift') {
       const plan = battle.plan.find(p => p.locks === 1)?.work.kind;
-      const blink = 0.45 + 0.35 * Math.sin(motions.time / 170);
+      const blink = 0.45 + 0.35 * Math.sin(clock() / 170);
       drawDeck(c, battle.deck, {
         danger: battle.plan.some(p => p.work.kind === 'demolish')
           ? plan === 'demolish'
@@ -121,7 +126,7 @@ export function createFieldPainter(motions: Motions) {
       drawDeck(c, work.cells, { shift: shift * Math.sign(work.dx), isRolling: true });
     } else if (work.kind === 'demolish' && !isActing)
       drawDeck(c, work.cells, {
-        danger: Math.sin(active.t / 45) > 0 ? 1 : 0.2,
+        danger: reducedMotion() || Math.sin(active.t / 45) > 0 ? 1 : 0.2,
         shift: reducedMotion() ? 0 : Math.sin(active.t / 19) * 2 * k,
       });
     c.restore();
@@ -170,12 +175,12 @@ export function createFieldPainter(motions: Motions) {
     for (let y = 5; y < field.height; y += 5) c.fillRect(0, y * CELL - 1, FIELD.width, 1);
     const offset = sectionOffset(active) * CELL;
     if (active?.work.kind === 'shift')
-      drawSection(c, active.work.section, motions.time, 1, active.isActing ? 0 : offset);
+      drawSection(c, active.work.section, clock(), 1, active.isActing ? 0 : offset);
     drawWrapped(c, battle);
     drawBlocks(c, field, CELL, poser(battle));
     if (lostK !== null) sketchBlocks(c, field, portion(lostK, 0.15, 0.75));
     // готовые ряды накаляются, пока не исчезли
-    c.fillStyle = `rgba(255, 240, 168, ${0.35 + 0.25 * Math.sin(motions.time / 40)})`;
+    c.fillStyle = `rgba(255, 240, 168, ${0.35 + 0.25 * Math.sin(clock() / 40)})`;
     if (!motionsOf(motions, 'fall').length)
       for (const y of fullLines(field)) c.fillRect(0, y * CELL, FIELD.width, CELL);
     drawWorkDeck(c, battle);
@@ -185,14 +190,14 @@ export function createFieldPainter(motions: Motions) {
     const isDrafting = progressOf(motions, 'draft'),
       isQuiet = !active && !battle.steps.length;
     if (isQuiet || isDrafting !== null)
-      drawPlan(c, field, plan, motions.time, easeInOut(portion(isDrafting ?? 1, 0, 0.85)));
+      drawPlan(c, field, plan, clock(), easeInOut(portion(isDrafting ?? 1, 0, 0.85)));
     if (active && !active.isActing && active.work.kind === 'scaffold')
-      drawPlan(c, field, [{ work: active.work, locks: 1, notice: 1 }], motions.time, 1);
+      drawPlan(c, field, [{ work: active.work, locks: 1, notice: 1 }], clock(), 1);
     const seen = isQuiet ? currentOutlook(battle) : null,
       scan = progressOf(motions, 'xray') ?? 1;
     if (seen && battle.isXray) drawXray(c, seen, easeOut(scan));
     drawLanding(c, battle, CELL);
-    if (seen && !battle.isXray && isDrafting === null) drawGhosts(c, seen, motions.time);
+    if (seen && !battle.isXray && isDrafting === null) drawGhosts(c, seen, clock());
     if (battle.flyer) drawFlyer(c, battle.flyer, CELL);
     if (isDrafting !== null) drawPencil(c, plan[0]?.work, easeInOut(portion(isDrafting, 0, 0.85)));
   }
@@ -206,7 +211,7 @@ export function createFieldPainter(motions: Motions) {
       y = work.kind === 'shift' ? work.section.top * CELL : ((cells[0]?.[1] ?? 0) + 1) * CELL;
     c.save();
     c.translate(x, y);
-    c.rotate(-0.6 + Math.sin(motions.time / 30) * 0.08);
+    c.rotate(-0.6 + Math.sin(clock() / 30) * 0.08);
     c.fillStyle = '#120c16';
     c.fillRect(-4, -46, 10, 42);
     c.fillStyle = '#e5484f';

@@ -16,8 +16,10 @@ export function countLock<W>(plan: PlannedWork<W>[]) {
   };
 }
 
-// что сработает раньше всего; при равном сроке всё вместе
-export function nearestWorks<W>(plan: PlannedWork<W>[]) {
-  const locks = Math.min(...plan.map(item => item.locks));
-  return { locks, works: plan.filter(item => item.locks === locks).map(({ work }) => work) };
+// Ближайший важный приём и всё, что сработает до него, по порядку. Важных нет: просто ближайшие
+export function nearestWorks<W>(plan: PlannedWork<W>[], matters: (work: W) => boolean = () => true) {
+  const important = plan.filter(({ work }) => matters(work)),
+    locks = Math.min(...(important.length ? important : plan).map(item => item.locks)),
+    works = plan.filter(item => item.locks <= locks).sort((a, b) => a.locks - b.locks);
+  return { locks, works: works.map(({ work }) => work) };
 }

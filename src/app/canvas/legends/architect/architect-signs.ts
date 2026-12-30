@@ -1,7 +1,8 @@
 /** Архитектор: фон, табличка с планом, обломки и надписи */
+import { plural } from '../../../../domain/common/utils';
 import type { Outlook } from '../../../../domain/mechanics/legends/architect/architect-outlook';
 import type { ArchitectBattle } from '../../../../domain/mechanics/legends/architect/architect-works';
-import { DISPLAY_FONT } from '../../../common/fonts';
+import { DISPLAY_FONT, TEXT_FONT } from '../../../common/fonts';
 import { type Motions, easeIn, easeOut, mix, motionsOf, portion, progressOf, pulse } from '../motion';
 import { FIELD, VIEW, WORK_COLORS, WORK_NAMES } from './architect-layout';
 import { type Chunk, GOLD, HEAD } from './architect-moments';
@@ -27,33 +28,39 @@ export function drawBackdrop(c: Canvas, battle: ArchitectBattle) {
   c.strokeRect(FIELD.x - 2, FIELD.y - 2, FIELD.width + 4, FIELD.height + 4);
 }
 
-// Табличка: что объявлено, через сколько укладок и сколько рядов соберётся
+const CARD = { x: 354, y: 10, width: 298, line: 30 };
+
+// «после этой»: приём сработает, как только ляжет фигура в полёте
+const whenText = (locks: number) =>
+  locks === 1 ? 'после этой' : `через ${plural(locks, 'фигуру', 'фигуры', 'фигур')}`;
+
+// Табличка: что объявлено, через сколько фигур и сколько рядов соберётся
 export function drawCard(c: Canvas, battle: ArchitectBattle, seen: Outlook | null) {
   if (battle.status !== 'play' || !battle.plan.length) return;
-  const height = 14 + battle.plan.length * 24;
+  const { x, y: top, width, line } = CARD,
+    height = 10 + battle.plan.length * line;
   c.fillStyle = '#120c16';
-  c.fillRect(352, 10, 300, height + 4);
-  c.fillStyle = '#1c489f';
-  c.fillRect(354, 12, 296, height);
+  c.fillRect(x - 2, top - 2, width + 4, height + 4);
+  c.fillStyle = '#17397f';
+  c.fillRect(x, top, width, height);
   c.fillStyle = '#6fa8ff';
-  c.fillRect(354, 12, 296, 2);
+  c.fillRect(x, top, width, 2);
   c.textBaseline = 'middle';
-  c.font = `13px ${DISPLAY_FONT}`;
-  battle.plan.forEach(({ work, locks, notice }, i) => {
-    const y = 32 + i * 24,
+  battle.plan.forEach(({ work, locks }, i) => {
+    const y = top + 6 + line * (i + 0.5),
       side = work.kind === 'bridge' ? work.dx : work.kind === 'shift' ? work.section.dx : 0;
     c.textAlign = 'left';
+    c.font = `800 19px ${TEXT_FONT}`;
     c.fillStyle = WORK_COLORS[work.kind];
-    c.fillText(WORK_NAMES[work.kind] + (side ? (side > 0 ? ' >>' : ' <<') : ''), 366, y);
-    for (let n = 0; n < notice; n++) {
-      c.globalAlpha = n < locks ? 1 : 0.2;
-      c.fillRect(486 + n * 10, y - 8, 5, 14);
-    }
-    c.globalAlpha = 1;
-    if (!seen?.works.includes(work) || !seen.lines || seen.works.at(-1) !== work) return;
+    c.fillText(WORK_NAMES[work.kind] + (side ? (side > 0 ? ' →' : ' ←') : ''), x + 10, y);
+    c.font = `600 16px ${TEXT_FONT}`;
+    c.fillStyle = '#ffffff';
+    c.fillText(whenText(locks), x + 92, y);
+    if (!seen?.lines || seen.works.at(-1) !== work) return;
     c.textAlign = 'right';
+    c.font = `800 17px ${TEXT_FONT}`;
     c.fillStyle = '#ffd23f';
-    c.fillText(`РЯДЫ ${seen.lines}`, 642, y);
+    c.fillText(plural(seen.lines, 'ряд', 'ряда', 'рядов'), x + width - 8, y);
   });
 }
 
@@ -76,7 +83,7 @@ export function drawChunks(c: Canvas, motions: Motions) {
 export function drawWords(c: Canvas, battle: ArchitectBattle, motions: Motions) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.lineWidth = 8;
+  c.lineWidth = 10;
   c.strokeStyle = '#120c16';
   for (const { t, ms, data } of motionsOf<{ wave: number; lines: number }>(motions, 'wave')) {
     const k = t / ms;
@@ -85,7 +92,7 @@ export function drawWords(c: Canvas, battle: ArchitectBattle, motions: Motions) 
     c.translate(FIELD.x + FIELD.width / 2, 150 - 26 * easeOut(k));
     const size = 1 + 0.5 * (1 - easeOut(portion(k, 0, 0.25)));
     c.scale(size, size);
-    c.font = `${20 + data.wave * 4}px ${DISPLAY_FONT}`;
+    c.font = `${28 + data.wave * 3}px ${DISPLAY_FONT}`;
     c.fillStyle = data.wave > 1 ? '#ff9a3c' : '#ffd23f';
     c.strokeText(`ВОЛНА ${data.wave}`, 0, 0);
     c.fillText(`ВОЛНА ${data.wave}`, 0, 0);

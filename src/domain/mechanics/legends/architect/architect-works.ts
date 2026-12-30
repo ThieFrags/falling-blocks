@@ -27,6 +27,7 @@ import {
   type Section,
   canShiftSection,
   isInSection,
+  meaningfulSections,
   shiftSection,
 } from '../../../arena/mechanics/section-shift';
 import { type PlannedWork, planWork } from '../../../arena/mechanics/work-plan';
@@ -79,21 +80,19 @@ export function pickScaffold(field: ArenaField): Work | null {
   return null;
 }
 
-// Полоса, в которой есть что двигать. cells: леса, которые к тому времени уже построят
+// Полоса, после сдвига которой что-то меняется. cells: леса, которые к тому времени уже построят
 export function pickSection(field: ArenaField, cells: Point[] = []): Work | null {
   const later = copyField(field);
   addLedges(later, cells);
-  const dx = coin() ? SECTION.shiftCells : -SECTION.shiftCells;
-  const sections = Array.from({ length: field.height - SECTION.rows + 1 }, (_, top) => ({
-    top,
-    rows: SECTION.rows,
-    dx,
-  })).filter(
-    section =>
-      section.top >= SECTION.freeTopRows &&
-      canShiftSection(later, section) &&
-      blocksWhere(field, (_, __, y) => isInSection(section, y)).length >= SECTION.fewestBlocks,
-  );
+  const movable = Array.from({ length: field.height - SECTION.rows + 1 }, (_, top) => top)
+    .flatMap(top => [-1, 1].map(side => ({ top, rows: SECTION.rows, dx: side * SECTION.shiftCells })))
+    .filter(
+      section =>
+        section.top >= SECTION.freeTopRows &&
+        canShiftSection(later, section) &&
+        blocksWhere(field, (_, __, y) => isInSection(section, y)).length >= SECTION.fewestBlocks,
+    );
+  const sections = meaningfulSections(later, movable, SECTION.mostBuried);
   return sections.length ? { kind: 'shift', section: sections[randomInt(0, sections.length - 1)] } : null;
 }
 

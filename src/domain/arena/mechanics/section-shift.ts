@@ -2,7 +2,7 @@
 import type { Point } from '../../types';
 import { type ArenaField, NO_PIECE, blockAt, cellAt, cellIndex } from '../field';
 import { type Fragment, fragmentsOf } from './collapse';
-import { copyField } from './collapse-forecast';
+import { copyField, foresee } from './collapse-forecast';
 
 export interface Section {
   top: number; // верхний ряд полосы
@@ -54,4 +54,44 @@ export function sectionCuts(field: ArenaField, section: Section): Point[] {
       return owner.get(placeAfter(x, y)) !== owner.get(placeAfter(x, y + 1));
     }),
   );
+}
+
+// закрытые дыры: пустые клетки, над которыми в столбце есть блок
+function countBuried(field: ArenaField) {
+  let buried = 0;
+  for (let x = 0; x < field.width; x++) {
+    let isCovered = false;
+    for (let y = 0; y < field.height; y++) {
+      if (blockAt(field, x, y)) isCovered = true;
+      else if (isCovered) buried++;
+    }
+  }
+  return buried;
+}
+
+export interface ShiftEffect {
+  buried: number; // на сколько больше станет закрытых дыр; минус: дыры откроются
+  fell: number; // сколько блоков провалится
+  lines: number;
+}
+
+// Что сдвиг изменит на поле, когда всё уляжется
+export function shiftEffect(field: ArenaField, section: Section): ShiftEffect {
+  const { blocks, lines, left } = foresee(field, [copy => shiftSection(copy, section)]);
+  return {
+    buried: countBuried(left) - countBuried(field),
+    fell: blocks.filter(block => block.y !== block.fromY).length,
+    lines,
+  };
+}
+
+// Сдвиг со смыслом: меняет дыры или что-то роняет, но закрывает не больше mostBuried новых дыр.
+// Если таких нет, остаются самые безобидные
+export function meaningfulSections(field: ArenaField, sections: Section[], mostBuried: number) {
+  const rated = sections.map(section => ({ section, ...shiftEffect(field, section) })),
+    good = rated.filter(
+      ({ buried, fell, lines }) => buried <= mostBuried && (buried !== 0 || fell > 0 || lines > 0),
+    ),
+    least = Math.min(...rated.map(({ buried }) => buried));
+  return (good.length ? good : rated.filter(({ buried }) => buried === least)).map(({ section }) => section);
 }
