@@ -10,7 +10,7 @@ import { plural, secondsShort } from '../../../domain/common/utils';
 import { bossLevel, junkPause } from '../../../domain/rules/boss';
 import { boss, settings } from '../../../domain/state/state';
 import { selectBossMode } from '../../../domain/mechanics/bosses/campaign';
-import { openMenu, startBattle } from '../../../domain/mechanics/match/match';
+import { openMenu, startGame } from '../../../domain/mechanics/match/match';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { el } from '../../common/dom';
 import { DifficultyPicker } from '../common/difficulty-picker';
@@ -39,7 +39,7 @@ export function BattleScreen() {
         <QuestionPicker mode="boss" />
       </div>
       <div className="menu-actions">
-        <button className="btn primary big" id="bossPlay" type="button" onClick={startBattle}>
+        <button className="btn primary big" id="bossPlay" type="button" onClick={startGame}>
           В бой
         </button>
         <button className="btn" id="bossBack" type="button" onClick={openMenu}>
@@ -115,8 +115,8 @@ function About() {
     return (
       <div className="panel" id="bossAbout">
         <p id="bossAboutText">
-          От Гада до Короля. Между боями поле очищается, ресурсы остаются. Проиграл: продолжаешь с того же
-          босса.
+          Одна жизнь на всех семерых. Проиграешь — начнёшь с Гада. За каждого второго босса получишь по заряду
+          каждого сувенира. Заряды копятся.
         </p>
       </div>
     );
@@ -127,7 +127,7 @@ function About() {
     <div className="panel" id="bossAbout">
       <p id="bossAboutText">
         Усиленный бой: {Math.round(hp * levelHp * HARD_BOSS.hp)} здоровья, {notches}, мусор снизу раз в {junk}{' '}
-        с. Предметы летят быстрее, чем в БОСС РАШ.
+        с. Предметы летят быстрее, чем в БОСС РАШ. Бой без сувениров.
       </p>
       <div id="bossAboutItems">
         {tricks.map((kind, i) => (

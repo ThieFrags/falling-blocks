@@ -23,4 +23,4 @@ export const REROLL_PRICE = 1.5;
 // «передышка»: сколько нижних рядов сгорает
 export const HEAL_ROWS = 4;
 // «припасы»: сколько ресурсов, доля дохода забега на них не действует
-export const SUPPLIES = 6;
+export const SUPPLIES = 3;

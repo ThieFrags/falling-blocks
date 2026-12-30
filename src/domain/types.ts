@@ -384,6 +384,7 @@ export interface Quiz {
 }
 
 export interface Tools {
+  charges: Partial<Record<SouvenirId, number>>; // БОСС РАШ
   stock: Record<Resource, number>;
   change: number; // накопленная дробная часть дохода, 0…1
   bag: Resource[];

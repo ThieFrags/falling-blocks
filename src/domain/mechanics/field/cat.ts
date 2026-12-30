@@ -12,14 +12,15 @@ import { CAT_MEAL, CAT_MISCHIEF, CAT_WALK } from '../../config/modes/rogue-cat';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
 import { fishEvery } from '../../content/cards';
 import { emit } from '../../events/events';
-import { cat, game, run } from '../../state/state';
+import { cat, game, run, tools } from '../../state/state';
 import { isFrozen } from '../../rules/frozen';
-import { hasCat, hasRelic, perk } from '../../rules/perks';
+import { isBossRush } from '../../rules/mode';
+import { chargeCount, hasCat, hasRelic, perk } from '../../rules/perks';
 import { cellsWhere, dropCell, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
 
-// Кот в стакане (только в забеге): ходит по верхушкам, иногда скидывает блок, за рыбу съедает мешающий.
+// Кот гуляет по верхушкам и иногда скидывает блок.
 export function resetCat() {
   Object.assign(cat, {
     x: MIDDLE_COLUMN,
@@ -102,13 +103,14 @@ export function annoyingBlocks(n: number) {
 }
 
 export function feedCat() {
-  if (!run.active || game.state !== 'play' || isFrozen()) return;
-  if (!hasCat()) {
+  const rush = isBossRush();
+  if ((!run.active && !rush) || game.state !== 'play' || isFrozen()) return;
+  if (!rush && !hasCat()) {
     emit('bonus', 'Кота пока нет');
     return;
   }
-  if (!cat.fish) {
-    emit('bonus', 'Рыбы нет');
+  if (rush ? !chargeCount('cat') : !cat.fish) {
+    emit('bonus', rush ? 'Нет зарядов' : 'Рыбы нет');
     return;
   }
   const eaten = annoyingBlocks(hasRelic('gourmet') ? RELICS_POWER.gourmet.blocks : CAT_MEAL.blocks);
@@ -116,7 +118,8 @@ export function feedCat() {
     emit('bonus', 'Коту нечего есть');
     return;
   }
-  cat.fish--;
+  if (rush) tools.charges.cat = chargeCount('cat') - 1;
+  else cat.fish--;
   cat.x = eaten[0][0];
   setCatMood('eat', CAT_MEAL.eatMs);
   emit('sparks', eaten);

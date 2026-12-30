@@ -14,6 +14,7 @@ import { stage } from '../../ports/ports';
 import { boss, game, input, quiz, run, tools } from '../../state/state';
 import { isShorted } from '../../rules/boss';
 import { isFrozen } from '../../rules/frozen';
+import { isBossRush } from '../../rules/mode';
 import { toolKeys } from '../../rules/perks';
 import { isLocked } from '../../rules/quiz';
 import { isRhythm } from '../../rules/rhythm';
@@ -42,7 +43,7 @@ export function applyTool(k: ToolKey, answered?: boolean, at?: number) {
     return;
   }
   if (!canAfford(k)) {
-    emit('bonus', 'Не хватает ресурсов');
+    emit('bonus', isBossRush() ? 'Нет зарядов' : 'Не хватает ресурсов');
     return;
   }
   if (isRhythm() && !answered && !onBeat(at)) return;

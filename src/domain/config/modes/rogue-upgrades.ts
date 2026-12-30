@@ -5,11 +5,11 @@
 // Доли: 0.35 это +35%
 export const UPGRADES_POWER = {
   powder: { cheaperByGunpowder: 1 },
-  fuse: { resources: [0.5, 0.75, 1] },
+  fuse: { resources: [0.25, 0.375, 0.5] },
   temper: { furyShare: [0.2, 0.4, 0.6] },
   prism: { fewerCells: 1 },
   paint: { powerShare: [0.2, 0.4, 0.6] },
-  pockets: { resourcesPerRow: [0.25, 0.5, 0.75] },
+  pockets: { resourcesPerRow: [0.125, 0.25, 0.375] },
   toolbox: { resources: 3 },
   hint: { wrongOptions: 1 },
   heavy: { powerShare: [0.1, 0.15, 0.25] },

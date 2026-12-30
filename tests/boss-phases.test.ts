@@ -17,7 +17,8 @@ import { listen } from '../src/domain/events/events';
 import type { Listeners } from '../src/domain/events/events';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, game, progress, run, settings, tools } from '../src/domain/state/state';
-import { boxCorner, inPhase, isShorted } from '../src/domain/rules/boss';
+import { climbRules } from '../src/domain/rules/climb';
+import { boxCorner, inPhase, isEnraged, isShorted } from '../src/domain/rules/boss';
 import { canWrap, topOf } from '../src/domain/engine/board';
 import { hooks } from '../src/domain/engine/hooks';
 import { holdPiece, lockPiece, slamPiece, spawnPiece } from '../src/domain/engine/lock';
@@ -58,9 +59,9 @@ beforeEach(() => {
 });
 
 describe('начало второй фазы', () => {
-  it('на половине здоровья, один раз, и лечение её не отменяет', () => {
+  it('при 65% здоровья, один раз, и лечение её не отменяет', () => {
     enterBoss('octopus', vi.fn());
-    boss.hp = Math.floor(boss.maxHp / 2) + 1;
+    boss.hp = Math.floor(boss.maxHp * 0.65) + 1;
     wait(1000);
     expect(boss.isSecondPhase).toBe(false);
     damageBoss(1);
@@ -69,6 +70,19 @@ describe('начало второй фазы', () => {
     healBoss(boss.maxHp);
     wait(1000);
     expect([boss.isSecondPhase, phaseCues().length]).toEqual([true, 1]);
+  });
+
+  it('на «Вершине» ярость сразу, вторая фаза при пересечении 65% здоровья', () => {
+    startMatch('climb');
+    run.rules = climbRules(10);
+    enterBoss('king', vi.fn());
+    expect(boss.maxHp).toBe(302);
+    wait(STEP);
+    expect(isEnraged()).toBe(true);
+    expect(boss.isSecondPhase).toBe(false);
+    damageBoss(120);
+    wait(STEP);
+    expect(boss.isSecondPhase).toBe(true);
   });
 
   it('объяснение только при первой встрече, и это запоминается', () => {
@@ -229,7 +243,7 @@ describe('Гранит: окаменение', () => {
 describe('Вольт: короткое замыкание', () => {
   beforeEach(() => {
     secondPhase('robot');
-    tools.stock = { S: 9, I: 9, Y: 9 };
+    tools.charges = { tnt: 2 };
   });
 
   it('Hold отключается на 15 секунд', () => {
@@ -346,7 +360,7 @@ describe('Гад: коробка с сюрпризом', () => {
 
   it('динамит возвращает коробку закрытой, и счёт шестых не сбивается', () => {
     spawnPiece(); // коробка пришла в конец очереди
-    tools.stock = { S: 9, I: 9, Y: 9 };
+    tools.charges = { tnt: 2 };
     putPiece(PIECE.T, 3, 0, { isBoxed: true });
     applyTool('tnt');
     expect(game.queue[0]).toMatchObject({ t: PIECE.T, isBoxed: true });

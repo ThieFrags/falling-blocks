@@ -8,9 +8,9 @@ import { TOOLS } from '../config/shared/tool-prices';
 import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
 import { RELIC_LIMIT } from '../config/modes/rogue-rewards';
 import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
-import { run } from '../state/state';
+import { run, tools } from '../state/state';
 import { workshop } from './climb';
-import { isPure } from './mode';
+import { isBossRush, isPure, usesResources } from './mode';
 
 // Что сейчас даёт сборка игрока. Вне забега все проверки возвращают ноль или false.
 export const perk = (id: UpgradeId) => (run.active ? run.cards[id] || 0 : 0);
@@ -29,10 +29,16 @@ export const clusterSize = () =>
   isPure() ? Infinity : COLOR_BLAST.minCells - UPGRADES_POWER.prism.fewerCells * perk('prism');
 
 // какие предметы крафта доступны и сколько стоят с учётом сборки
-export const toolKeys = () =>
-  keys(TOOLS).filter(k => !isPure() && (run.active ? run.souvenirs.includes(k) : !TOOLS[k].runOnly));
+export function toolKeys() {
+  if (isBossRush()) return keys(TOOLS);
+  if (!usesResources()) return [];
+  return keys(TOOLS).filter(k => (run.active ? run.souvenirs.includes(k) : !TOOLS[k].runOnly));
+}
 
-export const hasCat = () => run.active && run.souvenirs.includes('cat');
+export const chargeCount = (id: SouvenirId) => tools.charges[id] ?? 0;
+
+export const hasCat = () =>
+  isBossRush() ? tools.charges.cat !== undefined : run.active && run.souvenirs.includes('cat');
 
 // причмочки, от которых без сувенира нет толку: пока его нет, их не предлагаем
 const NEEDS: Partial<Record<UpgradeId | RelicId, (souvenirs: readonly SouvenirId[]) => boolean>> = {

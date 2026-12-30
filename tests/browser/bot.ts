@@ -236,6 +236,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
     ];
     if (rhythm.pos !== null)
       lines.push(`ритм: место ${rhythm.pos.toFixed(1)}, комбо ${rhythm.combo}, промахов ${rhythm.misses}`);
+    if (game.mode === 'boss' && boss.mode === 'campaign') lines.push('заряды ' + list(tools.charges));
     if (boss.key)
       lines.push(
         `босс ${boss.key} ${boss.hp}/${boss.maxHp}, место ${boss.lane}, летит ${boss.items.map((o: { kind: string; col: number; phase: string }) => `${o.kind}@${o.col} ${o.phase}`).join(', ') || '-'}`,
