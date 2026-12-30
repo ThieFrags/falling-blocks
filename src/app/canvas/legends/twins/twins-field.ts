@@ -18,6 +18,7 @@ import {
   pulse,
 } from '../motion';
 import { CELL, WELL, inward } from './twins-layout';
+import { beat } from './twins-marks';
 
 type Canvas = CanvasRenderingContext2D;
 
@@ -42,15 +43,15 @@ export function collapseOf(battle: TwinsBattle, side: Side, cleared: number[]): 
 
 export function poseIn(motions: Motions, battle: TwinsBattle): PoseOf {
   const slides = SIDES.map(side => {
-    const retract = progressOf(motions, `retract-${side}`), // только на «Облике»: замах перед толчком
+    const retract = motionsOf<number>(motions, `retract-${side}`)[0], // только на «Облике»: data рядов уходит за край
       pushed = progressOf(motions, `pushed-${side}`),
       collapse = motionsOf<Collapse>(motions, `collapse-${side}`)[0];
     // новый ряд выталкивает остальные, и постройка чуть пролетает своё место
     const slide =
       pushed === null
-        ? retract === null
-          ? 0
-          : -easeInOut(retract)
+        ? retract
+          ? -easeInOut(retract.t / retract.ms) * retract.data
+          : 0
         : easeOut(portion(pushed, 0, 0.3)) - 1 + pulse(portion(pushed, 0.25, 0.7)) * 0.16;
     const squeeze = pushed === null ? 1 : 1 - pulse(portion(pushed, 0, 0.5)) * 0.14;
     return { side, isHidden: isCrumbling(motions, side), slide, squeeze, collapse };
@@ -75,7 +76,7 @@ export function drawReadyRows(c: Canvas, battle: TwinsBattle, time: number) {
   const [base, swing] = battle.steps.length ? [0.55, 0.35] : [0.22, 0.12];
   for (const side of SIDES)
     for (const line of fullLines(halfOf(battle.field, side))) {
-      c.fillStyle = `rgb(255 246 214 / ${base + swing * Math.sin(time * (battle.steps.length ? 0.04 : 0.01))})`;
+      c.fillStyle = `rgb(255 246 214 / ${base + swing * beat(time, battle.steps.length ? 0.04 : 0.01)})`;
       c.fillRect(0, (topOf(battle.field, side) + line) * CELL, WELL.width, CELL);
     }
 }
@@ -92,7 +93,8 @@ export function drawGoneBlocks(c: Canvas, motions: Motions) {
     }
   }
   // постройка побеждённого глаза осыпается к его краю
-  for (const { data, t, ms } of motionsOf<PlacedBlock[]>(motions, 'crumble'))
+  const gone = ['crumble', 'shed'].flatMap(id => motionsOf<PlacedBlock[]>(motions, id));
+  for (const { data, t, ms } of gone)
     for (const { x, y, look } of data) {
       const side = y < WELL.height / CELL / 2 ? 'up' : 'down',
         depth = side === 'up' ? y : WELL.height / CELL - 1 - y,

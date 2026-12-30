@@ -20,7 +20,8 @@ export type TwinsEvent =
   | { kind: 'unison' }
   | { kind: 'split' }
   | { kind: 'closed'; side: Side; blocks: PlacedBlock[] }
-  | { kind: 'enraged'; side: Side };
+  | { kind: 'enraged'; side: Side }
+  | { kind: 'shed'; side: Side; blocks: PlacedBlock[] }; // ряды у края осыпались, остальное село на их место
 
 export interface TwinsBattle extends Battle<TwinsEvent> {
   eyes: HealthParts<Side>;

@@ -179,6 +179,15 @@ describe('В один голос', () => {
     expect([up.hp, down.hp]).toEqual([before[0], before[1] - 24]);
   });
 
+  it('стрелка на опоре укладывает одну из пары сразу, вторая тут же свободна', () => {
+    const battle = startBattle(twins, { phase: TWINS_PHASE.unison });
+    for (let i = 0; i < 12 && battle.partner; i++) press(battle, 'up');
+    expect(battle.partner).toBeNull();
+    const { x } = battle.flyer!;
+    press(battle, 'up', 'right'); // лишнее нажатие вверх нижней не мешает
+    expect([battle.flyer!.dir, battle.flyer!.x]).toEqual(['down', x + 1]);
+  });
+
   it('Hold меняет обе фигуры пары', () => {
     const battle = startBattle(twins, { phase: TWINS_PHASE.unison });
     const id = battle.flyer!.id;
@@ -246,12 +255,30 @@ describe('Ярость', () => {
     expect(pushes).toEqual([false, false, true, false, false, true]);
   });
 
-  it('последний глаз: палка закрывает четыре ряда до толчка', () => {
+  it('впадая в ярость, выживший роняет ряды у края, остальное садится на их место', () => {
+    const battle = startBattle(twins);
+    for (let y = 0; y < 5; y++) putBlock(battle.field, [y, 21 - y], 'junk');
+    battle.flyer!.x = 7;
+    wound(battle, 'up', EYE);
+    settle(twins, battle); // глаз закрывается
+    battle.flyer = null;
+    battle.stage = 'resolve';
+    settle(twins, battle);
+    expect(battle.phase).toBe(TWINS_PHASE.rage);
+    expect(drawnField(battle.field).slice(-3)).toEqual([EMPTY, '....#.....', '...#......']);
+    expect(kindsOf(battle)).toContain('shed');
+  });
+
+  it('последний глаз: мимо колодца толкнёт, а собранные ряды сбивают счёт', () => {
+    const missed = openScene('last');
+    move(missed, 'drop');
+    expect(kindsOf(missed)).toContain('pushed');
     const battle = openScene('last');
     const { hp } = battle;
     move(battle, 'cw', ...Array<ArenaAction>(6).fill('right'), 'drop');
     expect(hp - battle.hp).toBe(70);
-    expect(kindsOf(battle)).toContain('pushed');
+    expect(kindsOf(battle)).not.toContain('pushed');
+    expect(battle.neglect.down).toBe(0);
   });
 });
 

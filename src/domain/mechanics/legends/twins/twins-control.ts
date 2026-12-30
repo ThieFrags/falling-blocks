@@ -2,7 +2,7 @@
 import { emit } from '../../../arena/battle';
 import { opposite } from '../../../arena/direction';
 import { advance, landingOf, rotate } from '../../../arena/flight';
-import { type ArenaAction, type Legend, slam, steerFlyer } from '../../../arena/legend';
+import { type ArenaAction, type Legend, lockFlyer, slam, steerFlyer } from '../../../arena/legend';
 import { aimed } from '../../../arena/mechanics/center-launch';
 import {
   type Pair,
@@ -73,9 +73,12 @@ function controlPair(
       sides = shiftPair(field, pair, step);
     if (!sides.length) refresh();
     else if (!isRepeat) emit(battle, { kind: 'blocked', sides, step });
-  } else if (action === 'up') advance(field, pair.up);
-  else if (action === 'down') advance(field, pair.down);
-  else if (action === 'hold') return false;
+  } else if (action === 'up') {
+    // уже на опоре: укладываем сразу, чтобы вторая освободилась без ожидания
+    if (!advance(field, pair.up)) settlePartner(battle);
+  } else if (action === 'down') {
+    if (!advance(field, pair.down)) lockFlyer(legend, battle);
+  } else if (action === 'hold') return false;
   else if (isRepeat) return true;
   else if (action === 'drop') {
     const from = { ...pair.up };

@@ -8,7 +8,7 @@ import { holdAtCenter, launchAtCenter } from '../../../arena/mechanics/center-la
 import { isShared, shareHealth } from '../../../arena/mechanics/health-parts';
 import { fallPartner, launchPair } from '../../../arena/mechanics/mirror-pair';
 import { type Side, SIDES } from '../../../arena/mechanics/split-field';
-import { eyesInPhase, finishMove } from './twins-attacks';
+import { enrage, eyesInPhase, finishMove } from './twins-attacks';
 import {
   TWINS_EXTRA,
   TWINS_PHASE,
@@ -40,7 +40,7 @@ export const twins: Legend<TwinsBattle> = {
       name: 'Кому достанется?',
       from: 1,
       rule: `Фигура ждёт в центре, а ты решаешь, какому глазу её отдать. Глаз, которого обходили ${plural(TWINS.ignoredMoves, 'ход', 'хода', 'ходов')} подряд, толкает свою постройку к середине.`,
-      help: `Ряд наверху ранит верхний глаз, внизу нижний. Следи за веками: чем шире открыт глаз, тем ближе толчок. Через ${seconds(TWINS.waitMs)} фигура улетит сама.`,
+      help: `Ряд наверху ранит верхний глаз, внизу нижний. Следи за веками, их считают и значки рядом: чем шире открыт глаз, тем ближе толчок. Через ${seconds(TWINS.waitMs)} фигура улетит сама.`,
     },
     {
       name: 'В один голос',
@@ -51,14 +51,15 @@ export const twins: Legend<TwinsBattle> = {
     {
       name: 'Ярость',
       from: TWINS.rageHealthShare,
-      rule: `Один глаз закрыт. Все фигуры сами летят ко второму, а он толкает постройку каждые ${plural(TWINS.rageMoves, 'ход', 'хода', 'ходов')}.`,
-      help: 'Дырки в рядах, которые он выталкивает, встают одна под другой. Оставь этот столбец для палки, и толчки обернутся уроном.',
+      rule: `Один глаз закрыт. Второй роняет ${plural(TWINS.rageShedRows, 'свой ряд', 'своих ряда', 'своих рядов')}, забирает себе все фигуры и толкает постройку каждые ${plural(TWINS.rageMoves, 'ход', 'хода', 'ходов')}.`,
+      help: 'Собранный ряд сбивает счёт до толчка. Дырка в вытолкнутом ряду встаёт под самым низким столбцом, следующие под ней: оставь его для палки.',
     },
   ],
-  steering: 'Влево и вправо выбирают столбец, вверх и вниз отправляют фигуру к одному из глаз.',
+  steering:
+    'Влево и вправо выбирают столбец, вверх и вниз отправляют фигуру к одному из глаз. В полёте стрелка в ту же сторону ускоряет, назад фигуру не вернуть. В ярости фигура отправляется сама.',
   powers: {
-    up: 'отдать фигуру верхнему глазу, у пары ускорить верхнюю',
-    down: 'отдать фигуру нижнему глазу, у пары ускорить нижнюю',
+    up: 'отдать фигуру верхнему глазу, у пары ускорить верхнюю, на опоре сразу уложить',
+    down: 'отдать фигуру нижнему глазу, у пары ускорить нижнюю, на опоре сразу уложить',
     drop: 'сброс: до отправки к глазу, на которого показывает стрелка у центра, у пары сразу обе',
   },
   extra: TWINS_EXTRA,
@@ -132,10 +133,7 @@ export const twins: Legend<TwinsBattle> = {
       shareHealth(battle.eyes, battle.hp, eyesInPhase(battle.phase));
     const survivor = survivorOf(battle);
     if (battle.phase === TWINS_PHASE.rage) {
-      battle.neglect = { up: 0, down: 0 };
-      for (const piece of battle.queue.next) Object.assign(piece, { dir: survivor!, isDirHidden: false });
-      emit(battle, { kind: 'enraged', side: survivor! });
-      after(battle, TWINS.rageMs);
+      enrage(battle, survivor!);
     } else if (!survivor) {
       // один глаз закрыт раньше времени: вторая фаза только мелькнёт, срастаться некому
       emit(battle, { kind: 'grown' });

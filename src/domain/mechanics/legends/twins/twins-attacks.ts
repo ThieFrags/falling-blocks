@@ -9,7 +9,7 @@ import { lose } from '../../../arena/legend';
 import { CLEAR_MS, rowDamage } from '../../../arena/mechanics/clear-rows';
 import { woundPart } from '../../../arena/mechanics/health-parts';
 import { countMove } from '../../../arena/mechanics/neglect';
-import { edgeHole, pushStack } from '../../../arena/mechanics/push-stack';
+import { edgeHole, lowestColumns, pushStack, shedRows } from '../../../arena/mechanics/push-stack';
 import {
   type Side,
   SIDES,
@@ -52,7 +52,8 @@ export function attack(battle: TwinsBattle, side: Side) {
     const { field } = battle,
       top = topOf(field, side),
       half = halfOf(field, side),
-      hole = edgeHole(half, side) ?? randomInt(0, field.width - 1),
+      open = lowestColumns(half, side),
+      hole = edgeHole(half, side) ?? open[randomInt(0, open.length - 1)],
       moved = pushStack(half, side, TWINS.flesh, hole);
     if (!moved) {
       lose(battle); // постройка дошла до середины
@@ -65,6 +66,20 @@ export function attack(battle: TwinsBattle, side: Side) {
   });
 }
 
+export function enrage(battle: TwinsBattle, side: Side) {
+  battle.neglect = { up: 0, down: 0 };
+  for (const piece of battle.queue.next) Object.assign(piece, { dir: side, isDirHidden: false });
+  emit(battle, { kind: 'enraged', side });
+  after(battle, TWINS.rageShedAtMs, () => {
+    const { field } = battle,
+      top = topOf(field, side),
+      blocks = shedRows(halfOf(field, side), side, TWINS.rageShedRows);
+    if (blocks.length)
+      emit(battle, { kind: 'shed', side, blocks: blocks.map(block => ({ ...block, y: block.y + top })) });
+  });
+  after(battle, TWINS.rageMs - TWINS.rageShedAtMs);
+}
+
 // В бою глаза толкают между ходами. На стенде приём можно вызвать и посреди полёта:
 // тогда постройка отодвигает фигуру перед собой
 function makeWay({ field, flyer, partner }: TwinsBattle) {
@@ -74,15 +89,20 @@ function makeWay({ field, flyer, partner }: TwinsBattle) {
 
 // фигуры хода легли; fed: чьи глаза их получили
 export function finishMove(battle: TwinsBattle, fed: Side[]) {
-  const wasRage = battle.phase === TWINS_PHASE.rage;
+  const wasRage = battle.phase === TWINS_PHASE.rage,
+    wounded: Side[] = [];
   clearHalves(battle, {
     ms: CLEAR_MS,
-    cleared: (side, lines, at) => wound(battle, side, rowDamage(lines), at),
+    cleared(side, lines, at) {
+      wounded.push(side);
+      wound(battle, side, rowDamage(lines), at);
+    },
     done() {
       if (battle.phase === TWINS_PHASE.unison) battle.circle = (battle.circle + 1) % CIRCLE_MOVES;
       // глаз закрылся этим ходом: впереди ярость, счёт начнётся заново
       if (survivorOf(battle) && !wasRage) return;
-      countMove(battle.neglect, wasRage ? [] : fed);
+      // в ярости фигуры глаз не успокаивают, счёт сбивает только боль
+      countMove(battle.neglect, wasRage ? wounded : fed);
       for (const side of openEyes(battle))
         if (battle.neglect[side] >= patienceOf(battle)) attack(battle, side);
     },
