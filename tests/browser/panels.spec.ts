@@ -338,6 +338,23 @@ test('Гад на половине здоровья метит фигуру в �
   expect(errors).toEqual([]);
 });
 
+test('в бою снизу лезет мусор, а когда игрок тянет, полоска краснеет', async ({ page }) => {
+  const errors = await openGame(page);
+  await play(page, 'boss');
+  await expect.poll(() => stateOf(page)).toBe('play');
+  await page.waitForTimeout(2700); // выход босса
+  const junk = () => page.evaluate(() => window.__game.state.game.grid.flat().includes('junk'));
+  const timer = page.locator('.junk-timer');
+  await expect(timer).not.toHaveAttribute('data-fast');
+  await page.evaluate(() => Object.assign(window.__game.state.boss, { pieceMs: 6500, timer: 60000 }));
+  await expect(timer).toHaveAttribute('data-fast');
+  await expect(page.locator('.message').first()).toHaveText('Не тяни! Мусор лезет вдвое быстрее');
+  expect(await junk()).toBe(false);
+  await page.evaluate(() => (window.__game.state.boss.junkLeft = 1));
+  await expect.poll(junk).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('пропуск закончил партию: знака нет, сразу итоги', async ({ page }) => {
   await openGame(page);
   await play(page, 'nature');

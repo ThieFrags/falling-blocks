@@ -7,7 +7,7 @@ import { stage } from '../ports/ports';
 import { game } from '../state/state';
 import { updateLevel } from '../rules/difficulty';
 import { clusterSize, hasRelic, perkPower } from '../rules/perks';
-import { cellsWhere, clusters, commonColor, removeCells, withNeighbours } from './board';
+import { afterRow, cellsWhere, clusters, commonColor, removeCells, withNeighbours } from './board';
 import { hooks } from './hooks';
 
 export function clearRows(rows: number[]) {
@@ -19,10 +19,10 @@ export function clearRows(rows: number[]) {
       if (c?.startsWith('rb')) targets.add(c.slice(2) || commonColor(rows));
     }),
   );
-  // кристалл держит ряд: в первый раз он только трескается
-  const cracked = rows.filter(y => game.grid[y].includes('hard')),
+  // кристалл и крем держат ряд: в первый раз остаются они и то, что склеил крем
+  const cracked = rows.filter(y => game.grid[y].some(afterRow)),
     bombs = rows.reduce((n, y) => n + game.grid[y].filter(c => c === 'bomb').length, 0);
-  for (const y of cracked) game.grid[y] = game.grid[y].map(c => (c === 'hard' ? 'crack' : null));
+  for (const y of cracked) game.grid[y] = game.grid[y].map(afterRow);
   game.grid = game.grid.filter((_, y) => !rows.includes(y) || cracked.includes(y));
   while (game.grid.length < BOARD_ROWS) game.grid.unshift(Array(BOARD_COLUMNS).fill(null));
   const heavy = rows.length > 1 ? 1 + perkPower('heavy', UPGRADES_POWER.heavy.powerShare) : 1;

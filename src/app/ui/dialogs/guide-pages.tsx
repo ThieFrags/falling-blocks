@@ -1,7 +1,16 @@
 /** страницы обучения */
 import type { ReactNode } from 'react';
 import type { ToolKey } from '../../../domain/types';
-import { bottomRows, decimal, keys, percent, plural, resources, seconds } from '../../../domain/common/utils';
+import {
+  bottomRows,
+  decimal,
+  keys,
+  percent,
+  plural,
+  resources,
+  seconds,
+  secondsShort,
+} from '../../../domain/common/utils';
 import { COLOR_BLAST } from '../../../domain/config/shared/color-blasts';
 import { DIFFICULTIES } from '../../../domain/config/shared/difficulty-levels';
 import { COLORS } from '../../../domain/config/shared/piece-shapes';
@@ -9,7 +18,7 @@ import { RESOURCE_INCOME } from '../../../domain/config/shared/resource-income';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { QUIZ_STREAK, SKIP_PENALTY } from '../../../domain/config/modes/quiz-questions';
 import { COMBO_LAYERS, RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
-import { BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
+import { BOSS_JUNK, BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
@@ -316,6 +325,7 @@ export const GUIDE: GuidePage[] = [
       'Предмет можно отбить фигурой обратно в босса. Как именно, на следующей странице.',
       'Урон наносят ряды, цветные взрывы, динамит, комбо, T-spin и точные отбивания.',
       `Боссов ${BOSS_ORDER.length}: ${BOSS_ORDER.map(key => BOSSES[key].name).join(', ')}.`,
+      `Весь бой снизу лезет мусор: чем сильнее босс и выше сложность, тем чаще. Держишь фигуру дольше ${secondsShort(BOSS_JUNK.stallMs)} секунд, и он лезет вдвое быстрее.`,
       'На половине здоровья босс злится: ходит быстрее и кидает чаще. Гад ещё и подменяет фигуры в «Дальше».',
       'Сложность и вопросы выбираются перед боем. Чем сложнее, тем раньше босс кидает по два предмета.',
     ],

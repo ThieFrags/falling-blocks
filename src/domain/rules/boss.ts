@@ -1,7 +1,7 @@
 /** что сейчас с боссом */
-import type { BossItem, ThrowKind } from '../types';
-import { BOSS_RAGE } from '../config/modes/boss-fight';
-import { BOSSES } from '../content/bosses';
+import type { BossItem, BossKey, ThrowKind } from '../types';
+import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
+import { BOSSES, BOSS_ORDER } from '../content/bosses';
 import { boss } from '../state/state';
 import { difficulty } from './difficulty';
 
@@ -29,3 +29,12 @@ export const bossSide = () => Math.round(boss.x);
 
 // пластинка меняет стороны местами
 export const steer = (dx: number) => (hasCurse('vinyl') ? -dx : dx);
+
+// раз в сколько мс снизу поднимается мусор: чем сильнее босс, тем чаще
+export function junkPause(key: BossKey) {
+  const [weak, strong] = bossLevel().junkMs;
+  return Math.round(weak + ((strong - weak) * BOSS_ORDER.indexOf(key)) / (BOSS_ORDER.length - 1));
+}
+
+// игрок держит фигуру слишком долго
+export const isStalling = () => boss.pieceMs > BOSS_JUNK.stallMs;

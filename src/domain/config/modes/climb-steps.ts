@@ -12,7 +12,7 @@ export const CLIMB_RULES: Required<Rules> = {
   startLevel: 1,
   rowsPerLevel: 8,
   accel: 0.83,
-  boss: { hp: 1.2, pace: 0.8, speed: 1.15, twin: 0.4 },
+  boss: { hp: 1.2, pace: 0.8, speed: 1.15, twin: 0.4, junkMs: [17000, 13000] },
   run: { lives: 1, garbage: 1, rising: 0, score: 1.5, floors: 'gentle' },
   prankPace: 1,
   shop: 1,
@@ -25,7 +25,7 @@ export const CLIMB_RULES: Required<Rules> = {
 // усложнения ступеней по порядку, со второй; что именно они меняют, написано в content/climb.
 // Слова «вдвое» и «в полтора раза» в описаниях ступеней поправить там же, если поменялись prankPace и shop
 export const CLIMB_STEP_POWER = {
-  risingMs: 20000, // раз в столько поднимается мусорный ряд
+  risingMs: 20000, // раз в столько поднимается мусорный ряд в комнатах
   prankPace: 0.5, // множитель паузы между пакостями
   bossHealth: 1.2, // множитель здоровья боссов
   quizGarbageRows: 1, // лишние ряды за викторину с ошибками

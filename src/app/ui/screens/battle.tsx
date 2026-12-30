@@ -6,7 +6,8 @@ import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../../domain/config/shared/dif
 import { HARD_BOSS } from '../../../domain/config/modes/boss-fight';
 import { BOSSES, BOSS_ORDER, isBossKey } from '../../../domain/content/bosses';
 import { loadNumber } from '../../../domain/ports/saves';
-import { bossLevel } from '../../../domain/rules/boss';
+import { secondsShort } from '../../../domain/common/utils';
+import { bossLevel, junkPause } from '../../../domain/rules/boss';
 import { boss, settings } from '../../../domain/state/state';
 import { selectBossMode } from '../../../domain/mechanics/bosses/campaign';
 import { openMenu, startBattle } from '../../../domain/mechanics/match/match';
@@ -120,11 +121,12 @@ function About() {
       </div>
     );
   const { hp, items, special } = BOSSES[mode];
+  const junk = secondsShort(junkPause(mode));
   return (
     <div className="panel" id="bossAbout">
       <p id="bossAboutText">
-        Усиленный бой: {Math.round(hp * levelHp * HARD_BOSS.hp)} здоровья. Кидает чаще, чем в БОСС РАШ, и
-        предметы падают быстрее.
+        Усиленный бой: {Math.round(hp * levelHp * HARD_BOSS.hp)} здоровья, мусор снизу раз в {junk} с. Кидает
+        чаще, чем в БОСС РАШ, и предметы быстрее.
       </p>
       <div id="bossAboutItems">
         {items.map((kind, i) => (

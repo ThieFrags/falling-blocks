@@ -48,6 +48,29 @@ body.boss .game {
   margin: 3px;
   position: relative;
 }
+.junk-timer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+.junk-timer div {
+  height: 6px;
+  background: var(--well);
+}
+.junk-timer i {
+  display: block;
+  height: 100%;
+  background: #7d8290;
+}
+.junk-timer[data-fast] span {
+  color: #ff6a5c;
+}
+.junk-timer[data-fast] i {
+  background: #ff6a5c;
+}
 .hp i {
   display: block;
   height: 100%;

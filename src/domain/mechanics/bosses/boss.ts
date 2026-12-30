@@ -7,6 +7,7 @@ import { SCORE_POINTS } from '../../config/shared/score-points';
 import {
   BOSS_DAMAGE,
   BOSS_HEAL,
+  BOSS_JUNK,
   BOSS_MOVE,
   BOSS_RAGE,
   BOSS_START_LEVEL,
@@ -33,6 +34,8 @@ import {
   isWounded,
   isHardBoss,
   itemCenter,
+  isStalling,
+  junkPause,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
 import { hasRelic, perk } from '../../rules/perks';
@@ -42,7 +45,7 @@ import { achieve, resetAchievements } from '../match/achievements';
 import { landItem } from './boss-effects';
 import { freshSpecial, tickSpecial } from './boss-specials';
 import { gainFury } from '../tools/fury';
-import { umbrellaBlocks } from '../field/garbage';
+import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
 
 // Битва с боссом: ход боя, броски, урон. Что делает каждый предмет, см. boss-effects.
 // Что будет после победы, решает тот, кто начал бой: БОСС РАШ (campaign) или забег (run-boss).
@@ -104,8 +107,13 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     extra: difficulty().steal ? stolenItem(key) : null,
     thrown: 0,
     inked: false,
+    junkLeft: 0,
+    pieceMs: 0,
+    pieceSeen: game.pieces,
+    stallTold: false,
     ...freshSpecial(),
   });
+  boss.junkLeft = junkPause(key);
   resetAchievements('fight');
   setSpeedBase(
     run.active
@@ -126,6 +134,7 @@ export function tickBoss(dt: number) {
   boss.rageLeft = Math.max(0, boss.rageLeft - dt);
   moveBoss(dt);
   tickSpecial(dt);
+  tickJunk(dt);
   // бонго: фигура приплясывает
   if (hasCurse('bongo') && (boss.shake -= dt) <= 0) {
     boss.shake = BOSS_ITEMS.bongo.stepMs;
@@ -144,6 +153,21 @@ export function tickBoss(dt: number) {
     if (boss.hp <= boss.maxHp * bossLevel().twin) throwItem(); // под конец по два предмета
   }
   for (const item of [...boss.items]) moveItem(item, dt);
+}
+
+// мусор лезет весь бой, а пока игрок тянет с фигурой, вдвое быстрее
+function tickJunk(dt: number) {
+  if (boss.dying) return;
+  if (boss.pieceSeen !== game.pieces) Object.assign(boss, { pieceSeen: game.pieces, pieceMs: 0 });
+  boss.pieceMs += dt;
+  if (isStalling() && !boss.stallTold) {
+    boss.stallTold = true;
+    emit('bonus', 'Не тяни! Мусор лезет вдвое быстрее');
+  }
+  boss.junkLeft -= dt * (isStalling() ? BOSS_JUNK.faster : 1);
+  if (boss.junkLeft > 0) return;
+  boss.junkLeft = junkPause(boss.key!);
+  raiseGarbage(1);
 }
 
 // предмет другого босса; подарок и бомба работают только у своих

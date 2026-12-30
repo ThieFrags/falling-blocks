@@ -42,7 +42,7 @@ export function describeRun({ run: r }: Rules) {
   return [
     plural(r.lives, 'сердце', 'сердца', 'сердец'),
     r.rising
-      ? `мусор снизу каждые ${secondsShort(r.rising)} с (первый через ${secondsShort(FIRST_RISING_MS)})`
+      ? `мусор снизу в комнатах каждые ${secondsShort(r.rising)} с (первый через ${secondsShort(FIRST_RISING_MS)})`
       : 'без лишнего мусора',
     `очки ×${decimal(r.score)}`,
   ].join(', ');

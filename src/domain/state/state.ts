@@ -119,6 +119,10 @@ export const boss: BossFight = {
   extra: null, // чужой предмет в «Сговоре»
   thrown: 0, // сколько предметов бросил за бой
   inked: false, // попала ли клякса
+  junkLeft: 0, // мс до мусорного ряда снизу
+  pieceMs: 0, // сколько уже в игре текущая фигура
+  pieceSeen: 0, // game.pieces, для которой идёт счёт
+  stallTold: false,
   specialIn: 0, // мс до особой атаки
   swap: null, // какую фигуру в очереди подменяет Гад
 };
