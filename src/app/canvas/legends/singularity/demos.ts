@@ -136,6 +136,14 @@ const DEMOS: Demo[] = [
   },
   { id: 'choke', name: 'Подавился', run: trick('choke') },
   { id: 'miss', name: 'Промах: втянул обратно', run: trick('flyBy') },
+  {
+    id: 'fed',
+    name: 'Сыт и снова голоден',
+    run(scene, battle) {
+      battle.fed = SINGULARITY.fedMoves;
+      for (let i = 1; i <= SINGULARITY.fedMoves; i++) later(scene, i * STEP_MS * 2, () => battle.fed--);
+    },
+  },
   { id: 'face', name: 'Разрядка грани', run: trick('discharge') },
   {
     id: 'eyeHit',

@@ -62,6 +62,7 @@ export const SHOW_MS = {
   reverse: 800,
   shift: ms.phase,
   warn: 480,
+  hungry: 800,
   won: 3400,
   lost: 2700,
   rescued: 900,
@@ -105,6 +106,7 @@ export interface Scene {
   gaze: Point;
   drift: { id: number; x: number; y: number; dx: number; dy: number }; // фигура догоняет свою клетку
   demo: SingularityBattle | null; // вкладка «Облик»: примерный бой вместо настоящего
+  fed: number; // каким сытым куб был в прошлом кадре
   isDemoOver: boolean;
   script: { at: number; run: () => void }[]; // что случится чуть позже
 }
@@ -135,6 +137,7 @@ export const createScene = (): Scene => ({
   gaze: [0, 0],
   drift: { id: -1, x: 0, y: 0, dx: 0, dy: 0 },
   demo: null,
+  fed: 0,
   isDemoOver: false,
   script: [],
 });
@@ -199,6 +202,8 @@ export function tickScene(scene: Scene, real: SingularityBattle, dt: number) {
   const goal = gazeGoal(scene, battle);
   scene.gaze = [follow(scene.gaze[0], goal[0], dt, 120), follow(scene.gaze[1], goal[1], dt, 120)];
   followFlyer(scene, battle, dt);
+  if (scene.fed > 0 && !battle.fed) startMotion(scene.motions, 'hungry', SHOW_MS.hungry);
+  scene.fed = battle.fed;
   const [cx, cy] = centerOf(battle.core);
   // куба больше нет: тянуть искры некому
   const force = battle.status === 'won' ? 0 : 500 + battle.phase * 130;

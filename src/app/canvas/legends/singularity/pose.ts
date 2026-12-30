@@ -77,7 +77,16 @@ function shiftPose(body: BodyPose, from: number, to: number, k: number) {
   } else if (to === 4) body.horizon = easeOut(portion(k, 0.6, 0.9));
 }
 
-export function shotOf(scene: Scene, battle: SingularityBattle): Shot {
+// calm: без тряски и вращения, меняется только сам облик
+export function shotOf(scene: Scene, battle: SingularityBattle, calm: boolean): Shot {
+  const shot = movedShot(scene, battle);
+  if (!calm) return shot;
+  Object.assign(shot, { turn: 0, offset: [0, 0] });
+  shot.body.shardTurn = 0;
+  return shot;
+}
+
+function movedShot(scene: Scene, battle: SingularityBattle): Shot {
   const { motions } = scene,
     { phase, threat, eye, core } = battle,
     look = STAGES[phase],
@@ -103,6 +112,7 @@ export function shotOf(scene: Scene, battle: SingularityBattle): Shot {
     };
   }
 
+  if (battle.fed) body.eye.open *= 0.6; // сыт и сонный
   if (threat) {
     const near = scene.tension;
     if (threat.kind === 'inhale') {
@@ -248,6 +258,12 @@ export function shotOf(scene: Scene, battle: SingularityBattle): Shot {
     shot.pull += 1.6 * pulse(portion(shift, 0, 0.5)) - 1.8 * pulse(portion(shift, 0.45, 0.8));
     shot.glow += 1.5 * pulse(portion(shift, 0.3, 0.9));
     shot.offset = [Math.sin(shift * 160) * 3 * tremble, Math.cos(shift * 130) * 2 * tremble];
+  }
+  const hungry = k('hungry');
+  if (hungry !== null) {
+    body.eye.open = 0.6 + 0.4 * easeOut(hungry) + 0.3 * pulse(hungry);
+    body.eye.pupil = 1 + 0.8 * pulse(hungry);
+    shot.pull += pulse(hungry);
   }
   const refused = k('refused');
   if (refused !== null) {

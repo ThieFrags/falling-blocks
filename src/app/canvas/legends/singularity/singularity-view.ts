@@ -11,7 +11,7 @@ import { MOVES, playDemo, tickDemo } from './demos';
 import { drawComet, drawEntries } from './entries';
 import { drawBoss, drawBuild, drawGround, drawPiece } from './field-view';
 import { CELL, MARGIN } from './looks';
-import { drawTally, drawTarget, drawThreat } from './marks';
+import { drawAppetite, drawTally, drawTarget, drawThreat } from './marks';
 import { shotOf } from './pose';
 import { type Scene, createScene, reactTo, tickScene } from './scene';
 import { drawNumbers, drawShows } from './shows';
@@ -37,7 +37,7 @@ const QUIET = new Set([
 
 function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: SingularityBattle) {
   const calm = reducedMotion(),
-    shot = shotOf(scene, battle),
+    shot = shotOf(scene, battle, calm),
     isMarked = battle.status === 'play' && !scene.motions.list.some(m => QUIET.has(m.id));
   c.fillStyle = '#06070d';
   c.fillRect(0, 0, WIDTH + 2 * MARGIN, HEIGHT + 2 * MARGIN);
@@ -56,8 +56,9 @@ function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: Singularit
   if (isMarked) {
     drawTally(c, scene, battle);
     drawTarget(c, scene, battle);
+    drawAppetite(c, scene, battle);
   }
-  if (battle.status === 'play') drawThreat(c, scene, battle);
+  if (battle.status === 'play') drawThreat(c, scene, battle, calm);
   drawPiece(c, scene, battle, calm);
   drawShows(c, scene, battle, calm);
   c.restore();
