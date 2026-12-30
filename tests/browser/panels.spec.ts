@@ -551,6 +551,7 @@ test('кирка: можно навести квадрат мышью и сло�
 
 test('забег: жизни, цель, ярость по клику и сборка на паузе', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors = await openGame(page);
   await play(page, 'rogue');
   await page.keyboard.press('Digit1'); // сложность
@@ -562,7 +563,7 @@ test('забег: жизни, цель, ярость по клику и сбор
   await expect.poll(() => stateOf(page)).toBe('play');
   await expect(page.locator('#runFloor')).toHaveText('Этаж 1');
   const fury = page.locator('#furyPanel');
-  const flames = fury.locator('.fury-flames');
+  const flames = fury.locator('canvas.fury-flames');
   await expect(fury).toHaveClass(/charging/);
   const board = (await page.locator('#board').boundingBox())!;
   const meter = (await fury.boundingBox())!;
@@ -581,6 +582,8 @@ test('забег: жизни, цель, ярость по клику и сбор
   await expect(fury).toHaveClass(/ready/);
   await expect(fury).toContainText('Ярость готова');
   await expect(flames).toBeVisible();
+  const fireFrame = () => flames.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await expect.poll(fireFrame).not.toBe(await fireFrame());
   await expect(page.locator('#runGoalName')).not.toBeEmpty();
   // плашка комнаты держит управление, поэтому жмём, пока ярость не начнётся
   await expect(async () => {
