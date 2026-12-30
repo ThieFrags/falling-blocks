@@ -23,10 +23,11 @@ export type KeeperEvent =
   | { kind: 'ghostOut'; record: MoveRecord; sector: number } // призрак вышел повторять этот ход
   | { kind: 'wiped' }; // циферблат пуст, запись с начала
 
-// копия, которая упадёт сразу после хода игрока
+// объявленная копия
 export interface PendingCopy {
   record: MoveRecord;
   sector: number; // деление циферблата, с нуля
+  movesLeft: number; // упадёт, когда игрок сделает столько ходов
 }
 
 export interface KeeperBattle extends Battle<KeeperEvent> {
@@ -45,14 +46,15 @@ export function callCopy(battle: KeeperBattle) {
   if (battle.copy || !isTapeFull(cycle.tape)) return;
   if (battle.phase === ECHO) {
     const sector = mostDangerous(battle.field, records);
-    battle.copy = { record: records[sector], sector };
-    emit(battle, { kind: 'struck', ...battle.copy });
+    battle.copy = { record: records[sector], sector, movesLeft: KEEPER.echoPrepMoves };
+    emit(battle, { kind: 'struck', record: records[sector], sector });
     after(battle, KEEPER.strikeMs);
     return;
   }
   const release = () => {
-    battle.copy = { record: repeatedMove(cycle)!, sector: cycle.turn! };
-    emit(battle, { kind: 'ghostOut', ...battle.copy });
+    const ghost = { record: repeatedMove(cycle)!, sector: cycle.turn! };
+    battle.copy = { ...ghost, movesLeft: 1 };
+    emit(battle, { kind: 'ghostOut', ...ghost });
   };
   if (startRepeat(cycle)) {
     emit(battle, { kind: 'rewound' });
@@ -66,6 +68,11 @@ export const likelyEcho = ({ phase, copy, field, cycle }: KeeperBattle) =>
     ? mostDangerous(field, cycle.tape.records)
     : null;
 
+// ход сделан: копия ближе на один, а та, чьё время пришло, падает
+export function spendMove(battle: KeeperBattle) {
+  if (battle.copy && --battle.copy.movesLeft <= 0) throwCopy(battle);
+}
+
 export function throwCopy(battle: KeeperBattle) {
   const { copy, cycle } = battle;
   if (!copy) return;
@@ -75,13 +82,16 @@ export function throwCopy(battle: KeeperBattle) {
     damage: lines => rowDamage(lines) * KEEPER.copy.damageShare,
     done() {
       // после эха запись начинается с начала, после призрака когда повторены все ходы
-      const isOver = battle.phase === ECHO || finishRepeat(cycle);
-      if (!isOver) return;
-      resetCycle(cycle);
+      if (battle.phase === ECHO) resetCycle(cycle);
+      else if (!finishRepeat(cycle, KEEPER.ghostRestMoves)) return;
       emit(battle, { kind: 'wiped' });
     },
   });
 }
+
+// какой ход призрак повторит следующим
+export const nextMove = ({ cycle }: KeeperBattle): MoveRecord | null =>
+  cycle.turn === null ? null : (cycle.tape.records[cycle.turn + 1] ?? null);
 
 // Что будет с копией, если сбросить фигуру сейчас. Считается вместе с рядами, которые уберёт игрок
 export interface CopyForecast {
@@ -90,6 +100,7 @@ export interface CopyForecast {
   isDeadly: boolean; // перекроет вход следующей фигуре
   playerRows: number[]; // эти ряды уберёт игрок, на поле до его хода
   copyRows: number[]; // эти копия, на поле после хода игрока
+  nextCopy: Flyer | null; // набросок: куда легла бы следующая копия, если бы упала сразу за этой
 }
 
 export function forecastCopy(battle: KeeperBattle): CopyForecast | null {
@@ -101,12 +112,14 @@ export function forecastCopy(battle: KeeperBattle): CopyForecast | null {
   if (flyer) turns.unshift({ land: then => landingOf(then, flyer) });
   const later = forecast(field, turns),
     result = later.turns.at(-1)!,
-    [next] = queue.next;
+    [next] = queue.next,
+    nextRecord = nextMove(battle);
   return {
     copy: result.flyer,
     isCramped: result.isCramped,
     isDeadly: !fits(later.field, launch(later.field, next.t, next.look, next.id, next.dir)),
     playerRows: flyer ? later.turns[0].rows : [],
     copyRows: result.rows,
+    nextCopy: nextRecord && aimCopy(later.field, nextRecord).to,
   };
 }
