@@ -5,6 +5,7 @@ import { SINGULARITY } from '../../../config/modes/legend-singularity';
 import { COLORS, PIECE } from '../../../config/shared/piece-shapes';
 import type { Direction } from '../../../arena/direction';
 import { fillField } from '../../../arena/field';
+import { launch } from '../../../arena/flight';
 import type { LegendScene } from '../../../arena/legend';
 import { stackQueue } from '../../../arena/piece-queue';
 import type { SingularityBattle, Threat } from './singularity-state';
@@ -13,7 +14,7 @@ const { I, O, T, S, Z, J, L } = PIECE;
 const LOOKS = Object.fromEntries([...'IOTSZJL'].map((sign, t) => [sign, COLORS[t]]));
 const NO_EYE_MOVES = 50; // глаз в ситуации не нужен: пусть отдыхает весь пример
 const PHASE = { inhale: 1, hunger: 2, spin: 3, horizon: 4 };
-const READ_MS = 30_000; // окно спасения в ситуации длиннее, чем в бою: надо успеть прочитать подсказку
+const READ_MS = 30_000; // столько первая фигура и окно спасения ждут, пока игрок читает подсказку
 const ALMOST_DEAD_HP = 100; // меньше урона одной оболочки
 
 interface Setup {
@@ -30,10 +31,12 @@ function arrange(battle: SingularityBattle, { top, rows, pieces, state, eye, thr
   battle.events = []; // переход к стадии уже позади, показывать его не нужно
   const below = battle.field.height - top - rows.length;
   fillField(battle.field, [...rows, ...Array<string>(below).fill('')], LOOKS);
+  const { next } = battle.queue;
   stackQueue(
     battle.queue,
     pieces.map(([t]) => t),
   );
+  battle.queue.next = [...battle.queue.next.slice(0, pieces.length), ...next];
   pieces.forEach(([, dir], i) => (battle.queue.next[i].dir = dir));
   Object.assign(battle, { eyeRest: NO_EYE_MOVES, ...state });
   if (eye) {
@@ -47,7 +50,15 @@ function arrange(battle: SingularityBattle, { top, rows, pieces, state, eye, thr
   if (rescueDirs) {
     Object.assign(battle, { stage: 'flight', rescue: { left: READ_MS, dirs: rescueDirs } });
     battle.events.push({ kind: 'rescueOpened', piece: battle.queue.next[0], dirs: rescueDirs });
-  }
+  } else hangFirst(battle);
+}
+
+// Первая фигура уже на поле и висит у входа, но клавиши её слушаются
+function hangFirst(battle: SingularityBattle) {
+  const { t, look, id, dir } = battle.queue.next.shift()!;
+  const flyer = launch(battle.field, t, look, id, dir);
+  Object.assign(battle, { flyer, stage: 'flight', fallTime: -READ_MS });
+  battle.events.push({ kind: 'spawned', flyer: { ...flyer } });
 }
 
 const scene = (
@@ -234,17 +245,17 @@ export const SCENES = [
       id: 'spin',
       name: 'Башня едет к входу',
       phase: PHASE.spin,
-      text: 'Куб повернётся после этой фигуры, и башня слева окажется у верхнего входа. Сначала F: она станет ниже. Не успеешь: спасёт Q или E.',
+      text: 'После этой фигуры куб повернётся, и башня слева перекроет верхний вход. Нажми F дважды: она станет ниже. Не успеешь, спасёт Q или E.',
     },
     {
       top: 7,
       rows: [
-        '......JBBBBBB.......',
+        '.....JJBBBBBB.......',
         '.....JJBBBBBB.......',
         '.IIIIOOBBBBBB.......',
         '.SSTTOOBBBBBB.......',
         '.....ZZBBBBBB.......',
-        '......ZBBBBBB.......',
+        '.....ZZBBBBBB.......',
       ],
       pieces: [
         [T, 'left'],
@@ -282,6 +293,7 @@ export const SCENES = [
         [Z, 'left'],
       ],
       state: { hp: SINGULARITY.hp * SINGULARITY.phases[PHASE.horizon] },
+      threat: { kind: 'grow', left: SINGULARITY.warnMoves.grow },
     },
   ),
   scene(

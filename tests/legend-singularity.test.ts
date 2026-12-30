@@ -5,7 +5,7 @@ import { PIECE } from '../src/domain/config/shared/piece-shapes';
 import { drainEvents } from '../src/domain/arena/battle';
 import type { Direction } from '../src/domain/arena/direction';
 import { blockAt, blocksWhere, putBlock, rectCells } from '../src/domain/arena/field';
-import { flyerCells } from '../src/domain/arena/flight';
+import { canAdvance, flyerCells } from '../src/domain/arena/flight';
 import { type ArenaAction, act, createBattle, jumpToPhase, tickBattle } from '../src/domain/arena/legend';
 import { cornerCells, faceCells, shellCells } from '../src/domain/arena/mechanics/core-body';
 import { readyFaces } from '../src/domain/arena/mechanics/ready-faces';
@@ -206,6 +206,22 @@ describe('вход', () => {
     expect(has(battle, 'holdRefused')).toBe(true);
   });
 
+  it('сытое ядро второй промах не втягивает, а через несколько фигур снова может', () => {
+    const battle = quiet();
+    const miss = () => putAndSettle(singularity, battle, PIECE.O, 0, 18);
+    miss();
+    expect(battle.fed).toBe(SINGULARITY.fedMoves);
+    miss();
+    expect(count(battle)).toBe(4);
+    for (let i = 0; i < SINGULARITY.fedMoves; i++) {
+      battle.field.blocks.forEach(row => row.fill(null));
+      play(battle, 'drop');
+    }
+    battle.field.blocks.forEach(row => row.fill(null));
+    miss();
+    expect(count(battle)).toBe(0);
+  });
+
   it('фигуру, пролетевшую мимо, ядро всасывает и лечится не выше порога стадии', () => {
     const battle = quiet();
     battle.hp = FULL_HP - 5;
@@ -279,9 +295,11 @@ describe('угрозы', () => {
 
   it('у входа башня: разрядка до поворота спасает, иначе нужен заряд', () => {
     const ready = openScene('spin');
-    play(ready, 'power', 'drop');
+    play(ready, 'power');
+    play(ready, 'power');
     play(ready, 'drop');
     expect([ready.status, ready.rescue]).toEqual(['play', null]);
+    expect(canAdvance(ready.field, ready.flyer!)).toBe(true);
     const late = openScene('spin');
     play(late, 'drop');
     expect(late.rescue).not.toBeNull();

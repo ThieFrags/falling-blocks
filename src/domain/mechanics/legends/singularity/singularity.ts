@@ -33,7 +33,7 @@ const PHASE_TEXTS = [
   {
     name: 'Притяжение',
     rule: 'Фигуры летят к кубу по кругу: сверху, справа, снизу, слева.',
-    help: 'Заполни грань и жми F. Или закрой весь контур с углами: рванёт сам. Засыпало дыру? Брось фигуру мимо куба.',
+    help: 'Заполни грань и жми F. А если закрыть весь контур с углами, он рванёт сам.',
   },
   {
     name: 'Вдох',
@@ -72,7 +72,7 @@ function dress(battle: SingularityBattle, piece: QueuedPiece) {
 }
 
 function resolve(battle: SingularityBattle, placed: Point[]) {
-  if (!extras.flyBy || !isFlyBy(battle.field, placed)) {
+  if (!extras.flyBy || battle.fed > 0 || !isFlyBy(battle.field, placed)) {
     settle(battle, placed, () => takeTurn(battle));
     return;
   }
@@ -87,7 +87,7 @@ function duePhase(battle: SingularityBattle) {
 }
 
 function enterPhase(battle: SingularityBattle) {
-  Object.assign(battle, { threatStep: 0, rest: SINGULARITY.restMoves });
+  Object.assign(battle, { threatStep: 0, rest: stageOf(battle).firstCalmMoves });
   battle.course.made = 0;
   if (battle.phase === LAST_PHASE) {
     grow(battle);
@@ -139,6 +139,7 @@ export const singularity: Legend<SingularityBattle> = {
     rest: 0,
     rescue: null,
     driftTime: 0,
+    fed: 0,
   }),
   setup: battle => placeCore(battle.field, battle.core),
   dress,
