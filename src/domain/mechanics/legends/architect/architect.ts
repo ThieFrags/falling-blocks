@@ -8,19 +8,11 @@ import {
 } from '../../../config/modes/legend-architect';
 import { plural } from '../../../common/utils';
 import { after } from '../../../arena/battle';
-import { type ArenaAction, type Legend, steerFlyer } from '../../../arena/legend';
-import { addLedges, deckCells, isPierced } from '../../../arena/mechanics/ledges';
+import type { Legend } from '../../../arena/legend';
+import { addLedges, deckCells } from '../../../arena/mechanics/ledges';
 import { countLock, planWork } from '../../../arena/mechanics/work-plan';
 import { architectScenes, architectTricks, buildShowcase } from './architect-scenes';
 import { type ArchitectBattle, draftWorks, performWorks, settleTurn } from './architect-works';
-
-// сдвиг или поворот, после которого опора прошла бы сквозь фигуру, не выполняем
-function isStoppedByDeck({ field, flyer }: ArchitectBattle, action: ArenaAction, isRepeat: boolean) {
-  if (!flyer || !field.ledges.size) return false;
-  const tried = { ...flyer };
-  steerFlyer(field, tried, action, isRepeat);
-  return isPierced(field, tried);
-}
 
 export const architect: Legend<ArchitectBattle> = {
   key: 'architect',
@@ -56,7 +48,7 @@ export const architect: Legend<ArchitectBattle> = {
     battle.plan = [planWork({ kind: 'demolish', cells: battle.deck }, FIRST_DEMOLISH_LOCKS)];
   },
   act(battle, action, isRepeat) {
-    if (action !== 'power') return isStoppedByDeck(battle, action, isRepeat);
+    if (action !== 'power') return false;
     if (!isRepeat) battle.isXray = !battle.isXray;
     return true;
   },

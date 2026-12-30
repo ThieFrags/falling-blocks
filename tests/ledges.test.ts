@@ -1,13 +1,7 @@
 import { expect, it } from 'vitest';
 import { PIECE } from '../src/domain/config/shared/piece-shapes';
-import { launch } from '../src/domain/arena/flight';
-import {
-  addLedges,
-  deckCells,
-  isPierced,
-  slideLedges,
-  widestPassage,
-} from '../src/domain/arena/mechanics/ledges';
+import { launch, isPierced } from '../src/domain/arena/flight';
+import { addLedges, deckCells, slideLedges, widestPassage } from '../src/domain/arena/mechanics/ledges';
 import { countLock, nearestWorks, planWork } from '../src/domain/arena/mechanics/work-plan';
 import { pieceField } from './piece-field';
 

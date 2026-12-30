@@ -1,7 +1,6 @@
 /** тонкие опоры между клетками: построить, сдвинуть вбок, убрать; уложенную фигуру они не режут */
 import type { Point } from '../../types';
 import { type ArenaField, NO_PIECE, blockAt, cellIndex, isFree, isInside } from '../field';
-import { type Flyer, flyerCells } from '../flight';
 
 // Опора хранится клетками, под которыми она проходит: снизу до них не дойти, сверху на них стоят
 export const deckCells = (x: number, row: number, width: number): Point[] =>
@@ -46,16 +45,4 @@ export function widestPassage(field: ArenaField, cells: Point[], row: number) {
     widest = Math.max(widest, run);
   }
   return widest;
-}
-
-// Опора проходит прямо сквозь летящую фигуру. Падая, фигура так не встанет, а сдвигом вбок или поворотом может
-export function isPierced(field: ArenaField, flyer: Flyer) {
-  const cells = flyerCells(flyer),
-    taken = new Set(cells.map(([x, y]) => cellIndex(field, x, y)));
-  return cells.some(
-    ([x, y]) =>
-      isInside(field, x, y) &&
-      field.ledges.has(cellIndex(field, x, y)) &&
-      taken.has(cellIndex(field, x, y + 1)),
-  );
 }

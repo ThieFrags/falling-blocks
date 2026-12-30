@@ -59,11 +59,15 @@ for (const boss of BOSSES) {
     }
     const moves = () => page.evaluate(() => (window as any).__bossLab.battle.moves as number);
     const before = await moves();
+    // приёмы могли закрыть вход: у Сингулярности тогда ждём поворота 4 секунды
     await expect
-      .poll(async () => {
-        for (const key of ['ArrowLeft', 'KeyX', 'ArrowUp', 'Space']) await page.keyboard.press(key);
-        return moves();
-      })
+      .poll(
+        async () => {
+          for (const key of ['ArrowLeft', 'KeyX', 'ArrowUp', 'Space']) await page.keyboard.press(key);
+          return moves();
+        },
+        { timeout: 20_000 },
+      )
       .toBeGreaterThan(before + 2);
     expect(errors).toEqual([]);
   });
