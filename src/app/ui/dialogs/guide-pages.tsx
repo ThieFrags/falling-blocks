@@ -1,7 +1,15 @@
 /** страницы обучения */
 import type { ReactNode } from 'react';
 import type { ToolKey } from '../../../domain/types';
-import { bottomRows, decimal, keys, percent, plural, resources, seconds } from '../../../domain/common/utils';
+import {
+  decimal,
+  keys,
+  percent,
+  plural,
+  resources,
+  seconds,
+  secondsShort,
+} from '../../../domain/common/utils';
 import { COLOR_BLAST } from '../../../domain/config/shared/color-blasts';
 import { DIFFICULTIES } from '../../../domain/config/shared/difficulty-levels';
 import { COLORS } from '../../../domain/config/shared/piece-shapes';
@@ -9,11 +17,12 @@ import { RESOURCE_INCOME } from '../../../domain/config/shared/resource-income';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { QUIZ_STREAK, SKIP_PENALTY } from '../../../domain/config/modes/quiz-questions';
 import { COMBO_LAYERS, RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
-import { BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
+import { BOSS_JUNK, BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
-import { HEAL_ROWS, RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
+import { RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
+import { UPGRADER } from '../../../domain/config/modes/rogue-upgrader';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
@@ -155,7 +164,8 @@ export const GUIDE: GuidePage[] = [
       say('?', 210, 50, 54, '#ffd166');
     },
     text: () => [
-      'Классика без вопросов. В режиме «Вопросы» перед стартом выбери тему и сложность. Случайная тема выпадает на каждую партию.',
+      '«Классика» это просто тетрис: фигуры, ряды и уровни. Вопросов, крафта, взрывов, радуги, комбо и T-spin в ней нет, бонусы работают в остальных режимах.',
+      'В режиме «Вопросы» перед стартом выбери тему и сложность. Случайная тема выпадает на каждую партию.',
       'В «Ритмике» и битве с боссом вопросы можно включить или выключить.',
       'Иногда на фигуре замок 🔒. Чтобы повернуть её, уронить, отложить или заменить динамитом, сначала ответь на вопрос.',
       'Отвечай клавишами 1–4 или нажатием. Фигура в это время продолжает падать.',
@@ -312,11 +322,14 @@ export const GUIDE: GuidePage[] = [
       say('↑', 236, 50, 30, '#ffd166');
     },
     text: () => [
-      'Босс ходит над полем и кидает предметы. Красный столбец показывает, куда упадёт следующий.',
-      'Предмет можно отбить фигурой обратно в босса. Как именно, на следующей странице.',
+      'На здоровье босса стоят засечки. Дошло до засечки: он пару секунд готовится, сбоку видно к чему, а потом вешает пакость.',
+      'Изредка босс кидает предмет, красный столбец показывает куда. Его можно отбить фигурой, как именно, на следующей странице.',
       'Урон наносят ряды, цветные взрывы, динамит, комбо, T-spin и точные отбивания.',
       `Боссов ${BOSS_ORDER.length}: ${BOSS_ORDER.map(key => BOSSES[key].name).join(', ')}.`,
-      'Сложность и вопросы выбираются перед боем. Чем сложнее, тем раньше босс кидает по два предмета.',
+      `Весь бой снизу лезет мусор: чем сильнее босс и выше сложность, тем чаще. Держишь фигуру дольше ${secondsShort(BOSS_JUNK.stallMs)} секунд, и он лезет вдвое быстрее.`,
+      'На половине здоровья босс злится: ходит быстрее, и мусор лезет быстрее. Начинается вторая фаза со своим правилом поля.',
+      'Кто что умеет, записано в «Бестиарии»: он в меню и на паузе. Вторая фаза появится там, когда встретишь её в бою.',
+      'Сложность и вопросы выбираются перед боем. Чем сложнее, тем больше засечек.',
     ],
   },
   {
@@ -409,12 +422,14 @@ export const GUIDE: GuidePage[] = [
     group: 'Рогалик',
     title: 'Рогалик: комнаты и двери',
     text: () => [
-      'За первой дверью обычная комната с наградой. За второй бывает лавка или сундук: там боя нет.',
+      'За первую комнату этажа дают причмочку на выбор, потом викторина и две двери.',
+      'За первой дверью обычная комната с наградой. За второй бывает лавка, UPGRADER или сундук: там боя нет.',
+      `UPGRADER: поставь причмочки, сувениры или ресурсы и выбери цель. Чем дороже ставка, тем больше зелёный сектор на круге, но не больше ${percent(UPGRADER.maxChance)}%. Стрелка встала не на зелёное: ставка сгорела. Попыток за визит: ${UPGRADER.tries}.`,
       `Награда за дверью: ${Object.values(DOOR_REWARDS)
-        .map(r => r.name)
-        .join(', ')}. Передышка сжигает ${bottomRows(HEAL_ROWS)}.`,
+        .map(r => `${r.name} (${r.text.toLowerCase()})`)
+        .join(' или ')}.`,
       `Проклятие из сундука держится до конца этажа: ${Object.values(FLOOR_CURSES).join('; ')}.`,
-      'Цели ниже для первого этажа, дальше они растут.',
+      'Цели ниже для первого этажа, дальше они растут. На «Кошмаре» и в «Подъёме» цели свои, помягче.',
     ],
     rows: () => Object.values(ROOMS).map(r => <Row key={r.name} of={r} name={r.name} text={r.text(1)} />),
   },
@@ -469,7 +484,7 @@ export const GUIDE: GuidePage[] = [
     title: 'Рогалик: сувениры',
     text: () => [
       `Предметы крафта и кот в забеге это сувениры. В начале выпадает один случайный: ${START_SOUVENIRS.map(id => SOUVENIRS[id].name.toLowerCase()).join(', ')}.`,
-      'За каждого босса, кроме последнего, выбираешь ещё один. Сувенир остаётся до конца забега.',
+      'За каждого второго босса выбираешь ещё один. Сувенир остаётся до конца забега.',
       `Ресурсов здесь меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}, остаток копится. Трать с умом.`,
     ],
     rows: () => toolRows(keys(TOOLS).filter(tool => TOOLS[tool].runOnly)),

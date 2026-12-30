@@ -132,4 +132,9 @@ export const ICONS = {
   repeater: '........ ........ .r....r. .n....n. .n.rr.n. llllllll gggggggg ........',
   campfire: '...y.... ..yoy... .yoooy.. .ooooo.. ..rro... nN.nn.Nn .nNnnNn. nN....Nn',
   hopper: 'dd....dd dddddddd .dddddd. ..dddd.. ...dd... ...dd... ........ ........',
+  // машина UPGRADER, 16×16: мельче две стрелки и шестерёнку не разобрать
+  upgrader:
+    '................ ...yy........... ..yyyy.......... .yyyyyy......... yyy..yyy........ yy....yy........ ................ ...........yy... ...yy....yyyyyy. ..yyyy...yy..yy. .yyyyyy.yy....yy yyy..yyyyy....yy yy....yy.yy..yy. .........yyyyyy. ...........yy... ................',
+  mechanic:
+    '....yyyyyyyy.... ...yyyyyyyyyy... ...yyyooooyyyy.. ..oooooooooooo.. ..llllllllllll.. ..lkkwkllkkwkl.. ..lkkkkllkkkkl.. ..llllllllllll.. ..lkkkkkkkkkkl.. ..lkwwkwwkwwkl.. ..gllllllllllg.. ...gggggggggg... ......dddd...... ..bbbbbbbbbbbb.. .bbbybbbbbbybbb. .bbbybbbbbbybbb.',
 };

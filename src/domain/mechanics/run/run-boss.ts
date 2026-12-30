@@ -2,6 +2,7 @@
 import { seconds } from '../../common/utils';
 import { SHARDS } from '../../config/modes/climb-workshop';
 import { RUN_FLOORS } from '../../config/modes/rogue-floors';
+import { SOUVENIR_EVERY_BOSSES } from '../../config/modes/rogue-rewards';
 import { TRIVIA } from '../../config/modes/rogue-rooms';
 import { BOSSES } from '../../content/bosses';
 import { TROPHIES } from '../../content/cards';
@@ -52,13 +53,14 @@ export function finishRunBoss() {
     return;
   }
   spawnPiece();
-  offerSouvenirs('Сувенир с босса', () =>
+  const offerRare = () =>
     offerRelics(
       'Добыча с босса',
       nextFloor,
       `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
-    ),
-  );
+    );
+  if (run.floor % SOUVENIR_EVERY_BOSSES === 0) offerSouvenirs('Сувенир с босса', offerRare);
+  else offerRare();
 }
 
 export function nextFloor() {
@@ -67,6 +69,6 @@ export function nextFloor() {
   run.room = 0;
   setFloorLook();
   banner('ЭТАЖ ' + run.floor, 'Впереди: ' + BOSSES[run.bosses[run.floor - 1]].name, () =>
-    startRoom(pickRoomType(), 'card'),
+    startRoom(pickRoomType()),
   );
 }

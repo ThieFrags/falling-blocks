@@ -8,6 +8,7 @@ import type {
   Game,
   Input,
   Landing,
+  Machine,
   Piece,
   PrankState,
   Progress,
@@ -49,7 +50,7 @@ export const game: Game = {
   level: 1, // уровень скорости, см. rules/difficulty
   baseLevel: 1,
   levelFrom: 0,
-  best: 0,
+  best: { common: 0, classic: 0 },
 };
 
 // фигура на опоре, см. engine/landing
@@ -116,9 +117,35 @@ export const boss: BossFight = {
   springReady: false,
   dying: false,
   finished: false,
-  extra: null, // чужой предмет в «Сговоре»
+  extra: null, // чужой приём в «Сговоре»
   thrown: 0, // сколько предметов бросил за бой
-  inked: false, // попала ли клякса
+  missed: false, // упал ли на поле хоть один предмет
+  junkLeft: 0, // мс до мусорного ряда снизу
+  pieceMs: 0, // сколько уже в игре текущая фигура
+  pieceSeen: 0, // game.pieces, для которой идёт счёт
+  stallTold: false,
+  notchesPassed: 0, // сколько засечек здоровья уже пройдено
+  tricksDue: 0, // сколько приёмов ждут очереди
+  trick: null, // что готовит: { kind, left }
+  trickRest: 0, // мс до следующей подготовки
+  lastTrick: null,
+  isSecondPhase: false,
+  summon: null, // призрак: { key, stage, left }
+  summonRest: 0,
+  summoned: [],
+  root: null, // корень: { col, cells, left }
+  rootRest: 0,
+  lastRoot: -1,
+  theft: null, // кража: { stage, left, rows, piece }
+  theftRest: 0,
+  grab: null, // щупальце: { col, stage, left, damage }
+  grabRest: 0,
+  lastGrab: -1,
+  boxIn: 0,
+  lastQueued: null,
+  isBoxSeen: false,
+  shorted: {}, // что отключил Вольт: ключ → сколько мс осталось
+  swap: null, // какую фигуру в очереди подменяет Гад
 };
 
 // забег рогалика, см. mechanics/run/run
@@ -147,6 +174,7 @@ export const run: Run = {
   shelf: [], // товары в открытой лавке
   shopDry: 0, // этажей подряд без лавки
   heartsBought: 0,
+  sawUpgrader: false,
   climb: false, // забег в «Подъёме»
   step: 1,
   rules: null, // правила ступени вместо DIFFICULTIES
@@ -166,6 +194,9 @@ export const run: Run = {
 // что сейчас на выбор: карточки, двери, товары; null, если выбора нет
 export const choice: { open: Choice | null } = { open: null };
 
+// машина UPGRADER, см. mechanics/rewards/upgrader
+export const upgrader: { open: Machine | null } = { open: null };
+
 export const cat: Cat = {
   x: MIDDLE_COLUMN,
   dir: 1,
@@ -181,7 +212,7 @@ export const cat: Cat = {
 export const prank: PrankState = { next: null, warn: 0, kind: null, left: 0, wait: 0, sway: 0, steps: 0 };
 
 // достижения: done навсегда, count счётчики
-export const progress: Progress = { done: {}, count: {} };
+export const progress: Progress = { done: {}, count: {}, phases: [] };
 
 // «Подъём»: осколки, открытые ступени и покупки в мастерской
 export const climb: Climb = { shards: 0, open: 1, step: 1, best: 0, levels: {} };

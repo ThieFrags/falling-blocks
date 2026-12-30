@@ -7,6 +7,13 @@ import { game, settings } from '../state/state';
 export const isQuestionMode = (mode: ModeKey): mode is QuestionMode =>
   Object.hasOwn(settings.questions, mode);
 
+// обычный тетрис: ничего, кроме фигур, рядов и уровней
+export const isPure = () => !!MODES[game.mode].isPure;
+
+// с каким рекордом сравнивать счёт: без бонусов очков набирают меньше
+export const recordOf = () => (isPure() ? 'classic' : 'common');
+export const bestScore = () => game.best[recordOf()];
+
 // что игрок выбрал для текущего режима; null: режим без вопросов или они выключены
 export function chosenTopic(): TopicChoice | null {
   if (!isQuestionMode(game.mode)) return null;

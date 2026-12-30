@@ -35,7 +35,10 @@ export function tickPranks(dt: number) {
   const pace = difficulty().prankPace ?? 1;
   if (prank.next && (prank.warn -= dt) <= 0) {
     Object.assign(prank, { kind: prank.next, left: PRANKS[prank.next].pieces, next: null });
-    if (prank.kind === 'giant') game.queue[0] = giantPiece(game.queue[0]); // видно в «Дальше»
+    if (prank.kind === 'giant') {
+      const at = game.queue.findIndex(p => !p.isBoxed); // закрытую коробку не трогает
+      game.queue[at] = giantPiece(game.queue[at]); // видно в «Дальше»
+    }
   }
   if (
     run.active &&

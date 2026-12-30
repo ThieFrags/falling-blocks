@@ -3,7 +3,7 @@ import type { Achievement, CraftCell } from '../../domain/types';
 import { speaker } from '../common/speaker';
 import { notifyUi } from './hooks/use-game-state';
 
-export type DialogName = 'patchNotes' | 'awards' | 'guide' | 'settings';
+export type DialogName = 'patchNotes' | 'awards' | 'bestiary' | 'guide' | 'settings';
 
 export type ScreenName = 'menu' | 'setup' | 'boss' | 'climb' | 'game';
 

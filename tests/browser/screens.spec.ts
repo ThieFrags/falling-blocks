@@ -17,10 +17,13 @@ const START_BUTTONS = '.menu-actions .btn';
 test('меню: выбранный режим запоминается, рекорды видны на карточках', async ({ page }) => {
   const errors = await openGame(page, {
     best: '12345',
+    'classic-best': '678',
     'run-best': '4',
     climb: '{"shards":60,"open":4,"step":3,"best":3,"levels":{}}',
   });
-  await expect(page.locator('#menuBest')).toHaveText(/^Рекорд 12\s345$/);
+  await expect(page.locator('#menuBest')).toHaveText(/^Рекорд: 12\s345$/);
+  await page.click('[data-mode=classic]');
+  await expect(page.locator('#menuBest')).toHaveText('Рекорд «Классики»: 678');
   await expect(page.locator('#modes .scene-card')).toHaveCount(6);
   await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 6');
   await expect(page.locator('[data-mode=climb] .scene-info')).toHaveText('ступень 4, осколков: 60');
@@ -179,8 +182,9 @@ test('карточки: лишний клик вдогонку к двойном
 });
 
 test('меню после партии показывает новый рекорд', async ({ page }) => {
-  const errors = await openGame(page);
-  await expect(page.locator('#menuBest')).toBeEmpty();
+  const errors = await openGame(page, { best: '99999' });
+  await page.click('[data-mode=classic]');
+  await expect(page.locator('#menuBest')).toBeEmpty(); // общий рекорд классике не засчитан
   await launch(page, 'classic');
   await expect(page.locator('#menuScreen')).toHaveCount(0);
   await page.evaluate(async () => {
@@ -189,7 +193,8 @@ test('меню после партии показывает новый реко�
     (await import(path)).gameOver();
   });
   await page.click('#menu');
-  await expect(page.locator('#menuBest')).toHaveText('Рекорд 777');
+  await expect(page.locator('#menuBest')).toHaveText('Рекорд «Классики»: 777');
+  expect([await readSaved(page, 'classic-best'), await readSaved(page, 'best')]).toEqual(['777', '99999']);
   expect(errors).toEqual([]);
 });
 
@@ -338,3 +343,89 @@ for (const viewport of [
     await expect(page.locator('#choiceTitle')).toHaveText('С чего начнём?', { timeout: 10_000 });
     await inner();
   });
+
+// третий этаж, выбрана дверь с машиной; roll: где встанет стрелка
+async function openMachine(page: Page, roll: number) {
+  const errors = await openGame(page);
+  await launch(page, 'rogue');
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(
+    async ([value, random, rewards]) => {
+      const { run, tools } = window.__game.state;
+      Object.assign(run, {
+        floor: 3,
+        cards: { temper: 1, heavy: 3 },
+        relics: ['umbrella'],
+        souvenirs: ['tnt'],
+        phase: 'done',
+      });
+      Object.assign(tools.stock, { S: 6, I: 6, Y: 6 });
+      const { setRandomSource } = await import(random);
+      const { closeChoice } = await import(rewards + 'choice.ts');
+      const { openUpgrader } = await import(rewards + 'upgrader.ts');
+      closeChoice();
+      openUpgrader();
+      setRandomSource(() => value);
+    },
+    [roll, '/src/domain/common/random.ts', '/src/domain/mechanics/rewards/'] as const,
+  );
+  await expect(page.locator('#upgrader')).toBeVisible();
+  return errors;
+}
+const stake = (page: Page, name: string) => page.locator('#upgraderItems .upg-tile', { hasText: name });
+const goal = (page: Page) => page.locator('#upgraderShelf .upg-tile[data-kind=relic]:enabled').first();
+
+for (const [width, height] of [
+  [1500, 900],
+  [800, 600],
+])
+  test(`UPGRADER ${width}×${height}: две вещи в ставке, шанс на круге, удача`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await openMachine(page, 0.3);
+    const start = page.locator('#upgraderStart'),
+      chance = page.locator('.upg-chance b'),
+      result = page.locator('.upg-result');
+    await expect(start).toBeDisabled();
+    await goal(page).click();
+    await stake(page, 'Вспыльчивость').click();
+    await expect(chance).toHaveText('23%');
+    await stake(page, 'Тяжёлые ряды').click();
+    await expect(chance).toHaveText('90%');
+    await page.getByLabel('Вспыльчивость: убрать').click();
+    await expect(chance).toHaveText('68%');
+    const name = await page.locator('.upg-target strong').textContent();
+    await start.click();
+    await expect(result).toHaveCount(0); // стрелка ещё крутится
+    await expect(result).toContainText('ПОВЕЗЛО!', { timeout: 8000 });
+    await expect(result).toContainText(name!);
+    // итог не закрывает круг со стрелкой, и всё помещается без прокрутки
+    const [wheel, plate] = await Promise.all([
+      page.locator('.upg-wheel').boundingBox(),
+      result.boundingBox(),
+    ]);
+    expect(wheel!.y + wheel!.height).toBeLessThanOrEqual(plate!.y);
+    const fits = await page
+      .locator('#upgrader')
+      .evaluate(e => [e.scrollHeight <= e.clientHeight, e.scrollWidth <= e.clientWidth]);
+    expect(fits).toEqual([true, true]);
+    await page.getByRole('button', { name: 'Забрать' }).click();
+    const { cards, relics } = await page.evaluate(() => window.__game.state.run);
+    expect([cards, relics.length]).toEqual([{ temper: 1 }, 2]);
+    expect(errors).toEqual([]);
+  });
+
+test('UPGRADER с клавиатуры: стрелку можно не ждать, ставка сгорела, потом босс', async ({ page }) => {
+  const errors = await openMachine(page, 0.99);
+  await stake(page, 'Динамит').click();
+  await goal(page).click(); // после ставки: часть целей без динамита недоступна
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter'); // остановить
+  await expect(page.locator('.upg-result')).toContainText('Сгорело: Динамит');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.upg-tries')).toHaveText('Осталось попыток: 1');
+  await expect(stake(page, 'Динамит')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#upgrader')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__game.state.run.phase)).toBe('boss');
+  expect(errors).toEqual([]);
+});

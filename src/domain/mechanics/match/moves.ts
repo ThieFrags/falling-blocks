@@ -6,6 +6,7 @@ import { FURY_GAIN } from '../../config/modes/rogue-fury';
 import { RELICS_POWER, TROPHIES_POWER, UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { game, run } from '../../state/state';
+import { isPure } from '../../rules/mode';
 import { hasRelic, hasTrophy, perk } from '../../rules/perks';
 import { achieve } from './achievements';
 import { damageBoss } from '../bosses/boss';
@@ -14,6 +15,7 @@ import { burnBottomRows } from '../field/garbage';
 
 // после фиксации фигуры; cleared: сколько рядов и взрывов она принесла
 export function scoreMove(spin: boolean, cleared: number) {
+  if (isPure()) return; // там очки только за ряды и сброс
   // особый ход для комнаты «Разминка»: два ряда или взрыв с рядом, T-spin, комбо
   if (
     run.goal &&

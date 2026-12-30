@@ -1,0 +1,57 @@
+/* ═══ styles/bestiary.css ═══ */
+#bestiary {
+  width: min(620px, calc(100% - 38px));
+  height: min(720px, calc(100% - 38px)); /* одна на всех боссов: портреты не прыгают из-под мыши */
+}
+.bestiary-list {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.bestiary-list button {
+  padding: 6px 2px;
+  background: var(--well);
+  border: 0;
+  cursor: pointer;
+}
+.bestiary-list button[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+}
+.bestiary-list canvas {
+  display: block;
+  width: 100%;
+  background: none;
+  image-rendering: pixelated;
+}
+#bestiary h3 {
+  font: 600 1.35rem/1.2 var(--display);
+}
+#bestiary h4 {
+  margin: 14px 0 4px;
+  font: 600 0.95rem/1.2 var(--display);
+  color: var(--accent);
+}
+#bestiary .info-row {
+  margin-bottom: 4px;
+}
+#bestiary .beast-phase {
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--well);
+  color: var(--dim);
+}
+#bestiary .beast-phase.seen {
+  outline: 2px solid #ff5046;
+  color: var(--fg);
+}
+.beast-phase .px {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+#bestiary .beast-help {
+  margin-top: 4px;
+  color: var(--accent);
+}

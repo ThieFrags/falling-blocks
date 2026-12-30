@@ -10,7 +10,7 @@ import { START_SOUVENIRS } from '../src/domain/config/modes/rogue-rewards';
 import { UPGRADES_POWER } from '../src/domain/config/modes/rogue-upgrades';
 import { SOUVENIRS, UPGRADES } from '../src/domain/content/cards';
 import { stage } from '../src/domain/ports/ports';
-import { cat, choice, climb, game, quiz, run, tools } from '../src/domain/state/state';
+import { boss, cat, choice, climb, game, quiz, run, tools } from '../src/domain/state/state';
 import { toolCost, toolKeys } from '../src/domain/rules/perks';
 import { tntPiece } from '../src/domain/engine/pieces';
 import { hooks } from '../src/domain/engine/hooks';
@@ -20,6 +20,7 @@ import { freeRelics, openUpgrades } from '../src/domain/mechanics/rewards/reward
 import { openShop } from '../src/domain/mechanics/rewards/shop';
 import { offerSouvenirs, takeSouvenir } from '../src/domain/mechanics/rewards/souvenirs';
 import { beginRun } from '../src/domain/mechanics/run/run';
+import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { openTrivia } from '../src/domain/mechanics/run/trivia';
 import { explodeTnt } from '../src/domain/mechanics/tools/bonuses';
 import { gainResources, stockTotal } from '../src/domain/mechanics/tools/stock';
@@ -36,7 +37,7 @@ beforeEach(() => {
 
 describe('доход забега', () => {
   it('в остальных режимах ряд даёт три ресурса, как раньше', () => {
-    startMatch('classic');
+    startMatch('quiz');
     hooks.rowsCleared(2, 0, 1);
     expect(stockTotal()).toBe(6);
     expect(tools.change).toBe(0);
@@ -121,7 +122,7 @@ describe('сувениры', () => {
     expect(toolKeys()).toEqual(['tnt']);
     performAction('tnt');
     expect(game.piece.tnt).toBe(true);
-    startMatch('classic');
+    startMatch('quiz');
     expect(toolKeys()).toEqual(['tnt', 'pick', 'bucket']);
   });
 
@@ -138,6 +139,22 @@ describe('сувениры', () => {
     offerSouvenirs('Сувенир с босса', next);
     expect(choice.open).toBeNull();
     expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    [1, 'Добыча с босса'],
+    [2, 'Сувенир с босса'],
+    [3, 'Добыча с босса'],
+    [4, 'Сувенир с босса'],
+    [5, 'Добыча с босса'],
+  ])('этаж %i, после босса: %s', (floor, title) => {
+    Object.assign(run, { floor });
+    Object.assign(boss, { key: run.bosses[floor - 1] });
+    finishRunBoss();
+    expect(choice.open?.title).toBe(title);
+    if (floor % 2) return;
+    pickChoice(0);
+    expect(choice.open?.title).toBe('Добыча с босса'); // после сувенира ещё и редкая причмочка
   });
 
   it('кот приносит рыбу с собой, а ряды до него не считаются', () => {

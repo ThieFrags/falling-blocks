@@ -18,6 +18,22 @@ export function removeCells(list: Point[]) {
   }
 }
 
+// Склеенная кремом или окаменевшая клетка: приставка и сама клетка.
+// Пока в оболочке, ни в цветной взрыв, ни в радугу не идёт
+const GLUE = 'gl',
+  STONE = 'pt';
+export const glued = (c: string) => GLUE + c;
+export const petrified = (c: string) => STONE + c;
+export const isPetrified = (c: Cell) => !!c?.startsWith(STONE);
+export const unwrapped = (c: Cell) => (c?.startsWith(GLUE) || isPetrified(c) ? c!.slice(GLUE.length) : null);
+
+// крем, бомбу, кристалл, живые и уже завёрнутые блоки не трогает
+export const canWrap = (c: Cell) =>
+  !!c && (c === 'junk' || c === 'stone' || c.startsWith('rb') || isColor(c));
+
+// что останется от клетки в собранном ряду: кристалл, крем, склеенные и каменные уходят только со второго раза
+export const afterRow = (c: Cell) => (c === 'hard' ? 'crack' : c === 'cream' ? 'crumb' : unwrapped(c));
+
 // группы соседних клеток одного цвета
 export function clusters() {
   const seen = new Set<number>(),

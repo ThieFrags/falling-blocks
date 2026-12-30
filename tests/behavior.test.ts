@@ -8,6 +8,7 @@ import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
 import { FURY } from '../src/domain/config/modes/rogue-fury';
 import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
+import { BOSSES } from '../src/domain/content/bosses';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, climb, game, landing, prank, quiz, run, settings, tools } from '../src/domain/state/state';
 import { isBossFight } from '../src/domain/rules/boss';
@@ -16,9 +17,10 @@ import { holdPiece, lockPiece, spawnPiece, stepDown, tickLanding } from '../src/
 import { movePiece } from '../src/domain/engine/movement';
 import { performAction } from '../src/domain/mechanics/match/actions';
 import { answerWrong } from '../src/domain/mechanics/questions/answers';
-import { damageBoss, moveItem, throwItem } from '../src/domain/mechanics/bosses/boss';
+import { damageBoss, enterBoss, moveItem, throwItem } from '../src/domain/mechanics/bosses/boss';
 import { earnShards, winClimb } from '../src/domain/mechanics/run/climb';
 import { secondDoor } from '../src/domain/mechanics/run/doors';
+import { startRoom } from '../src/domain/mechanics/run/rooms';
 import { stockTotal } from '../src/domain/mechanics/tools/stock';
 import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
 import { gameOver } from '../src/domain/mechanics/match/match';
@@ -258,6 +260,7 @@ describe('вопросы', () => {
 });
 
 describe('режим, тема и сложность', () => {
+  beforeEach(() => startMatch('classic')); // незнакомый пак оставляет режим, который был
   const open = (saved: Record<string, string>) => {
     vi.mocked(storage.load).mockImplementation(key => saved[key] ?? null);
     loadMode();
@@ -332,6 +335,38 @@ describe('рогалик', () => {
     finishRunBoss();
     expect(filledCells()).toBe(0);
     expect(run.trophies).toEqual([run.bosses[0]]);
+  });
+
+  it('«Кошмар» и «Подъём» берут меньше рядов, и плашка пишет столько же', () => {
+    const play = vi.mocked(stage.play);
+    const goalOf = () => {
+      startRoom('rows');
+      return [run.goal?.need, play.mock.lastCall?.[0]];
+    };
+    expect(goalOf()).toEqual([8, expect.objectContaining({ text: expect.stringContaining('8 рядов') })]);
+    run.level = 'nightmare';
+    expect(goalOf()).toEqual([6, expect.objectContaining({ text: expect.stringContaining('6 рядов') })]);
+    startMatch('climb');
+    expect(goalOf()).toEqual([6, expect.objectContaining({ text: expect.stringContaining('6 рядов') })]);
+  });
+
+  it('здоровье босса в забеге и в битве умножается на своё', () => {
+    const health = (level: DifficultyKey) => {
+      Object.assign(run, { level, floor: 6 });
+      enterBoss('king', vi.fn());
+      return boss.maxHp;
+    };
+    expect(DIFFICULTY_KEYS.map(health)).toEqual([544, 680, 1020, 756]);
+
+    startMatch('boss');
+    const inBattle = (bossLevel: DifficultyKey) => {
+      Object.assign(settings, { bossLevel });
+      enterBoss('king', vi.fn());
+      return boss.maxHp / BOSSES.king.hp;
+    };
+    const [normal, hard, nightmare] = (['normal', 'hard', 'nightmare'] as const).map(inBattle);
+    expect([normal, hard, nightmare]).toEqual([1, 1.35, 1.8]);
+    Object.assign(settings, { bossLevel: 'normal' });
   });
 
   it('лавка обязательно приходит после двух этажей без неё', () => {

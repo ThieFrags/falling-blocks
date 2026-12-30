@@ -1,5 +1,5 @@
 /** что логике нужно снаружи: сцена, звук, хранилище, часы */
-import type { Boss, Cell, TrackKey } from '../types';
+import type { Boss, BossKey, Cell, TrackKey } from '../types';
 
 // Большие эффекты. Те, кого ждёт ход игры, получают продолжение вторым аргументом play:
 // оно сработает в свой момент (плашка закрылась, лазер ударил, волна накрыла поле).
@@ -7,6 +7,7 @@ export type Cue =
   | { kind: 'banner'; title: string; text: string }
   | { kind: 'stop'; title: string; effects: string[]; isLong: boolean } // знак за пропущенный вопрос
   | { kind: 'bossIntro'; boss: Boss }
+  | { kind: 'bossPhase'; boss: BossKey; isNew: boolean } // isNew: показать объяснение
   | { kind: 'bossDeath' }
   | { kind: 'laser' }
   | { kind: 'rainbow' }
@@ -15,7 +16,8 @@ export type Cue =
   | { kind: 'tsunami' }
   | { kind: 'cart'; rows: number[] }
   | { kind: 'burst'; x: number; y: number; size: number }
-  | { kind: 'rewind' };
+  | { kind: 'rewind' }
+  | { kind: 'spin'; ms: number }; // стрелка UPGRADER
 
 export interface Stage {
   play(cue: Cue, next?: () => void): void;

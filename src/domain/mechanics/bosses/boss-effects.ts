@@ -10,10 +10,23 @@ import { emit } from '../../events/events';
 import { boss, game } from '../../state/state';
 import { hasCurse } from '../../rules/boss';
 import { hasTrophy } from '../../rules/perks';
-import { cellsWhere, dropCell, junkRow, topOf } from '../../engine/board';
+import { canWrap, cellsWhere, dropCell, glued, junkRow, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
 import { startPrank } from '../field/pranks';
+
+// сначала сосед сбоку, а если там нечего клеить, то снизу
+function glueNeighbour([x, y]: Point) {
+  const near = [
+      ...shuffle<Point>([
+        [x - 1, y],
+        [x + 1, y],
+      ]),
+      [x, y + 1] as Point,
+    ],
+    found = near.find(([nx, ny]) => canWrap(game.grid[ny]?.[nx] ?? null));
+  if (found) game.grid[found[1]][found[0]] = glued(game.grid[found[1]][found[0]]!);
+}
 
 // Что делает предмет, если его не отбили. Ключи те же, что в THROWABLES.
 // Пакости на время добавляет цикл под таблицей.
@@ -33,7 +46,13 @@ export const LANDINGS: Partial<Record<ThrowKind, (col: number) => void>> = {
     }
   },
   cake(col: number) {
-    for (let i = 0; i < BOSS_ITEMS.cake.columns; i++) dropCell(col + i, 'cream');
+    const cream: Point[] = [];
+    for (let x = col; x < col + BOSS_ITEMS.cake.columns; x++) {
+      const y = topOf(x) - 1;
+      if (y >= 0) cream.push([x, y]);
+      dropCell(x, 'cream');
+    }
+    cream.forEach(glueNeighbour);
   },
   gift(col: number) {
     if (dice() < BOSS_ITEMS.gift.prankChance) {
@@ -101,7 +120,6 @@ export const LANDINGS: Partial<Record<ThrowKind, (col: number) => void>> = {
 // пакости на время
 for (const kind of ['hive', 'ink', 'lamp', 'vinyl', 'mic', 'lock', 'bongo'] as const)
   LANDINGS[kind] = () => {
-    if (kind === 'ink') boss.inked = true;
     if (hasTrophy('octopus') && (kind === 'ink' || kind === 'lamp')) emit('bonus', 'Повязка Спрута защитила');
     else boss.curses[kind] = THROWABLES[kind].ms;
   };

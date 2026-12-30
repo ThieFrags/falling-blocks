@@ -50,6 +50,7 @@ export function resetRun(prepareRun?: () => void) {
     shelf: [],
     shopDry: 0,
     heartsBought: 0,
+    sawUpgrader: false,
     climb: game.mode === 'climb',
     step: climb.step,
     rules: game.mode === 'climb' ? climbRules(climb.step) : null,
@@ -75,7 +76,7 @@ export function resetRun(prepareRun?: () => void) {
 
 // вызывается после создания партии: первая карточка даётся сразу
 export function beginRun() {
-  const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType(), 'card'));
+  const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType()));
   if (run.climb) {
     run.lives = difficulty().run.lives;
     giveStartSouvenirs(() => packForClimb(enter));
@@ -109,8 +110,9 @@ export function tickRun(dt: number) {
   const { rising } = difficulty().run;
   if (
     rising &&
-    ['room', 'boss'].includes(run.phase) &&
-    !(run.phase === 'room' && (run.type === 'survive' || run.type === 'dig')) &&
+    run.phase === 'room' && // в бою мусор поднимает босс
+    run.type !== 'survive' &&
+    run.type !== 'dig' &&
     (run.risingLeft -= dt) <= 0
   ) {
     run.risingLeft = rising;

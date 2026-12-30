@@ -1,6 +1,6 @@
 /** битва: ход боя, броски, урон */
 import type { BossItem, BossKey } from '../../types';
-import { coin, dice, random, randomInt, shuffle } from '../../common/random';
+import { coin, dice, random, randomInt } from '../../common/random';
 import { keys } from '../../common/utils';
 import { BOARD_COLUMNS } from '../../config/shared/board-size';
 import { SCORE_POINTS } from '../../config/shared/score-points';
@@ -24,15 +24,16 @@ import { emit } from '../../events/events';
 import { sound, stage } from '../../ports/ports';
 import { boss, game, run } from '../../state/state';
 import {
-  bossItems,
   bossLevel,
   bossSide,
   hasCurse,
   isBossFight,
   isEnraged,
-  isWounded,
   isHardBoss,
   itemCenter,
+  isStalling,
+  junkSpeed,
+  junkPause,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
 import { hasRelic, perk } from '../../rules/perks';
@@ -40,8 +41,10 @@ import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
 import { landItem } from './boss-effects';
+import { clearMarks, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
+import { freshTricks, passNotches, stolenTrick, tickTricks } from './boss-tricks';
 import { gainFury } from '../tools/fury';
-import { umbrellaBlocks } from '../field/garbage';
+import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
 
 // Битва с боссом: ход боя, броски, урон. Что делает каждый предмет, см. boss-effects.
 // Что будет после победы, решает тот, кто начал бой: БОСС РАШ (campaign) или забег (run-boss).
@@ -62,6 +65,7 @@ export function moveBoss(dt: number) {
 
 // боя больше нет. Сбрасываем и dying: пока он стоит, проигрыш не засчитывается
 export function leaveBoss() {
+  clearMarks();
   Object.assign(boss, {
     key: null,
     dying: false,
@@ -70,6 +74,8 @@ export function leaveBoss() {
     slippery: 0,
     bombLeft: 0,
     rageLeft: 0,
+    ...freshTricks(),
+    ...freshPhase(),
   });
 }
 
@@ -78,7 +84,9 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
   const b = BOSSES[key],
     order = BOSS_ORDER.indexOf(key),
     hp = Math.round(
-      (run.active ? RUN_BOSS_HP[run.floor - 1] : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1)) * bossLevel().hp,
+      run.active
+        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * (difficulty().run.bossHp ?? bossLevel().hp)
+        : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1) * bossLevel().hp,
     );
   Object.assign(boss, {
     key,
@@ -97,10 +105,17 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     laneLeft: BOSS_MOVE.firstPauseMs,
     rageLeft: 0,
     springReady: false,
-    extra: difficulty().steal ? stolenItem(key) : null,
+    extra: difficulty().steal ? stolenTrick(key) : null,
     thrown: 0,
-    inked: false,
+    missed: false,
+    junkLeft: 0,
+    pieceMs: 0,
+    pieceSeen: game.pieces,
+    stallTold: false,
+    ...freshTricks(),
+    ...freshPhase(),
   });
+  boss.junkLeft = junkPause(key);
   resetAchievements('fight');
   setSpeedBase(
     run.active
@@ -120,40 +135,46 @@ export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
   boss.rageLeft = Math.max(0, boss.rageLeft - dt);
   moveBoss(dt);
+  tickPhase(dt);
+  tickTricks(dt);
+  tickJunk(dt);
   // бонго: фигура приплясывает
   if (hasCurse('bongo') && (boss.shake -= dt) <= 0) {
     boss.shake = BOSS_ITEMS.bongo.stepMs;
     movePiece(coin() ? -1 : 1);
   }
   const before = boss.timer;
+  if (boss.isSecondPhase) return; // во второй фазе мешает правило поля, а не предметы
   boss.timer -= dt;
   if (before > BOSS_THROW.windupMs && boss.timer <= BOSS_THROW.windupMs) {
     emit('bossMood', 'windup');
   }
   if (boss.timer <= 0) {
-    const pace =
-      bossLevel().pace * (isHardBoss() ? HARD_BOSS.pace : 1) * (isEnraged() ? BOSS_RAGE.throwPause : 1);
-    boss.timer = BOSSES[boss.key!].every * pace * random(...BOSS_THROW.pauseSpread);
+    boss.timer = bossLevel().throwMs * random(...BOSS_THROW.pauseSpread);
     throwItem();
-    if (boss.hp <= boss.maxHp * bossLevel().twin) throwItem(); // под конец по два предмета
   }
   for (const item of [...boss.items]) moveItem(item, dt);
 }
 
-// предмет другого босса; подарок и бомба работают только у своих
-export const stolenItem = (key: BossKey) =>
-  shuffle(
-    keys(BOSSES)
-      .filter(k => k !== key)
-      .flatMap(k => BOSSES[k].items)
-      .filter(k => k !== 'gift' && k !== 'bomb'),
-  )[0];
+// мусор лезет весь бой, в ярости быстрее, а пока игрок тянет с фигурой, вдвое быстрее
+function tickJunk(dt: number) {
+  if (boss.dying) return;
+  if (boss.pieceSeen !== game.pieces) Object.assign(boss, { pieceSeen: game.pieces, pieceMs: 0 });
+  boss.pieceMs += dt;
+  if (isStalling() && !boss.stallTold) {
+    boss.stallTold = true;
+    emit('bonus', 'Не тяни! Мусор лезет вдвое быстрее');
+  }
+  boss.junkLeft -= dt * junkSpeed();
+  if (boss.junkLeft > 0) return;
+  boss.junkLeft = junkPause(boss.key!);
+  raiseGarbage(1);
+}
 
 export function throwItem() {
-  const kinds = bossItems().filter(
-      k => k !== boss.lastItem && !hasCurse(k) && !(k === 'bomb' && boss.bombLeft),
-    ),
-    kind = kinds[randomInt(0, kinds.length - 1)] ?? BOSSES[boss.key!].items[0],
+  const { items } = BOSSES[boss.key!],
+    kinds = items.filter(k => k !== boss.lastItem),
+    kind = kinds[randomInt(0, kinds.length - 1)] ?? items[0],
     wide = THROWABLES[kind].wide ?? 1;
   // по всей ширине поля, но не туда же, куда в прошлый раз, и не вплотную к летящему
   const columns = [...Array(BOARD_COLUMNS - wide + 1).keys()],
@@ -217,7 +238,9 @@ export function moveItem(item: BossItem, dt: number) {
   const floor = Math.min(...Array.from({ length: item.wide }, (_, i) => topOf(item.col + i)));
   if (item.y < floor - 1) return;
   boss.items = boss.items.filter(o => o !== item);
-  if (!umbrellaBlocks()) landItem(item.kind, item.col);
+  if (umbrellaBlocks()) return;
+  boss.missed = true;
+  landItem(item.kind, item.col);
 }
 
 // hits: попадёт ли в босса; промах тоже спасает поле, но урона не даёт
@@ -247,15 +270,15 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
-  const wasWounded = isWounded(); // ярость за пропуск не в счёт
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });
-  if (boss.hp === 0) defeatBoss();
-  else if (!wasWounded && isWounded()) {
-    emit('bonus', BOSSES[boss.key!].name + ' в ярости!');
-    emit('bossMood', 'laugh');
+  if (boss.hp === 0) {
+    defeatBoss();
+    return;
   }
+  passNotches();
+  hurtTentacle(points);
 }
 
 export function healBoss(points: number) {
@@ -282,8 +305,17 @@ export function onBossPiece() {
 }
 
 export function defeatBoss() {
-  if (boss.key === 'octopus' && !boss.inked) achieve('dry');
-  Object.assign(boss, { dying: true, items: [], curses: {}, slippery: 0, bombLeft: 0 });
+  clearMarks();
+  if (boss.key === 'octopus' && !boss.missed) achieve('dry');
+  Object.assign(boss, {
+    dying: true,
+    items: [],
+    curses: {},
+    slippery: 0,
+    bombLeft: 0,
+    ...freshTricks(),
+    ...freshPhase(),
+  });
   gainFury(FURY_GAIN.bossDefeated);
   game.score += SCORE_POINTS.bossPerNumber * (BOSS_ORDER.indexOf(boss.key!) + 1);
   emit('bossMood', 'hurt');

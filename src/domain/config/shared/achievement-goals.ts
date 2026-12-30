@@ -4,7 +4,7 @@ export const ACHIEVEMENT_GOALS = {
   tSpinsPerMatch: 3,
   purchasesPerShop: 3,
   digRooms: 3,
-  deflectsPerFight: 5,
+  deflects: 10,
   comboMoves: 5,
   chainBlasts: 2,
   jellyHoles: 2,

@@ -1,6 +1,6 @@
 /** предметы крафтера */
 import type { Point, ToolKey } from '../../types';
-import { clamp } from '../../common/utils';
+import { clamp, seconds } from '../../common/utils';
 import {
   BOARD_COLUMNS,
   BOARD_ROWS,
@@ -11,13 +11,14 @@ import {
 import { BUCKET_HOLES } from '../../config/shared/tool-effects';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
-import { game, input, quiz, run, tools } from '../../state/state';
+import { boss, game, input, quiz, run, tools } from '../../state/state';
+import { isShorted } from '../../rules/boss';
 import { isFrozen } from '../../rules/frozen';
 import { toolKeys } from '../../rules/perks';
 import { isLocked } from '../../rules/quiz';
 import { isRhythm } from '../../rules/rhythm';
 import { unstick } from '../../engine/movement';
-import { collides, createPiece, tntPiece } from '../../engine/pieces';
+import { collides, tntPiece, remakePiece } from '../../engine/pieces';
 import { resolve } from '../../engine/resolve';
 import { applyCart, applyMagnet, applyRewind } from './run-tools';
 import { openQuiz } from '../questions/quiz';
@@ -34,6 +35,10 @@ export function applyTool(k: ToolKey, answered?: boolean, at?: number) {
   if (game.state !== 'play' || game.piece.tnt || (isFrozen() && !answered)) return;
   if (!toolKeys().includes(k)) {
     if (run.active) emit('bonus', 'Такого сувенира пока нет');
+    return;
+  }
+  if (isShorted(k)) {
+    emit('bonus', 'Замкнуло! Подожди ещё ' + seconds(boss.shorted[k]!));
     return;
   }
   if (!canAfford(k)) {
@@ -63,7 +68,7 @@ export function applyDynamite() {
   ].find(([x, y]) => !collides([[1]], x, y));
   if (!at) return;
   payFor('tnt');
-  game.queue.unshift(createPiece(game.piece.t, game.piece.mark, game.piece.el)); // текущая фигура вернётся следующей
+  game.queue.unshift(remakePiece(game.piece)); // текущая фигура вернётся следующей
   game.piece = tntPiece(at[0], at[1]);
   quiz.locked = false;
   game.fallTime = 0;

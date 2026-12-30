@@ -5,6 +5,7 @@ import { speaker } from '../common/speaker';
 import { fx } from '../canvas/field/fx';
 import { bossPose, showBossNumber } from '../effects/boss-fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
+import { zapShow } from '../effects/shows/show-phase';
 import { flashScreen, shakeScreen } from '../effects/shows/shows';
 import { notifyUi } from '../ui/hooks/use-game-state';
 import { keysOf } from '../ui/key-names';
@@ -75,6 +76,22 @@ export const LISTENERS: Listeners = {
   },
   bossNumber: ({ text, color }) => showBossNumber(text, color),
   itemLanded: kind => speaker.item(kind),
+  boxOpened: at => {
+    fx.box = { ...at, start: performance.now() };
+    speaker.play('deflect');
+  },
+  rootGrew: () => {
+    fx.rootAt = performance.now();
+    shakeScreen(160, 3);
+  },
+  heldReturned: piece => {
+    fx.returned = { piece, start: performance.now() };
+  },
+  petrified: cells => {
+    fx.stone = { cells, start: performance.now() };
+    cellsFx(cells);
+  },
+  shorted: zapShow,
 
   // вопросы, карточки: пробел не должен случайно выбрать ответ
   quizOpened: refresh,

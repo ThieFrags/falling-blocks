@@ -9,8 +9,10 @@
 @import './game.css';
 @import './boss.css';
 @import './run.css';
+@import './upgrader.css';
 @import './climb.css';
 @import './achievements.css';
+@import './bestiary.css';
 @import './boss-screen.css';
 @import './messages.css';
 @import './quiz.css';

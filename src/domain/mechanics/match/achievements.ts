@@ -2,6 +2,7 @@
 import type { AchievementId, AchievementScope, Progress, RelicId, UpgradeId } from '../../types';
 import { keys } from '../../common/utils';
 import { ACHIEVEMENTS } from '../../content/achievements';
+import { isBossKey } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { loadJson, save } from '../../ports/saves';
 import { progress } from '../../state/state';
@@ -9,6 +10,8 @@ import { progress } from '../../state/state';
 // Счётчики достижений. Механики сообщают о событиях через achieve(), остальное решается здесь.
 export function loadProgress() {
   progress.done = (loadJson('achievements') as Progress['done'] | null) ?? {};
+  const phases = loadJson('boss-phases');
+  progress.phases = Array.isArray(phases) ? phases.filter(isBossKey) : [];
   progress.count = { ...(loadJson('achievement-count') as Progress['count'] | null) };
 }
 
@@ -16,11 +19,17 @@ export function achieve(id: AchievementId) {
   const a = ACHIEVEMENTS[id];
   if (progress.done[id]) return;
   progress.count[id] = (progress.count[id] || 0) + 1;
-  if (a.scope === 'total') save('achievement-count', JSON.stringify({ [id]: progress.count[id] }));
+  if (a.scope === 'total') saveTotals();
   if (progress.count[id] < a.need) return;
   progress.done[id] = true;
   save('achievements', JSON.stringify(progress.done));
   emit('achievement', a);
+}
+
+// счёт за всё время; остальное живёт до конца партии, боя или лавки
+function saveTotals() {
+  const totals = keys(ACHIEVEMENTS).filter(id => ACHIEVEMENTS[id].scope === 'total' && progress.count[id]);
+  save('achievement-count', JSON.stringify(Object.fromEntries(totals.map(id => [id, progress.count[id]]))));
 }
 
 // новая партия, бой или лавка: счётчики этого вида с нуля

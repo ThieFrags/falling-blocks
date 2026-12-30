@@ -51,6 +51,8 @@ const CUES: Record<CueName, [group: string, name: string]> = {
   deflect: [MATCH, 'Отбивание'],
   fury: [MATCH, 'Ярость накопилась'],
   win: [MATCH, 'Победа'],
+  tick: [MATCH, 'UPGRADER: щелчок стрелки'],
+  lose: [MATCH, 'UPGRADER: не повезло'],
   doom: [MATCH, 'Проигрыш'],
   click: [MENU, 'Щелчок меню'],
   pick: [MENU, 'Выбор сделан'],
