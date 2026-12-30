@@ -8,6 +8,7 @@ import {
   type TwinsBattle,
   isPairTurn,
 } from '../../../../domain/mechanics/legends/twins/twins-battle';
+import { reducedMotion } from '../../../common/dom';
 import { DISPLAY_FONT } from '../../../common/fonts';
 import { outlineCells } from '../arena-painter';
 import { CELL, MIDDLE, SIZE, WELL, edgeOf, inward } from './twins-layout';
@@ -18,11 +19,14 @@ export const EYE_ACCENT: Record<Side, string> = { up: '#ffc23f', down: '#b987ff'
 const ALARM = '#ff5d6c';
 const URGENT_SHARE = 0.3; // столько времени осталось, и полоса краснеет
 
-const arrow = (c: Canvas, x: number, y: number, side: Side, size = 3) => {
+// мигание предупреждений от −1 до 1; при уменьшенном движении они просто горят
+export const beat = (time: number, speed: number) => (reducedMotion() ? 1 : Math.sin(time * speed));
+
+const arrow = (c: Canvas, x: number, y: number, side: Side, size = 3, dot = size) => {
   // стрелка из квадратиков, острый конец смотрит на глаз
   const step = inward(side) * size;
   for (let row = 0; row < 3; row++)
-    for (const hand of [-1, 1]) c.fillRect(x + hand * row * size - size / 2, y + row * step, size, size);
+    for (const hand of [-1, 1]) c.fillRect(x + hand * row * size - dot / 2, y + row * step, dot, dot);
 };
 
 // Светлая полоса, где ждёт фигура. Её края сходятся к середине: столько ещё можно думать
@@ -43,12 +47,12 @@ export function drawBand(c: Canvas, { wait, phase, status }: TwinsBattle, time: 
   }
   const share = wait.left / wait.limit,
     isUrgent = share < URGENT_SHARE;
-  c.fillStyle = isUrgent && Math.sin(time * 0.014) > 0 ? ALARM : '#fff3d6';
+  c.fillStyle = isUrgent && beat(time, 0.014) > 0 ? ALARM : '#fff3d6';
   for (const side of [-1, 1])
     c.fillRect(x + (width * (1 - share)) / 2, MIDDLE + side * CELL - 2, width * share, 4);
   // сюда полетит по пробелу или сама
   c.fillStyle = EYE_ACCENT[favourite];
-  const run = Math.floor(time / 160) % 3;
+  const run = reducedMotion() ? 2 : Math.floor(time / 160) % 3;
   for (const hand of [-1, 1])
     for (let i = 0; i < 3; i++) {
       c.globalAlpha = i === run ? 1 : 0.35;
@@ -71,21 +75,29 @@ export function drawTarget(c: Canvas, landing: Flyer, side: Side) {
 
 // следующий ход без внимания вытолкнет постройку: край поля предупреждает заранее
 export function drawThreat(c: Canvas, side: Side, time: number) {
-  const beat = 0.5 + 0.5 * Math.sin(time * 0.007),
+  const glow = 0.5 + 0.5 * beat(time, 0.007),
     y = edgeOf(side),
     step = inward(side);
   c.save();
-  c.globalAlpha = 0.35 + beat * 0.5;
+  c.globalAlpha = 0.35 + glow * 0.5;
   c.fillStyle = ALARM;
   c.fillRect(WELL.x, step > 0 ? y : y - 5, WELL.width, 5);
-  for (let i = 0; i < 5; i++)
-    arrow(
-      c,
-      WELL.x + (i + 0.5) * (WELL.width / 5),
-      y + step * (18 + beat * 5),
-      side === 'up' ? 'down' : 'up',
-      4,
-    );
+  // тёмная подложка: иначе на цветных блоках стрелок не видно
+  for (const [color, spread] of [
+    ['#120c16', 8],
+    [ALARM, 4],
+  ] as const) {
+    c.fillStyle = color;
+    for (let i = 0; i < 5; i++)
+      arrow(
+        c,
+        WELL.x + (i + 0.5) * (WELL.width / 5),
+        y + step * (18 + glow * 5) - (spread - 4) / 2,
+        side === 'up' ? 'down' : 'up',
+        4,
+        spread,
+      );
+  }
   c.restore();
 }
 
@@ -126,7 +138,7 @@ export function drawPatience(c: Canvas, side: Side, count: number, limit: number
   c.fillRect(3, y - 9, limit * 22 + 4, 18);
   for (let i = 0; i < limit; i++) {
     const x = 16 + i * 22,
-      isLast = count === limit - 1 && Math.sin(time * 0.01) > 0;
+      isLast = count === limit - 1 && beat(time, 0.01) > 0;
     if (i >= count) {
       c.fillStyle = '#6d5f70';
       c.fillRect(x - 8, y - 1, 16, 3);
