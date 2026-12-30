@@ -75,103 +75,67 @@
   background: #482016;
 }
 #furyPanel.ready {
-  --edge: #ff9a3c;
-  background: #622413;
+  --edge: #ff943a;
+  background: #571809;
   box-shadow:
     0 0 0 var(--px) var(--edge),
-    0 0 16px #ff5a2e90;
+    0 0 8px #ffb13c,
+    0 0 26px #ff5112b8;
+}
+#furyPanel.ready::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 18px 4px #ffb743;
+  animation: fury-ignite 0.55s ease-out both;
+  pointer-events: none;
 }
 #furyPanel:is(.ready, .active) .fury-name {
   color: #fff3d4;
 }
+#furyPanel.ready :is(.fury-name, #furyText, .bar-line) {
+  position: relative;
+}
+#furyPanel.ready .fury-name {
+  justify-self: start;
+  padding: 2px 3px;
+  background: #3a1008ed;
+}
 #furyPanel.ready #furyText {
   padding: 3px 5px;
-  background: #ffd77d;
+  background: #fff1a6;
   color: #401b06;
+  box-shadow: 0 0 8px #ffda6790;
 }
 #furyPanel.ready .bar-line i {
-  background: linear-gradient(0deg, #ff761f, #fff5a2);
+  background: linear-gradient(105deg, #ff781c, #ffba37 35%, #fff8cc 55%, #ff781c 90%) 0 0 / 72px 100%;
+  animation: fury-current 0.52s linear infinite;
 }
-.fury-flames {
+#furyPanel .fury-flames {
   position: absolute;
-  inset: auto 0 100%;
-  height: 13px;
+  inset: auto -12px 0;
+  width: calc(100% + 24px);
+  height: calc(100% + var(--gap) - var(--px));
+  image-rendering: pixelated;
+  background: none;
   pointer-events: none;
 }
-.fury-flames::before,
-.fury-flames::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform-origin: bottom;
-  animation: fury-flame 0.55s steps(4) infinite alternate;
-}
-.fury-flames::before {
-  background: linear-gradient(0deg, #ffb043, #ff5a28 80%);
-  clip-path: polygon(
-    0 100%,
-    0 55%,
-    4% 55%,
-    7% 15%,
-    11% 70%,
-    15% 70%,
-    20% 33%,
-    24% 0,
-    28% 60%,
-    33% 60%,
-    38% 30%,
-    43% 75%,
-    47% 75%,
-    54% 5%,
-    59% 64%,
-    64% 64%,
-    69% 25%,
-    74% 58%,
-    80% 70%,
-    85% 10%,
-    90% 65%,
-    94% 65%,
-    97% 35%,
-    100% 62%,
-    100% 100%
-  );
-}
-.fury-flames::after {
-  inset: 3px 0 0;
-  background: linear-gradient(0deg, #fff2a1, #ff9636 85%);
-  clip-path: polygon(
-    0 100%,
-    0 82%,
-    6% 82%,
-    10% 47%,
-    15% 82%,
-    19% 82%,
-    23% 30%,
-    30% 87%,
-    35% 83%,
-    39% 48%,
-    45% 88%,
-    50% 77%,
-    54% 30%,
-    61% 90%,
-    69% 56%,
-    76% 88%,
-    83% 75%,
-    87% 35%,
-    93% 82%,
-    97% 69%,
-    100% 87%,
-    100% 100%
-  );
-  animation-duration: 0.42s;
-  animation-direction: alternate-reverse;
-}
-@keyframes fury-flame {
+@keyframes fury-ignite {
   from {
-    transform: scaleY(0.67);
+    opacity: 1;
   }
   to {
-    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes fury-current {
+  to {
+    background-position-x: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #furyPanel.ready::after {
+    display: none;
   }
 }
 body.run .hotbar {

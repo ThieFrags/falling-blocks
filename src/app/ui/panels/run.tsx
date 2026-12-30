@@ -1,4 +1,5 @@
 /** панели забега: этаж, жизни, цель комнаты, ярость, сборка */
+import { useRef } from 'react';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { FLOOR_CURSES } from '../../../domain/content/cards';
 import { clamp } from '../../../domain/common/utils';
@@ -7,11 +8,13 @@ import { difficulty } from '../../../domain/rules/difficulty';
 import { cellsWhere } from '../../../domain/engine/board';
 import { startFury } from '../../../domain/mechanics/tools/fury';
 import { goalProgress, goalRows } from '../../../domain/mechanics/run/rooms';
-import { dropFocus } from '../../common/dom';
+import { dropFocus, reducedMotion } from '../../common/dom';
+import { drawFuryFire, FURY_FIRE_HEIGHT, FURY_FIRE_WIDTH } from '../../canvas/field/fury-fire';
 import { Bar } from '../common/bar';
 import { BuildList } from '../common/build-list';
 import { PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
+import { useFrame } from '../hooks/use-paint';
 import { keyName } from '../key-names';
 
 export function RunPanel() {
@@ -82,13 +85,42 @@ export function FuryPanel() {
         dropFocus();
       }}
     >
-      {state === 'ready' && <span className="fury-flames" aria-hidden="true" />}
+      {state === 'ready' && <FuryFire />}
       <span className="fury-name">{state === 'ready' ? 'Ярость готова' : 'Ярость'}</span>
       <b id="furyText">{text}</b>
       <span className="bar-line" aria-hidden="true">
         <Bar id="furyBar" percent={() => (run.fury / FURY.full) * 100} />
       </span>
     </button>
+  );
+}
+
+const FIRE_FRAME_MS = 32;
+const STILL_FIRE_MS = 700;
+
+function FuryFire() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const timing = useRef({ startedAt: null as number | null, nextFrame: 0, still: false });
+  useFrame(time => {
+    const frame = timing.current;
+    if (time < frame.nextFrame) return;
+    frame.nextFrame = time + FIRE_FRAME_MS;
+    const still = reducedMotion();
+    if (still && frame.still) return;
+    const c = canvas.current?.getContext('2d');
+    if (!c) return;
+    frame.startedAt ??= time;
+    frame.still = still;
+    drawFuryFire(c, still ? STILL_FIRE_MS : time - frame.startedAt, still);
+  });
+  return (
+    <canvas
+      className="fury-flames"
+      ref={canvas}
+      width={FURY_FIRE_WIDTH}
+      height={FURY_FIRE_HEIGHT}
+      aria-hidden="true"
+    />
   );
 }
 

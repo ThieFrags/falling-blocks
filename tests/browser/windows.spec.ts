@@ -16,9 +16,14 @@ async function closeByEsc(page: Page, dialog: string) {
 }
 
 test('патчноут: метка «новое» пропадает после открытия и не возвращается', async ({ page }) => {
-  const errors = await openGame(page);
+  await page.setViewportSize({ width: 1720, height: 800 });
+  const [latest, previous] = PATCHES;
+  const errors = await openGame(page, { 'patch-seen': previous.version });
   const button = page.locator('#patchOpen');
-  await expect(button).toContainText('Патч ' + PATCHES[0].version);
+  await expect(button).toContainText('Патч ' + latest.version);
+  await expect(button).toContainText(latest.title);
+  await expect(button.locator('ul')).toBeVisible();
+  await expect(button.locator('li')).toHaveText(latest.short!);
   await expect(button.locator('em')).toHaveText('новое');
   await button.click();
   await expect(page.locator('#patchNotes')).toBeVisible();
@@ -29,7 +34,7 @@ test('патчноут: метка «новое» пропадает после 
   await page.click('[aria-label="Закрыть патчноут"]');
   await expect(page.locator('#patchNotes')).toBeHidden();
   await expect(button.locator('em')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('blocks-patch-seen'))).toBe(PATCHES[0].version);
+  expect(await readSaved(page, 'patch-seen')).toBe(latest.version);
   // при новом открытии снова раскрыт только свежий, а окно прокручено наверх
   await button.click();
   await expect(page.locator('#patchNotes')).toBeVisible();
