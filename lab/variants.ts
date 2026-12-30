@@ -17,8 +17,8 @@ interface Variants {
 //
 //   tracks: {
 //     // последний такт: только бас
-//     circus: [138, (t, i, dur, rage) =>
-//       i < 112 ? circus(t, i, dur, rage) : i % 8 === 0 && tone(t, noteToHz(45), 'triangle', 1, 0.24)],
+//     circus: [138, (t, i, dur) =>
+//       i < 112 ? circus(t, i, dur) : i % 8 === 0 && tone(t, noteToHz(45), 'triangle', 1, 0.24)],
 //   },
 //   sounds: {
 //     thud: () => tone(audio.ctx!.currentTime, 180, 'triangle', 0.7, 0.2, 35, audio.sfxBus),
