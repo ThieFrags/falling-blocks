@@ -1,12 +1,119 @@
-/** Сингулярность: заготовка боя */
+/** Сингулярность: правила боя, собранные из механик арены */
+import type { Point } from '../../../types';
 import { SINGULARITY } from '../../../config/modes/legend-singularity';
-import type { Legend } from '../../../arena/legend';
+import { after, emit } from '../../../arena/battle';
+import { canAdvance } from '../../../arena/flight';
+import { type Legend, phaseByHealth } from '../../../arena/legend';
+import type { QueuedPiece } from '../../../arena/piece-queue';
 import { placeCore } from '../../../arena/mechanics/core-body';
+import { circleEntry, randomEntry } from '../../../arena/mechanics/entry-order';
+import { openRescue, tickRescue } from '../../../arena/mechanics/entry-rescue';
+import { isFlyBy } from '../../../arena/mechanics/fly-by';
+import { driftToAxis } from '../../../arena/mechanics/pull-in';
+import { settle } from './singularity-damage';
+import { playerAct } from './singularity-player';
+import { SCENES } from './singularity-scenes';
 import { showcase } from './singularity-showcase';
 import type { SingularityBattle } from './singularity-state';
+import {
+  LAST_PHASE,
+  blink,
+  dropThreat,
+  grow,
+  planThreat,
+  stageOf,
+  swallowFlyBy,
+  takeTurn,
+} from './singularity-threats';
+import { TRICKS } from './singularity-tricks';
 
-const { core, phases, grownBy } = SINGULARITY;
-const NAMES = ['Притяжение', 'Вдох', 'Голод', 'Вращение', 'Горизонт'];
+const { phases, extras, ms, maxRepeats, knownEntries } = SINGULARITY;
+
+const PHASE_TEXTS = [
+  {
+    name: 'Притяжение',
+    rule: 'Фигуры летят к кубу по кругу: сверху, справа, снизу, слева.',
+    help: 'Заполни грань и жми F. Или копи: закроешь весь контур с углами, и он рванёт сам.',
+  },
+  {
+    name: 'Вдох',
+    rule: 'Обход то и дело разворачивается. Набрав воздуха, куб сдвигает все блоки к себе.',
+    help: 'Перед вдохом фигуру сносит к середине: бросай сразу. Сдвиг может сам закрыть дыру.',
+  },
+  {
+    name: 'Голод',
+    rule: 'Стороны случайны, видны три ближайшие. Куб ест блоки с одной грани и лечится.',
+    help: 'Дострой грань с воронкой, и он подавится. Не успеваешь: разряди её или оставь пустой.',
+  },
+  {
+    name: 'Вращение',
+    rule: 'Куб поворачивается на четверть вместе со всей постройкой. Входы остаются на месте.',
+    help: 'Стрелки предупреждают за две фигуры. Представь, что окажется у входа после поворота.',
+  },
+  {
+    name: 'Горизонт',
+    rule: 'Куб вырос, до края стало на клетку меньше, и вдыхает он чаще.',
+    help: 'Высоко не строй. Береги заряд: Q или E спасут, когда вход занят.',
+  },
+];
+
+// сторона входа новой фигуры в «Дальше»
+function dress(battle: SingularityBattle, piece: QueuedPiece) {
+  const { order, reverseEvery } = stageOf(battle),
+    { course } = battle;
+  if (order === 'random') {
+    piece.dir = randomEntry(course, maxRepeats);
+    piece.isDirHidden = true;
+    return;
+  }
+  const { dir, isReversed } = circleEntry(course, reverseEvery);
+  piece.dir = dir;
+  if (isReversed) emit(battle, { kind: 'courseReversed', step: course.step, pieceId: piece.id });
+}
+
+function resolve(battle: SingularityBattle, placed: Point[]) {
+  if (!extras.flyBy || !isFlyBy(battle.field, placed)) {
+    settle(battle, placed, () => takeTurn(battle));
+    return;
+  }
+  swallowFlyBy(battle, placed, () => takeTurn(battle));
+}
+
+// Последняя стадия начинается не по здоровью, а когда кончится отсчёт до роста
+function duePhase(battle: SingularityBattle) {
+  const { threat } = battle;
+  if (threat?.kind === 'grow' && threat.left <= 0) return LAST_PHASE;
+  return Math.min(LAST_PHASE - 1, phaseByHealth(singularity.phases, battle));
+}
+
+function enterPhase(battle: SingularityBattle) {
+  Object.assign(battle, { threatStep: 0, rest: SINGULARITY.restMoves });
+  battle.course.made = 0;
+  if (battle.phase === LAST_PHASE) {
+    grow(battle);
+    return;
+  }
+  dropThreat(battle);
+  after(battle, ms.phase);
+}
+
+function beforeSpawn(battle: SingularityBattle) {
+  blink(battle);
+  planThreat(battle);
+  if (!battle.charge || !openRescue(battle, ms.rescue)) return;
+  emit(battle, { kind: 'rescueOpened', piece: battle.queue.next[0], dirs: battle.rescue!.dirs });
+}
+
+function tick(battle: SingularityBattle, dt: number) {
+  if (tickRescue(battle, dt)) emit(battle, { kind: 'rescueClosed', isSaved: false });
+  const { flyer, field, core, threat } = battle;
+  if (!flyer || threat?.kind !== 'inhale' || !extras.drift || !canAdvance(field, flyer)) return;
+  battle.driftTime += dt;
+  if (battle.driftTime < SINGULARITY.driftPauseMs) return;
+  battle.driftTime = 0;
+  const from = { ...flyer };
+  if (driftToAxis(field, core, flyer)) emit(battle, { kind: 'drifted', from, to: { ...flyer } });
+}
 
 export const singularity: Legend<SingularityBattle> = {
   key: 'singularity',
@@ -14,12 +121,17 @@ export const singularity: Legend<SingularityBattle> = {
   line: 'Всё возвращается ко мне.',
   hp: SINGULARITY.hp,
   size: SINGULARITY.field,
-  phases: phases.map((from, i) => ({ name: NAMES[i], from, rule: '', help: '' })),
+  phases: PHASE_TEXTS.map((texts, i) => ({ ...texts, from: phases[i] })),
+  powers: {
+    power: 'разрядить готовые грани',
+    powerLeft: 'впустить фигуру с соседнего края против часовой, нужен заряд',
+    powerRight: 'то же по часовой',
+  },
   extra: () => ({
-    core,
+    core: SINGULARITY.core,
     course: { step: 1, last: 'right', repeats: 0, made: 0 },
     eye: null,
-    eyeRest: 0,
+    eyeRest: SINGULARITY.eye.restMoves,
     charge: 0,
     marks: 0,
     threat: null,
@@ -29,13 +141,18 @@ export const singularity: Legend<SingularityBattle> = {
     driftTime: 0,
   }),
   setup: battle => placeCore(battle.field, battle.core),
-  enterPhase(battle) {
-    if (battle.phase < phases.length - 1) return;
-    battle.core = { x: core.x - grownBy, y: core.y - grownBy, size: core.size + 2 * grownBy };
-    placeCore(battle.field, battle.core);
+  dress,
+  act: playerAct,
+  tick,
+  spawned(battle) {
+    battle.driftTime = 0;
+    for (const piece of battle.queue.next.slice(0, knownEntries)) piece.isDirHidden = false;
   },
-  resolve: () => {},
+  resolve,
+  beforeSpawn,
+  duePhase,
+  enterPhase,
   showcase,
-  tricks: [],
-  scenes: [],
+  tricks: TRICKS,
+  scenes: SCENES,
 };
