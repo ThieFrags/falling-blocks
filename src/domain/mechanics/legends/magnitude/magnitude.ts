@@ -21,7 +21,7 @@ import {
 export type { MagnitudeBattle, MagnitudeEvent } from './turn-poles';
 
 const [calm, sticky] = MAGNITUDE.phases;
-const everyPieces = (count: number) => `${count} ${plural(count, 'фигуру', 'фигуры', 'фигур')}`;
+const everyPieces = (count: number) => plural(count, 'фигуру', 'фигуры', 'фигур');
 
 function usePickaxe(battle: MagnitudeBattle) {
   if (!battle.pickaxes || !battle.flyer) return;
@@ -44,7 +44,7 @@ export const magnitude: Legend<MagnitudeBattle> = {
       name: 'Два полюса',
       from: calm.from,
       rule: `Через ${everyPieces(calm.piecesPerTurn)} полюса меняются: вся постройка улетает к другой стене, и фигуры летят в другую сторону. Перед этим каждая дырка под блоком забивается мусором.`,
-      help: 'За две фигуры до смены в дырках дрожат опилки. Открой их или закрой ряд. Серая полоса сама не исчезнет: собери ряд рядом с ней, и она треснет.',
+      help: 'В дырках копятся опилки, за две фигуры до смены они задрожат. Открой дырки или закрой ряд, а верх держи ровным. Серая полоса сама не исчезнет: собери ряд рядом с ней, и она треснет.',
     },
     {
       name: 'Залипание',
@@ -53,6 +53,8 @@ export const magnitude: Legend<MagnitudeBattle> = {
       help: 'После первой же фигуры он отлипнет и полетит за постройкой по своему столбцу. Оставь ему место в ряду, и он сам его закроет.',
     },
   ],
+  steering:
+    '← и → двигают. Фигура летит вниз: ↓ ускоряет, ↑ поворачивает. Летит вверх: наоборот, ↑ ускоряет, ↓ поворачивает.',
   powers: { power: `кирка разбивает ближайший блок на пути фигуры, на бой их ${MAGNITUDE.pickaxes}` },
   extra: () => ({
     schedule: createSchedule('down', calm.piecesPerTurn, opposite),

@@ -65,7 +65,7 @@ export function drawSteps(c: Canvas, left: number, every: number, to: number) {
 export function drawCountdown(c: Canvas, left: number, to: number, time: number, k: number | null) {
   const x = FIELD.x + FIELD.width + 46,
     y = SIZE.height / 2,
-    pop = k === null ? 1 : 1 + 0.7 * (1 - easeOut(k)),
+    pop = k === null ? 1 : 1 + 1.5 * (1 - easeOut(k)),
     color = left > 1 ? '#ffc23a' : '#ff5148';
   c.save();
   c.translate(x, y);
@@ -110,15 +110,15 @@ export function drawPickaxe(c: Canvas, pixel: number) {
 }
 
 export function drawPickaxes(c: Canvas, count: number) {
-  const x = SIZE.width - 40;
+  const x = SIZE.width - 44;
   c.save();
   c.globalAlpha = count ? 1 : 0.35;
   c.translate(x - 4, SIZE.height - 64);
   drawPickaxe(c, 1.5);
   c.translate(4 - x, 64 - SIZE.height);
-  c.font = `11px ${DISPLAY_FONT}`;
+  c.font = `12px ${DISPLAY_FONT}`;
   c.textAlign = 'center';
   c.fillStyle = '#f2ecff';
-  c.fillText(`×${count}`, x + 14, SIZE.height - 16);
+  c.fillText(`F ×${count}`, x + 14, SIZE.height - 16);
   c.restore();
 }

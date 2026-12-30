@@ -14,6 +14,9 @@ export function scatter(seed: number) {
   return v - Math.floor(v);
 }
 
+// мерцание −1…1; при уменьшенном движении горит ровно
+export const flicker = (time: number, period: number) => (reducedMotion() ? 0.5 : Math.sin(time / period));
+
 // ---------- силовые линии ----------
 // up: насколько тянет верхний полюс, 0…1. Линии снаружи огибают поле, внутри идут вдоль столбцов
 export function drawOuterLines(c: Canvas, time: number, up: number, power: number) {
@@ -80,18 +83,21 @@ const NEEDLE_COLORS = ['#dfe5f2', '#9aa3b8', '#6c7489', '#ffc67a'];
 
 // panic 0…1: чем ближе смена, тем сильнее дрожат. packed 0…1: сбиваются в комок, на единице это уже мусор
 export function drawFilings(c: Canvas, [x, y]: Point, time: number, panic: number, packed = 0) {
-  const seed = x * 31 + y * 17,
+  const isAwake = panic > 0 || packed > 0,
+    seed = x * 31 + Math.round(y) * 17,
     shake = reducedMotion() ? 0 : panic,
     left = x * CELL,
     top = y * CELL;
   c.save();
-  c.fillStyle = `rgba(255, 170, 70, ${0.1 + 0.1 * panic * (1 + Math.sin(time / 130))})`;
-  c.fillRect(left + 1, top + 1, CELL - 2, CELL - 2);
+  // до отсчёта опилки просто лежат: видно, что станет мусором, но взгляд не отвлекают
+  if (!isAwake) c.globalAlpha = 0.45;
+  c.fillStyle = `rgba(255, 170, 70, ${0.1 + 0.1 * panic * (1 + flicker(time, 130))})`;
+  if (isAwake) c.fillRect(left + 1, top + 1, CELL - 2, CELL - 2);
   c.translate(left + CELL / 2, top + CELL / 2);
   for (let i = 0; i < NEEDLES; i++) {
     const a = scatter(seed + i),
       b = scatter(seed + i + 50),
-      wild = shake * (1.4 + 1.6 * b),
+      wild = shake * (1.8 + 2.4 * b),
       spread = 1 - easeIn(packed) * 0.65;
     c.save();
     c.translate(
@@ -184,12 +190,12 @@ export function drawLitRow(c: Canvas, line: number, k: number) {
 // скобы сходятся к клетке; grip 0…1: только отметка или держит намертво
 export function drawClamp(c: Canvas, x: number, y: number, time: number, grip: number, wall: Pole) {
   const strain = reducedMotion() ? 0 : Math.sin(time / 28) * grip,
-    gap = 3 + (1 - grip) * (3 + 2 * Math.sin(time / 170)),
+    gap = 3 + (1 - grip) * (3 + 2 * flicker(time, 170)),
     left = x * CELL,
     top = y * CELL;
   c.save();
   c.translate(left + strain, top);
-  c.fillStyle = `rgba(255, 225, 74, ${0.16 + 0.14 * Math.sin(time / 120)})`;
+  c.fillStyle = `rgba(255, 225, 74, ${0.16 + 0.14 * flicker(time, 120)})`;
   c.fillRect(0, 0, CELL, CELL);
   const long = 9;
   for (const [color, grow] of [
@@ -213,7 +219,7 @@ export function drawClamp(c: Canvas, x: number, y: number, time: number, grip: n
     c.beginPath();
     for (let i = 0; i <= 8; i++) {
       const px = (i / 8) * CELL * 2 - CELL / 2,
-        jag = scatter(i + Math.floor(time / 70) * 9) * 9;
+        jag = scatter(i + (reducedMotion() ? 0 : Math.floor(time / 70) * 9)) * 9;
       const py = edge + (wall === 'top' ? jag : -jag);
       if (i) c.lineTo(px, py);
       else c.moveTo(px, py);

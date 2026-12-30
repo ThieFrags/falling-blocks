@@ -25,7 +25,7 @@ export type MagnitudeEvent =
 export interface MagnitudeBattle extends Battle<MagnitudeEvent> {
   schedule: TurnSchedule;
   holeKind: HoleKind;
-  holes: Point[]; // что станет мусором; пусто, пока до смены далеко
+  holes: Point[]; // что станет мусором, если сменить полюса прямо сейчас
   pin: Pin | null;
   pickaxes: number;
 }
@@ -51,8 +51,12 @@ export function markPin(battle: MagnitudeBattle) {
 }
 
 export function refreshHoles(battle: MagnitudeBattle) {
-  const { field, schedule, holeKind } = battle;
-  battle.holes = isWarning(battle) ? findHoles(field, schedule.dir, holeKind) : [];
+  const { schedule, holeKind, pin } = battle,
+    field = copyField(battle.field),
+    stuck = pin?.isStuck && placeOf(field, pin.block);
+  // залипший скоро улетит: столбец под ним не дырка
+  if (stuck) letGo(field, stuck, schedule.dir);
+  battle.holes = findHoles(field, schedule.dir, holeKind);
 }
 
 // Поле изменилось: пересчитать дырки, отметку и стрелки у «Дальше»

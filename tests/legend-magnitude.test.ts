@@ -11,6 +11,7 @@ import { magnitude } from '../src/domain/mechanics/legends/magnitude/magnitude';
 import { drawnField, putAndSettle, settle, startBattle } from './arena-helpers';
 
 const LOOKS = { '#': 'red', '=': MAGNITUDE_LOOKS.strip };
+const [CALM, STICKY] = MAGNITUDE.phases.map(p => p.piecesPerTurn);
 const start = (options = {}) => startBattle(magnitude, options) as MagnitudeBattle;
 const kinds = (battle: MagnitudeBattle) => drainEvents(battle).map(e => e.kind);
 
@@ -29,19 +30,19 @@ const press = (battle: MagnitudeBattle, ...actions: Parameters<typeof act>[2][])
 const drop = (battle: MagnitudeBattle) => press(battle, 'drop');
 
 describe('Магнитуда: смена полюсов', () => {
-  it('восемь фигур вниз, потом восемь вверх; за две фигуры отсчёт', () => {
+  it('обещанное число фигур вниз, потом столько же вверх; за две фигуры отсчёт', () => {
     const battle = start();
     const dirs: string[] = [],
       warnings: number[] = [];
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < CALM * 2 + 1; i++) {
       dirs.push(battle.flyer!.dir);
       battle.field.blocks.forEach(row => row.fill(null)); // нужен только порядок сторон
       drainEvents(battle);
       drop(battle);
       if (drainEvents(battle).some(e => e.kind === 'warned')) warnings.push(i + 1);
     }
-    expect(dirs).toEqual([...Array(8).fill('down'), ...Array(8).fill('up'), 'down']);
-    expect(warnings).toEqual([6, 7, 14, 15]);
+    expect(dirs).toEqual([...Array(CALM).fill('down'), ...Array(CALM).fill('up'), 'down']);
+    expect(warnings).toEqual([CALM - 2, CALM - 1, CALM * 2 - 2, CALM * 2 - 1]);
   });
 
   it('«Дальше» и Hold показывают верную сторону', () => {
@@ -113,9 +114,10 @@ describe('Магнитуда: смена полюсов', () => {
 });
 
 describe('Магнитуда: залипание', () => {
-  it('во второй фазе полюса меняются каждые пять фигур, и блок отмечен заранее', () => {
+  it('во второй фазе полюса меняются чаще, и блок отмечен заранее', () => {
     const battle = start({ phase: 1 });
-    expect(battle.schedule).toMatchObject({ left: 5, every: 5 });
+    expect(STICKY).toBeLessThan(CALM);
+    expect(battle.schedule).toMatchObject({ left: STICKY, every: STICKY });
     fillField(battle.field, ['##......##'], LOOKS);
     battle.schedule.left = 3;
     putAndSettle(magnitude, battle, PIECE.O, 4, 18);
@@ -133,6 +135,8 @@ describe('Магнитуда: залипание', () => {
       '##.######.',
       '..........',
     ]);
+    // столбец до залипшего блока дырками не считается: он улетит раньше следующей смены
+    expect(battle.holes.some(([x, y]) => x === 9 && y > 3)).toBe(false);
     const { hp } = battle;
     press(battle, 'cw', 'left', 'left', 'left', 'left', 'left', 'left', 'right', 'right');
     expect(battle.flyer!.m.flat().filter(Boolean)).toHaveLength(4);
@@ -198,7 +202,7 @@ describe('Магнитуда: бой', () => {
     const battle = start();
     hit(battle, MAGNITUDE.hp / 2, 'test');
     drop(battle);
-    expect([battle.phase, battle.schedule.every]).toEqual([1, 5]);
+    expect([battle.phase, battle.schedule.every]).toEqual([1, STICKY]);
     hit(battle, MAGNITUDE.hp, 'test');
     expect(battle.status).toBe('won');
 
