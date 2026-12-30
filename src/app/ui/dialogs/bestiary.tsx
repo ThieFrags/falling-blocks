@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import type { BossKey } from '../../../domain/types';
 import { percent } from '../../../domain/common/utils';
-import { BOSS_RAGE } from '../../../domain/config/modes/boss-fight';
+import { SECOND_PHASE_HEALTH_SHARE } from '../../../domain/config/modes/boss-phases';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
 import { boss, progress } from '../../../domain/state/state';
 import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
@@ -77,7 +77,7 @@ function PhaseRow({ of }: { of: BossKey }) {
         className="beast-phase"
         picture={<PixelIcon name="lock" />}
         name="Вторая фаза: ещё не встречалась"
-        text={`Начнётся, когда здоровья у босса останется ${percent(BOSS_RAGE.healthShare)}%.`}
+        text={`Начнётся, когда здоровья у босса останется ${percent(SECOND_PHASE_HEALTH_SHARE)}%.`}
       />
     );
   return (

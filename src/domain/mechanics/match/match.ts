@@ -53,14 +53,14 @@ export function resetGame(prepareRun?: () => void) {
     skipped: 0,
     hasteLeft: 0,
   });
-  Object.assign(tools, { aim: null, stock: { S: 0, I: 0, Y: 0 }, change: 0, bag: [] });
+  Object.assign(tools, { aim: null, charges: {}, stock: { S: 0, I: 0, Y: 0 }, change: 0, bag: [] });
   Object.assign(rhythm, { combo: 0, misses: 0, bar: 0, pos: null });
   boss.numbers = [];
   boss.theft = null; // украденное в прошлой партии в новую не возвращается
   resetPranks();
   resetAchievements('game');
-  resetBoss();
   resetRun(prepareRun);
+  resetBoss();
   if (!run.active && !isBossFight()) setSpeedBase(1); // у боя и забега своя скорость
   game.queue = Array.from({ length: NEXT_PIECES }, makePiece);
   spawnPiece();
@@ -136,12 +136,6 @@ export function openBattle() {
   const saved = load('boss-mode'); // в boss.mode мог остаться босс из забега
   selectBossMode(saved && isBossKey(saved) ? saved : 'campaign');
   emit('battleOpened');
-}
-
-// выбранный бой всегда с первого босса; после проигрыша startGame продолжает с того же
-export function startBattle() {
-  boss.round = 0;
-  startGame();
 }
 
 // ступени «Подъёма» и мастерская

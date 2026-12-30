@@ -8,7 +8,6 @@ import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
 import { FURY } from '../src/domain/config/modes/rogue-fury';
 import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
-import { BOSSES } from '../src/domain/content/bosses';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, climb, game, landing, prank, quiz, run, settings, tools } from '../src/domain/state/state';
 import { isBossFight } from '../src/domain/rules/boss';
@@ -356,16 +355,17 @@ describe('рогалик', () => {
       enterBoss('king', vi.fn());
       return boss.maxHp;
     };
-    expect(DIFFICULTY_KEYS.map(health)).toEqual([544, 680, 1020, 756]);
+    expect(DIFFICULTY_KEYS.map(health)).toEqual([762, 952, 1428, 1058]);
 
     startMatch('boss');
     const inBattle = (bossLevel: DifficultyKey) => {
       Object.assign(settings, { bossLevel });
       enterBoss('king', vi.fn());
-      return boss.maxHp / BOSSES.king.hp;
+      return boss.maxHp;
     };
-    const [normal, hard, nightmare] = (['normal', 'hard', 'nightmare'] as const).map(inBattle);
-    expect([normal, hard, nightmare]).toEqual([1, 1.35, 1.8]);
+    expect(DIFFICULTY_KEYS.map(inBattle)).toEqual([352, 440, 772, 1030]);
+    boss.mode = 'king';
+    expect(DIFFICULTY_KEYS.map(inBattle)).toEqual([493, 616, 1081, 1441]);
     Object.assign(settings, { bossLevel: 'normal' });
   });
 
@@ -393,7 +393,7 @@ describe('рогалик', () => {
     holdPiece();
     expect(game.held).toBe(null);
     lockPiece();
-    expect(stockTotal() + tools.change).toBeCloseTo(6 / 3.5);
+    expect(stockTotal() + tools.change).toBeCloseTo(6 / 7);
   });
 
   it('гигант, который не влез, становится обычной фигурой', () => {

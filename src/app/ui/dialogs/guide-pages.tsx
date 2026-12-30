@@ -17,6 +17,7 @@ import { RESOURCE_INCOME } from '../../../domain/config/shared/resource-income';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { QUIZ_STREAK, SKIP_PENALTY } from '../../../domain/config/modes/quiz-questions';
 import { COMBO_LAYERS, RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
+import { SECOND_PHASE_HEALTH_SHARE } from '../../../domain/config/modes/boss-phases';
 import { BOSS_JUNK, BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-fight';
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
@@ -25,7 +26,7 @@ import { RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue
 import { UPGRADER } from '../../../domain/config/modes/rogue-upgrader';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
-import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
+import { BOSS_ORDER } from '../../../domain/content/bosses';
 import {
   DOOR_REWARDS,
   FLOOR_CURSES,
@@ -324,10 +325,10 @@ export const GUIDE: GuidePage[] = [
     text: () => [
       'На здоровье босса стоят засечки. Дошло до засечки: он пару секунд готовится, сбоку видно к чему, а потом вешает пакость.',
       'Изредка босс кидает предмет, красный столбец показывает куда. Его можно отбить фигурой, как именно, на следующей странице.',
-      'Урон наносят ряды, цветные взрывы, динамит, комбо, T-spin и точные отбивания.',
-      `Боссов ${BOSS_ORDER.length}: ${BOSS_ORDER.map(key => BOSSES[key].name).join(', ')}.`,
+      'Урон наносят ряды, цветные взрывы, комбо, T-spin и точные отбивания. В отдельном бою сувениров нет.',
+      `В БОСС РАШ одна жизнь на всех ${BOSS_ORDER.length} боссов. За каждую пару побед получаешь по заряду каждого сувенира. Заряды копятся.`,
       `Весь бой снизу лезет мусор: чем сильнее босс и выше сложность, тем чаще. Держишь фигуру дольше ${secondsShort(BOSS_JUNK.stallMs)} секунд, и он лезет вдвое быстрее.`,
-      'На половине здоровья босс злится: ходит быстрее, и мусор лезет быстрее. Начинается вторая фаза со своим правилом поля.',
+      `Когда остаётся ${percent(SECOND_PHASE_HEALTH_SHARE)}% здоровья, начинается вторая фаза со своим правилом поля. На половине здоровья босс злится, и мусор лезет быстрее.`,
       'Кто что умеет, записано в «Бестиарии»: он в меню и на паузе. Вторая фаза появится там, когда встретишь её в бою.',
       'Сложность и вопросы выбираются перед боем. Чем сложнее, тем больше засечек.',
     ],

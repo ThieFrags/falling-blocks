@@ -11,9 +11,8 @@ import { clock } from '../../ports/ports';
 import { climb, game, run } from '../../state/state';
 import { climbRules } from '../../rules/climb';
 import { describeRun, describeSpeed, difficulty } from '../../rules/difficulty';
-import { hasCat } from '../../rules/perks';
 import { achieve } from '../match/achievements';
-import { resetCat, tickCat } from '../field/cat';
+import { resetCat } from '../field/cat';
 import { openChoice } from '../rewards/choice';
 import { earnShards, packForClimb } from './climb';
 import { resetFury, tickFury } from '../tools/fury';
@@ -106,7 +105,6 @@ export function beginRun() {
 
 export function tickRun(dt: number) {
   tickFury(dt);
-  if (hasCat()) tickCat(dt);
   const { rising } = difficulty().run;
   if (
     rising &&

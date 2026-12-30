@@ -39,7 +39,7 @@ const difficulties = {
     startLevel: 2,
     rowsPerLevel: 8,
     accel: 0.83,
-    boss: { hp: 1.35, pace: 0.75, speed: 1.2, notches: 6, throwMs: 25000, junkMs: [15000, 11000] },
+    boss: { hp: 1.755, pace: 0.75, speed: 1.2, notches: 6, throwMs: 25000, junkMs: [15000, 11000] },
     run: { lives: 2, garbage: 1, rising: 14000, score: 1.5, floors: 'steep', bossHp: 1.5 },
   },
   nightmare: {
@@ -48,8 +48,8 @@ const difficulties = {
     startLevel: 4,
     rowsPerLevel: 5,
     accel: 0.81,
-    boss: { hp: 1.8, pace: 0.55, speed: 1.4, notches: 8, throwMs: 20000, junkMs: [11000, 8000] },
-    run: { lives: 1, garbage: 2, rising: 9000, score: 2, floors: 'gentle' },
+    boss: { hp: 2.34, pace: 0.55, speed: 1.4, notches: 8, throwMs: 20000, junkMs: [11000, 8000] },
+    run: { lives: 1, garbage: 2, rising: 9000, score: 2, floors: 'gentle', bossHp: 1.8 },
   },
 } satisfies Record<string, Rules>;
 export const DIFFICULTIES: Record<keyof typeof difficulties, Rules> = difficulties;

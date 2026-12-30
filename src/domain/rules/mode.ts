@@ -2,13 +2,19 @@
 import type { ModeKey, QuestionMode, ThemeKey, TopicChoice, TrackKey } from '../types';
 import { MODES } from '../content/modes';
 import { RANDOM_TOPIC, TOPICS } from '../content/topics';
-import { game, settings } from '../state/state';
+import { boss, game, settings } from '../state/state';
 
 export const isQuestionMode = (mode: ModeKey): mode is QuestionMode =>
   Object.hasOwn(settings.questions, mode);
 
 // обычный тетрис: ничего, кроме фигур, рядов и уровней
 export const isPure = () => !!MODES[game.mode].isPure;
+
+export const isBossRush = () => game.mode === 'boss' && boss.mode === 'campaign';
+
+export const usesResources = () => !isPure() && game.mode !== 'boss';
+
+export const hasHotbar = () => usesResources() || isBossRush();
 
 // с каким рекордом сравнивать счёт: без бонусов очков набирают меньше
 export const recordOf = () => (isPure() ? 'classic' : 'common');
