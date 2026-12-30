@@ -18,6 +18,7 @@
   --hot: 80px;
   --beat: 0px;
   --boss: 0px; /* высота панелей под полем */
+  --fury: 0px;
   --safe: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
   color-scheme: dark;
 }
@@ -26,13 +27,16 @@ body {
   --bw: max(
     150px,
     min(
-      calc((100dvh - var(--safe) - 48px - var(--hot) - var(--beat) - var(--boss) - 44px) / 2),
+      calc((100dvh - var(--safe) - 48px - var(--hot) - var(--beat) - var(--boss) - var(--fury) - 44px) / 2),
       calc(100vw - 2 * var(--side) - 2 * var(--gap) - 40px)
     )
   );
 }
 body.rhythm {
   --beat: 56px;
+}
+body.run {
+  --fury: calc(40px + var(--gap));
 }
 body.pure,
 body.boss:not(:has(.hotbar)) {

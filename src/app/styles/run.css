@@ -44,29 +44,99 @@
   padding: 4px 6px 0;
 }
 #furyPanel:not([hidden]) {
+  position: relative;
   display: grid;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 6px;
   width: 100%;
-  padding: 6px 8px 7px;
-  text-align: center;
+  height: calc(var(--fury) - var(--gap));
+  padding: 4px 8px 5px;
+  text-align: left;
+}
+#furyPanel .bar-line {
+  grid-column: 1 / -1;
+  height: 10px;
 }
 .fury-name {
-  font: 500 0.85rem/1 var(--display);
+  font: 600 clamp(0.65rem, calc(var(--bw) / 17), 0.8rem) / 1 var(--display);
   color: var(--dim);
 }
 #furyPanel .bar-line i {
-  background: #ff5a2e;
+  background: linear-gradient(90deg, #c63821, #ff802e);
 }
 #furyText {
-  font: 600 0.9rem/1 var(--display);
+  font: 600 0.75rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#furyPanel.active {
+  --edge: #e3622c;
+  background: #482016;
 }
 #furyPanel.ready {
-  --edge: #ff7a3c;
-  background: #5a1a10;
-  animation: ready 0.5s steps(2) infinite alternate;
+  --edge: #ff943a;
+  background: #571809;
+  box-shadow:
+    0 0 0 var(--px) var(--edge),
+    0 0 8px #ffb13c,
+    0 0 26px #ff5112b8;
+}
+#furyPanel.ready::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 18px 4px #ffb743;
+  animation: fury-ignite 0.55s ease-out both;
+  pointer-events: none;
+}
+#furyPanel:is(.ready, .active) .fury-name {
+  color: #fff3d4;
+}
+#furyPanel.ready :is(.fury-name, #furyText, .bar-line) {
+  position: relative;
 }
 #furyPanel.ready .fury-name {
-  color: #ffd0b0;
+  justify-self: start;
+  padding: 2px 3px;
+  background: #3a1008ed;
+}
+#furyPanel.ready #furyText {
+  padding: 3px 5px;
+  background: #fff1a6;
+  color: #401b06;
+  box-shadow: 0 0 8px #ffda6790;
+}
+#furyPanel.ready .bar-line i {
+  background: linear-gradient(105deg, #ff781c, #ffba37 35%, #fff8cc 55%, #ff781c 90%) 0 0 / 72px 100%;
+  animation: fury-current 0.52s linear infinite;
+}
+#furyPanel .fury-flames {
+  position: absolute;
+  inset: auto -12px 0;
+  width: calc(100% + 24px);
+  height: calc(100% + var(--gap) - var(--px));
+  image-rendering: pixelated;
+  background: none;
+  pointer-events: none;
+}
+@keyframes fury-ignite {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fury-current {
+  to {
+    background-position-x: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #furyPanel.ready::after {
+    display: none;
+  }
 }
 body.run .hotbar {
   gap: 12px;

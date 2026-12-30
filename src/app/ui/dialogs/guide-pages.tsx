@@ -22,7 +22,7 @@ import { BOSS_JUNK, BOSS_SKIP_PENALTY } from '../../../domain/config/modes/boss-
 import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
-import { RELIC_LIMIT, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
+import { RELIC_LIMIT, REWARD_CHOICE, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
 import { UPGRADER } from '../../../domain/config/modes/rogue-upgrader';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
@@ -484,7 +484,7 @@ export const GUIDE: GuidePage[] = [
     group: 'Рогалик',
     title: 'Рогалик: сувениры',
     text: () => [
-      `Предметы крафта и кот в забеге это сувениры. В начале выпадает один случайный: ${START_SOUVENIRS.map(id => SOUVENIRS[id].name.toLowerCase()).join(', ')}.`,
+      `Предметы крафта и кот в забеге это сувениры. На старте выбери один из ${REWARD_CHOICE.souvenirs} предложенных. В стартовом наборе ${START_SOUVENIRS.map(id => SOUVENIRS[id].name.toLowerCase()).join(', ')}.`,
       'За каждого второго босса выбираешь ещё один. Сувенир остаётся до конца забега.',
       `Ресурсов здесь меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}, остаток копится. Трать с умом.`,
     ],

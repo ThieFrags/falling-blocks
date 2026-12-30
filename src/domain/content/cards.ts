@@ -24,7 +24,12 @@ import {
   squareText,
 } from '../common/utils';
 import { COLOR_BLAST } from '../config/shared/color-blasts';
-import { BUCKET_HOLES, CART_ROWS, DYNAMITE_REACH_CELLS } from '../config/shared/tool-effects';
+import {
+  BUCKET_HOLES,
+  CART_ROWS,
+  DYNAMITE_REACH_CELLS,
+  PICKAXE_REACH_CELLS,
+} from '../config/shared/tool-effects';
 import { CAT_FISH } from '../config/modes/rogue-cat';
 import { FURY } from '../config/modes/rogue-fury';
 import { HEAL_ROWS, SUPPLIES } from '../config/modes/rogue-rewards';
@@ -216,7 +221,11 @@ export const SOUVENIRS: Record<SouvenirId, Good> = {
     icon: 'dynamite',
     text: `Взрывает ${squareText(DYNAMITE_REACH_CELLS)} там, где упал`,
   },
-  pick: { name: 'Кирка', icon: 'pickaxe', text: 'Ломает любой блок на выбор' },
+  pick: {
+    name: 'Кирка',
+    icon: 'pickaxe',
+    text: `Ломает блоки в квадрате ${squareText(PICKAXE_REACH_CELLS)} на выбор`,
+  },
   bucket: { name: 'Ведро', icon: 'waterbucket', text: `Волна заливает пустоты, до ${BUCKET_HOLES} сразу` },
   cat: { name: 'Кот', icon: 'cat', text: 'Гуляет по блокам, а за рыбу съедает самый мешающий' },
   cart: { name: 'Вагонетка', icon: 'cart', text: `Сносит ${bottomRows(CART_ROWS)}` },

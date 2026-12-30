@@ -110,55 +110,64 @@ OOS..*ZI*J
 IIwSZZ.ILI
 
 --- 90 с: play
-очки 19667, ряды 26, уровень 4, фигур 130, комбо 1
-фигура 1 x4 y0 s0, дальше 34505, hold 6
+очки 18407, ряды 27, уровень 4, фигур 136, комбо 1
+фигура 0 x3 y-1 s0, дальше 45261, hold 6
 ресурсы S:0 I:0 Y:0, серия 1, замок false
 заряды tnt:1 pick:0 bucket:0 cat:1 cart:1 magnet:0 rewind:0
-босс octopus 255/255, место 0, летит -
+босс monkey 0/230, место 1, летит -
 пакости -
+I.........
+I.........
+IZZ.......
+ITZZ......
+*TTLL.....
+ZZLLL.SS..
+IIJ.IIII.S
+IIJ.OTTTSS
+IIJ.JJTSSL
+OIS.*OOLLL
+OOS.J*ZI*J
+.OSSLZOI.L
+IIwSZZ.ILI
+x.xxxxxxxx
 
 --- 100 с: play
-очки 22323, ряды 30, уровень 4, фигур 148, комбо 1
-фигура 6 x3 y0 s0, дальше 21065, hold 5
+очки 19203, ряды 28, уровень 4, фигур 150, комбо 0
+фигура 4 x1 y1 s1, дальше 21603, hold 6
 ресурсы S:0 I:0 Y:0, серия 1, замок false
-заряды tnt:1 pick:0 bucket:0 cat:1 cart:0 magnet:0 rewind:0
-босс octopus 167/255, место 0, летит -
+заряды tnt:0 pick:0 bucket:0 cat:1 cart:1 magnet:0 rewind:0
+босс octopus 224/255, место 1, летит -
 пакости -
-....Z.IIII
-*OOZZSST.I
+...ZZ.....
+....ZZ....
+..TTTSS...
+OOJTSSI...
+.OOLLLI*..
+JOOZZ.IT..
+JJJ.ZZTT..
 
 --- 110 с: play
-очки 25842, ряды 35, уровень 4, фигур 166, комбо 3
-фигура 1 x3 y0 s0, дальше 25641, hold 6
+очки 22613, ряды 33, уровень 4, фигур 166, комбо 0
+фигура 2 x8 y0 s3, дальше 54634, hold 6
 ресурсы S:0 I:0 Y:0, серия 0, замок false
-заряды tnt:1 pick:0 bucket:0 cat:1 cart:0 magnet:0 rewind:0
-босс octopus 51/255, место 0, летит -
-пакости lamp:2552
-I..S.S....
-I..SSSSZ*.
-IJ.OOZZLLL
-IJT*OLLL..
-*OOZZSST.I
+заряды tnt:0 pick:0 bucket:0 cat:1 cart:1 magnet:0 rewind:0
+босс octopus 108/255, место 1, летит -
+пакости ink:5208
+......I...
+......IOO.
+I.....IOOT
+JJZZZSL*L.
+JZZ.ZZLOO.
+.OOLLLI*TI
+JOOZZ.IT.I
+JJJ.ZZTT.I
 
 --- 120 с: play
-очки 26386, ряды 36, уровень 5, фигур 173, комбо 0
-фигура 5 x3 y0 s2, дальше 06341, hold 2
-ресурсы S:0 I:0 Y:0, серия 1, замок false
-заряды tnt:1 pick:0 bucket:0 cat:1 cart:0 magnet:0 rewind:0
-босс octopus 7/255, место 0, летит -
-пакости ink:1112
-......L*..
-.......L..
-.......L..
-......OO..
-......OO..
-......LL..
-.......L..
-.Z.....L..
-Z*.....T..
-ZJ.JJ.TT..
-IOOSJS.T..
-IOOSSSSZ*.
-IJ.OOZZLLL
-IJT*OLLL..
-xxxxxxxxx.
+очки 29833, ряды 37, уровень 5, фигур 178, комбо 0
+фигура 5 x3 y0 s0, дальше 26431, hold 5
+ресурсы S:0 I:0 Y:0, серия 0, замок false
+заряды tnt:1 pick:1 bucket:1 cat:2 cart:2 magnet:1 rewind:1
+босс golem 300/300, место 0, летит -
+пакости -
+....SS....
+...SS.....

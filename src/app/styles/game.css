@@ -98,6 +98,11 @@
   color: var(--accent);
 }
 
+.field-column {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
 .well {
   position: relative;
   min-width: 0;

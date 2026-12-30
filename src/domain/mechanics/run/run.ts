@@ -18,7 +18,7 @@ import { earnShards, packForClimb } from './climb';
 import { resetFury, tickFury } from '../tools/fury';
 import { raiseGarbage } from '../field/garbage';
 import { giveReward, offerCards } from '../rewards/rewards';
-import { giveStartSouvenirs } from '../rewards/souvenirs';
+import { offerStartSouvenirs } from '../rewards/souvenirs';
 import { banner, goalProgress, pickRoomType, setFloorLook, startRoom } from './rooms';
 import { startRunBoss } from './run-boss';
 import { openTrivia } from './trivia';
@@ -73,12 +73,12 @@ export function resetRun(prepareRun?: () => void) {
   setFloorLook();
 }
 
-// вызывается после создания партии: первая карточка даётся сразу
+// после создания партии игрок выбирает сувенир, затем первую причмочку
 export function beginRun() {
   const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType()));
   if (run.climb) {
     run.lives = difficulty().run.lives;
-    giveStartSouvenirs(() => packForClimb(enter));
+    offerStartSouvenirs(() => packForClimb(enter));
     return;
   }
   openChoice({
@@ -96,7 +96,7 @@ export function beginRun() {
         pick() {
           run.level = key;
           run.lives = d.run.lives;
-          giveStartSouvenirs(enter);
+          offerStartSouvenirs(enter);
         },
       };
     }),

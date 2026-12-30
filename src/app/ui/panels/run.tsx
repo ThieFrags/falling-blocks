@@ -1,4 +1,5 @@
-/** забег сбоку от поля: этаж, жизни, цель комнаты, ярость, сборка */
+/** панели забега: этаж, жизни, цель комнаты, ярость, сборка */
+import { useRef } from 'react';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { FLOOR_CURSES } from '../../../domain/content/cards';
 import { clamp } from '../../../domain/common/utils';
@@ -7,11 +8,13 @@ import { difficulty } from '../../../domain/rules/difficulty';
 import { cellsWhere } from '../../../domain/engine/board';
 import { startFury } from '../../../domain/mechanics/tools/fury';
 import { goalProgress, goalRows } from '../../../domain/mechanics/run/rooms';
-import { dropFocus } from '../../common/dom';
+import { dropFocus, reducedMotion } from '../../common/dom';
+import { drawFuryFire, FURY_FIRE_HEIGHT, FURY_FIRE_WIDTH } from '../../canvas/field/fury-fire';
 import { Bar } from '../common/bar';
 import { BuildList } from '../common/build-list';
 import { PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
+import { useFrame } from '../hooks/use-paint';
 import { keyName } from '../key-names';
 
 export function RunPanel() {
@@ -67,11 +70,14 @@ function goalText() {
 }
 
 export function FuryPanel() {
-  const isReady = useGameState(() => run.fury >= FURY.full || run.furyLeft > 0);
+  const state = useGameState(() => {
+    if (run.furyLeft > 0) return 'active';
+    return run.fury >= FURY.full ? 'ready' : 'charging';
+  });
   const text = useGameState(furyText);
   return (
     <button
-      className={isReady ? 'panel ready' : 'panel'}
+      className={`panel ${state}`}
       id="furyPanel"
       type="button"
       onClick={() => {
@@ -79,18 +85,48 @@ export function FuryPanel() {
         dropFocus();
       }}
     >
-      <span className="fury-name">Ярость</span>
-      <span className="bar-line">
+      {state === 'ready' && <FuryFire />}
+      <span className="fury-name">{state === 'ready' ? 'Ярость готова' : 'Ярость'}</span>
+      <b id="furyText">{text}</b>
+      <span className="bar-line" aria-hidden="true">
         <Bar id="furyBar" percent={() => (run.fury / FURY.full) * 100} />
       </span>
-      <b id="furyText">{text}</b>
     </button>
+  );
+}
+
+const FIRE_FRAME_MS = 32;
+const STILL_FIRE_MS = 700;
+
+function FuryFire() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const timing = useRef({ startedAt: null as number | null, nextFrame: 0, still: false });
+  useFrame(time => {
+    const frame = timing.current;
+    if (time < frame.nextFrame) return;
+    frame.nextFrame = time + FIRE_FRAME_MS;
+    const still = reducedMotion();
+    if (still && frame.still) return;
+    const c = canvas.current?.getContext('2d');
+    if (!c) return;
+    frame.startedAt ??= time;
+    frame.still = still;
+    drawFuryFire(c, still ? STILL_FIRE_MS : time - frame.startedAt, still);
+  });
+  return (
+    <canvas
+      className="fury-flames"
+      ref={canvas}
+      width={FURY_FIRE_WIDTH}
+      height={FURY_FIRE_HEIGHT}
+      aria-hidden="true"
+    />
   );
 }
 
 function furyText() {
   if (run.furyLeft > 0) return Math.ceil(run.furyLeft / 1000) + ' с';
-  if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') + ': в бой!';
+  if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') || 'В бой!';
   return Math.round((run.fury / FURY.full) * 100) + '%';
 }
 

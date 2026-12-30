@@ -112,64 +112,81 @@ IOO.IIIIOI
 O.S.IIO*.L
 .OSSIL.L*L
 
---- 90 с: play
-очки 14204, ряды 17, уровень 2, фигур 74, комбо 0
-фигура 6 x3 y0 s1, дальше 01551, hold 3
-ресурсы S:16 I:15 Y:18, серия 0, замок false
-ритм: место 141.8, комбо 17, промахов 0
-....S.....
-.S..SS....
-.SSZZSZZ..
-LLS.ZZIZZ.
-JLSI.I.O*.
-.LJS...OO.
-IOOS....I.
+--- 90 с: quiz
+очки 13580, ряды 17, уровень 2, фигур 72, комбо 0
+фигура 4 x3 y0 s0, дальше 36015, hold 3
+ресурсы S:16 I:14 Y:16, серия 4, замок true
+ритм: место 141.8, комбо 8, промахов 0
+...T......
+..TTTTT...
+..ST.TZZ..
+LLSS..IZZ.
+JLSS...O*.
+.LJTT..OO.
+IOOST...I.
 IOO.I.ISO.
 O.S.IIOI.I
 .OSSII.**I
 
 --- 100 с: play
-очки 15959, ряды 20, уровень 3, фигур 82, комбо 1
-фигура 4 x3 y0 s0, дальше 32342, hold 3
-ресурсы S:19 I:17 Y:22, серия 1, замок false
-ритм: место 158.5, комбо 12, промахов 0
-L.........
-L..J......
-JJL.S.OO..
-LLS.ZZIZZ.
-JLSI.I.O*I
-.LJS...OOI
-IOOS....II
-IOO.I.ISOI
+очки 14911, ряды 18, уровень 2, фигур 81, комбо 1
+фигура 0 x5 y0 s0, дальше 43246, hold 0
+ресурсы S:16 I:15 Y:18, серия 0, замок false
+ритм: место 158.5, комбо 37, промахов 0
+...J......
+OOJJJJ....
+OOJJJS..L.
+.OOZZSS.L.
+L.TTTTTSS.
+LLST.TZZS.
+LLSS..IZZ.
+JLSS...O*.
+.LJTT..OO.
+IOOST...I.
+IOO.I.ISO.
 O.S.IIOI.I
 .OSSII.**I
 
 --- 110 с: play
-очки 18778, ряды 22, уровень 3, фигур 90, комбо 0
-фигура 3 x6 y1 s1, дальше 62154, hold 0
-ресурсы S:22 I:19 Y:23, серия 0, замок false
-ритм: место 175.8, комбо 45, промахов 0
-S.....OO..
-SS....OO..
-JJL.T.OJ..
-LLS.S.IOT.
-JLSI.I.O*I
-.LJS...OOI
-IOOS....II
+очки 16634, ряды 19, уровень 2, фигур 89, комбо 0
+фигура 3 x5 y2 s1, дальше 15251, hold 0
+ресурсы S:16 I:12 Y:19, серия 2, замок false
+ритм: место 175.2, комбо 68, промахов 0
+.TT*..LL..
+.*T...ZL..
+TTTJZZSL..
+OOJJJSSSL.
+.OOZZSSSL.
+L.TTTTTSS.
+LLST.TZZS.
+LLSS..IZZ.
+JLSS...O*I
+.LJTT..OOI
+IOOST...II
 IOO.I.ISOI
 O.S.IIOI.I
 .OSSII.**I
 
 --- 120 с: play
-очки 23092, ряды 25, уровень 3, фигур 99, комбо 0
-фигура 0 x3 y0 s0, дальше 63251, hold 0
-ресурсы S:24 I:20 Y:26, серия 0, замок false
-ритм: место 193.1, комбо 77, промахов 0
-....ZZ....
-..LZZT....
-LLL..TJI..
-LS..T.II*.
-JSSL.I.IJI
-.LSL...ITI
-ILLI...J*I
-ILJ.I.I.II
+очки 18585, ряды 22, уровень 3, фигур 98, комбо 0
+фигура 0 x3 y-1 s1, дальше 06325, hold 0
+ресурсы S:18 I:16 Y:22, серия 2, замок false
+ритм: место 192.5, комбо 4, промахов 0
+..L.......
+..L.......
+..LL......
+..*SZ.....
+.SSZZJ....
+.OOZTJJJ..
+.OOTTTJJJ.
+.TT*OOLLJ.
+.*T.OOZLS.
+.OOZZSSSL.
+L.TTTTTSS.
+LLST.TZZS.
+LLSS..IZZ.
+JLSS...O*I
+.LJTT..OOI
+IOOST...II
+IOO.I.ISOI
+O.S.IIOI.I
