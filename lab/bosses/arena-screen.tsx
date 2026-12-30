@@ -45,7 +45,7 @@ export function ArenaCanvas() {
 const ARROWS = { down: '↓', left: '←', up: '↑', right: '→' };
 const PREVIEW = 18; // клетка в «Дальше»
 
-function Preview({ piece }: { piece: QueuedPiece | null }) {
+function Preview({ piece, isHeld = false }: { piece: QueuedPiece | null; isHeld?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useFrame(() => {
     const c = ref.current!.getContext('2d')!;
@@ -58,7 +58,8 @@ function Preview({ piece }: { piece: QueuedPiece | null }) {
   return (
     <span className="boss-preview">
       <canvas ref={ref} width={4 * PREVIEW} height={2 * PREVIEW} />
-      <b>{piece ? ARROWS[piece.dir] : ''}</b>
+      {/* у Hold стрелки нет: сторону задаёт ход, а не фигура */}
+      <b>{piece && !isHeld ? (piece.isDirHidden ? '?' : ARROWS[piece.dir]) : ''}</b>
     </span>
   );
 }
@@ -66,13 +67,15 @@ function Preview({ piece }: { piece: QueuedPiece | null }) {
 export function Queue() {
   // «Дальше» логика меняет на месте: следим за номерами и сторонами
   useGameState(() =>
-    [lab.battle.queue.held, ...lab.battle.queue.next].map(p => (p ? `${p.id}${p.dir}${p.look}` : '')).join(),
+    [lab.battle.queue.held, ...lab.battle.queue.next]
+      .map(p => (p ? `${p.id}${p.dir}${p.look}${p.isDirHidden}` : ''))
+      .join(),
   );
   const { held, next } = lab.battle.queue;
   return (
     <aside className="boss-queue">
       <h3>Hold</h3>
-      <Preview piece={held} />
+      <Preview piece={held} isHeld />
       <h3>Дальше</h3>
       {next.map(piece => (
         <Preview key={piece.id} piece={piece} />

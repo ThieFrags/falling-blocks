@@ -14,6 +14,12 @@ export interface PlacedBlock extends Block {
   y: number;
 }
 
+// блок переехал: x и y куда, fromX и fromY откуда
+export interface MovedBlock extends PlacedBlock {
+  fromX: number;
+  fromY: number;
+}
+
 export interface ArenaField {
   width: number;
   height: number;

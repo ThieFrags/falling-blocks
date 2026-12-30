@@ -1,6 +1,6 @@
 /** Сингулярность: заготовка картинки */
 import { SINGULARITY } from '../../../../domain/config/modes/legend-singularity';
-import type { SingularityBattle } from '../../../../domain/mechanics/legends/singularity/singularity';
+import type { SingularityBattle } from '../../../../domain/mechanics/legends/singularity/singularity-state';
 import { drawBlocks, drawFlyer, drawLanding, drawWell } from '../arena-painter';
 import type { LegendView } from '../legend-view';
 import { createMotions } from '../motion';
@@ -9,7 +9,7 @@ const CELL = 30;
 
 export const singularityView: LegendView<SingularityBattle> = {
   size: { width: SINGULARITY.field.width * CELL, height: SINGULARITY.field.height * CELL },
-  accent: '#b388ff',
+  accent: '#ffc27a',
   moves: [],
   createScene: () => ({
     motions: createMotions(),

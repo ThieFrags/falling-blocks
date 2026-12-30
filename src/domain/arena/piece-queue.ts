@@ -9,6 +9,7 @@ export interface QueuedPiece {
   t: number;
   look: string;
   dir: Direction; // куда полетит
+  isDirHidden?: boolean; // сторона ещё не объявлена: в «Дальше» вместо стрелки вопрос
 }
 
 export interface PieceQueue {
