@@ -16,7 +16,10 @@ import {
   DIGEST_PHASE,
   type EaterBattle,
   type EaterEvent,
+  LAST_PHASE,
+  eaterMs,
   foresee,
+  isLastBite,
 } from '../../../../domain/mechanics/legends/eater/eater-state';
 import { type Spark, burst, tickSparks } from '../effects/sparks';
 import type { LegendMove } from '../legend-view';
@@ -26,6 +29,7 @@ export const CELL = 30;
 export const FUR_COLORS = [
   ['#a8447a', '#d9709f', '#6f2752'],
   ['#7f9c43', '#b3cd64', '#4d6529'],
+  ['#c3a4c9', '#f0dcf0', '#7d5a94'],
 ];
 
 // длительность того, чего бой не ждёт
@@ -36,7 +40,10 @@ const LOOK_MS = {
   shed: 800,
   freed: 750,
   rumble: 1700,
+  beg: 1800,
+  healed: 900,
   win: 1900,
+  split: 2600,
   lose: 2400,
   damage: 900,
   row: 380,
@@ -88,7 +95,7 @@ const center = (battle: EaterBattle): Point => {
   const [x, y] = bodyCenter(battle.body);
   return [(x + 0.5) * CELL, (y + 0.5) * CELL];
 };
-const furOf = (battle: EaterBattle) => FUR_COLORS[battle.phase >= DIGEST_PHASE ? 1 : 0];
+const furOf = (battle: EaterBattle) => FUR_COLORS[battle.phase];
 const middleOf = ({ x, y }: { x: number; y: number }): Point => [(x + 0.5) * CELL, (y + 0.5) * CELL];
 
 export function reactEater(stage: EaterStage, battle: EaterBattle, event: CommonEvent | EaterEvent) {
@@ -99,12 +106,12 @@ export function reactEater(stage: EaterStage, battle: EaterBattle, event: Common
       startMotion(motions, 'open', LOOK_MS.open);
       break;
     case 'swallowed':
-      startMotion<Blocks>(motions, 'swallow', EATER_MS.swallow, { blocks: event.blocks });
+      startMotion<Blocks>(motions, 'swallow', eaterMs(battle, 'swallow'), { blocks: event.blocks });
       stage.food = event;
       crumbs(stage, battle, event.look);
       break;
     case 'budded':
-      startMotion(motions, 'grimace', EATER_MS.grimace);
+      startMotion(motions, 'grimace', eaterMs(battle, 'grimace'));
       break;
     case 'grew':
       startMotion(motions, 'grew', LOOK_MS.grew);
@@ -118,7 +125,7 @@ export function reactEater(stage: EaterStage, battle: EaterBattle, event: Common
       dropGrowths(stage, battle, event.cells);
       break;
     case 'bitten':
-      startBite(stage, { blocks: event.blocks });
+      startBite(stage, battle, { blocks: event.blocks });
       break;
     case 'freed':
       shatter(stage, { blocks: event.blocks });
@@ -128,13 +135,13 @@ export function reactEater(stage: EaterStage, battle: EaterBattle, event: Common
         startMotion(
           motions,
           'spit',
-          EATER_MS.spit,
+          eaterMs(battle, 'spit'),
           event.blocks.map(block => [block]),
         );
       break;
     case 'burped':
-      startMotion(motions, 'burp', EATER_MS.burp, event.parts);
-      inMs(stage, EATER_MS.burp * 0.35, () =>
+      startMotion(motions, 'burp', eaterMs(battle, 'burp'), event.parts);
+      inMs(stage, eaterMs(battle, 'burp') * 0.35, () =>
         burst(sparks, ...mouthTop(battle), ['#c7ef6a', '#8fb83a'], { speed: 120 }),
       );
       break;
@@ -142,13 +149,13 @@ export function reactEater(stage: EaterStage, battle: EaterBattle, event: Common
       for (const block of event.blocks) burst(sparks, ...middleOf(block), [block.look], { count: 8 });
       break;
     case 'trapped':
-      startMotion(motions, 'trap', EATER_MS.trap, event.cells);
+      startMotion(motions, 'trap', eaterMs(battle, 'trap'), event.cells);
       break;
     case 'jumped':
       startJump(stage, battle, { from: event.from, to: event.to });
       break;
     case 'stayed':
-      startMotion(motions, 'stay', EATER_MS.stay);
+      startMotion(motions, 'stay', eaterMs(battle, 'stay'));
       break;
     case 'damaged':
       takeDamage(stage, battle, event.points, event.source, event.at);
@@ -162,7 +169,14 @@ export function reactEater(stage: EaterStage, battle: EaterBattle, event: Common
       startMotion(motions, 'land', LOOK_MS.land, event.cells);
       break;
     case 'phase':
-      startTransform(stage, battle);
+      if (isLastBite(battle)) startUnravel(stage, battle);
+      else startTransform(stage, battle);
+      break;
+    case 'healed':
+      startHealed(stage, battle, event.points);
+      break;
+    case 'gnawed':
+      startGnaw(stage, battle, { blocks: event.blocks });
       break;
     case 'rescued':
       for (const block of event.blocks) burst(sparks, ...middleOf(block), [block.look], { count: 2 });
@@ -187,7 +201,7 @@ const mouthTop = (battle: EaterBattle): Point => {
 // крошки летят, когда он кусает и жуёт
 function crumbs(stage: EaterStage, battle: EaterBattle, look: string) {
   for (const share of [0.32, 0.45, 0.58])
-    inMs(stage, EATER_MS.swallow * share, () =>
+    inMs(stage, eaterMs(battle, 'swallow') * share, () =>
       burst(stage.sparks, ...center(battle), [look, '#fff3d6'], { count: 9, speed: 170, size: 5 }),
     );
 }
@@ -198,13 +212,31 @@ function shatter({ motions, sparks }: EaterStage, data: Blocks) {
     burst(sparks, ...middleOf(block), [block.look, '#fff3d6'], { count: 4, speed: 220 });
 }
 
-function startBite({ motions, sparks, cues }: EaterStage, data: Blocks) {
-  startMotion(motions, 'bite', EATER_MS.bite, data);
+function startBite({ motions, sparks, cues }: EaterStage, battle: EaterBattle, data: Blocks) {
+  startMotion(motions, 'bite', eaterMs(battle, 'bite'), data);
   for (const block of data.blocks)
     cues.push({
-      left: EATER_MS.bite * 0.42,
+      left: eaterMs(battle, 'bite') * 0.42,
       run: () => burst(sparks, ...middleOf(block), [block.look, '#fff3d6'], { count: 8, speed: 140 }),
     });
+}
+
+// блоки уходят в пасть один за другим, каждый с хрустом
+function startGnaw(stage: EaterStage, battle: EaterBattle, data: Blocks) {
+  const ms = eaterMs(battle, 'gnaw');
+  startMotion(stage.motions, 'gnaw', ms, data);
+  data.blocks.forEach((block, i) =>
+    inMs(stage, ms * gnawShare(i, data.blocks.length), () =>
+      burst(stage.sparks, ...middleOf(block), [block.look, '#fff3d6'], { count: 7, speed: 160 }),
+    ),
+  );
+}
+export const gnawShare = (i: number, count: number) => 0.12 + (0.6 * i) / Math.max(1, count);
+
+function startHealed(stage: EaterStage, battle: EaterBattle, points: number) {
+  const [x, y] = bodyCenter(battle.body);
+  startMotion<Damage>(stage.motions, 'healed', LOOK_MS.healed, { points, at: [x, y] });
+  burst(stage.sparks, ...center(battle), ['#8dff9a', '#d8ffde'], { count: 18, speed: 130, size: 5 });
 }
 
 function dropGrowths(stage: EaterStage, battle: EaterBattle, cells: Point[]) {
@@ -213,7 +245,7 @@ function dropGrowths(stage: EaterStage, battle: EaterBattle, cells: Point[]) {
 }
 
 function startJump(stage: EaterStage, battle: EaterBattle, jump: Jump) {
-  startMotion(stage.motions, 'jump', EATER_MS.jump, jump);
+  startMotion(stage.motions, 'jump', eaterMs(battle, 'jump'), jump);
   const dust = ({ from, to }: Jump, isLanding: boolean) => {
     const [x, y] = isLanding ? to : from;
     for (const side of [0, 1.5, 3])
@@ -224,8 +256,8 @@ function startJump(stage: EaterStage, battle: EaterBattle, jump: Jump) {
         size: 6,
       });
   };
-  inMs(stage, EATER_MS.jump * 0.22, () => dust(jump, false));
-  inMs(stage, EATER_MS.jump * 0.78, () => dust(jump, true));
+  inMs(stage, eaterMs(battle, 'jump') * 0.22, () => dust(jump, false));
+  inMs(stage, eaterMs(battle, 'jump') * 0.78, () => dust(jump, true));
   if (!battle.order) stage.food = null;
 }
 
@@ -239,13 +271,13 @@ function takeDamage(
   addMotion<Damage>(stage.motions, 'damage', LOOK_MS.damage, { points, at: at ?? bodyCenter(battle.body) });
   if (source !== 'rows')
     burst(stage.sparks, ...center(battle), furOf(battle), { count: 26, speed: 260, size: 6 });
-  startMotion(stage.motions, 'choke', EATER_MS.choke, source);
+  startMotion(stage.motions, 'choke', eaterMs(battle, 'choke'), source);
 }
 
 function startTransform(stage: EaterStage, battle: EaterBattle) {
-  startMotion(stage.motions, 'transform', EATER_MS.transform);
+  startMotion(stage.motions, 'transform', eaterMs(battle, 'transform'));
   for (const share of [0.35, 0.5, 0.65])
-    inMs(stage, EATER_MS.transform * share, () =>
+    inMs(stage, eaterMs(battle, 'transform') * share, () =>
       burst(stage.sparks, ...center(battle), [...FUR_COLORS[0], '#fbf4ea'], {
         count: 26,
         speed: 260,
@@ -255,7 +287,44 @@ function startTransform(stage: EaterStage, battle: EaterBattle) {
     );
 }
 
+// кожа лопается по одному шву, из каждого разрыва летят клочья прошлого облика
+function startUnravel(stage: EaterStage, battle: EaterBattle) {
+  startMotion(stage.motions, 'unravel', EATER_MS.unravel);
+  for (const share of [0.2, 0.36, UNRAVEL_BURST])
+    inMs(stage, EATER_MS.unravel * share, () =>
+      burst(stage.sparks, ...center(battle), [...FUR_COLORS[1], '#ff8a3c'], {
+        count: share === UNRAVEL_BURST ? 60 : 16,
+        speed: 300,
+        size: 7,
+        life: 900,
+      }),
+    );
+}
+export const UNRAVEL_BURST = 0.52; // на этой доле из старой кожи появляется новый облик
+
+// последняя стадия: швы расходятся по очереди, потом фонтаном вылетает всё съеденное
+function startSplit(stage: EaterStage, battle: EaterBattle) {
+  startMotion(stage.motions, 'split', LOOK_MS.split);
+  for (const share of [0.14, 0.26, 0.38])
+    inMs(stage, LOOK_MS.split * share, () =>
+      burst(stage.sparks, ...center(battle), ['#ffe49a', '#ff8a3c', '#8e1f3c'], { count: 22, speed: 260 }),
+    );
+  inMs(stage, LOOK_MS.split * SPLIT_BURST, () =>
+    burst(stage.sparks, ...center(battle), [...FUR_COLORS[2], ...COLORS], {
+      count: 170,
+      speed: 460,
+      size: 9,
+      life: 1200,
+    }),
+  );
+}
+export const SPLIT_BURST = 0.48;
+
 function startWin(stage: EaterStage, battle: EaterBattle) {
+  if (isLastBite(battle)) {
+    startSplit(stage, battle);
+    return;
+  }
   startMotion(stage.motions, 'win', LOOK_MS.win);
   inMs(stage, LOOK_MS.win * WIN_BURST, () =>
     burst(stage.sparks, ...center(battle), [...COLORS, ...furOf(battle)], {
@@ -272,7 +341,8 @@ export const WIN_BURST = 0.55; // доля анимации победы, на �
 export const EATER_MOVES: LegendMove[] = [
   { id: 'lick', name: 'Облизывается и нюхает' },
   { id: 'open', name: 'Открывает пасть' },
-  { id: 'swallow', name: 'Съел фигуру' },
+  { id: 'swallow', name: 'Съел фигуру', phases: [0, DIGEST_PHASE] },
+  { id: 'gobble', name: 'Глотает не жуя', phases: [LAST_PHASE] },
   { id: 'choke', name: 'Подавился: урон' },
   { id: 'grimace', name: 'Чужая фигура: почка' },
   { id: 'grew', name: 'Почка стала наростом' },
@@ -285,8 +355,13 @@ export const EATER_MOVES: LegendMove[] = [
   { id: 'freed', name: 'Вырвался: блоки вдребезги' },
   { id: 'transform', name: 'Начало несварения', phases: [DIGEST_PHASE] },
   { id: 'rumble', name: 'Живот урчит', phases: [DIGEST_PHASE] },
-  { id: 'burp', name: 'Отрыжка фигурой', phases: [DIGEST_PHASE] },
-  { id: 'win', name: 'Победа: лопнул' },
+  { id: 'burp', name: 'Отрыжка фигурой', phases: [DIGEST_PHASE, LAST_PHASE] },
+  { id: 'unravel', name: 'Начало: трещит по швам', phases: [LAST_PHASE] },
+  { id: 'beg', name: 'Клянчит и тянет лапы', phases: [LAST_PHASE] },
+  { id: 'gnaw', name: 'Прогрызает дорогу', phases: [LAST_PHASE] },
+  { id: 'healed', name: 'Чужая фигура лечит', phases: [LAST_PHASE] },
+  { id: 'win', name: 'Победа: лопнул', phases: [0, DIGEST_PHASE] },
+  { id: 'split', name: 'Победа: лопнул по швам', phases: [LAST_PHASE] },
   { id: 'lose', name: 'Поражение: съел всё' },
 ];
 
@@ -298,15 +373,20 @@ export function playEater(stage: EaterStage, battle: EaterBattle, id: string) {
   // прошлую анимацию обрываем: иначе позы сложатся
   motions.list = [];
   const look = flyer?.look ?? COLORS[PIECE.O];
-  if (id === 'swallow') {
+  if (id === 'swallow' || id === 'gobble') {
     const blocks = flyer ? flyerCells(flyer).map(([x, y]) => ({ x, y, look, piece: NO_PIECE })) : [];
-    startMotion<Blocks>(motions, id, EATER_MS.swallow, { blocks });
+    startMotion<Blocks>(motions, 'swallow', eaterMs(battle, 'swallow'), { blocks });
     crumbs(stage, battle, look);
   } else if (id === 'bite') {
     const near = nearestBlocks(field, bodyCenter(body), EATER.bite).map(String);
-    startBite(stage, { blocks: all.filter(({ x, y }) => near.includes(`${x},${y}`)), isDemo: true });
-  } else if (id === 'spit') {
-    startMotion(motions, id, EATER_MS.spit, landDrops(field, battle.spits, EATER.topRows));
+    startBite(stage, battle, { blocks: all.filter(({ x, y }) => near.includes(`${x},${y}`)), isDemo: true });
+  } else if (id === 'gnaw') {
+    const near = nearestBlocks(field, bodyCenter(body), EATER.last.gnaw).map(String);
+    startGnaw(stage, battle, { blocks: all.filter(({ x, y }) => near.includes(`${x},${y}`)), isDemo: true });
+  } else if (id === 'healed') startHealed(stage, battle, EATER.last.heal);
+  else if (id === 'unravel') startUnravel(stage, battle);
+  else if (id === 'spit') {
+    startMotion(motions, id, eaterMs(battle, 'spit'), landDrops(field, battle.spits, EATER.topRows));
   } else if (id === 'burp') {
     const drops =
       battle.meals[0]?.drops ??
@@ -323,7 +403,7 @@ export function playEater(stage: EaterStage, battle: EaterBattle, id: string) {
     startMotion(
       motions,
       id,
-      EATER_MS.trap,
+      eaterMs(battle, 'trap'),
       trapMarks(field, body).map(mark => mark.cell),
     );
   } else if (id === 'freed') {
@@ -343,10 +423,14 @@ export function playEater(stage: EaterStage, battle: EaterBattle, id: string) {
       grown.map(([x, y]) => [body.x + x, body.y + y]),
     );
   } else if (id === 'transform') startTransform(stage, battle);
-  else if (id === 'win') startWin(stage, battle);
+  else if (id === 'win' || id === 'split') startWin(stage, battle);
   else if (id === 'lose') startMotion<Blocks>(motions, id, LOOK_MS.lose, { blocks: all, isDemo: true });
   else {
-    const waited: Record<string, number> = { grimace: EATER_MS.grimace, stay: EATER_MS.stay, ...LOOK_MS };
+    const waited: Record<string, number> = {
+      grimace: eaterMs(battle, 'grimace'),
+      stay: eaterMs(battle, 'stay'),
+      ...LOOK_MS,
+    };
     if (id === 'open') stage.open = 0;
     startMotion(motions, id, waited[id]);
   }
@@ -359,7 +443,9 @@ export function tickEater(stage: EaterStage, battle: EaterBattle, dt: number) {
   const { order, flyer, body } = battle,
     verdict = foresee(battle);
   // верную фигуру ждёт с распахнутой пастью, от чужой прикрывается
-  const wanted = !order || stage.side !== battle.side ? 0 : verdict === 'right' ? 1 : verdict ? 0.42 : 0.78;
+  const ajar = verdict === 'right' ? 1 : verdict ? 0.42 : 0.78,
+    // в последней стадии рот не закрыть: даже чужую фигуру встречает раскрытым
+    wanted = stage.side !== battle.side ? 0 : isLastBite(battle) ? Math.max(0.7, ajar) : order ? ajar : 0;
   stage.open = approach(stage.open, wanted, dt, OPEN_MS);
   if (stage.open < 0.05) stage.side = battle.side;
   if (flyer) {

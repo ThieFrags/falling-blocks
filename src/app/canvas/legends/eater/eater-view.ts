@@ -3,8 +3,12 @@ import type { Point } from '../../../../domain/types';
 import { EATER } from '../../../../domain/config/modes/legend-eater';
 import { fullLines } from '../../../../domain/arena/lines';
 import { type PlacedBlock } from '../../../../domain/arena/field';
-import { DIGEST_PHASE, type EaterBattle } from '../../../../domain/mechanics/legends/eater/eater-state';
-import { el } from '../../../common/dom';
+import { type EaterBattle } from '../../../../domain/mechanics/legends/eater/eater-state';
+import { COLORS, SHAPES } from '../../../../domain/config/shared/piece-shapes';
+import { matrixCells } from '../../../../domain/arena/legend';
+import { el, reducedMotion } from '../../../common/dom';
+import { DISPLAY_FONT } from '../../../common/fonts';
+import { drawBlock } from '../../field/block';
 import { drawBlocks, drawFlyer, drawPosedBlock, drawWell, type PoseOf } from '../arena-painter';
 import { drawDamage, drawFlash, drawShockwave, shakeOffset } from '../effects/impact';
 import { drawSparks } from '../effects/sparks';
@@ -21,6 +25,7 @@ import {
   drawVerdictWord,
   drawWarnings,
 } from './eater-signs';
+import { paintLastEater } from './eater-last-sprite';
 import { type EaterPose, SPRITE_SIZE, paintEater } from './eater-sprite';
 import {
   type Blocks,
@@ -29,6 +34,9 @@ import {
   EATER_MOVES,
   type EaterStage,
   FUR_COLORS,
+  SPLIT_BURST,
+  UNRAVEL_BURST,
+  gnawShare,
   createStage,
   playEater,
   reactEater,
@@ -70,8 +78,8 @@ function drawScene(c: Canvas, stage: EaterStage, battle: EaterBattle, sprite: HT
     { time } = motions,
     acting = actEater(stage, battle),
     isRunning = (ids: string[]) => motions.list.some(({ id }) => ids.includes(id)),
-    isQuiet = battle.status === 'play' && !isRunning(['win', 'lose', 'transform']),
-    isMouthReady = isQuiet && !isRunning(['jump', 'trap', 'bite', 'spit', 'swallow']);
+    isQuiet = battle.status === 'play' && !isRunning(['win', 'split', 'lose', 'transform', 'unravel']),
+    isMouthReady = isQuiet && !isRunning(['jump', 'trap', 'bite', 'spit', 'swallow', 'gnaw']);
   drawTable(c);
   c.save();
   c.translate(SIDE, TOP);
@@ -92,7 +100,7 @@ function drawScene(c: Canvas, stage: EaterStage, battle: EaterBattle, sprite: HT
   drawFrame(c, acting.place, sprite, acting.pose);
   drawEffects(c, stage, battle, acting.place);
   drawSparks(c, stage.sparks);
-  if (battle.status === 'won' && progressOf(motions, 'win') === null) drawLeftBib(c, battle);
+  if (battle.status === 'won' && !isRunning(['win', 'split'])) drawLeftBib(c, battle);
   for (const { t, ms, data } of motionsOf<Damage>(motions, 'damage'))
     drawDamage(c, (data.at[0] + 0.5) * CELL, data.at[1] * CELL - 18, data.points, t / ms, '#ffe08a');
   if (isMouthReady) drawVerdictWord(c, battle, time);
@@ -121,9 +129,9 @@ function drawTable(c: Canvas) {
 function drawField(c: Canvas, stage: EaterStage, battle: EaterBattle, place: EaterPlace) {
   const { motions } = stage,
     lose = progressOf(motions, 'lose'),
-    demos = [...motionsOf<Blocks>(motions, 'bite'), ...motionsOf<Blocks>(motions, 'freed')].filter(
-      motion => motion.data.isDemo,
-    );
+    demos = ['bite', 'freed', 'gnaw']
+      .flatMap(id => motionsOf<Blocks>(motions, id))
+      .filter(motion => motion.data.isDemo);
   if (battle.status === 'lost' && lose === null) return;
   const hidden = new Set(demos.flatMap(({ data }) => data.blocks.map(({ x, y }) => `${x},${y}`)));
   const mouth = mouthPoint(place);
@@ -169,7 +177,7 @@ function drawFrame(c: Canvas, place: EaterPlace, sprite: HTMLCanvasElement, pose
   // рисуем мелко и растягиваем: между пикселями не видно щелей, а наклон и сжатие ничего не стоят
   const small = sprite.getContext('2d')!;
   small.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-  paintEater(small, pose);
+  (pose.isLast ? paintLastEater : paintEater)(small, pose);
   c.save();
   c.globalAlpha = place.alpha;
   c.imageSmoothingEnabled = false;
@@ -229,7 +237,7 @@ function drawEffects(c: Canvas, stage: EaterStage, battle: EaterBattle, place: E
     if (source !== 'rows')
       drawShockwave(c, ...middle, source === 'trap' ? 150 : 95, k, source === 'trap' ? '#ffd166' : '#ff9ab8');
   });
-  run<Point[]>('shed', (k, cells) => drawShed(c, cells, middle, k, battle.phase >= DIGEST_PHASE));
+  run<Point[]>('shed', (k, cells) => drawShed(c, cells, middle, k, FUR_COLORS[battle.phase]));
   run<Blocks>('row', (k, { blocks }) => {
     c.fillStyle = `rgba(255,250,230,${0.8 * (1 - k)})`;
     for (const y of new Set(blocks.map(block => block.y))) {
@@ -241,12 +249,89 @@ function drawEffects(c: Canvas, stage: EaterStage, battle: EaterBattle, place: E
     if (k > 0.45) drawShockwave(c, ...middle, 170, portion(k, 0.45, 0.9), '#b3cd64');
     drawFlash(c, WELL.width, WELL.height, portion(k, 0.45, 0.75) || 1, '#b3cd64');
   });
+  run<Blocks>('gnaw', (k, { blocks }) =>
+    blocks.forEach((block, i) => {
+      const start = gnawShare(i, blocks.length);
+      drawSucked(c, [block], mouthPoint(place), portion(k, start, start + 0.22));
+    }),
+  );
+  run('beg', k => drawSniff(c, place, k * 0.38));
+  run<Damage>('healed', (k, { points, at }) =>
+    drawHealed(c, (at[0] + 0.5) * CELL, at[1] * CELL - 12, points, k),
+  );
+  run('unravel', k => {
+    drawRays(c, middle, portion(k, 0.12, UNRAVEL_BURST), 1 - portion(k, UNRAVEL_BURST, 0.7), motions.time);
+    if (k <= UNRAVEL_BURST) return;
+    drawFlash(c, WELL.width, WELL.height, portion(k, UNRAVEL_BURST, 0.75), '#ffd9a0');
+    drawShockwave(c, ...middle, 210, portion(k, UNRAVEL_BURST, 0.95), '#ff4668');
+  });
+  run('split', k => {
+    drawRays(c, middle, portion(k, 0.1, SPLIT_BURST), 1 - portion(k, SPLIT_BURST, 0.7), motions.time);
+    if (k <= SPLIT_BURST) return;
+    drawFlash(c, WELL.width, WELL.height, portion(k, SPLIT_BURST, 0.7), '#ffffff');
+    drawShockwave(c, ...middle, 260, portion(k, SPLIT_BURST, 0.95), '#ffe49a');
+    drawFountain(c, middle, portion(k, SPLIT_BURST, 1));
+  });
   run('win', k => {
     if (k < 0.55) return;
     drawFlash(c, WELL.width, WELL.height, portion(k, 0.55, 0.8), '#ffffff');
     drawShockwave(c, ...middle, 240, portion(k, 0.55, 1), '#ffe08a');
     drawShockwave(c, ...middle, 150, portion(k, 0.6, 1), FUR_COLORS[0][1]);
   });
+}
+
+// лучи из разошедшихся швов: по одному на каждый рывок
+function drawRays(c: Canvas, [x, y]: Point, k: number, alpha: number, time: number) {
+  if (k <= 0 || alpha <= 0) return;
+  c.save();
+  c.translate(x, y);
+  for (let i = 0; i < 6; i++) {
+    const own = portion(k, i * 0.14, i * 0.14 + 0.2);
+    if (own <= 0) continue;
+    const angle = i * 2.4 + 0.5 + sway(time / 300 + i) * 0.05,
+      long = 46 + 70 * easeOut(own) * (0.7 + (i % 3) * 0.2);
+    c.globalAlpha = alpha * 0.5;
+    c.fillStyle = i % 2 ? '#ffe49a' : '#ffb03a';
+    c.beginPath();
+    c.moveTo(Math.cos(angle) * 14, Math.sin(angle) * 14);
+    c.lineTo(Math.cos(angle - 0.09) * long, Math.sin(angle - 0.09) * long);
+    c.lineTo(Math.cos(angle + 0.09) * long, Math.sin(angle + 0.09) * long);
+    c.fill();
+  }
+  c.restore();
+}
+
+// всё, что он съел за бой, разлетается целыми фигурами
+function drawFountain(c: Canvas, [x, y]: Point, k: number) {
+  const size = 16;
+  c.save();
+  c.globalAlpha = 1 - portion(k, 0.75, 1);
+  SHAPES.forEach((shape, t) => {
+    const side = (t - (SHAPES.length - 1) / 2) / 3,
+      dx = side * 190 * easeOut(k),
+      dy = -Math.sin(Math.min(1, k * 1.1) * Math.PI) * (190 - Math.abs(side) * 60) + 60 * easeIn(k);
+    c.save();
+    c.translate(x + dx, y + dy);
+    if (!reducedMotion()) c.rotate(side * k * 7);
+    for (const [i, j] of matrixCells(shape)) drawBlock(c, i - 1.5, j - 1, COLORS[t], size);
+    c.restore();
+  });
+  c.restore();
+}
+
+function drawHealed(c: Canvas, x: number, y: number, points: number, k: number) {
+  c.save();
+  c.globalAlpha = Math.min(1, (1 - k) * 3);
+  c.font = `16px ${DISPLAY_FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineWidth = 5;
+  c.strokeStyle = '#120c16';
+  c.fillStyle = '#8dff9a';
+  const top = y - 34 * easeOut(k);
+  c.strokeText(`+${points}`, x, top);
+  c.fillText(`+${points}`, x, top);
+  c.restore();
 }
 
 // середина раскрытой пасти с той стороны, куда она смотрит
@@ -385,8 +470,7 @@ function drawSnare(c: Canvas, cells: Point[], [mx, my]: Point, k: number) {
 }
 
 // отвалившиеся наросты отлетают и падают
-function drawShed(c: Canvas, cells: Point[], [mx]: Point, k: number, isSick: boolean) {
-  const [color, light] = FUR_COLORS[isSick ? 1 : 0];
+function drawShed(c: Canvas, cells: Point[], [mx]: Point, k: number, [color, light]: string[]) {
   c.save();
   c.globalAlpha = 1 - portion(k, 0.7, 1);
   for (const [x, y] of cells) {

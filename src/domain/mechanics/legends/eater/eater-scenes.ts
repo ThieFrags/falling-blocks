@@ -9,7 +9,7 @@ import { launch } from '../../../arena/flight';
 import type { LegendScene } from '../../../arena/legend';
 import { standBody } from '../../../arena/mechanics/body-in-field';
 import { stackQueue } from '../../../arena/piece-queue';
-import { DIGEST_PHASE, type EaterBattle } from './eater-state';
+import { DIGEST_PHASE, type EaterBattle, LAST_PHASE } from './eater-state';
 
 // '@' тело, '+' нарост, '*' левый верхний угол места прыжка; буквы: цвета фигур, '#' мусор
 const LOOKS: Record<string, string> = {
@@ -154,6 +154,30 @@ export const eaterScenes: LegendScene<EaterBattle>[] = [
         rest: 1,
       }),
   },
+  {
+    id: 'snag',
+    name: 'Подавился и попался',
+    phase: LAST_PHASE,
+    text: `Три метки закрыты, а вместо четвёртой открытая пасть. Просто сбрось квадрат: он застрянет, −${EATER.damage.feed} и следом −${EATER.damage.trap}.`,
+    set: battle =>
+      arrange(battle, {
+        rows: ['J.....*...', 'JJ........', '.J.@@@....', '.SS@@@LL..', 'SS.@@@.L..'],
+        queue: [PIECE.O, PIECE.T, PIECE.I, PIECE.J],
+        order: { t: PIECE.O, left: 2 },
+        spits: 'v...v....v',
+      }),
+  },
+  {
+    id: 'gnaw',
+    name: 'Прогрызает дорогу',
+    phase: LAST_PHASE,
+    text: `Пасть завалена, но закрыть её он уже не может: съест крышу сам и снова попросит фигуру. Накорми, и он сразу прыгнет. А чужая фигура его полечит: +${EATER.last.heal}.`,
+    set: battle =>
+      arrange(battle, {
+        rows: ['ZZ.....TTT', '.ZZLLLSST.', 'IIIILOSSOO', 'J..@@@.TOO', 'JJJ@@@.TT.', 'OO.@@@.T..'],
+        queue: [PIECE.T, PIECE.L, PIECE.O, PIECE.S],
+      }),
+  },
 ];
 
 const LOOK_BY_PHASE: (Setup & { flyer: number })[] = [
@@ -195,6 +219,25 @@ const LOOK_BY_PHASE: (Setup & { flyer: number })[] = [
     order: { t: PIECE.J, left: 2, side: 'right' },
     spits: 'v......v.v',
     meal: '.vv.v...v.',
+  },
+  {
+    rows: [
+      '...!......',
+      '..........',
+      '..........',
+      '..........',
+      '*.........',
+      '...@@@....',
+      '...@@@S...',
+      'Z..@@@SS..',
+      'ZZOOTTTS..',
+      '.ZOO.TJJJ.',
+      'LLLIIII.J.',
+    ],
+    flyer: PIECE.L,
+    queue: [PIECE.T, PIECE.S, PIECE.O, PIECE.I, PIECE.J],
+    order: { t: PIECE.L, left: 2 },
+    spits: '.v.....v.v',
   },
 ];
 
