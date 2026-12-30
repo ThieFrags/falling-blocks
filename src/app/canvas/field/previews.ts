@@ -1,12 +1,15 @@
 /** окошки Hold и Дальше */
 import type { Piece } from '../../../domain/types';
-import { game } from '../../../domain/state/state';
+import { PIECE_SWAP } from '../../../domain/config/modes/boss-specials';
+import { boss, game } from '../../../domain/state/state';
 import { hasCurse } from '../../../domain/rules/boss';
 import { floorCurse } from '../../../domain/rules/perks';
 import { createPiece } from '../../../domain/engine/pieces';
 import { $ } from '../../common/dom';
 import { drawBlock } from './block';
 import { SPRITE_SIZE, spinFrames } from '../items/voxels';
+
+const SWAP_COLOR = '#ff5fa8'; // розовый, как у Гада
 
 // окошки «Hold» и «Дальше»: логический размер 80 на 64 и 80 на 240, холст втрое плотнее
 export function previewContext(id: string) {
@@ -64,6 +67,28 @@ export function drawBees(c: CanvasRenderingContext2D) {
   }
 }
 
+// Гад метит фигуру: рамка мигает, полоска показывает, сколько осталось; после подмены вспышка гаснет
+function drawSwapped(c: CanvasRenderingContext2D, piece: Piece, place: number) {
+  const { left, isDone } = boss.swap!,
+    top = place * 48;
+  c.globalAlpha = 1;
+  c.save();
+  if (!isDone) c.translate(Math.sin(left / 40) * 1.5, 0);
+  drawPreview(c, piece, place * 3, 3);
+  c.restore();
+  c.fillStyle = c.strokeStyle = SWAP_COLOR;
+  if (isDone) {
+    c.globalAlpha = Math.max(0, left / PIECE_SWAP.flashMs) * 0.8;
+    c.fillRect(1, top + 1, 78, 46);
+    return;
+  }
+  c.lineWidth = 2;
+  c.globalAlpha = Math.floor(left / 250) % 2 ? 1 : 0.55;
+  c.strokeRect(2, top + 2, 76, 44);
+  c.globalAlpha = 1;
+  c.fillRect(4, top + 41, 72 * Math.max(0, left / PIECE_SWAP.warningMs), 3);
+}
+
 export function drawQueue() {
   const c = previewContext('next');
   if (hasCurse('hive')) {
@@ -71,6 +96,10 @@ export function drawQueue() {
     return;
   }
   game.queue.slice(0, floorCurse('blind') ? 1 : 5).forEach((piece, n) => {
+    if (boss.swap?.piece === piece) {
+      drawSwapped(c, piece, n);
+      return;
+    }
     c.globalAlpha = n ? 0.7 : 1; // ближайшая фигура ярче остальных
     drawPreview(c, piece, n * 3, 3);
   });

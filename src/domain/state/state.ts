@@ -119,6 +119,8 @@ export const boss: BossFight = {
   extra: null, // чужой предмет в «Сговоре»
   thrown: 0, // сколько предметов бросил за бой
   inked: false, // попала ли клякса
+  specialIn: 0, // мс до особой атаки
+  swap: null, // какую фигуру в очереди подменяет Гад
 };
 
 // забег рогалика, см. mechanics/run/run

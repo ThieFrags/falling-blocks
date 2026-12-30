@@ -40,6 +40,7 @@ import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
 import { landItem } from './boss-effects';
+import { freshSpecial, tickSpecial } from './boss-specials';
 import { gainFury } from '../tools/fury';
 import { umbrellaBlocks } from '../field/garbage';
 
@@ -70,6 +71,7 @@ export function leaveBoss() {
     slippery: 0,
     bombLeft: 0,
     rageLeft: 0,
+    swap: null,
   });
 }
 
@@ -78,7 +80,9 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
   const b = BOSSES[key],
     order = BOSS_ORDER.indexOf(key),
     hp = Math.round(
-      (run.active ? RUN_BOSS_HP[run.floor - 1] : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1)) * bossLevel().hp,
+      run.active
+        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * (difficulty().run.bossHp ?? bossLevel().hp)
+        : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1) * bossLevel().hp,
     );
   Object.assign(boss, {
     key,
@@ -100,6 +104,7 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     extra: difficulty().steal ? stolenItem(key) : null,
     thrown: 0,
     inked: false,
+    ...freshSpecial(),
   });
   resetAchievements('fight');
   setSpeedBase(
@@ -120,6 +125,7 @@ export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
   boss.rageLeft = Math.max(0, boss.rageLeft - dt);
   moveBoss(dt);
+  tickSpecial(dt);
   // бонго: фигура приплясывает
   if (hasCurse('bongo') && (boss.shake -= dt) <= 0) {
     boss.shake = BOSS_ITEMS.bongo.stepMs;
@@ -283,7 +289,7 @@ export function onBossPiece() {
 
 export function defeatBoss() {
   if (boss.key === 'octopus' && !boss.inked) achieve('dry');
-  Object.assign(boss, { dying: true, items: [], curses: {}, slippery: 0, bombLeft: 0 });
+  Object.assign(boss, { dying: true, items: [], curses: {}, slippery: 0, bombLeft: 0, swap: null });
   gainFury(FURY_GAIN.bossDefeated);
   game.score += SCORE_POINTS.bossPerNumber * (BOSS_ORDER.indexOf(boss.key!) + 1);
   emit('bossMood', 'hurt');

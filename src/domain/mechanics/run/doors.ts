@@ -7,6 +7,7 @@ import { SHOP_DOOR } from '../../config/modes/rogue-shop-prices';
 import { BOSSES } from '../../content/bosses';
 import { DOOR_REWARDS, FLOOR_CURSES, ROOMS } from '../../content/cards';
 import { run } from '../../state/state';
+import { difficulty } from '../../rules/difficulty';
 import { openChoice } from '../rewards/choice';
 import { offerRelics } from '../rewards/rewards';
 import { pickRoomType, startRoom } from './rooms';
@@ -44,7 +45,7 @@ export function openDoors() {
       icon: ROOMS[type].icon,
       name: ROOMS[type].name,
       kind: ROOMS[type].kind ?? DOOR_REWARDS[rewards[i]].name,
-      text: ROOMS[type].text(run.floor),
+      text: ROOMS[type].text(run.floor, difficulty().run.floors),
       note:
         type === 'shop'
           ? 'Сейчас у тебя ' + resources(stockTotal())

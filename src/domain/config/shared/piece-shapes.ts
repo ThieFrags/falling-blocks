@@ -2,7 +2,7 @@
 import type { Cell, Matrix, Point } from '../../types';
 
 // номера фигур в SHAPES и COLORS, там, где логике важна именно эта фигура
-export const PIECE = { I: 0, O: 1, T: 2, J: 5, L: 6 };
+export const PIECE = { I: 0, O: 1, T: 2, S: 3, Z: 4, J: 5, L: 6 };
 
 // фигуры по порядку: I, O, T, S, Z, J, L
 export const SHAPES: Matrix[] = [

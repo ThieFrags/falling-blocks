@@ -1,7 +1,8 @@
 /** боссы и их предметы */
 import type { Boss, BossKey, Throwable } from '../types';
-import { plural } from '../common/utils';
+import { plural, seconds } from '../common/utils';
 import { BOSS_ITEMS } from '../config/modes/boss-items';
+import { PIECE_SWAP } from '../config/modes/boss-specials';
 
 // Боссы в порядке БОСС РАШ. every: пауза между бросками в мс, items: что кидает (см. THROWABLES).
 const bosses = {
@@ -13,6 +14,11 @@ const bosses = {
     every: 9000,
     items: ['ball', 'cake', 'gift'],
     line: 'Сюрпри-и-из!',
+    special: {
+      name: 'Подмена',
+      icon: 'gift',
+      text: `На половине здоровья метит удобную фигуру в «Дальше» и через ${seconds(PIECE_SWAP.warningMs)} меняет её на зигзаг. Успей вывести её на поле`,
+    },
   },
   tree: {
     name: 'Баобабыч',

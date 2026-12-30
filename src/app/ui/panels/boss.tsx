@@ -66,6 +66,7 @@ function describeRound() {
 export function BossKit() {
   useGameState(() => boss.key && bossItems().join()); // список каждый раз новый
   if (!boss.key) return null;
+  const { special } = BOSSES[boss.key];
   return (
     <aside className="panel" id="bossKit">
       <h2>Кидает</h2>
@@ -73,6 +74,7 @@ export function BossKit() {
         {bossItems().map((kind, i) => (
           <ThrowableRow key={i} kind={kind} shift={i * 0.3} />
         ))}
+        {special && <ThrowableRow kind={special.icon} shift={0} special={special} />}
       </div>
     </aside>
   );

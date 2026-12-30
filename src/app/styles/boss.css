@@ -179,3 +179,10 @@ body.boss .game {
     gap: 8px;
   }
 }
+/* особая атака босса */
+.throwable.special b {
+  color: #ff8fc0;
+}
+#bossAboutItems .special {
+  grid-column: 1 / -1;
+}

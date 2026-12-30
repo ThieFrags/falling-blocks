@@ -119,7 +119,7 @@ function About() {
         </p>
       </div>
     );
-  const { hp, items } = BOSSES[mode];
+  const { hp, items, special } = BOSSES[mode];
   return (
     <div className="panel" id="bossAbout">
       <p id="bossAboutText">
@@ -130,6 +130,7 @@ function About() {
         {items.map((kind, i) => (
           <ThrowableRow key={kind} kind={kind} shift={i * 0.3} />
         ))}
+        {special && <ThrowableRow kind={special.icon} shift={0} special={special} />}
       </div>
     </div>
   );

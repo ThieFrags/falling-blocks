@@ -6,6 +6,10 @@ export const REWARD_CHOICE = { cards: 3, relics: 3, souvenirs: 3, luckyExtra: 1 
 // сувениры, из которых выпадает первый; вагонетка, магнит и часы в одиночку слабые, их дают боссы
 export const START_SOUVENIRS = ['tnt', 'pick', 'bucket', 'cat'] as const;
 
+// сувенир дают за каждого второго босса, за остальных только редкую причмочку.
+// «Каждого второго» в обучении поправить вместе с числом
+export const SOUVENIR_EVERY_BOSSES = 2;
+
 // шанс, что редкая карточка («Запасное сердце») вообще попадёт в колоду
 export const RARE_CARD_CHANCE = 0.4;
 
