@@ -1,6 +1,5 @@
 /** неподвижные блоки поля одной картинкой: перерисовываем, только когда поле изменилось */
-import type { ArenaField } from '../../../../domain/arena/field';
-import { cellIndex } from '../../../../domain/arena/field';
+import { type ArenaField, blocksWhere, cellIndex } from '../../../../domain/arena/field';
 import { drawBlock } from '../../field/block';
 
 export interface BlockLayer {
@@ -15,25 +14,22 @@ export function createBlockLayer(): BlockLayer {
     draw(c, field, cell, hidden) {
       const { a, b } = c.getTransform(),
         density = Math.round(Math.hypot(a, b) * 100) / 100, // поворот холста не повод перерисовывать
-        [width, height] = [field.width * cell, field.height * cell];
-      let now = `${density}`;
-      field.blocks.forEach((row, y) =>
-        row.forEach((block, x) => {
-          now += block && !hidden?.has(cellIndex(field, x, y)) ? block.look : '.';
-        }),
-      );
+        blocks = blocksWhere(field, (_, x, y) => !hidden?.has(cellIndex(field, x, y)));
+      if (!blocks.length) return;
+      // переносим только занятую часть поля: пустота стоит столько же, сколько блоки
+      const left = Math.min(...blocks.map(({ x }) => x)),
+        top = Math.min(...blocks.map(({ y }) => y)),
+        width = (Math.max(...blocks.map(({ x }) => x)) + 1 - left) * cell,
+        height = (Math.max(...blocks.map(({ y }) => y)) + 1 - top) * cell,
+        now = density + blocks.map(({ x, y, look }) => `${x},${y}${look}`).join();
       if (now !== painted) {
         painted = now;
-        Object.assign(canvas, { width: Math.round(width * density), height: Math.round(height * density) });
+        Object.assign(canvas, { width: Math.ceil(width * density), height: Math.ceil(height * density) });
         const own = canvas.getContext('2d')!;
         own.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-        field.blocks.forEach((row, y) =>
-          row.forEach((block, x) => {
-            if (block && !hidden?.has(cellIndex(field, x, y))) drawBlock(own, x, y, block.look, cell);
-          }),
-        );
+        for (const { x, y, look } of blocks) drawBlock(own, x - left, y - top, look, cell);
       }
-      c.drawImage(canvas, 0, 0, width, height);
+      c.drawImage(canvas, left * cell, top * cell, width, height);
     },
   };
 }

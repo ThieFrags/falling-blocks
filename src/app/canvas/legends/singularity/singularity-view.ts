@@ -37,7 +37,7 @@ const QUIET = new Set([
 
 function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: SingularityBattle) {
   const calm = reducedMotion(),
-    shot = shotOf(scene, battle),
+    shot = shotOf(scene, battle, calm),
     isMarked = battle.status === 'play' && !scene.motions.list.some(m => QUIET.has(m.id));
   c.fillStyle = '#06070d';
   c.fillRect(0, 0, WIDTH + 2 * MARGIN, HEIGHT + 2 * MARGIN);
@@ -57,7 +57,7 @@ function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: Singularit
     drawTally(c, scene, battle);
     drawTarget(c, scene, battle);
   }
-  if (battle.status === 'play') drawThreat(c, scene, battle);
+  if (battle.status === 'play') drawThreat(c, scene, battle, calm);
   drawPiece(c, scene, battle, calm);
   drawShows(c, scene, battle, calm);
   c.restore();

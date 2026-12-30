@@ -125,7 +125,7 @@ export function drawTarget(c: Canvas, { motions }: Scene, { eye, phase }: Singul
 }
 
 // ---------- предупреждения ----------
-export function drawThreat(c: Canvas, scene: Scene, battle: SingularityBattle) {
+export function drawThreat(c: Canvas, scene: Scene, battle: SingularityBattle, calm: boolean) {
   const { threat, core, phase } = battle,
     { motions, tension } = scene,
     { time } = motions,
@@ -135,6 +135,9 @@ export function drawThreat(c: Canvas, scene: Scene, battle: SingularityBattle) {
   if (mouth) drawFunnel(c, core, mouth, phase, time, opening ? 1 : tension);
   const isInhaling = progressOf(motions, 'inhaleCharge') !== null;
   if (threat?.kind === 'inhale' || isInhaling) drawInflow(c, core, light, time, isInhaling ? 1 : tension);
+  // без движения сам поворот не виден: направление показывают стрелки
+  const spin = motions.list.find(m => m.id === 'spin' || m.id === 'spinCharge');
+  if (calm && spin) drawTurnArrows(c, core, (spin.data as { quarter: Quarter }).quarter, 0, light, 1);
   if (threat?.kind === 'spin') drawTurnArrows(c, core, threat.quarter!, time, light, tension);
   if (threat?.kind === 'grow') {
     c.save();

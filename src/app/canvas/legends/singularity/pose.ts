@@ -77,7 +77,16 @@ function shiftPose(body: BodyPose, from: number, to: number, k: number) {
   } else if (to === 4) body.horizon = easeOut(portion(k, 0.6, 0.9));
 }
 
-export function shotOf(scene: Scene, battle: SingularityBattle): Shot {
+// calm: без тряски и вращения, меняется только сам облик
+export function shotOf(scene: Scene, battle: SingularityBattle, calm: boolean): Shot {
+  const shot = movedShot(scene, battle);
+  if (!calm) return shot;
+  Object.assign(shot, { turn: 0, offset: [0, 0] });
+  shot.body.shardTurn = 0;
+  return shot;
+}
+
+function movedShot(scene: Scene, battle: SingularityBattle): Shot {
   const { motions } = scene,
     { phase, threat, eye, core } = battle,
     look = STAGES[phase],
