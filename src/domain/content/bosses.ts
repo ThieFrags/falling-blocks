@@ -2,7 +2,7 @@
 import type { Boss, BossKey, Throwable, ThrowKind, TrickKind } from '../types';
 import { plural, seconds } from '../common/utils';
 import { BOSS_ITEMS } from '../config/modes/boss-items';
-import { SHORT_CIRCUIT, TENTACLE } from '../config/modes/boss-phases';
+import { ROOTS, SHORT_CIRCUIT, TENTACLE } from '../config/modes/boss-phases';
 import { PIECE_SWAP } from '../config/modes/boss-tricks';
 
 // Боссы в порядке БОСС РАШ. tricks: приёмы на засечках здоровья, items: что изредка кидает (см. THROWABLES).
@@ -30,6 +30,12 @@ const bosses = {
     tricks: ['hive', 'banana'],
     items: ['coconut'],
     line: 'Кто топчет мои корни?',
+    phase: {
+      name: 'Корни',
+      icon: 'coconut',
+      rule: `У стены лезет корень и каждые ${seconds(ROOTS.growMs)} поднимает свой столбец на клетку.`,
+      help: 'Собери любой ряд, через который он прошёл: корень засохнет, и столбец опустится.',
+    },
   },
   monkey: {
     name: 'Бабиздюля',

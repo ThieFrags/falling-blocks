@@ -129,6 +129,9 @@ export const boss: BossFight = {
   trickRest: 0, // мс до следующей подготовки
   lastTrick: null,
   isSecondPhase: false,
+  root: null, // корень: { col, cells, left }
+  rootRest: 0,
+  lastRoot: -1,
   grab: null, // щупальце: { col, stage, left, damage }
   grabRest: 0,
   lastGrab: -1,

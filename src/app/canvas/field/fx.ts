@@ -92,9 +92,10 @@ export interface Fx {
   particles: (Spark | Flash)[];
   shows: Show[];
   rainbowUntil: number;
+  rootAt: number; // когда корень вырос в последний раз
   stone: { cells: Point[]; start: number } | null; // фигура каменеет
   box: { x: number; y: number; inHold: boolean; start: number } | null; // коробка открылась
 }
 
 // эффекты
-export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0, stone: null, box: null };
+export const fx: Fx = { particles: [], shows: [], rainbowUntil: 0, rootAt: 0, stone: null, box: null };

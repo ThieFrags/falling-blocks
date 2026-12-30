@@ -80,6 +80,10 @@ export const LISTENERS: Listeners = {
     fx.box = { ...at, start: performance.now() };
     speaker.play('deflect');
   },
+  rootGrew: () => {
+    fx.rootAt = performance.now();
+    shakeScreen(160, 3);
+  },
   petrified: cells => {
     fx.stone = { cells, start: performance.now() };
     cellsFx(cells);

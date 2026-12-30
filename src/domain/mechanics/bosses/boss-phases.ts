@@ -2,19 +2,24 @@
 import type { BossKey, Point, ToolKey } from '../../types';
 import { shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
-import { PETRIFY, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../../config/modes/boss-phases';
+import { LAST_COLUMN, LAST_ROW } from '../../config/shared/board-size';
+import { PETRIFY, ROOTS, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../../config/modes/boss-phases';
 import { BOSSES } from '../../content/bosses';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { save } from '../../ports/saves';
 import { boss, game, progress } from '../../state/state';
 import { boxCorner, inPhase, isWounded } from '../../rules/boss';
-import { canWrap, petrified, topOf } from '../../engine/board';
+import { canWrap, cellsWhere, petrified, removeCells, topOf } from '../../engine/board';
 import { isLanded } from '../../engine/landing';
+import { unstick } from '../../engine/movement';
 
 // новый бой
 export const freshPhase = () => ({
   isSecondPhase: false,
+  root: null,
+  rootRest: 0,
+  lastRoot: -1,
   grab: null,
   grabRest: 0,
   lastGrab: -1,
@@ -27,11 +32,13 @@ export const freshPhase = () => ({
 const STARTS: Partial<Record<BossKey, () => void>> = {
   // помечаем только новую: остальные игрок в «Дальше» уже видел
   clown: () => Object.assign(boss, { boxIn: 1, lastQueued: lastInQueue() }),
+  tree: () => (boss.rootRest = ROOTS.firstPauseMs),
   octopus: () => (boss.grabRest = TENTACLE.firstPauseMs),
   golem: markStone,
 };
 const TICKS: Partial<Record<BossKey, (dt: number) => void>> = {
   clown: tickBox,
+  tree: tickRoot,
   octopus: tickTentacle,
   robot: tickShorts,
 };
@@ -59,8 +66,9 @@ function startPhase() {
   stage.play({ kind: 'bossPhase', boss: key, isNew });
 }
 
-// босса больше нет: метки с непоставленных фигур снимаются
+// босса больше нет: метки с непоставленных фигур снимаются, корни исчезают
 export function clearMarks() {
+  removeRoots();
   for (const p of [game.piece, game.held, ...game.queue])
     if (p) Object.assign(p, { isStone: false, isBoxed: false });
 }
@@ -91,6 +99,71 @@ export function openBox(inHold = false) {
   emit('boxOpened', { x, y, inHold });
   if (!boss.isBoxSeen) emit('bonus', 'Сюрприз! Коробка открылась');
   boss.isBoxSeen = true;
+}
+
+// ---------- Баобабыч: корни ----------
+
+const rootCells = () => cellsWhere(c => c === 'root');
+
+function removeRoots() {
+  const cells = rootCells();
+  if (cells.length) removeCells(cells);
+  return cells;
+}
+
+// Лезет там, где столбец выше: в пустой колодец у стены он сам собирал бы игроку ряды.
+// Столбцы вровень: у другой стены, чем в прошлый раз
+function pickRootColumn() {
+  const walls = shuffle([0, LAST_COLUMN]).sort((a, b) => topOf(a) - topOf(b)),
+    [high, low] = walls;
+  return topOf(high) === topOf(low) && high === boss.lastRoot ? low : high;
+}
+
+function tickRoot(dt: number) {
+  const { root } = boss;
+  if (!root) {
+    if ((boss.rootRest -= dt) > 0) return;
+    const col = pickRootColumn();
+    boss.lastRoot = col;
+    boss.root = { col, cells: 0, left: ROOTS.warningMs };
+    emit('bossMood', 'windup');
+    emit('sound', 'prank');
+    return;
+  }
+  // ряд через корень собран, или его разбили инструментом
+  if (rootCells().length < root.cells) {
+    witherRoot();
+    return;
+  }
+  if ((root.left -= dt) > 0) return;
+  root.left = ROOTS.growMs;
+  growRoot();
+}
+
+// весь столбец поднимается на клетку
+function growRoot() {
+  const root = boss.root!,
+    { col } = root;
+  if (root.cells >= ROOTS.maxCells || topOf(col) <= ROOTS.freeRows) return;
+  for (let y = 0; y < LAST_ROW; y++) game.grid[y][col] = game.grid[y + 1][col];
+  game.grid[LAST_ROW][col] = 'root';
+  root.cells++;
+  unstick();
+  emit('rootGrew', col);
+  emit('sound', 'thud');
+  if (root.cells > 1) return;
+  emit('bossMood', 'throw');
+  emit('bonus', 'Корень! Собери ряд через него');
+}
+
+function witherRoot() {
+  const cells = removeRoots();
+  boss.root = null;
+  boss.rootRest = ROOTS.restMs;
+  if (cells.length) emit('sparks', cells);
+  unstick();
+  emit('sound', 'hiss');
+  emit('bonus', 'Корень засох!');
 }
 
 // ---------- Спрут: щупальце ----------

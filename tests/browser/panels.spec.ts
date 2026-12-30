@@ -562,8 +562,8 @@ test('вторая фаза: игра ждёт, пока читают, клав�
 test('объяснение один раз: потом короткая заставка и запись в бестиарии', async ({ page }) => {
   const errors = await openGame(page, { 'boss-phases': '["robot"]' });
   await page.click('.bestiary-open');
-  await page.click('[data-beast=tree]');
-  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Баобабыча второй фазы пока нет
+  await page.click('[data-beast=monkey]');
+  await expect(page.locator('.beast-phase')).toHaveCount(0); // у Бабиздюли второй фазы пока нет
   await page.click('[data-beast=robot]');
   await expect(page.locator('.beast-phase')).toContainText('отключается на 15 секунд');
   await page.click('[data-beast=golem]');

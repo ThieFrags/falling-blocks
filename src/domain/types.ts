@@ -75,7 +75,7 @@ export type TrackKey =
   | 'throne';
 
 // ---------- поле и фигуры ----------
-// null, цвет, 'junk', 'water' и другие особые клетки или 'rb' + цвет у радужной; 'gl' + клетка у склеенной кремом
+// null, цвет, 'junk', 'water' и другие особые клетки или 'rb' + цвет у радужной; 'gl' + клетка у склеенной кремом, 'pt' + клетка у окаменевшей
 export type Cell = string | null;
 export type Grid = Cell[][];
 export type Point = [x: number, y: number];
@@ -435,6 +435,9 @@ export interface BossFight {
   trickRest: number; // мс до следующей подготовки
   lastTrick: TrickKind | null;
   isSecondPhase: boolean;
+  root: Root | null;
+  rootRest: number; // мс до следующего корня
+  lastRoot: number; // в каком столбце был прошлый
   grab: Tentacle | null;
   grabRest: number; // мс до следующего захвата
   lastGrab: number; // какой столбец хватал в прошлый раз
@@ -445,6 +448,12 @@ export interface BossFight {
   swap: { piece: Piece; left: number; isDone: boolean } | null; // Гад: фигура в очереди, помеченная или уже подменённая
 }
 
+// корень Баобабыча: cells клеток уже выросло, следующая через left мс
+export interface Root {
+  col: number;
+  cells: number;
+  left: number;
+}
 // щупальце Спрута: готовится, держит столбец, уползает
 export interface Tentacle {
   col: number;

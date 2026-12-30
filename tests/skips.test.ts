@@ -279,7 +279,7 @@ describe('штраф в битве', () => {
   });
 
   it('о своей ярости босс сообщает, даже если злится за пропуск', () => {
-    enterBoss('tree', vi.fn()); // у него нет второй фазы: с ней вместо сообщения заставка
+    enterBoss('monkey', vi.fn()); // у неё нет второй фазы: с ней вместо сообщения заставка
     skip();
     damageBoss(boss.maxHp * 0.6);
     expect(bonus).toHaveBeenCalledWith(expect.stringContaining('в ярости!'));

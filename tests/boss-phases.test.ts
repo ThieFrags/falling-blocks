@@ -1,6 +1,12 @@
 // Вторая фаза боссов: коробка Гада, щупальце Спрута, окаменение Гранита, замыкание Вольта.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PETRIFY, SHORT_CIRCUIT, SURPRISE_BOX, TENTACLE } from '../src/domain/config/modes/boss-phases';
+import {
+  PETRIFY,
+  ROOTS,
+  SHORT_CIRCUIT,
+  SURPRISE_BOX,
+  TENTACLE,
+} from '../src/domain/config/modes/boss-phases';
 import { NEXT_PIECES } from '../src/domain/config/shared/board-size';
 import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
 import type { BossKey, Cell } from '../src/domain/types';
@@ -9,7 +15,7 @@ import type { Listeners } from '../src/domain/events/events';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, game, progress, settings, tools } from '../src/domain/state/state';
 import { boxCorner, isShorted } from '../src/domain/rules/boss';
-import { canWrap } from '../src/domain/engine/board';
+import { canWrap, topOf } from '../src/domain/engine/board';
 import { holdPiece, lockPiece, slamPiece, spawnPiece } from '../src/domain/engine/lock';
 import { movePiece, rotate180, rotatePiece } from '../src/domain/engine/movement';
 import { collides, createPiece } from '../src/domain/engine/pieces';
@@ -86,7 +92,7 @@ describe('начало второй фазы', () => {
   });
 
   it('у остальных боссов второй фазы пока нет', () => {
-    secondPhase('tree');
+    secondPhase('monkey');
     expect([boss.isSecondPhase, phaseCues()]).toEqual([false, []]);
   });
 });
@@ -360,5 +366,74 @@ describe('Гад: коробка с сюрпризом', () => {
     spawnPiece();
     defeatBoss();
     expect(boxes()).not.toContain(true);
+  });
+});
+
+describe('Баобабыч: корни', () => {
+  const column = (x: number) =>
+    field()
+      .map(r => r[x])
+      .filter(Boolean);
+  const start = () => {
+    secondPhase('tree');
+    putPiece(O, 4, 0);
+  };
+  const firstCell = () => wait(ROOTS.firstPauseMs + ROOTS.warningMs + 2 * STEP);
+
+  it('поднимает столбец на клетку каждые 8 секунд, но не выше предела', () => {
+    start();
+    setField('#.........', '##########'.replace(/#$/, '.'));
+    firstCell();
+    expect(column(0)).toEqual(['junk', 'junk', 'root']);
+    wait(ROOTS.growMs);
+    expect(column(0)).toEqual(['junk', 'junk', 'root', 'root']);
+    wait(ROOTS.growMs * 12);
+    expect(column(0).filter(c => c === 'root')).toHaveLength(ROOTS.maxCells);
+  });
+
+  it('лезет там, где столбец выше: колодец у стены не засыпает', () => {
+    start();
+    setField('.........#', '.#########');
+    firstCell();
+    expect(boss.root!.col).toBe(9);
+    expect(column(0)).toEqual([]);
+  });
+
+  it('собран ряд через корень: он засох, столбец опустился, новый у другой стены', () => {
+    start();
+    setField('#.........', '#........#', '#........#');
+    firstCell();
+    expect(boss.root!.col).toBe(0);
+    wait(ROOTS.growMs);
+    game.grid[19] = game.grid[19].map(c => c ?? 'junk');
+    resolve();
+    wait(STEP);
+    expect(boss.root).toBeNull();
+    expect(field().flat()).not.toContain('root');
+    expect(column(0)).toHaveLength(3); // собранный ряд был из корня, сам столбец цел
+    setField('#........#');
+    wait(ROOTS.restMs + STEP);
+    expect(boss.root!.col).toBe(9);
+  });
+
+  it('у самого верха столбец не толкает', () => {
+    start();
+    setField(...Array<string>(20 - ROOTS.freeRows).fill('#.........'));
+    firstCell();
+    wait(ROOTS.growMs * 3);
+    expect(column(0)).not.toContain('root');
+    expect(topOf(0)).toBe(ROOTS.freeRows);
+  });
+
+  it('фигуру у стены не давит и после победы корня на поле нет', () => {
+    start();
+    setField('#.........', '#.........');
+    putPiece(O, 0, 16);
+    game.piece.x = 0;
+    firstCell();
+    expect(collides(game.piece.m, game.piece.x, game.piece.y)).toBe(false);
+    defeatBoss();
+    expect(field().flat()).not.toContain('root');
+    expect(boss.root).toBeNull();
   });
 });

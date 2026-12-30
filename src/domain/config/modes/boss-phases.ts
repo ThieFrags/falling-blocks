@@ -6,6 +6,17 @@
 // Слово «шестая» в content/bosses поправить вместе с числом
 export const SURPRISE_BOX = { every: 6, openAfterRows: 7, width: 4, height: 2 };
 
+// Баобабыч: корень лезет из-под поля у стены и поднимает свой столбец.
+// maxCells: выше не растёт; freeRows: и не толкает столбец, если до верха осталось меньше рядов
+export const ROOTS = {
+  firstPauseMs: 3000,
+  warningMs: 2000, // земля трясётся перед первой клеткой
+  growMs: 8000,
+  restMs: 4000, // засох: пауза до следующего
+  maxCells: 8,
+  freeRows: 5,
+};
+
 // Спрут: щупальце закрывает столбец целиком. Только у стен: в середине оно закрыло бы выход новым фигурам
 export const TENTACLE = {
   firstPauseMs: 2500,
