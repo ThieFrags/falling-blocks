@@ -1,6 +1,6 @@
 /** Пожиратель фигур: заготовка картинки */
 import { EATER } from '../../../../domain/config/modes/legend-eater';
-import type { EaterBattle } from '../../../../domain/mechanics/legends/eater/eater';
+import type { EaterBattle } from '../../../../domain/mechanics/legends/eater/eater-state';
 import { drawBlocks, drawFlyer, drawLanding, drawWell } from '../arena-painter';
 import type { LegendView } from '../legend-view';
 import { createMotions } from '../motion';
