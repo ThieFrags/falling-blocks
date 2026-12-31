@@ -19,7 +19,7 @@ export const bossLevel = () => difficulty().boss;
 // злится сам: мало здоровья или такая ступень «Подъёма»
 export const isWounded = (hp = boss.hp) => hp <= boss.maxHp * BOSS_RAGE.healthShare || !!difficulty().rage;
 
-export const isEnraged = () => isBossFight() && (isWounded() || boss.rageLeft > 0);
+export const isEnraged = () => isBossFight() && isWounded();
 
 export const hasCurse = (kind: ThrowKind) => (boss.curses[kind] ?? 0) > 0;
 

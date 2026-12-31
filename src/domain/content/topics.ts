@@ -1,4 +1,4 @@
-/** темы вопросов: общие для «Вопросов», «Ритмики» и боёв, по ним же спрашивает викторина рогалика */
+/** темы режима «Вопросы» */
 import type { Topic } from '../types';
 import { keys } from '../common/utils';
 import { NATURE } from './questions/nature';
@@ -6,8 +6,7 @@ import { QUESTIONS_HARD } from './questions/questions-hard';
 import { QUESTIONS_JAVASCRIPT } from './questions/questions-javascript';
 import { RECIPES } from './recipes';
 
-// Чтобы добавить тему, достаточно записи здесь: она появится во всех режимах и в случайном выборе.
-// Вид и музыка темы работают в «Вопросах», у других режимов они свои.
+// Чтобы добавить тему, достаточно записи здесь: она появится на экране режима и в случайном выборе.
 const topics = {
   nature: {
     name: 'Природа',
@@ -16,7 +15,7 @@ const topics = {
     theme: 'jungle',
     track: 'jungle',
     music: 'джунгли',
-    pool: Object.values(NATURE).flat(),
+    pool: NATURE,
     title: 'Природа',
   },
   craft: {

@@ -81,21 +81,21 @@ test('вопрос: цифра отвечает, серия растёт, Esc з
   expect(errors).toEqual([]);
 });
 
-test('вопрос: убранный подсказкой вариант не выбрать ни мышью, ни цифрой', async ({ page }) => {
+test('вопрос: после «Отмены» открывается тот же', async ({ page }) => {
   const errors = await openGame(page);
   await play(page, 'nature');
-  await call(page, 'questions/quiz', 'openQuiz', 'rot');
-  const wrong = await page.evaluate(() => {
-    const { quiz } = window.__game.state;
-    const option = quiz.options.findIndex((o: string) => o !== quiz.solution);
-    quiz.hints = [{ option, by: { icon: 'cat', name: 'Подсказка' } }];
-    return option;
-  });
-  const button = page.locator('#choices button').nth(wrong);
-  await expect(button).toBeDisabled();
-  await expect(button).toContainText('не это');
-  await page.keyboard.press(`Digit${wrong + 1}`);
-  expect(await stateOf(page)).toBe('quiz');
+  const text = () => page.locator('#quiz').innerText();
+  await lockNext(page);
+  await page.keyboard.press('ArrowUp');
+  const before = await text();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#quiz')).toHaveCount(0);
+  await expect(page.locator('#badge')).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  expect(await text()).toBe(before);
+  await page.click('#skip');
+  await page.keyboard.press('Space');
+  expect(await text()).toBe(before);
   expect(errors).toEqual([]);
 });
 
@@ -104,11 +104,11 @@ test('крафт: рецепт собирается мышью и клавиша
   await play(page, 'craft');
   const items = await page.evaluate(async () => {
     const path = '/src/domain/mechanics/questions/quiz.ts';
-    const { closeQuiz, openQuiz } = await import(path);
+    const { nextQuestion, openQuiz } = await import(path);
     const { game, quiz } = window.__game.state;
     do {
-      if (game.state === 'quiz') closeQuiz();
-      openQuiz('rot');
+      if (game.state === 'quiz') nextQuestion();
+      else openQuiz('rot');
     } while (quiz.craft.mode !== 'full');
     return quiz.craft.cells.map((cell: string | null) => cell && quiz.craft.items.indexOf(cell) + 1);
   });
@@ -256,15 +256,12 @@ for (const [width, height] of [
     for (const kind of ['ink', 'hive', 'mic', 'lock', 'fire'])
       await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
     await page.evaluate(() => {
-      const { boss, game, prank, quiz } = window.__game.state;
+      const { boss, prank } = window.__game.state;
       Object.assign(prank, { next: 'giant', warn: 2500 });
       boss.trick = { kind: 'slipper', left: 2000 };
-      game.piece.t = 2; // на квадрат вопрос не вешают
-      quiz.locked = true;
     });
     await expect(messages).toHaveCount(3);
     await expect(messages.first()).toHaveText('Огненный шар!');
-    await expect(page.locator('#badge')).toBeVisible();
     await expect(page.locator('#prank')).toBeVisible();
     await expect(page.locator('#trick')).toBeVisible();
     expect(await overlaps(page)).toEqual([]);
@@ -303,9 +300,9 @@ const stopSign = (page: Page) =>
 // всё, что должно стоять, пока знак на экране
 const frozenPart = (page: Page) =>
   page.evaluate(() => {
-    const { game, quiz, boss, rhythm } = window.__game.state;
+    const { game, quiz } = window.__game.state;
     const { x, y, t } = game.piece;
-    return { x, y, t, haste: quiz.hasteLeft, rage: boss.rageLeft, score: game.score, misses: rhythm.misses };
+    return { x, y, t, haste: quiz.hasteLeft, score: game.score };
   });
 
 test('пропущенный вопрос: предупреждение, знак со штрафом, отсчёт и строка в итогах', async ({ page }) => {
@@ -330,29 +327,27 @@ test('пропущенный вопрос: предупреждение, зна�
   expect(errors).toEqual([]);
 });
 
-for (const pack of ['nature', 'rhythmq', 'boss'])
-  test(`под знаком «STOP» игра стоит и нажатия не считаются: ${pack}`, async ({ page }) => {
-    const errors = await openGame(page);
-    await play(page, pack);
-    await expect.poll(() => stateOf(page)).toBe('play');
-    await expect.poll(() => page.evaluate(() => !!window.__game.state.game.piece)).toBe(true);
-    await page.waitForTimeout(pack === 'boss' ? 2700 : 0); // выход босса
-    await skipQuestion(page);
-    const before = await frozenPart(page);
-    for (const key of ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'Space']) await page.keyboard.press(key);
-    await page.waitForTimeout(700);
-    expect(await stopSign(page)).not.toBeNull();
-    expect(await frozenPart(page)).toEqual(before);
-    // пауза во время знака: он дожидается игрока
-    await page.keyboard.press('KeyP');
-    await expect.poll(() => stateOf(page)).toBe('pause');
-    await page.waitForTimeout(2300);
-    expect(await stopSign(page)).not.toBeNull();
-    await page.keyboard.press('KeyP');
-    await expect.poll(() => stopSign(page)).toBeNull();
-    await expect.poll(async () => (await frozenPart(page)).y, { timeout: 15000 }).not.toBe(before.y);
-    expect(errors).toEqual([]);
-  });
+test('под знаком «STOP» игра стоит и нажатия не считаются', async ({ page }) => {
+  const errors = await openGame(page);
+  await play(page, 'nature');
+  await expect.poll(() => stateOf(page)).toBe('play');
+  await expect.poll(() => page.evaluate(() => !!window.__game.state.game.piece)).toBe(true);
+  await skipQuestion(page);
+  const before = await frozenPart(page);
+  for (const key of ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'Space']) await page.keyboard.press(key);
+  await page.waitForTimeout(700);
+  expect(await stopSign(page)).not.toBeNull();
+  expect(await frozenPart(page)).toEqual(before);
+  // пауза во время знака: он дожидается игрока
+  await page.keyboard.press('KeyP');
+  await expect.poll(() => stateOf(page)).toBe('pause');
+  await page.waitForTimeout(2300);
+  expect(await stopSign(page)).not.toBeNull();
+  await page.keyboard.press('KeyP');
+  await expect.poll(() => stopSign(page)).toBeNull();
+  await expect.poll(async () => (await frozenPart(page)).y, { timeout: 15000 }).not.toBe(before.y);
+  expect(errors).toEqual([]);
+});
 
 test('Гад на засечке метит фигуру в очереди и подменяет её', async ({ page }) => {
   const errors = await openGame(page);
@@ -443,18 +438,6 @@ test('пропуск закончил партию: знака нет, сраз�
   await expect(page.locator('#result')).toContainText('Пропущено вопросов1');
 });
 
-test('викторина без ответов: знак вместо итога, потом двери', async ({ page }) => {
-  const errors = await openGame(page);
-  await play(page, 'rogue');
-  await call(page, 'run/trivia', 'openTrivia');
-  await expect.poll(() => stateOf(page)).toBe('quiz');
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
-  await expect.poll(() => stopSign(page)).toMatchObject({ title: 'Аболтус! Пропущены все вопросы' });
-  await expect.poll(() => stopSign(page)).toBeNull();
-  await expect.poll(() => stateOf(page)).toBe('choice');
-  expect(errors).toEqual([]);
-});
-
 test('ускорение за пропуск: фигура падает в 1,3 раза чаще, а на вопросе как обычно', async ({ page }) => {
   await openGame(page);
   await play(page, 'nature');
@@ -481,22 +464,15 @@ for (const [width, height] of [
   [960, 1000],
   [800, 600],
 ])
-  test(`штраф, замок и атаки вместе не закрывают поле: окно ${width}×${height}`, async ({ page }) => {
+  test(`штраф и замок вместе не закрывают поле: окно ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openGame(page);
-    await play(page, 'boss');
+    await play(page, 'nature');
     await expect.poll(() => stateOf(page)).toBe('play');
-    await page.evaluate(() => (window.__game.state.boss.hp -= 60));
-    for (const kind of ['ink', 'mic', 'fire']) await call(page, 'bosses/boss-effects', 'landItem', kind, 4);
     await skipQuestion(page);
     await lockNext(page);
-    expect((await stopSign(page))?.effects[0]).toBe('Босс: +18 здоровья');
-    await page.evaluate(() => Object.assign(window.__game.state.prank, { next: 'giant', warn: 2500 }));
-    await expect(page.locator('#prank')).toBeVisible();
     await expect(page.locator('#badge')).toBeVisible();
-    expect(await overlaps(page)).toEqual([]);
-    await expect(page.locator('#penalty')).toHaveText(/Ярость ещё \d+ с/, { timeout: 7000 });
-    await call(page, 'bosses/boss-effects', 'landItem', 'ink', 4);
+    await expect(page.locator('#penalty')).toHaveText(/Быстрее ещё \d+ с/, { timeout: 7000 });
     expect(await overlaps(page)).toEqual([]);
   });
 
@@ -702,7 +678,7 @@ test('объяснение один раз: потом короткая заст
 });
 
 test('БОСС РАШ: заряды копятся, Вольт отключает инструмент, поражение сбрасывает забег', async ({ page }) => {
-  const errors = await openGame(page, { 'boss-phases': '["robot"]', 'boss-quiz': 'none' });
+  const errors = await openGame(page, { 'boss-phases': '["robot"]' });
   await play(page, 'boss');
   await expect(page.locator('#res')).toHaveCount(0);
   await expect(page.locator('.tool-slot:disabled')).toHaveCount(7);

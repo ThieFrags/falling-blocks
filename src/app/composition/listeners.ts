@@ -1,5 +1,6 @@
 /** кто откликается на события логики: картинка, звук, окна */
 import type { Listeners } from '../../domain/events/events';
+import { game } from '../../domain/state/state';
 import { dropFocus } from '../common/dom';
 import { speaker } from '../common/speaker';
 import { fx } from '../canvas/field/fx';
@@ -8,6 +9,7 @@ import { bossPose, showBossNumber } from '../effects/boss-fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
 import { zapShow } from '../effects/shows/show-phase';
 import { flashScreen, shakeScreen } from '../effects/shows/shows';
+import { showModeGuideOnce } from '../ui/guide';
 import { notifyUi } from '../ui/hooks/use-game-state';
 import { keysOf } from '../ui/key-names';
 import { showGameOver, showPause, showRunResult, showVictory } from '../ui/overlay';
@@ -33,7 +35,6 @@ export const LISTENERS: Listeners = {
   // надписи
   bonus: text => showMessage(text),
   mistake: ({ text, cells }) => showMessage(text, { isMistake: true, cells }),
-  penalty: ({ title, effects }) => showMessage(title, { isMistake: true, effects }),
   judge: verdict => {
     uiState.verdict = { ...verdict };
   },
@@ -104,6 +105,7 @@ export const LISTENERS: Listeners = {
   choiceOpened: () => {
     notifyUi();
     speaker.play('click');
+    if (game.mode === 'rogue') showModeGuideOnce('rogue'); // своего экрана у рогалика нет, первым открывается выбор
   },
   choiceChanged: () => {
     notifyUi();
@@ -129,13 +131,22 @@ export const LISTENERS: Listeners = {
     clearMessages();
     openScreen('menu');
   },
-  setupOpened: () => openScreen('setup'),
-  battleOpened: () => openScreen('boss'),
+  setupOpened: () => {
+    openScreen('setup');
+    showModeGuideOnce(game.mode);
+  },
+  battleOpened: () => {
+    openScreen('boss');
+    showModeGuideOnce('boss');
+  },
   legendOpened: () => {
     clearMessages();
     openScreen('legend');
     dropFocus();
   },
-  climbOpened: () => openScreen('climb'),
+  climbOpened: () => {
+    openScreen('climb');
+    showModeGuideOnce('climb');
+  },
   themeChanged: applyTheme,
 };

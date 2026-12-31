@@ -74,7 +74,6 @@ export function leaveBoss() {
     curses: {},
     slippery: 0,
     bombLeft: 0,
-    rageLeft: 0,
     ...freshTricks(),
     ...freshPhase(),
   });
@@ -104,7 +103,6 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     x: 0,
     lane: 0,
     laneLeft: BOSS_MOVE.firstPauseMs,
-    rageLeft: 0,
     springReady: false,
     extra: difficulty().steal ? stolenTrick(key) : null,
     thrown: 0,
@@ -134,7 +132,6 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
 
 export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
-  boss.rageLeft = Math.max(0, boss.rageLeft - dt);
   moveBoss(dt);
   tickPhase(dt);
   tickTricks(dt);

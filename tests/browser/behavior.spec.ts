@@ -46,7 +46,7 @@ test('старые сохранения читаются', async ({ page }) => {
     keys: '{"left":["KeyA"]}',
     'boss-level': 'nightmare',
     'boss-mode': 'king',
-    'boss-quiz': 'none',
+    'boss-quiz': 'none', // до патча 4.1, теперь не читаем
     'boss-wins': '["king"]', // самый старый вид, списком
     achievements: '{"spin":true}',
     'achievement-count': '{"parry":3}',
@@ -78,7 +78,7 @@ test('старые сохранения читаются', async ({ page }) => {
     sdf: 41,
     dcd: 20,
     bossLevel: 'nightmare',
-    questions: { quiz: { isOn: true, topic: 'craft' }, boss: { isOn: false } },
+    quizTopic: 'craft',
     bossWins: { king: 2 },
   });
   expect(settings.binds.left).toEqual(['KeyA']);

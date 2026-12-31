@@ -10,6 +10,7 @@ for (const pack of Object.keys(LAUNCHES))
     page.on('pageerror', e => errors.push(e.stack ?? e.message));
     await page.addInitScript(() => {
       localStorage.setItem('blocks-guide', '1'); // без обучения при первом заходе
+      localStorage.setItem('blocks-guide-modes', 'quiz,rhythm,boss,rogue,climb');
       for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'on'); // сами они выключены
     });
     await page.goto('/');

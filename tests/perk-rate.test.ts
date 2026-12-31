@@ -1,21 +1,18 @@
 // Как часто забег даёт причмочки: одна за этаж, за второй комнатой припасы или передышка.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RUN_FLOORS } from '../src/domain/config/modes/rogue-floors';
 import { HEAL_ROWS, REWARD_CHOICE, SUPPLIES } from '../src/domain/config/modes/rogue-rewards';
-import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { ACHIEVEMENTS } from '../src/domain/content/achievements';
 import { keys } from '../src/domain/common/utils';
 import type { Cue } from '../src/domain/ports/ports';
 import { stage } from '../src/domain/ports/ports';
-import { choice, climb, game, progress, quiz, run } from '../src/domain/state/state';
+import { choice, climb, game, progress, run } from '../src/domain/state/state';
 import { spawnPiece } from '../src/domain/engine/lock';
-import { reply } from '../src/domain/mechanics/questions/answers';
-import { cardsOnChoice, freeRelics } from '../src/domain/mechanics/rewards/rewards';
+import { pickChoice } from '../src/domain/mechanics/rewards/choice';
+import { freeRelics } from '../src/domain/mechanics/rewards/rewards';
 import { shopPrice } from '../src/domain/mechanics/rewards/shop';
 import { openDoors } from '../src/domain/mechanics/run/doors';
 import { finishRoom } from '../src/domain/mechanics/run/run';
 import { startRoom } from '../src/domain/mechanics/run/rooms';
-import { openTrivia } from '../src/domain/mechanics/run/trivia';
 import { stockTotal } from '../src/domain/mechanics/tools/stock';
 import { filledCells, setField, startMatch } from './helpers';
 
@@ -34,6 +31,14 @@ describe('награда за комнату', () => {
     startRoom('rows');
     finishRoom();
     expect(choice.open!.title).toBe('Выбери причмочку');
+    expect(choice.open!.options).toHaveLength(REWARD_CHOICE.cards);
+  });
+
+  it('после причмочки сразу двери, вопросов в забеге нет', () => {
+    startRoom('rows');
+    finishRoom();
+    pickChoice(0);
+    expect([choice.open!.title, game.state]).toEqual(['Куда пойдём?', 'choice']);
   });
 
   it('двери всегда предлагают разное: припасы и передышку', () => {
@@ -66,30 +71,6 @@ describe('награда за комнату', () => {
     finishRoom();
     expect(filledCells()).toBe(9);
     expect(choice.open).toBeNull();
-  });
-});
-
-describe('викторина без ошибок', () => {
-  const answerAll = () => {
-    openTrivia();
-    for (let n = 0; n < TRIVIA.questions; n++) reply(quiz.solution!);
-  };
-
-  it('лишняя карточка ждёт следующий выбор', () => {
-    answerAll();
-    expect(cardsOnChoice()).toBe(REWARD_CHOICE.cards + REWARD_CHOICE.luckyExtra);
-  });
-
-  it('на последнем этаже её не обещают: выбирать уже не из чего', () => {
-    run.floor = RUN_FLOORS;
-    answerAll();
-    expect(run.lucky).toBe(false);
-    const banner = vi
-      .mocked(stage.play)
-      .mock.calls.map(([cue]) => cue)
-      .filter(cue => cue.kind === 'banner')
-      .at(-1);
-    expect(JSON.stringify(banner)).not.toContain('карточек');
   });
 });
 

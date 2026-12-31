@@ -4,7 +4,7 @@ import { plural } from '../common/utils';
 import { RUN_FLOORS } from '../config/modes/rogue-floors';
 
 // У каждого режима своя музыка (audio/music/tracks) и вид (canvas/scenery/themes).
-// О чём спрашивают, решает тема: content/topics. В «Вопросах» вид и музыка тоже от неё.
+// Вопросы есть только в режиме quiz: о чём спрашивают, какой вид и музыка, решает тема из content/topics.
 const modes = {
   classic: {
     name: 'Классика',
@@ -25,7 +25,6 @@ const modes = {
     name: 'Ритмика',
     info: 'всё в такт музыке',
     theme: 'club',
-    themeWithQuestions: 'arena',
     track: 'rhythm',
     music: 'техно',
   },

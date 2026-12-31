@@ -41,7 +41,10 @@ const canUseWebGL = (page: Page) =>
   page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
 
 test('в новой игре свет и ЭЛТ выключены', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('blocks-guide', '1'));
+  await page.addInitScript(() => {
+    localStorage.setItem('blocks-guide', '1');
+    localStorage.setItem('blocks-guide-modes', 'quiz,rhythm,boss,rogue,climb');
+  });
   await page.goto('/');
   await page.waitForFunction(() => window.__game);
   await page.click('#open');

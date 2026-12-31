@@ -27,13 +27,13 @@ import {
 } from './singularity-threats';
 import { TRICKS } from './singularity-tricks';
 
-const { phases, extras, ms, maxRepeats, knownEntries } = SINGULARITY;
+const { phases, extras, ms, damage, maxRepeats, knownEntries } = SINGULARITY;
 
 const PHASE_TEXTS = [
   {
     name: 'Притяжение',
     rule: 'Фигуры летят к кубу по кругу: сверху, справа, снизу, слева.',
-    help: 'Заполни грань и жми F. А если закрыть весь контур с углами, он рванёт сам.',
+    help: `Заполни грань и жми F: ${damage.face} урона. А закроешь весь контур с углами, он рванёт сам, и это уже ${damage.shell}.`,
   },
   {
     name: 'Вдох',
@@ -125,7 +125,7 @@ export const singularity: Legend<SingularityBattle> = {
   steering:
     'Стрелки поперёк полёта двигают, по полёту ускоряют, навстречу поворачивают. Фигуру, пущенную мимо, куб втянет, подлечится и дёрнет к себе все блоки. Потом он ненадолго сыт.',
   powers: {
-    power: 'разрядить готовые грани',
+    power: `разрядить готовые грани, по ${damage.face} урона за каждую`,
     powerLeft: 'впустить фигуру с соседнего края против часовой, нужен заряд',
     powerRight: 'то же по часовой',
   },

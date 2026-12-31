@@ -1,12 +1,8 @@
 /** игровой цикл */
 import type { GameState } from '../../domain/types';
-import { FALL_PAUSE, FALL_PAUSE_UNDER_EFFECT } from '../../domain/config/shared/piece-speed';
+import { FALL_PAUSE_UNDER_EFFECT } from '../../domain/config/shared/piece-speed';
 import { BOSS_ITEMS } from '../../domain/config/modes/boss-items';
-import {
-  FULL_CRAFT_FALL_PAUSE_MS,
-  QUIZ_STREAK,
-  SKIP_PENALTY,
-} from '../../domain/config/modes/quiz-questions';
+import { QUIZ_STREAK, SKIP_PENALTY } from '../../domain/config/modes/quiz-questions';
 import { HASTE_CURSE_SHARE } from '../../domain/config/modes/rogue-rooms';
 import { UPGRADES_POWER } from '../../domain/config/modes/rogue-upgrades';
 import { game, quiz, run } from '../../domain/state/state';
@@ -14,6 +10,7 @@ import { hasCurse, isBossFight } from '../../domain/rules/boss';
 import { fallInterval } from '../../domain/rules/difficulty';
 import { isFrozen } from '../../domain/rules/frozen';
 import { floorCurse, hasCat, perk } from '../../domain/rules/perks';
+import { questionPace } from '../../domain/rules/quiz';
 import { isRhythm } from '../../domain/rules/rhythm';
 import { fallStep } from '../../domain/engine/landing';
 import { tickLanding } from '../../domain/engine/lock';
@@ -45,7 +42,7 @@ export function loop(time: number) {
   if (running) quiz.slowLeft = Math.max(0, quiz.slowLeft - dt);
   if (game.state === 'play' && !isFrozen()) quiz.hasteLeft = Math.max(0, quiz.hasteLeft - dt); // на вопросе и под знаком «STOP» ускорение ждёт
   tickShows();
-  if (isRhythm()) rhythmTick(dt);
+  if (isRhythm()) rhythmTick();
   if (!isFrozen()) {
     if (game.state === 'play') autoShift(dt);
     if (running && !isRhythm()) gravityTick(dt);
@@ -94,7 +91,6 @@ export function fallDelay() {
     (hasCurse('mic') ? BOSS_ITEMS.mic.fallPause : 1) *
     (1 + UPGRADES_POWER.feather.fallPauseShare * perk('feather')) *
     (floorCurse('haste') ? 1 - HASTE_CURSE_SHARE : 1);
-  // пока решаем: не быстрее 1-го уровня
   if (game.state !== 'quiz') return quiz.hasteLeft ? normal / SKIP_PENALTY.haste : normal;
-  return Math.max(normal, quiz.craft?.mode === 'full' ? FULL_CRAFT_FALL_PAUSE_MS : FALL_PAUSE.firstLevelMs);
+  return Math.max(normal, questionPace().fallPauseMs);
 }

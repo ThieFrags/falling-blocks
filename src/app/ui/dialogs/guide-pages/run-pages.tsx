@@ -1,0 +1,149 @@
+/** правила забега: рогалик и «Подъём» */
+import { decimal, keys, percent, plural, seconds } from '../../../../domain/common/utils';
+import { RUN_FLOORS } from '../../../../domain/config/modes/rogue-floors';
+import { FURY } from '../../../../domain/config/modes/rogue-fury';
+import { RELIC_LIMIT, REWARD_CHOICE } from '../../../../domain/config/modes/rogue-rewards';
+import { SHOP_PRICES } from '../../../../domain/config/modes/rogue-shop-prices';
+import { UPGRADER } from '../../../../domain/config/modes/rogue-upgrader';
+import { COLORS } from '../../../../domain/config/shared/piece-shapes';
+import { RESOURCE_INCOME } from '../../../../domain/config/shared/resource-income';
+import { TOOLS } from '../../../../domain/config/shared/tool-prices';
+import {
+  DOOR_REWARDS,
+  FLOOR_CURSES,
+  RELICS,
+  ROOMS,
+  UPGRADES,
+  runIncome,
+} from '../../../../domain/content/cards';
+import { CLIMB_STEPS } from '../../../../domain/content/climb';
+import { PRANKS } from '../../../../domain/content/pranks';
+import { RISKS } from '../../../../domain/content/risks';
+import { icon } from '../../../canvas/sprites/icons';
+import { keysOf } from '../../key-names';
+import { ToolHelp } from '../tool-help';
+import { Row, art } from './page';
+import type { GuidePage } from './page';
+
+// строки для сборок собираются из карточек, поэтому новые появятся здесь сами
+const BUILDS = [...new Set(Object.values(RELICS).map(relic => relic.build))];
+
+function BuildRow({ build }: { build: string }) {
+  const names = (cards: Record<string, { name: string; build?: string }>) =>
+    Object.values(cards)
+      .filter(card => card.build === build)
+      .map(card => card.name)
+      .join(', ');
+  const upgrades = names(UPGRADES);
+  const relic = Object.values(RELICS).find(r => r.build === build)!;
+  return (
+    <Row
+      of={relic}
+      name={build}
+      text={(upgrades && `Обычные: ${upgrades}. `) + `Редкие: ${names(RELICS)}.`}
+    />
+  );
+}
+
+export const RUN_PAGES: GuidePage[] = [
+  {
+    title: 'Забег',
+    draw(c) {
+      const { say } = art(c);
+      (['prism', 'dynamite', 'cat'] as const).forEach((name, i) => {
+        c.fillStyle = i === 1 ? '#ffd23f' : '#3a5580';
+        c.fillRect(38 + i * 72, 8, 60, 84);
+        c.fillStyle = '#182440';
+        c.fillRect(42 + i * 72, 12, 52, 76);
+        c.imageSmoothingEnabled = false;
+        c.drawImage(icon(name), 52 + i * 72, 26, 32, 32);
+        say(String(i + 1), 68 + i * 72, 76, 14);
+      });
+    },
+    text: () => [
+      `${RUN_FLOORS} этажей, на каждом две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
+      'За первую комнату выбираешь причмочку, потом одну из двух дверей.',
+      `За комнатой ждёт награда: ${Object.values(DOOR_REWARDS)
+        .map(r => `${r.name} (${r.text.toLowerCase()})`)
+        .join(' или ')}. За второй дверью бывают лавка, сундук или UPGRADER, там боя нет.`,
+      'Завалило: теряешь сердце, и верх поля сгорает. Сердца кончились, и забег окончен.',
+    ],
+  },
+  {
+    title: 'Комнаты',
+    text: () => [
+      'Цели ниже для первого этажа, дальше они растут.',
+      `Проклятие из сундука держится до конца этажа: ${Object.values(FLOOR_CURSES).join('; ').toLowerCase().replace('hold', 'Hold')}.`,
+    ],
+    rows: () => Object.values(ROOMS).map(r => <Row key={r.name} of={r} name={r.name} text={r.text(1)} />),
+  },
+  {
+    title: 'Причмочки',
+    text: () => [
+      'Одну и ту же можно взять несколько раз: она станет сильнее. Не нравится выбор, смени его за ресурсы.',
+      `Редкие причмочки меняют правила, с собой не больше ${RELIC_LIMIT}. Каждый босс оставляет трофей.`,
+      'Новые открываются за достижения, список в меню.',
+      'Лучше всего работают причмочки одной сборки:',
+    ],
+    rows: () => BUILDS.map(build => build && <BuildRow key={build} build={build} />),
+  },
+  {
+    title: 'Сувениры',
+    text: () => [
+      `Предметы крафта и кот в забеге это сувениры. На старте выбираешь один из ${REWARD_CHOICE.souvenirs}, потом ещё по одному за каждого второго босса.`,
+      `Ресурсов меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}. Трать с умом.`,
+    ],
+    rows: () => keys(TOOLS).map(tool => <ToolHelp key={tool} tool={tool} />),
+  },
+  {
+    title: 'Кот, ярость и живые фигуры',
+    draw(c) {
+      const { many } = art(c);
+      c.imageSmoothingEnabled = false;
+      c.drawImage(icon('cat'), 48, 20, 40, 40);
+      many(
+        [
+          [2, 3],
+          [3, 3],
+          [4, 3],
+          [2, 4],
+          [4, 4],
+        ],
+        COLORS[0],
+      );
+      c.drawImage(icon('fish'), 100, 28, 28, 28);
+      c.drawImage(icon('flame'), 184, 18, 64, 64);
+    },
+    text: () => [
+      `Кот гуляет по блокам и иногда скидывает верхний. Рыбу дают за ряды. Покорми его (${keysOf('fish')}), и он съест самый мешающий блок.`,
+      `Ярость копится от рядов и взрывов. Полная шкала (${keysOf('fury')}): ${plural(FURY.blasts, 'следующая фигура взорвётся', 'следующие фигуры взорвутся', 'следующих фигур взорвутся')}, если успеть за ${seconds(FURY.durationMs)}.`,
+      'Со второго этажа попадаются живые фигуры: лёд скользит до стены, песок осыпается в щели, лава прожигает блок под собой.',
+    ],
+  },
+  {
+    title: 'Лавка, UPGRADER и пакости',
+    text: () => [
+      `В лавке платишь любыми ресурсами. На первом этаже причмочка стоит ${SHOP_PRICES.card}, редкая ${SHOP_PRICES.relic}, легендарная ${SHOP_PRICES.legendary}, сердце ${SHOP_PRICES.heart}. Выше дороже.`,
+      `UPGRADER: поставь свои вещи и выбери цель. Чем дороже ставка, тем больше шанс, но не выше ${percent(UPGRADER.maxChance)}%. Стрелка встала не на зелёное, и ставка сгорела.`,
+      `Рычаг риска: ${Object.values(RISKS)
+        .map(({ name, text }) => `«${name}»: ${text[0].toLowerCase()}${text.slice(1)}`)
+        .join('. ')}.`,
+      'Со второго этажа в комнатах случаются пакости, о них предупреждают заранее:',
+    ],
+    rows: () => Object.values(PRANKS).map(p => <Row key={p.name} of={p} name={p.name} text={p.text} />),
+  },
+];
+
+export const CLIMB_PAGE: GuidePage = {
+  title: 'Подъём',
+  text: () => [
+    'Тот же рогалик, но сложнее, и между забегами копятся осколки. Их дают комнаты, боссы и победа, при проигрыше они остаются.',
+    'В мастерской осколки меняются на покупки навсегда.',
+    `Победа открывает следующую из ${CLIMB_STEPS.length} ступеней. Усложнения складываются: на пятой действуют все первые пять.`,
+    'Дальше правила забега, они те же, что в рогалике.',
+  ],
+  rows: () =>
+    CLIMB_STEPS.map((s, i) => (
+      <Row key={s.name} of={{ icon: 'flag' }} name={`${i + 1}. ${s.name}`} text={s.text} />
+    )),
+};

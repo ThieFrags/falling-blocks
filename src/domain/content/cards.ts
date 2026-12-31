@@ -123,13 +123,6 @@ const upgrades = {
     max: 3,
     text: n => `В начале комнаты: ${resources(runIncome(n * UPGRADES_POWER.toolbox.resources))}`,
   },
-  hint: {
-    name: 'Подсказка',
-    build: 'Умник',
-    icon: 'book',
-    max: 1,
-    text: n => `В викторине подсвечивает неверные ответы: ${n * UPGRADES_POWER.hint.wrongOptions}`,
-  },
   heavy: {
     name: 'Тяжёлые ряды',
     build: 'Мастер рядов',
@@ -256,12 +249,6 @@ const relics = {
     build: 'Крафтер',
     icon: 'anvil',
     text: 'Каждый третий предмет крафта бесплатный',
-  },
-  genius: {
-    name: 'Диплом гения',
-    build: 'Умник',
-    icon: 'diploma',
-    text: 'Верный ответ в викторине сжигает нижний ряд',
   },
   stick: {
     name: 'Заначка палок',

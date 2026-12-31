@@ -127,16 +127,3 @@
   margin-top: 8px;
   font-size: 0.88rem;
 }
-.topic-row {
-  margin-top: 8px;
-}
-/* место остаётся: выбор режима ритма и кнопки не прыгают */
-.topic-row.off {
-  visibility: hidden;
-}
-@media (min-width: 900px) {
-  #bossScreen .options {
-    grid-template-columns: 2fr 3fr;
-    width: min(100%, 980px);
-  }
-}

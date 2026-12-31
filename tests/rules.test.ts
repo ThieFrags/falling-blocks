@@ -48,11 +48,7 @@ describe('скорость', () => {
 });
 
 describe('фиксация', () => {
-  it('ждёт полсекунды, а на вопросе пять', () => {
-    expect(lockDelay()).toBe(500);
-    game.state = 'quiz';
-    expect(lockDelay()).toBe(5000);
-  });
+  it('ждёт полсекунды', () => expect(lockDelay()).toBe(500));
   it('растёт от причмочки и мастерской', () => {
     Object.assign(run, { active: true, climb: true, cards: { patience: 3 } });
     Object.assign(climb, { levels: { grip: 2 } });

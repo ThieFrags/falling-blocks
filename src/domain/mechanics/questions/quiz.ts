@@ -2,26 +2,17 @@
 import type { Action } from '../../types';
 import { dice, shuffle } from '../../common/random';
 import { QUIZ_LOCK } from '../../config/modes/quiz-questions';
-import { RUN_QUIZ } from '../../config/modes/rogue-floors';
-import { TRIVIA } from '../../config/modes/rogue-rooms';
-import { NATURE } from '../../content/questions/nature';
 import { TOPICS } from '../../content/topics';
 import { emit } from '../../events/events';
-import { game, input, landing, quiz, run } from '../../state/state';
+import { game, input, landing, quiz } from '../../state/state';
 import { fallInterval } from '../../rules/difficulty';
 import { makeCraftQuestion } from './craft';
 
-// тема партии, а в забеге у каждого этажа своя
-const floorQuiz = () => (run.active ? RUN_QUIZ[run.floor - 1] : null);
-const quizTopic = () => TOPICS[floorQuiz()?.topic ?? game.topic!];
-function quizPool() {
-  const grades = floorQuiz()?.grades;
-  return grades ? NATURE[grades] : quizTopic().pool;
-}
+const quizTopic = () => TOPICS[game.topic!];
 
 // вопросы без повторов, пока не пройдут все
 export const drawQuestion = () => {
-  if (!quiz.deck.length) quiz.deck = shuffle([...quizPool()]);
+  if (!quiz.deck.length) quiz.deck = shuffle([...quizTopic().pool]);
   return quiz.deck.pop()!;
 };
 
@@ -35,7 +26,7 @@ export function rollQuizLock() {
 }
 
 export function nextQuestion() {
-  Object.assign(quiz, { options: [], craft: null, hints: [] });
+  Object.assign(quiz, { options: [], craft: null });
   if (quizTopic() === TOPICS.craft) {
     makeCraftQuestion(drawQuestion());
     return;
@@ -43,30 +34,41 @@ export function nextQuestion() {
   const [question, right, ...wrong] = drawQuestion();
   quiz.solution = right;
   quiz.options = shuffle([right, ...wrong]);
-  quiz.title = quizTitle(quizTopic().title);
+  quiz.title = quizTopic().title;
   quiz.question = question;
 }
 
+// Вопрос закреплён за фигурой: закрыл и открыл снова, а он тот же, и время на ответ идёт дальше.
+// Иначе «Отменой» можно выбирать вопрос полегче.
 export function openQuiz(action: Action) {
   quiz.pending = action;
   game.state = 'quiz';
   input.dirs = [];
   input.soft = false;
-  nextQuestion();
+  if (!quiz.isAsked) {
+    Object.assign(quiz, { isAsked: true, waited: 0 });
+    nextQuestion();
+  }
   emit('quizOpened');
 }
 
-// ошибка, отмена и упавшая фигура сбрасывают серию
+// Спрятать вопрос без ответа: «Отмена», окно поверх игры, скрытая вкладка.
+// Таймеры фигуры не трогаем: иначе, открывая и закрывая вопрос, её можно держать в воздухе.
+export function hideQuiz() {
+  quiz.streak = 0;
+  emit('quizClosed');
+  game.state = 'play';
+}
+
+// ответил или фигура уже легла; ошибка и упавшая фигура сбрасывают серию
 export function closeQuiz(answered?: boolean) {
   if (!answered) quiz.streak = 0;
+  quiz.isAsked = false;
   game.fallTime = Math.min(game.fallTime, fallInterval() / 2);
   landing.time = 0;
   emit('quizClosed');
   game.state = 'play';
 }
-
-export const quizTitle = (text: string) =>
-  run.trivia ? `Викторина, вопрос ${run.trivia.asked + 1} из ${TRIVIA.questions}` : text;
 
 export function showQuizMistake() {
   if (quiz.craft?.mode === 'full')

@@ -5,7 +5,7 @@ import type { RhythmMode } from '../src/domain/types';
 import { HIT_WINDOW_MS, RHYTHM_MODES } from '../src/domain/config/modes/rhythm-timing';
 import { BARS, BEATS, SONG, hitsBetween } from '../src/domain/content/song';
 import { sound } from '../src/domain/ports/ports';
-import { game, quiz, rhythm, settings } from '../src/domain/state/state';
+import { game, rhythm, settings } from '../src/domain/state/state';
 import { judge, marksBetween, onBeat, rhythmStart, rhythmTick } from '../src/domain/mechanics/rhythm';
 import { delayOf } from '../src/infrastructure/audio/song/calibration';
 import { createSilentClock } from '../src/infrastructure/audio/song/song-clock';
@@ -151,16 +151,6 @@ describe('оба режима', () => {
     },
   );
 
-  it.each(Object.keys(RHYTHM_MODES) as RhythmMode[])('на замке промах не роняет фигуру, %s', mode => {
-    play(mode);
-    Object.assign(quiz, { locked: true });
-    const first = piece();
-    setSong(8.25);
-    for (let i = 0; i < 5; i++) expect(onBeat()).toBe(false);
-    expect(piece()).toBe(first);
-    expect(rhythm.combo).toBe(0);
-  });
-
   it('отсчёт ничего не штрафует, а на первый удар можно нажать чуть раньше', () => {
     play('hard');
     const first = piece();
@@ -185,10 +175,10 @@ describe('оба режима', () => {
     play('soft');
     const steps = (from: number, to: number) => {
       setSong(from);
-      rhythmTick(16);
+      rhythmTick();
       const before = piece().y;
       setSong(to);
-      rhythmTick(16);
+      rhythmTick();
       return piece().y - before;
     };
     expect(steps(0.9, 1.01)).toBe(1);
@@ -228,34 +218,4 @@ describe('настройка на слух', () => {
     expect(delayOf([80, 80, 80])).toBe(null);
     expect(delayOf([-240, 200, -100, 150, 20, -180, 230, 90, -60, 170])).toBe(null);
   });
-});
-
-describe('ускорение за пропущенный вопрос', () => {
-  // сколько клеток фигура пролетит за часть песни
-  function cells(part: number, hasteLeft: number) {
-    play('soft');
-    putPiece(T, 3, 0);
-    const start = part * BARS * BEATS;
-    Object.assign(rhythm, { seen: start - 0.01, lastFall: start - 1 });
-    let fallen = 0;
-    for (let at = start; at < start + BARS * BEATS; at += 0.026) {
-      Object.assign(quiz, { hasteLeft, locked: false });
-      setSong(at);
-      const { y } = piece();
-      rhythmTick(16);
-      fallen += piece().y - y;
-      piece().y = 0; // чтобы не долетела до дна
-    }
-    return fallen;
-  }
-
-  it.each(SONG.map((s, i) => [s.name, i] as const))(
-    'в части «%s» шагов больше примерно в 1,3 раза',
-    (_, i) => {
-      const usual = cells(i, 0);
-      expect(cells(i, 15000) - usual).toBe(BARS);
-      expect((usual + BARS) / usual).toBeGreaterThanOrEqual(1.25);
-      expect((usual + BARS) / usual).toBeLessThanOrEqual(1.34);
-    },
-  );
 });
