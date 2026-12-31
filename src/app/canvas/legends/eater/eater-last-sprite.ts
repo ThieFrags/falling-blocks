@@ -18,6 +18,7 @@ import {
   toSide,
 } from './eater-sprite';
 import { sway } from './eater-stage';
+import type { Brush } from '../../pixi/brush';
 
 export const LAST_SKIN: Paints = {
   fur: '#c3a4c9',
@@ -87,7 +88,7 @@ const between = (from: Point, to: Point, k: number): Point => [
   mix(from[1], to[1], k),
 ];
 
-export function paintLastEater(c: CanvasRenderingContext2D, pose: EaterPose) {
+export function paintLastEater(c: Brush, pose: EaterPose) {
   const p = shifted(pixelPainter(SPRITE_SIZE, SPRITE_SIZE)),
     { shut } = FACES,
     face = FACES[pose.side],

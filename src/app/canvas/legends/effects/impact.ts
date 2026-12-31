@@ -2,8 +2,9 @@
 import { DISPLAY_FONT } from '../../../common/fonts';
 import { reducedMotion } from '../../../common/dom';
 import { easeOut } from '../motion';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 // k: ход от 0 до 1
 export function drawShockwave(c: Canvas, x: number, y: number, radius: number, k: number, color: string) {

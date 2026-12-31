@@ -68,6 +68,9 @@ export const ghosts = () =>
 // столбец занят щупальцем
 export const isGrabbed = (x: number) => boss.grab?.stage === 'hold' && boss.grab.col === x;
 
+// пока щупальце держит столбец, ряд почти не собрать, поэтому мусор ждёт
+export const isJunkPaused = () => boss.grab?.stage === 'hold';
+
 // фигура из Hold у Бабиздюли, обмен закрыт
 export const isHoldStolen = () => boss.theft?.stage === 'away';
 

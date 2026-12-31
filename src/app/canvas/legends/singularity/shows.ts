@@ -26,8 +26,9 @@ import {
   centerOf,
   facePoint,
 } from './scene';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 interface Stage {
   c: Canvas;
   battle: SingularityBattle;

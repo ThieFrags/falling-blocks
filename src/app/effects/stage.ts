@@ -27,14 +27,10 @@ import { spinShow, tickSpin } from './shows/show-spin';
 import { drawStop, stopShow } from './shows/show-stop';
 import { drawTsunami, tsunamiShow } from './shows/show-tsunami';
 import { clearShows } from './shows/shows';
+import type { Brush } from '../canvas/pixi/brush';
+import { clearCanvas, paintCanvas } from '../canvas/pixi/page-canvas';
 
-type ShowPainter<K extends ShowKind> = (
-  c: CanvasRenderingContext2D,
-  show: Show<K>,
-  W: number,
-  H: number,
-  dt: number,
-) => void;
+type ShowPainter<K extends ShowKind> = (c: Brush, show: Show<K>, W: number, H: number, dt: number) => void;
 export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
   laser: drawLaser,
   rainbow: drawRainbow,
@@ -54,7 +50,7 @@ export const SHOW_PAINTERS: { [K in ShowKind]: ShowPainter<K> } = {
 };
 
 // фигура и её тень поверх любых взрывов: игрок всегда видит, чем управляет
-export function drawPieceOnTop(c: CanvasRenderingContext2D) {
+export function drawPieceOnTop(c: Brush) {
   const r = boardRect();
   c.save();
   c.translate(r.left, r.top);
@@ -69,14 +65,17 @@ export function drawPieceOnTop(c: CanvasRenderingContext2D) {
 export function tickShows() {
   if (!fx.shows.length) return;
   const cv = $<HTMLCanvasElement>('epic'),
-    c = cv.getContext('2d')!,
     W = innerWidth,
     H = innerHeight; // без учёта плотности экрана: эффектам нужна плавность, а не чёткость
   if (cv.width !== W || cv.height !== H) {
     cv.width = W;
     cv.height = H;
   }
-  c.clearRect(0, 0, W, H);
+  paintCanvas(cv, c => drawShows(c, W, H));
+  if (!fx.shows.length) clearCanvas(cv);
+}
+
+function drawShows(c: Brush, W: number, H: number) {
   for (const e of [...fx.shows]) {
     if (e.blocking && game.state === 'pause') {
       e.start = performance.now() - e.t; // на паузе плашки и выход босса ждут
@@ -95,7 +94,6 @@ export function tickShows() {
     e.onEnd?.();
   }
   if (!isFrozen() && ['play', 'quiz'].includes(game.state)) drawPieceOnTop(c);
-  if (!fx.shows.length) c.clearRect(0, 0, W, H);
 }
 
 // порт stage: логика просит эффект, а как он выглядит и звучит, решают effects/shows/show-*

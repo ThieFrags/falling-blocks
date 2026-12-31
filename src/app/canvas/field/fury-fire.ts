@@ -1,4 +1,5 @@
 /** пиксельное пламя на шкале готовой ярости */
+import type { Brush } from '../pixi/brush';
 
 export const FURY_FIRE_WIDTH = 168;
 export const FURY_FIRE_HEIGHT = 44;
@@ -13,10 +14,9 @@ const FLAME_LAYERS = [
   { color: '#fff2a1', height: 0.34, width: 0.48, sway: 0.5 },
 ];
 
-export function drawFuryFire(c: CanvasRenderingContext2D, elapsedMs: number, still: boolean) {
+export function drawFuryFire(c: Brush, elapsedMs: number, still: boolean) {
   const time = elapsedMs / 1000;
   const ignition = Math.max(0, 1 - elapsedMs / IGNITION_MS);
-  c.clearRect(0, 0, FURY_FIRE_WIDTH, FURY_FIRE_HEIGHT);
 
   // Языки качаются независимо. Горячая сердцевина поднимается вслед за оранжевым краем.
   const tongues = Array.from({ length: TONGUES }, (_, i) => {

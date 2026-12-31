@@ -1,5 +1,6 @@
 /* ═══ styles/upgrader.css: машина UPGRADER ═══ */
 #upgrader {
+  --legend: #d07bff;
   position: fixed;
   inset: 0;
   z-index: 15;
@@ -75,6 +76,10 @@
   background: color-mix(in srgb, #ffd23f 12%, var(--well));
   box-shadow: inset 0 0 0 3px #e0a92a;
 }
+.upg-target[data-legendary] {
+  background: color-mix(in srgb, var(--legend) 16%, var(--well));
+  box-shadow: inset 0 0 0 3px var(--legend);
+}
 .upg-target > .px {
   flex: none;
   width: 56px;
@@ -101,6 +106,10 @@
   display: block;
   width: 32px;
   height: 32px;
+}
+.upg-chip .upg-crumbs {
+  height: 56px; /* в 1,75 раза выше иконки, см. canvas/sprites/crumble */
+  margin-bottom: -24px;
 }
 .upg-chip i {
   position: absolute;
@@ -151,6 +160,10 @@
 .upg-tile:is([data-kind='relic'], [data-kind='souvenir']) {
   background: color-mix(in srgb, #ffd23f 12%, var(--panel));
 }
+.upg-tile[data-legendary] {
+  background: color-mix(in srgb, var(--legend) 18%, var(--panel));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--legend) 60%, var(--line));
+}
 .upg-tile:hover:enabled,
 .upg-tile[aria-pressed='true'] {
   box-shadow: 0 0 0 3px var(--accent);
@@ -171,9 +184,106 @@
   justify-content: center;
   gap: 12px;
 }
-.upg-tries {
+.upg-risk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 304px;
+}
+.upg-risk-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 3px var(--line);
+}
+.upg-risk-keys button {
+  --risk: #ffe9a0;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  background: var(--panel);
   color: var(--dim);
+  font: 500 0.84rem/1.1 var(--text);
+}
+.upg-risk-keys button[data-risk='bold'] {
+  --risk: #ffb52e;
+}
+.upg-risk-keys button[data-risk='allIn'] {
+  --risk: #ff6a55;
+}
+.upg-risk-keys b {
+  font: 400 0.7rem/1 var(--display);
+}
+.upg-risk-keys button:hover:enabled {
+  color: var(--fg);
+}
+/* выбранный режим вдавлен, как кнопка на пульте */
+.upg-risk-keys button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--risk) 22%, var(--panel));
+  color: var(--risk);
+  box-shadow:
+    inset 0 0 0 3px var(--risk),
+    0 0 12px color-mix(in srgb, var(--risk) 40%, transparent);
+}
+.upg-risk-keys button:disabled {
+  cursor: default;
+}
+.upg-risk-keys button:disabled[aria-pressed='false'] {
+  opacity: 0.4;
+}
+.upg-risk-text {
   font-size: 0.86rem;
+  line-height: 1.25;
+  text-align: center;
+}
+/* итог ложится на эту строку: полстроки из-под плашки не показываем */
+[data-result] .upg-risk-text {
+  visibility: hidden;
+}
+.upg-risk-text span {
+  display: block;
+  color: var(--dim);
+  font-size: 0.78rem;
+}
+.upg-start {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* рычаг: палка с шариком на подставке; при запуске падает вниз и медленно возвращается */
+.upg-lever {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border-bottom: 9px solid #7d8290;
+}
+.upg-lever::before {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 3px;
+  width: 16px;
+  height: 36px;
+  background:
+    linear-gradient(#ff5a48 0 0) 0 0 / 16px 16px no-repeat,
+    linear-gradient(#c9ced8 0 0) 50% 100% / 5px 22px no-repeat;
+  transform: rotate(14deg);
+  transform-origin: 50% 100%;
+}
+.upg-start[data-stage='spin'] .upg-lever::before {
+  animation: upg-pull 1.1s both;
+}
+@keyframes upg-pull {
+  18%,
+  34% {
+    transform: rotate(112deg);
+  }
+  45% {
+    transform: rotate(104deg);
+  }
 }
 .upg-wheel {
   position: relative;
@@ -181,6 +291,7 @@
   aspect-ratio: 1;
 }
 .upg-wheel > .px {
+  position: relative;
   width: 100%;
   height: 100%;
 }
@@ -188,30 +299,44 @@
   position: absolute;
   inset: 0;
   transform: rotate(var(--turn));
+  filter: drop-shadow(0 0 0 #120d0a) drop-shadow(0 0 3px #000);
 }
 /* сама стрелка: торчит из середины к ободу */
 .upg-needle::before {
   content: '';
   position: absolute;
-  left: calc(50% - 15px);
-  top: 5%;
-  width: 30px;
-  height: 27%;
+  left: calc(50% - 14px);
+  top: 11%;
+  width: 28px;
+  height: 24%;
   background: #fff6d8;
   clip-path: polygon(50% 0, 100% 42%, 66% 42%, 66% 100%, 34% 100%, 34% 42%, 0 42%);
 }
-.upg-needle {
-  filter: drop-shadow(0 0 0 #120d0a) drop-shadow(0 0 3px #000);
+.upg-trail {
+  filter: none;
 }
+.upg-trail::before {
+  background: #ffb52e;
+}
+[data-risk='allIn'] .upg-trail::before {
+  background: #ff5a48;
+}
+/* замах, рывок и долгий выбег; та же кривая в effects/shows/show-spin */
 .upg-wheel[data-stage='spin'] .upg-needle {
-  animation: upg-spin var(--spin) cubic-bezier(0.215, 0.61, 0.355, 1);
+  animation: upg-spin var(--spin) both;
 }
 @keyframes upg-spin {
-  from {
+  0% {
     transform: rotate(0turn);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(-0.09turn);
+    animation-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
   }
 }
-.upg-chance {
+.upg-chance,
+.upg-prize {
   position: absolute;
   inset: 0;
   display: grid;
@@ -220,11 +345,51 @@
   gap: 6px;
 }
 .upg-chance b {
-  font: 400 1.7rem/1 var(--display);
+  font: 400 1.5rem/1 var(--display);
 }
 .upg-chance span {
   color: var(--dim);
   font-size: 0.86rem;
+}
+/* выигрыш вылетает из середины круга, за кругом расходятся лучи */
+.upg-prize .px {
+  width: 80px;
+  height: 80px;
+  filter: drop-shadow(0 4px 0 #000a);
+  animation: upg-prize 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.upg-rays {
+  --ray: #ffe07a;
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--ray) 45%, transparent) 0 15deg,
+    transparent 0 30deg
+  );
+  mask: radial-gradient(closest-side, #000 55%, transparent);
+  animation:
+    upg-rays 9s linear infinite,
+    upg-flash 0.5s ease-out;
+}
+.upg-rays[data-legendary] {
+  --ray: var(--legend);
+}
+@keyframes upg-prize {
+  from {
+    transform: scale(0) rotate(-0.4turn);
+  }
+}
+@keyframes upg-rays {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes upg-flash {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
 }
 .upg-foot {
   display: flex;
@@ -248,15 +413,48 @@
   color: var(--accent);
   font-size: 0.8rem;
 }
+/* рывок рычага трясёт машину сильнее всего в начале, на ва-банке ещё и мигает красным */
 #upgrader:has([data-stage='spin']) .upg-board {
-  animation: upg-shake 0.16s steps(2) infinite;
+  animation: upg-shake 0.16s steps(2) 12;
+}
+#upgrader[data-risk='allIn']:has([data-stage='spin']) .upg-board {
+  animation:
+    upg-shake 0.12s steps(2) 34,
+    upg-alarm 0.9s ease-in-out infinite;
+}
+#upgrader:has([data-stage='spin']) .upg-chip .px {
+  animation: upg-fear 0.18s steps(2) infinite;
+}
+#upgrader[data-result='lost'] .upg-board {
+  animation: upg-thud 0.4s steps(6);
 }
 @keyframes upg-shake {
   from {
-    transform: translate(-1px, 0);
+    transform: translate(-2px, 0);
   }
   to {
-    transform: translate(1px, 1px);
+    transform: translate(2px, 1px);
+  }
+}
+@keyframes upg-alarm {
+  50% {
+    background-color: color-mix(in srgb, #ff3b2e 22%, var(--panel));
+  }
+}
+@keyframes upg-fear {
+  from {
+    transform: translateY(-1px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+@keyframes upg-thud {
+  25% {
+    transform: translateY(9px);
+  }
+  60% {
+    transform: translateY(-4px);
   }
 }
 .upg-result {
@@ -296,7 +494,17 @@
   animation: upg-win 0.5s steps(4) 3 alternate;
 }
 [data-result='lost'] .upg-chip {
-  animation: upg-burn 0.9s steps(6) forwards;
+  animation: upg-burn 0.9s 0.5s steps(6) forwards;
+}
+.upg-bonus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: upg-pop 0.35s 0.9s steps(5) both;
+}
+.upg-bonus .px {
+  width: 36px;
+  height: 36px;
 }
 @keyframes upg-win {
   to {
@@ -305,9 +513,9 @@
 }
 @keyframes upg-burn {
   to {
-    opacity: 0.15;
-    filter: grayscale(1) brightness(0.4);
-    transform: translateY(8px) scale(0.8);
+    opacity: 0.25;
+    background: #1b181d;
+    box-shadow: 0 0 0 3px #3a353d;
   }
 }
 .upg-bits i {
@@ -352,11 +560,39 @@
   .upg-grid {
     gap: 12px;
   }
+  .upg-middle {
+    gap: 6px;
+  }
   .upg-wheel {
+    width: 200px;
+  }
+  .upg-risk {
     width: 228px;
+    gap: 4px;
+  }
+  .upg-risk-keys {
+    gap: 4px;
+    padding: 4px;
+  }
+  .upg-risk-keys button {
+    padding: 4px 1px;
+    font-size: 0.74rem;
+  }
+  .upg-risk-keys b {
+    font-size: 0.6rem;
+  }
+  .upg-risk-text {
+    font-size: 0.76rem;
+  }
+  .upg-risk-text span {
+    font-size: 0.7rem;
   }
   .upg-chance b {
-    font-size: 1.2rem;
+    font-size: 1rem;
+  }
+  .upg-prize .px {
+    width: 56px;
+    height: 56px;
   }
   .upg-slot {
     height: 92px;

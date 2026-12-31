@@ -10,6 +10,7 @@ import { speaker } from '../../common/speaker';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { THEMES } from '../../canvas/scenery/themes';
 import { addBit, drawExplosions, shakeScreen, showExplosion, startShow, wrapText } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const TURN_AT = 900, // босс дрожит, потом вспышка и новый облик
   SHORT_MS = 2300, // фазу уже видел: только имя
@@ -69,13 +70,7 @@ function turn(e: Show<'bossPhase'>) {
 
 const bossPlace = (W: number, H: number) => ({ x: W / 2, y: H * 0.32 });
 
-export function drawPhase(
-  c: CanvasRenderingContext2D,
-  e: Show<'bossPhase'>,
-  W: number,
-  H: number,
-  dt: number,
-) {
+export function drawPhase(c: Brush, e: Show<'bossPhase'>, W: number, H: number, dt: number) {
   const { key, isNew, sprite } = e.data,
     { name, theme, phase } = BOSSES[key],
     { t } = e,
@@ -132,7 +127,7 @@ export function drawPhase(
 }
 
 // лучи за спиной босса
-function drawRays(c: CanvasRenderingContext2D, x: number, y: number, size: number, t: number, color: string) {
+function drawRays(c: Brush, x: number, y: number, size: number, t: number, color: string) {
   const alpha = c.globalAlpha;
   c.globalAlpha = alpha * 0.14;
   c.fillStyle = color;
@@ -175,7 +170,7 @@ export function zapShow(what: ToolKey | 'hold') {
   );
 }
 
-export function drawZap(c: CanvasRenderingContext2D, e: Show<'zap'>, W: number, H: number, dt: number) {
+export function drawZap(c: Brush, e: Show<'zap'>, W: number, H: number, dt: number) {
   const { x, y, toX, toY } = e.data,
     STEPS = 9,
     left = 1 - e.t / ZAP_MS;

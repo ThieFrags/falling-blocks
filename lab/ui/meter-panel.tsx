@@ -3,6 +3,8 @@ import { useRef } from 'react';
 import { useGameState } from '../../src/app/ui/hooks/use-game-state';
 import { useFrame } from '../../src/app/ui/hooks/use-paint';
 import { dbText, meter, resetPeak, toDb, wave } from '../meter';
+import type { Brush } from '../../src/app/canvas/pixi/brush';
+import { paintCanvas } from '../../src/app/canvas/pixi/page-canvas';
 
 const FROM_DB = -48,
   TO_DB = 9; // край полосы: у самых громких наложений бывает и выше 0 дБ
@@ -11,6 +13,22 @@ const placeOf = (db: number) => `${Math.max(0, Math.min(100, ((db - FROM_DB) / (
 const WIDTH = 600,
   HEIGHT = 56,
   TOP = 1.6; // уровень у края рисунка; 1 это 0 дБ
+
+// форма звука
+function drawWave(c: Brush) {
+  const y = (v: number) => (HEIGHT / 2) * (1 - v / TOP);
+  c.fillStyle = '#c4203a66'; // выше и ниже этих полос звук срезается
+  c.fillRect(0, 0, WIDTH, y(1));
+  c.fillRect(0, y(-1), WIDTH, HEIGHT);
+  c.fillStyle = '#ffb52e';
+  const part = wave.length / WIDTH;
+  for (let x = 0; x < WIDTH; x++) {
+    const piece = wave.subarray(Math.floor(x * part), Math.floor((x + 1) * part));
+    const top = y(Math.max(...piece)),
+      bottom = y(Math.min(...piece));
+    c.fillRect(x, top, 1, Math.max(1, bottom - top));
+  }
+}
 
 export function MeterPanel() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -22,20 +40,7 @@ export function MeterPanel() {
   useFrame(() => {
     level.current!.style.width = placeOf(toDb(meter.level));
     level.current!.classList.toggle('over', meter.level >= 1);
-    const c = canvas.current!.getContext('2d')!;
-    const y = (v: number) => (HEIGHT / 2) * (1 - v / TOP);
-    c.clearRect(0, 0, WIDTH, HEIGHT);
-    c.fillStyle = '#c4203a66'; // выше и ниже этих полос звук срезается
-    c.fillRect(0, 0, WIDTH, y(1));
-    c.fillRect(0, y(-1), WIDTH, HEIGHT);
-    c.fillStyle = '#ffb52e';
-    const part = wave.length / WIDTH;
-    for (let x = 0; x < WIDTH; x++) {
-      const piece = wave.subarray(Math.floor(x * part), Math.floor((x + 1) * part));
-      const top = y(Math.max(...piece)),
-        bottom = y(Math.min(...piece));
-      c.fillRect(x, top, 1, Math.max(1, bottom - top));
-    }
+    paintCanvas(canvas.current!, drawWave);
   });
 
   return (

@@ -194,7 +194,10 @@ const upgrades = {
     build: 'Защита',
     icon: 'moth',
     max: 2,
-    text: n => `В мусорных рядах дырок больше на ${n * UPGRADES_POWER.holey.holes}`,
+    text: n =>
+      n < UPGRADES_POWER.holey.eatFromLevel
+        ? 'Дырки в мусорных рядах всегда друг под другом'
+        : 'Дырки в мусоре друг под другом, а каждый третий ряд моль съедает',
   },
   echo: {
     name: 'Тяжёлая рука',
@@ -233,7 +236,8 @@ export const SOUVENIRS: Record<SouvenirId, Good> = {
   rewind: { name: 'Часы', icon: 'clock', text: 'Отматывают последний ход' },
 };
 
-// редкие причмочки (в коде relics): меняют правила, с собой не больше RELIC_LIMIT
+// редкие причмочки (в коде relics): меняют правила, с собой не больше RELIC_LIMIT.
+// legendary: самые сильные. Место занимают как все, но выпадают реже и стоят дороже
 const relics = {
   shrapnel: {
     name: 'Мегазаряд',
@@ -264,6 +268,7 @@ const relics = {
     build: 'Мастер рядов',
     icon: 'longpiece',
     text: 'Каждая восьмая фигура: палка',
+    legendary: true,
   },
   spinner: {
     name: 'Бешеная юла',
@@ -313,6 +318,7 @@ const relics = {
     build: 'Мастер рядов',
     icon: 'jelly',
     text: 'Каждая четырнадцатая фигура: желе',
+    legendary: true,
   },
   sack: {
     name: 'Бездонный мешок',
@@ -331,11 +337,13 @@ const relics = {
     build: 'Взрывник',
     icon: 'flame',
     get text() {
-      return `Ярость длится ${seconds(FURY.relicDurationMs)}, а не ${seconds(FURY.durationMs)}`;
+      return `В ярости ${plural(FURY.relicBlasts, 'взрыв', 'взрыва', 'взрывов')} за ${seconds(FURY.relicDurationMs)}, а не ${FURY.blasts} за ${seconds(FURY.durationMs)}`;
     },
   },
 } satisfies Record<string, Relic>;
 export const RELICS: Record<keyof typeof relics, Relic> = relics;
+
+export const isLegendary = (id: UpgradeId | RelicId) => id in RELICS && !!RELICS[id as RelicId].legendary;
 
 // карточка по названию: обычная причмочка или реликвия
 export const cardOf = (id: UpgradeId | RelicId): Upgrade | Relic =>

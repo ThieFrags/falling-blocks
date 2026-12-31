@@ -3,6 +3,7 @@ import type { ThrowKind } from '../../../domain/types';
 import type { Model } from './models';
 import { el } from '../../common/dom';
 import { MODELS } from './models';
+import type { Brush } from '../pixi/brush';
 
 // Псевдо-3D предметы: модель собирается из маленьких кубиков, поворачивается и заранее
 // рисуется в SPIN_FRAMES пиксельных кадров, как спрайты в старых автоматах.
@@ -138,14 +139,7 @@ export function paintItem(canvas: HTMLCanvasElement, kind: ThrowKind) {
 }
 
 // turn: сколько оборотов сделал предмет
-export function drawSpin(
-  c: CanvasRenderingContext2D,
-  kind: ThrowKind,
-  x: number,
-  y: number,
-  size: number,
-  turn: number,
-) {
+export function drawSpin(c: Brush, kind: ThrowKind, x: number, y: number, size: number, turn: number) {
   const frame = ((Math.floor(turn * SPIN_FRAMES) % SPIN_FRAMES) + SPIN_FRAMES) % SPIN_FRAMES;
   c.imageSmoothingEnabled = false;
   c.drawImage(spinFrames(kind)[frame], Math.round(x - size / 2), Math.round(y - size / 2), size, size);

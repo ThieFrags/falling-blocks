@@ -10,9 +10,10 @@ import { emit } from '../../events/events';
 import { boss, game } from '../../state/state';
 import { hasCurse } from '../../rules/boss';
 import { hasTrophy } from '../../rules/perks';
-import { canWrap, cellsWhere, dropCell, glued, junkRow, topOf } from '../../engine/board';
+import { canWrap, cellsWhere, dropCell, glued, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
+import { pushJunkRows } from '../field/garbage';
 import { startPrank } from '../field/pranks';
 
 // сначала сосед сбоку, а если там нечего клеить, то снизу
@@ -94,8 +95,7 @@ export const LANDINGS: Partial<Record<ThrowKind, (col: number) => void>> = {
     for (let i = 0; i < side * side; i++) dropCell(col + (i % side), 'junk');
   },
   rock() {
-    game.grid.shift();
-    game.grid.push(junkRow());
+    pushJunkRows(1);
     emit('sound', 'thud');
   },
   crystal(col: number) {

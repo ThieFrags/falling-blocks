@@ -314,6 +314,19 @@ body:is(.run, .boss) .need b {
   --edge: #e0a92a;
   background: color-mix(in srgb, #ffd23f 13%, var(--panel));
 }
+/* самые сильные: дороже и реже остальных редких */
+.card.legendary {
+  --edge: #d07bff;
+  background: color-mix(in srgb, #d07bff 17%, var(--panel));
+}
+.card-badge {
+  position: absolute;
+  top: -11px;
+  padding: 4px 8px;
+  background: #d07bff;
+  color: #22092f;
+  font: 500 0.66rem/1 var(--display);
+}
 .card .px {
   width: 80px;
   height: 80px;

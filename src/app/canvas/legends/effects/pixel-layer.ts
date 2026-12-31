@@ -1,9 +1,10 @@
 /** мелкий холст и хранение спрайтов: пиксели остаются ровными, а рисуется каждый один раз */
 import { type PixelPainter, pixelPainter } from '../../sprites/pixels';
+import type { Brush } from '../../pixi/brush';
 
 export interface PixelLayer {
   canvas: HTMLCanvasElement;
-  c: CanvasRenderingContext2D;
+  c: Brush;
   clear: () => void;
 }
 

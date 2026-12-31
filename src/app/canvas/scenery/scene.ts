@@ -7,12 +7,14 @@ import { clamp } from '../../../domain/common/utils';
 import { game } from '../../../domain/state/state';
 import { $, el } from '../../common/dom';
 import { THEMES } from './themes';
+import type { Brush } from '../pixi/brush';
+import { paintCanvas } from '../pixi/page-canvas';
 
 // Пиксельные пейзажи: фон игры и картинки на карточках режимов и тем.
 // Каждый рисуется в маленький холст w×h, который потом растягивается без сглаживания.
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-export function drawSky(c: CanvasRenderingContext2D, w: number, h: number, sky: string[]) {
+export function drawSky(c: Brush, w: number, h: number, sky: string[]) {
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const v = (y / h) * (sky.length - 1),
@@ -23,7 +25,7 @@ export function drawSky(c: CanvasRenderingContext2D, w: number, h: number, sky: 
     }
 }
 
-export function disc(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+export function disc(c: Brush, x: number, y: number, r: number) {
   for (let j = -r; j <= r; j++) {
     const half = Math.round(Math.sqrt(r * r - j * j));
     c.fillRect(Math.round(x - half), Math.round(y + j), half * 2, 1);
@@ -31,14 +33,7 @@ export function disc(c: CanvasRenderingContext2D, x: number, y: number, r: numbe
 }
 
 // неровная линия холмов: height(x) от низа
-export function hills(
-  c: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  rnd: SeededRandom,
-  base: number,
-  step: number,
-) {
+export function hills(c: Brush, w: number, h: number, rnd: SeededRandom, base: number, step: number) {
   let y = h * base;
   for (let x = 0; x < w; x++) {
     if (rnd() < 0.35) y += rnd() < 0.5 ? step : -step;
@@ -47,9 +42,9 @@ export function hills(
   }
 }
 
-type Scene = (c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) => void;
+type Scene = (c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) => void;
 export const SCENES: Record<ThemeKey, Scene> = {
-  circus(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  circus(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     for (let i = 0; i < w / 4; i++) c.fillRect(Math.round(rnd(w)), Math.round(rnd(h * 0.5)), 1, 1);
     // колесо обозрения
@@ -120,7 +115,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
       c.fillRect(x, Math.round(y), x % 5 ? 1 : 2, x % 5 ? 1 : 2);
     }
   },
-  island(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  island(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     disc(c, w * 0.62, h * 0.74, Math.round(h * 0.17));
     const sea = Math.round(h * 0.76);
@@ -158,7 +153,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
     }
   },
   // башня из фигур: чем выше, тем меньше горит окон
-  tower(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  tower(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     for (let i = 0; i < w / 5; i++) c.fillRect(Math.round(rnd(w)), Math.round(rnd(h * 0.6)), 1, 1);
     disc(c, w * 0.82, h * 0.2, Math.round(h * 0.07));
@@ -194,7 +189,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
     }
   },
   // заснеженные вершины, флаг на самой высокой
-  peak(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  peak(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     for (let i = 0; i < w / 5; i++) c.fillRect(Math.round(rnd(w)), Math.round(rnd(h * 0.45)), 1, 1);
     const mountain = (cx: number, top: number, slope: number, rock: string, snow: string) => {
@@ -244,7 +239,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
       }
     }
   },
-  city(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  city(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     disc(c, w * 0.72, h * 0.62, Math.round(h * 0.16));
     for (const [color, min, max, lit] of [
@@ -265,7 +260,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
       }
     }
   },
-  jungle(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  jungle(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     disc(c, w * 0.1, h * 0.36, Math.round(h * 0.1));
     // три ряда деревьев, ближние крупнее и темнее
@@ -292,7 +287,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
       for (let y = 3; y < len; y += 4) c.fillRect(Math.round(x) + (rnd() < 0.5 ? -1 : 1), y, 1, 1);
     }
   },
-  ocean(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  ocean(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.light;
     c.globalAlpha = 0.1;
     for (let i = 0; i < 5; i++) {
@@ -328,7 +323,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
     c.fillStyle = t.light;
     for (let i = 0; i < w / 6; i++) c.fillRect(Math.round(rnd(w)), Math.round(rnd(h * 0.8)), 1, 1);
   },
-  cave(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  cave(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     // руда в стене
     for (let i = 0; i < w / 5; i++) {
       const x = Math.round(rnd(w)),
@@ -371,7 +366,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
         }
       }
   },
-  castle(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  castle(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     c.fillStyle = t.far;
     for (let x = 0; x < w; x += rnd(h * 0.12, h * 0.3)) {
       const size = h * rnd(0.3, 0.58);
@@ -403,7 +398,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
     }
     for (let i = 0; i < w / 5; i++) c.fillRect(Math.round(rnd(w)), Math.round(h * rnd(0.2, 0.95)), 1, 1);
   },
-  club(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  club(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     // лучи прожекторов
     for (let i = 0; i < 6; i++) {
       const x0 = w * rnd(),
@@ -426,7 +421,7 @@ export const SCENES: Record<ThemeKey, Scene> = {
     }
   },
   // окна редактора со строками кода: слева два поменьше, справа большое, внизу терминал
-  editor(c: CanvasRenderingContext2D, w: number, h: number, t: Theme, rnd: SeededRandom) {
+  editor(c: Brush, w: number, h: number, t: Theme, rnd: SeededRandom) {
     const words = [t.light, t.accent, '#ffb86b', '#e58fd0', '#b9c6da'];
     const codeWindow = (left: number, top: number, wide: number, tall: number) => {
       const x = Math.round(w * left),
@@ -492,7 +487,7 @@ function paintScene(w: number, h: number, themeKey: ThemeKey) {
 const SIZES_KEPT = 2; // карточка и вся страница; размер окна сменился: старый не нужен
 const painted = new Map<string, Map<ThemeKey, HTMLCanvasElement>>();
 
-export function drawScene(canvas: HTMLCanvasElement, w: number, h: number, themeKey: ThemeKey) {
+function sceneOf(w: number, h: number, themeKey: ThemeKey) {
   const size = `${w}×${h}`;
   const scenes = painted.get(size) ?? new Map<ThemeKey, HTMLCanvasElement>();
   // последний использованный размер в конец, самый старый забываем
@@ -500,18 +495,21 @@ export function drawScene(canvas: HTMLCanvasElement, w: number, h: number, theme
   painted.set(size, scenes);
   if (painted.size > SIZES_KEPT) painted.delete(painted.keys().next().value!);
   if (!scenes.has(themeKey)) scenes.set(themeKey, paintScene(w, h, themeKey));
+  return scenes.get(themeKey)!;
+}
+
+// неподвижная картинка на карточке
+export function drawScene(canvas: HTMLCanvasElement, w: number, h: number, themeKey: ThemeKey) {
   canvas.width = w;
   canvas.height = h;
-  canvas.getContext('2d')!.drawImage(scenes.get(themeKey)!, 0, 0);
+  canvas.getContext('2d')!.drawImage(sceneOf(w, h, themeKey), 0, 0);
 }
 
 // фон страницы: один «пиксель» пейзажа это 4–6 пикселей экрана
 export function drawBackground() {
-  const px = clamp(Math.round(innerHeight / 170), 4, 6);
-  drawScene(
-    $<HTMLCanvasElement>('scene'),
-    Math.ceil(innerWidth / px),
-    Math.ceil(innerHeight / px),
-    game.theme,
-  );
+  const px = clamp(Math.round(innerHeight / 170), 4, 6),
+    canvas = $<HTMLCanvasElement>('scene'),
+    [width, height] = [Math.ceil(innerWidth / px), Math.ceil(innerHeight / px)];
+  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
+  paintCanvas(canvas, c => c.drawImage(sceneOf(width, height, game.theme), 0, 0));
 }

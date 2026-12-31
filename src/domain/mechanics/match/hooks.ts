@@ -13,7 +13,7 @@ import { hasCat, perkPower } from '../../rules/perks';
 import { collides } from '../../engine/pieces';
 import { achieve } from './achievements';
 import { rememberMove } from '../tools/run-tools';
-import { blastReward, explodeTnt, furyBlast } from '../tools/bonuses';
+import { blastReward, explodeTnt, furyBlast, isFuryPiece } from '../tools/bonuses';
 import { damageBoss, onBossPiece } from '../bosses/boss';
 import {
   countTheftRows,
@@ -68,7 +68,7 @@ export const mechanics: EngineHooks = {
 
   pieceLocked(placed) {
     noteSkip();
-    if (run.furyLeft > 0) furyBlast();
+    if (isFuryPiece()) furyBlast();
     else if (game.piece.el === 'lava') meltLava();
     settleSand();
     settlePrank(placed);

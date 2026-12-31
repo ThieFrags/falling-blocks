@@ -4,18 +4,13 @@ import type { PlacedBlock } from '../../../../domain/arena/field';
 import { reducedMotion } from '../../../common/dom';
 import { drawBlock } from '../../field/block';
 import { easeIn, easeOut, portion } from '../motion';
+import type { Brush } from '../../pixi/brush';
 
 const FLY = 62; // на сколько точек отлетает
 const FALL = 120;
 
 // from: откуда ударили, в точках поля; k: ход от 0 до 1
-export function drawShards(
-  c: CanvasRenderingContext2D,
-  blocks: PlacedBlock[],
-  cell: number,
-  [fromX, fromY]: Point,
-  k: number,
-) {
+export function drawShards(c: Brush, blocks: PlacedBlock[], cell: number, [fromX, fromY]: Point, k: number) {
   const half = cell / 2,
     isCalm = reducedMotion(), // без полёта: трещина крестом и исчезает
     fly = isCalm ? 0 : easeOut(k),

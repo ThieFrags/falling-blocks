@@ -40,6 +40,7 @@ export function resetRun(prepareRun?: () => void) {
     trophies: [],
     crafted: 0,
     made: 0,
+    junkRaised: 0,
     curse: null,
     goal: null,
     trivia: null,

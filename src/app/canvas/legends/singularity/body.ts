@@ -14,8 +14,10 @@ import {
   shardSprites,
 } from './body-sprites';
 import { MIDDLE, STAGES, type StageLook, blend } from './looks';
+import type { Brush } from '../../pixi/brush';
+import { markRepainted } from '../../pixi/repaint';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export interface EyePose {
   open: number; // 0 закрыт, 1 как обычно, до 1.3 распахнут
@@ -177,7 +179,7 @@ function drawHole(c: Canvas, radius: number, stage: number) {
 }
 
 // inside: частицы вокруг тела или в его провале, между телом и глазом
-export function drawBody({ c, clear }: PixelLayer, pose: BodyPose, inside: (c: Canvas) => void) {
+export function drawBody({ canvas, c, clear }: PixelLayer, pose: BodyPose, inside: (c: Canvas) => void) {
   const { stage, size, eye, eyeStage, maw, peek } = pose,
     corner = Math.round(MIDDLE - size / 2);
   clear();
@@ -218,6 +220,7 @@ export function drawBody({ c, clear }: PixelLayer, pose: BodyPose, inside: (c: C
     const at = peek.dir === 'up' || peek.dir === 'right' ? size - peek.at : peek.at;
     onFace(c, peek.dir, () => c.drawImage(sprite, Math.round(-size / 2 + at - 6), -size / 2 - 1));
   }
+  markRepainted(canvas);
 }
 
 // на сколько точек холста вынести позу целиком: отдача от удара в грань

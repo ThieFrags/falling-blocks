@@ -1,6 +1,6 @@
 // Песня на настоящем звуке браузера: сетка ударов, подвисания, пауза и настройка на слух.
 import { type Page, expect, test } from '@playwright/test';
-import { openLaunch } from './launch';
+import { launch, openLaunch } from './launch';
 
 async function openRhythm(page: Page) {
   await page.addInitScript(() => {
@@ -122,6 +122,28 @@ const loudness = (page: Page) =>
     }
     return peak;
   });
+
+// срез у мелодий и песни общий: раньше его возвращали на место только мелодии
+test('после боя под чернилами песня не глухая', async ({ page }) => {
+  await openRhythm(page);
+  const cutoff = () => page.evaluate(() => window.__game.state.audio.filter.frequency.value as number);
+  const toMenu = () =>
+    page.evaluate(async () => {
+      const { openMenu } = (await import(
+        /* @vite-ignore */ '/src/domain/mechanics/match/match.ts' as string
+      )) as typeof import('../../src/domain/mechanics/match/match');
+      openMenu();
+    });
+  await toMenu();
+  await launch(page, 'boss');
+  await page.waitForFunction(() => window.__game.state.audio.ctx?.state === 'running');
+  await page.evaluate(() => Object.assign(window.__game.state.boss.curses, { ink: 60_000 }));
+  await expect.poll(cutoff).toBeLessThan(1000);
+  await toMenu();
+  await launch(page, 'rhythm');
+  await expect.poll(() => place(page), { timeout: 15_000 }).not.toBeNull();
+  await expect.poll(cutoff).toBeGreaterThan(10_000);
+});
 
 for (const mode of ['soft', 'hard'])
   test(`песню слышно, режим ${mode}, даже если фоновый таймер заблокирован`, async ({ page }) => {

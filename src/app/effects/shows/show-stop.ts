@@ -5,6 +5,7 @@ import { el, random, reducedMotion } from '../../common/dom';
 import { DISPLAY_FONT, TEXT_FONT } from '../../common/fonts';
 import { speaker } from '../../common/speaker';
 import { addBit, drawExplosions, shakeScreen, startShow, wrapText } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const FIRST_MS = 2200, // первый пропуск за партию: надо успеть прочитать
   REPEAT_MS = 1500,
@@ -51,7 +52,7 @@ function signPlace(W: number, H: number, titleLines: number) {
   return { x: W / 2, y: H * (titleLines > 1 ? 0.3 : 0.32), size };
 }
 
-export function drawStop(c: CanvasRenderingContext2D, e: Show<'stop'>, W: number, H: number, dt: number) {
+export function drawStop(c: Brush, e: Show<'stop'>, W: number, H: number, dt: number) {
   if (game.state === 'over') {
     e.dur = 0; // штраф закончил партию: сразу итоги
     return;
@@ -93,7 +94,7 @@ export function drawStop(c: CanvasRenderingContext2D, e: Show<'stop'>, W: number
 }
 
 // строка штрафа на красной плашке
-function drawPenalty(c: CanvasRenderingContext2D, text: string, W: number, y: number) {
+function drawPenalty(c: Brush, text: string, W: number, y: number) {
   c.font = `700 ${Math.min(24, W / 16)}px ${TEXT_FONT}`;
   const wide = c.measureText(text).width + 36;
   c.fillStyle = '#ffffff';
@@ -105,7 +106,7 @@ function drawPenalty(c: CanvasRenderingContext2D, text: string, W: number, y: nu
 }
 
 // летит на экран увеличенным, потом коротко пружинит
-function drawSign(c: CanvasRenderingContext2D, x: number, y: number, size: number, t: number) {
+function drawSign(c: Brush, x: number, y: number, size: number, t: number) {
   const fly = Math.min(1, t / SLAP_AT),
     after = Math.max(0, t - SLAP_AT),
     bounce = reducedMotion() ? 0 : Math.sin(after / 28) * 0.09 * Math.max(0, 1 - after / 260),

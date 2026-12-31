@@ -30,6 +30,7 @@ import {
   isBossFight,
   isEnraged,
   isHardBoss,
+  isJunkPaused,
   itemCenter,
   isStalling,
   junkSpeed,
@@ -156,10 +157,12 @@ export function tickBoss(dt: number) {
   for (const item of [...boss.items]) moveItem(item, dt);
 }
 
-// мусор лезет весь бой, в ярости быстрее, а пока игрок тянет с фигурой, вдвое быстрее
+// Мусор лезет весь бой, в ярости быстрее, а пока игрок тянет с фигурой, вдвое быстрее.
+// Щупальце держит столбец: мусор ждёт, и время на фигуру не идёт
 function tickJunk(dt: number) {
   if (boss.dying) return;
   if (boss.pieceSeen !== game.pieces) Object.assign(boss, { pieceSeen: game.pieces, pieceMs: 0 });
+  if (isJunkPaused()) return;
   boss.pieceMs += dt;
   if (isStalling() && !boss.stallTold) {
     boss.stallTold = true;

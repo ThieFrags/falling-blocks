@@ -14,7 +14,7 @@ import { selectLegend } from '../../../domain/mechanics/legends/legend-control';
 import { LEGENDS, LEGEND_ORDER } from '../../../domain/mechanics/legends/legend-list';
 import { legendRushWins, legendWins, startLegend } from '../../../domain/mechanics/legends/legend-match';
 import { openMenu, startGame } from '../../../domain/mechanics/match/match';
-import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
+import { BOSS_H, BOSS_W, drawBossSprite, showBoss } from '../../canvas/sprites/boss-sprites';
 import { LEGEND_VIEWS } from '../../canvas/legends/legend-views';
 import { portraitOf } from '../../effects/legends/portraits';
 import { el } from '../../common/dom';
@@ -25,6 +25,8 @@ import { useGameState } from '../hooks/use-game-state';
 import { useSprite } from '../hooks/use-paint';
 import { setBossLevel } from '../settings';
 import { themeStyle } from '../theme';
+import type { Brush } from '../../canvas/pixi/brush';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 
 // Экран перед боем: БОСС РАШ (в коде campaign) или отдельный босс, и с какими вопросами.
 export function BattleScreen() {
@@ -99,20 +101,16 @@ function BossCard({ mode, name, won, children }: BossCardProps) {
 }
 
 // каждый босс качается в своей фазе, выбранный в ярости
-const drawPortrait = (canvas: HTMLCanvasElement, key: BossKey, index: number, time: number) =>
-  drawBossSprite(canvas, key, time + index * 420, boss.mode === key);
+const lookOf = (key: BossKey, index: number, time: number) =>
+  [key, time + index * 420, boss.mode === key] as const;
 
 function CampaignCard() {
   const [won] = useState(() => loadNumber('boss-campaign', 0));
-  const [sprite] = useState(() => el('canvas'));
+  const [sprites] = useState(() => BOSS_ORDER.map(() => el('canvas')));
   const crowd = useRef<HTMLCanvasElement>(null);
   useSprite(time => {
-    const c = crowd.current!.getContext('2d')!;
-    c.clearRect(0, 0, BOSS_W * BOSS_ORDER.length, BOSS_H);
-    BOSS_ORDER.forEach((key, i) => {
-      drawPortrait(sprite, key, i, time);
-      c.drawImage(sprite, i * BOSS_W, 0);
-    });
+    BOSS_ORDER.forEach((key, i) => drawBossSprite(sprites[i], ...lookOf(key, i, time)));
+    paintCanvas(crowd.current!, c => sprites.forEach((sprite, i) => c.drawImage(sprite, i * BOSS_W, 0)));
   });
   return (
     <BossCard mode="campaign" name="БОСС РАШ: все семь подряд" won={won}>
@@ -123,7 +121,7 @@ function CampaignCard() {
 
 function SingleBossCard({ bossKey, index }: { bossKey: BossKey; index: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  useSprite(time => drawPortrait(canvas.current!, bossKey, index, time));
+  useSprite(time => showBoss(canvas.current!, ...lookOf(bossKey, index, time)));
   return (
     <BossCard mode={bossKey} name={BOSSES[bossKey].name} won={settings.bossWins[bossKey] ?? 0}>
       <canvas data-boss={bossKey} ref={canvas} />
@@ -167,7 +165,7 @@ function About() {
 const FACE = { width: 72, height: 62 };
 
 // портрет целиком по центру карточки
-function drawFace(c: CanvasRenderingContext2D, key: LegendKey, left: number) {
+function drawFace(c: Brush, key: LegendKey, left: number) {
   const face = portraitOf(key),
     size = Math.min(FACE.width / face.width, FACE.height / face.height) * 0.96,
     [width, height] = [face.width * size, face.height * size];
@@ -188,9 +186,10 @@ function LegendButton({ choice, name, isWon, accent, faces }: LegendButtonProps)
   const isSelected = useGameState(() => legend.choice === choice);
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const c = canvas.current!.getContext('2d')!;
-    c.setTransform(FACE_DENSITY, 0, 0, FACE_DENSITY, 0, 0);
-    faces.forEach((key, i) => drawFace(c, key, i * FACE.width));
+    paintCanvas(canvas.current!, c => {
+      c.scale(FACE_DENSITY, FACE_DENSITY);
+      faces.forEach((key, i) => drawFace(c, key, i * FACE.width));
+    });
   });
   return (
     <button

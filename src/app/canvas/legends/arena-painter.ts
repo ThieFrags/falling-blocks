@@ -4,8 +4,9 @@ import type { AnyBattle } from '../../../domain/arena/battle';
 import type { ArenaField } from '../../../domain/arena/field';
 import { type Flyer, flyerCells, landingOf } from '../../../domain/arena/flight';
 import { drawBlock } from '../field/block';
+import type { Brush } from '../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 // Насколько сдвинуть, сжать и повернуть блок в этом кадре: притяжение, тряска, всасывание.
 // Сдвиг в клетках, поворот в радианах; null рисует блок на своём месте, alpha 0 прячет

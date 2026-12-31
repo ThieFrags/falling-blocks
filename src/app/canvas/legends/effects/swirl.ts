@@ -1,5 +1,6 @@
 /** частицы вокруг точки: кольцо, пыль на орбите, спираль внутрь */
 import { random } from '../../../common/dom';
+import type { Brush } from '../../pixi/brush';
 
 interface Mote {
   angle: number;
@@ -37,7 +38,7 @@ export const createSwirl = (
 // angle и fall копит сцена: поэтому кольцо тормозит и разворачивается без скачка.
 // fall: сколько раз частица прошла путь снаружи внутрь
 export function drawSwirl(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   { motes, inner, outer }: Swirl,
   { x, y, angle, fall = 0, flat = 1, tilt = 0, alpha = 1, grid = 1, tail = 0, color }: SwirlOptions,
 ) {

@@ -3,6 +3,7 @@ import type { Listeners } from '../../domain/events/events';
 import { dropFocus } from '../common/dom';
 import { speaker } from '../common/speaker';
 import { fx } from '../canvas/field/fx';
+import { blastCells, blastRows } from '../effects/blasts';
 import { bossPose, showBossNumber } from '../effects/boss-fx';
 import { cellsFx, dropFx, rowsFx } from '../effects/particles';
 import { zapShow } from '../effects/shows/show-phase';
@@ -41,9 +42,13 @@ export const LISTENERS: Listeners = {
   // поле
   rowsCleared: rows => {
     rowsFx(rows);
+    blastRows(rows);
     speaker.blast(rows.length);
   },
-  sparks: cellsFx,
+  sparks: cells => {
+    cellsFx(cells);
+    blastCells(cells);
+  },
   blast: rows => speaker.blast(rows),
   pieceSlammed: ({ m, x, from, to }) => {
     dropFx(m, x, from, to);
@@ -109,6 +114,7 @@ export const LISTENERS: Listeners = {
   // партия
   matchReset: () => {
     fx.particles = [];
+    fx.blasts = [];
     clearMessages();
   },
   matchStarted: () => {

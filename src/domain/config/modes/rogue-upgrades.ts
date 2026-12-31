@@ -20,7 +20,7 @@ export const UPGRADES_POWER = {
   broom: { rows: 1 },
   patience: { landingMs: 200 },
   discount: { priceShare: 0.2 },
-  holey: { holes: 1 },
+  holey: { eatFromLevel: 2, eatEvery: 3 }, // «третий» в content/cards поправить вместе с числом
   echo: { damageShare: 1 },
 };
 

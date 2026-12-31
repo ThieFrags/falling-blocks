@@ -18,27 +18,43 @@ import { drawParticles } from './particles';
 import { drawHold, drawQueue } from './previews';
 import { drawClosedPiece } from './surprise-box';
 import { drawCurses, drawThreats } from './throws';
+import type { Brush, PageBrush } from '../pixi/brush';
+import { drawBlasts, drawFuryHalo, fieldWave } from './blasts';
+import { graphics, paintCanvas } from '../pixi/page-canvas';
 
 export function drawGame() {
   if (!game.piece) return;
-  const c = $<HTMLCanvasElement>('board').getContext('2d')!;
-  c.setTransform(2, 0, 0, 2, 0, 0);
+  paintCanvas($<HTMLCanvasElement>('board'), drawBoard);
+  drawHold();
+  drawQueue();
+}
+
+function drawBoard(c: PageBrush) {
+  c.scale(2, 2);
   drawField(c);
   if (isBossFight()) {
     drawBossPhase(c);
     drawThreats(c);
   }
   if (hasCat()) drawCat(c);
-  if (game.state !== 'over' && !boss.dying) drawActivePiece(c);
+  drawBlasts(c);
+  // волна сдвигает нарисованное до неё: фигура, которой управляет игрок, стоит ровно
+  const wave = fieldWave();
+  if (wave)
+    c.bend?.((x, y) => {
+      const [dx, dy] = wave(x / 2, y / 2);
+      return [dx * 2, dy * 2];
+    });
+  if (game.state !== 'over' && !boss.dying) {
+    if (graphics.isOnGpu) drawFuryHalo(c);
+    drawActivePiece(c);
+  }
   if (tools.aim) drawAim(c);
   if (isBossFight()) drawCurses(c);
   drawParticles(c);
-  drawHold();
-  drawQueue();
 }
 
-export function drawField(c: CanvasRenderingContext2D) {
-  c.clearRect(0, 0, 300, 600);
+export function drawField(c: Brush) {
   c.fillStyle = '#ffffff08';
   for (let x = 0; x < 10; x += 2) c.fillRect(x * CELL, 0, CELL, 600);
   c.fillStyle = '#ffffff0b';
@@ -62,7 +78,7 @@ export function wobble(p: Piece, i: number, j: number): Point {
 }
 
 // фигура и её тень там, где она приземлится
-export function drawActivePiece(c: CanvasRenderingContext2D) {
+export function drawActivePiece(c: Brush) {
   const p = game.piece;
   if (p.isBoxed) {
     drawClosedPiece(c, p);
@@ -102,7 +118,7 @@ export function drawActivePiece(c: CanvasRenderingContext2D) {
   c.setLineDash([]);
 }
 
-export function drawAim(c: CanvasRenderingContext2D) {
+export function drawAim(c: Brush) {
   const { x, y } = tools.aim!;
   const left = Math.max(0, x - PICKAXE_REACH_CELLS);
   const top = Math.max(0, y - PICKAXE_REACH_CELLS);

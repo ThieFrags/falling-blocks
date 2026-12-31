@@ -3,12 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RUN_FLOORS } from '../src/domain/config/modes/rogue-floors';
 import { HEAL_ROWS, REWARD_CHOICE, SUPPLIES } from '../src/domain/config/modes/rogue-rewards';
 import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
+import { ACHIEVEMENTS } from '../src/domain/content/achievements';
+import { keys } from '../src/domain/common/utils';
 import type { Cue } from '../src/domain/ports/ports';
 import { stage } from '../src/domain/ports/ports';
-import { choice, climb, game, quiz, run } from '../src/domain/state/state';
+import { choice, climb, game, progress, quiz, run } from '../src/domain/state/state';
 import { spawnPiece } from '../src/domain/engine/lock';
 import { reply } from '../src/domain/mechanics/questions/answers';
-import { cardsOnChoice } from '../src/domain/mechanics/rewards/rewards';
+import { cardsOnChoice, freeRelics } from '../src/domain/mechanics/rewards/rewards';
+import { shopPrice } from '../src/domain/mechanics/rewards/shop';
 import { openDoors } from '../src/domain/mechanics/run/doors';
 import { finishRoom } from '../src/domain/mechanics/run/run';
 import { startRoom } from '../src/domain/mechanics/run/rooms';
@@ -99,6 +102,25 @@ describe('ослабленные редкие причмочки', () => {
     }
     return at;
   };
+  it('легендарные выпадают примерно в 35% наборов, остальные редкие всегда', () => {
+    const { done } = progress;
+    progress.done = Object.fromEntries(keys(ACHIEVEMENTS).map(id => [id, true]));
+    Object.assign(run, { relics: [], souvenirs: ['tnt', 'cat'] });
+    const rolls = Array.from({ length: 400 }, freeRelics);
+    progress.done = done;
+    for (const id of ['friend', 'stick'] as const) {
+      const share = rolls.filter(r => r.includes(id)).length / rolls.length;
+      expect(share).toBeGreaterThan(0.25);
+      expect(share).toBeLessThan(0.45);
+    }
+    expect(rolls.every(r => r.includes('forge') && r.includes('umbrella'))).toBe(true);
+  });
+
+  it('легендарная в лавке дороже редкой', () => {
+    run.floor = 2;
+    expect([shopPrice('relic'), shopPrice('legendary')]).toEqual([18, 28]);
+  });
+
   it('желе каждая четырнадцатая фигура', () => {
     run.relics = ['friend'];
     const at = made(42, () => game.piece.prank === 'jelly');

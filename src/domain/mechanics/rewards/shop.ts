@@ -4,7 +4,7 @@ import { resources } from '../../common/utils';
 import { WORKSHOP_POWER } from '../../config/modes/climb-workshop';
 import { SHOP_PRICES, SHOP_STOCK } from '../../config/modes/rogue-shop-prices';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
-import { RELICS } from '../../content/cards';
+import { isLegendary, RELICS } from '../../content/cards';
 import { SHOP_GOODS } from '../../content/shop';
 import { cat, run } from '../../state/state';
 import { workshop } from '../../rules/climb';
@@ -34,7 +34,9 @@ export function openShop() {
     relic = freeRelics()[0];
   run.shelf = [
     ...cards.map((id): ShelfItem => ({ kind: 'card', id, price: shopPrice('card') })),
-    ...(relic ? [{ kind: 'relic' as const, id: relic, price: shopPrice('relic') }] : []),
+    ...(relic
+      ? [{ kind: 'relic' as const, id: relic, price: shopPrice(isLegendary(relic) ? 'legendary' : 'relic') }]
+      : []),
     { kind: 'heart', price: shopPrice('heart') },
     { kind: 'burn', price: shopPrice('burn') },
     ...(hasCat() ? [{ kind: 'fish' as const, price: shopPrice('fish') }] : []),
@@ -69,7 +71,7 @@ export function shopOption(item: ShelfItem): ChoiceOption {
   if (item.kind === 'relic')
     return {
       ...RELICS[item.id],
-      kind: 'редкая причмочка',
+      kind: isLegendary(item.id) ? 'причмочка' : 'редкая причмочка',
       rare: true,
       ...buy(() => takeRelic(item.id, showShelf)),
     };

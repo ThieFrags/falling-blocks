@@ -10,18 +10,20 @@ import {
   isBossFight,
   isEnraged,
   isHardBoss,
+  isJunkPaused,
   isStalling,
   junkPause,
   notchShares,
 } from '../../../domain/rules/boss';
 import { difficulty } from '../../../domain/rules/difficulty';
-import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
+import { BOSS_H, BOSS_W, showBoss } from '../../canvas/sprites/boss-sprites';
 import { drawLoot } from '../../canvas/field/theft';
 import { SPRITE_SIZE, drawSpin } from '../../canvas/items/voxels';
 import { Bar } from '../common/bar';
 import { ThrowableRow } from '../common/throwable-row';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame, useSprite } from '../hooks/use-paint';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 
 const SIDE_SWITCH = 0.35; // Король ушёл вправо дальше этого: призрак встаёт слева
 
@@ -35,8 +37,7 @@ export function BossSprite() {
   });
   useSprite(time => {
     if (!boss.key) return;
-    drawBossSprite(canvas.current!, boss.key, time, isEnraged());
-    drawLoot(canvas.current!);
+    showBoss(canvas.current!, boss.key, time, isEnraged(), drawLoot);
   });
   return (
     <canvas
@@ -66,7 +67,7 @@ function Ghost({ of, isFading }: { of: BossKey; isFading: boolean }) {
     box.current!.style.setProperty('--at', boss.x.toFixed(3));
     box.current!.style.setProperty('--ghost', boss.x > SIDE_SWITCH ? '-1' : '1');
   });
-  useSprite(time => drawBossSprite(canvas.current!, of, time, true));
+  useSprite(time => showBoss(canvas.current!, of, time, true));
   return (
     <div id="bossGhost" data-fading={isFading || undefined} aria-hidden="true" ref={box}>
       <canvas width={BOSS_W} height={BOSS_H} ref={canvas} />
@@ -112,10 +113,11 @@ function Notches() {
 
 // когда снизу поднимется мусор; целые проценты: чаще перерисовывать незачем
 function JunkTimer() {
-  const isFast = useGameState(isStalling);
+  const isPaused = useGameState(isJunkPaused);
+  const isFast = useGameState(isStalling) && !isPaused;
   return (
-    <div className="junk-timer" data-fast={isFast || undefined}>
-      <span>Мусор</span>
+    <div className="junk-timer" data-fast={isFast || undefined} data-paused={isPaused || undefined}>
+      <span>{isPaused ? 'Мусор ждёт' : 'Мусор'}</span>
       <div aria-hidden="true">
         <Bar
           id="bossJunk"
@@ -192,9 +194,7 @@ export function Curses() {
 function CursePicture({ kind }: { kind: ThrowKind }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const c = canvas.current!.getContext('2d')!;
-    c.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-    drawSpin(c, kind, SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE, 0.04);
+    paintCanvas(canvas.current!, c => drawSpin(c, kind, SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE, 0.04));
   }, [kind]);
   return <canvas width={SPRITE_SIZE} height={SPRITE_SIZE} ref={canvas} />;
 }

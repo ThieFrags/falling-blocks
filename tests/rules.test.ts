@@ -11,6 +11,7 @@ import { clusters, junkRow, removeCells } from '../src/domain/engine/board';
 import { lockDelay } from '../src/domain/engine/landing';
 import { rotatePiece } from '../src/domain/engine/movement';
 import { collides, createPiece } from '../src/domain/engine/pieces';
+import { pushJunkRows } from '../src/domain/mechanics/field/garbage';
 import { rollQuizLock } from '../src/domain/mechanics/questions/quiz';
 import { shopPrice } from '../src/domain/mechanics/rewards/shop';
 
@@ -97,10 +98,28 @@ describe('поле', () => {
     expect(grid[18][3]).toBe(COLORS[1]);
     expect(grid[17][3]).toBe(null);
   });
-  it('в мусорном ряду одна дырка, «Моль» добавляет ещё', () => {
+  it('в мусорном ряду одна дырка, с «Молью» все друг под другом', () => {
+    const holes = () => game.grid.filter(r => r.includes('junk')).map(r => r.indexOf(null));
+    const clear = () => (game.grid = game.grid.map(r => r.map(() => null)));
     expect(junkRow().filter((c: string | null) => !c)).toHaveLength(1);
-    Object.assign(run, { active: true, cards: { holey: 2 } });
-    expect(junkRow().filter((c: string | null) => !c)).toHaveLength(3);
+    clear();
+    pushJunkRows(8);
+    expect(new Set(holes()).size).toBeGreaterThan(1);
+    Object.assign(run, { active: true, cards: { holey: 1 } });
+    clear();
+    pushJunkRows(8);
+    expect(holes()).toHaveLength(8);
+    expect(new Set(holes()).size).toBe(1);
+  });
+
+  it('«Моль» второго уровня съедает каждый третий мусорный ряд', () => {
+    Object.assign(run, { active: true, cards: { holey: 2 }, junkRaised: 0 });
+    game.grid = game.grid.map(r => r.map(() => null));
+    const rows = Array.from({ length: 6 }, () => {
+      pushJunkRows(1);
+      return game.grid.filter(r => r.includes('junk')).length;
+    });
+    expect(rows).toEqual([1, 2, 2, 3, 4, 4]);
   });
 });
 

@@ -6,6 +6,7 @@ import { isPetrified, petrified, unwrapped } from '../../../domain/engine/board'
 import { fx } from './fx';
 import { icon } from '../sprites/icons';
 import { DISPLAY_FONT } from '../../common/fonts';
+import type { Brush } from '../pixi/brush';
 
 export const RAINBOW = ['#ff5d6c', '#ffd166', '#6ee7a0', '#4cc9f0', '#b388ff'];
 export let dynamiteSprite: HTMLCanvasElement | null = null;
@@ -26,7 +27,7 @@ export const DEBRIS: Record<string, [base: string, detail: string]> = {
   lava: ['#c9321a', '#ffc23a'],
 };
 
-export function drawDebris(c: CanvasRenderingContext2D, X: number, Y: number, kind: string, s: number) {
+export function drawDebris(c: Brush, X: number, Y: number, kind: string, s: number) {
   const u = s / 10,
     [base, detail] = DEBRIS[kind],
     put = (x: number, y: number, w: number, h: number, color = detail) => {
@@ -144,7 +145,7 @@ export function pieceCell(p: Piece, v: number) {
 }
 
 // камень поверх блока: цвет еле виден, трещины и заклёпки
-function drawStone(c: CanvasRenderingContext2D, X: number, Y: number, u: number) {
+function drawStone(c: Brush, X: number, Y: number, u: number) {
   const put = (color: string, cells: number[][]) => {
     c.fillStyle = color;
     for (const [x, y, w, h] of cells) c.fillRect(X + x * u, Y + y * u, w * u, h * u);
@@ -169,7 +170,7 @@ function drawStone(c: CanvasRenderingContext2D, X: number, Y: number, u: number)
 }
 
 // подтёки крема на склеенном блоке
-function drawGlue(c: CanvasRenderingContext2D, X: number, Y: number, u: number) {
+function drawGlue(c: Brush, X: number, Y: number, u: number) {
   const [base, detail] = DEBRIS.cream;
   c.fillStyle = base;
   c.fillRect(X + 0.2 * u, Y + 0.2 * u, 9.6 * u, 2.6 * u);
@@ -184,7 +185,7 @@ function drawGlue(c: CanvasRenderingContext2D, X: number, Y: number, u: number) 
 }
 
 // один блок в клетке x, y; color: цвет фигуры, 'water', 'tnt' или 'rb…', s: размер клетки
-export function drawBlock(c: CanvasRenderingContext2D, x: number, y: number, color: string, s: number) {
+export function drawBlock(c: Brush, x: number, y: number, color: string, s: number) {
   const X = x * s,
     Y = y * s,
     u = s / 10, // «пиксель» блока

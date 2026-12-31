@@ -3,7 +3,6 @@ import type { Cell, Point } from '../types';
 import { shuffle } from '../common/random';
 import { BOARD_COLUMNS, BOARD_ROWS } from '../config/shared/board-size';
 import { COLORS, isColor } from '../config/shared/piece-shapes';
-import { UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { game } from '../state/state';
 import { perk } from '../rules/perks';
 
@@ -96,13 +95,18 @@ export function withNeighbours(list: Point[]) {
   return cellsWhere((c, x, y) => c && near.has(x + ',' + y));
 }
 
-// мусорный ряд с дырками
+// дырка мусорного ряда, который лежит в самом низу; null, если там не мусор или дырку уже закрыли
+function lastHole() {
+  const bottom = game.grid.at(-1)!, // не по номеру: верхний ряд к этому моменту уже могли убрать
+    hole = bottom.indexOf(null);
+  return hole >= 0 && bottom.includes('junk') ? hole : null;
+}
+
+// мусорный ряд с одной дыркой; с «Молью» она встаёт под дырку прошлого ряда
 export function junkRow() {
-  const holes = shuffle([...Array(BOARD_COLUMNS).keys()]).slice(
-    0,
-    1 + UPGRADES_POWER.holey.holes * perk('holey'),
-  );
-  return Array.from({ length: BOARD_COLUMNS }, (_, x) => (holes.includes(x) ? null : 'junk'));
+  const random = shuffle([...Array(BOARD_COLUMNS).keys()])[0],
+    hole = (perk('holey') ? lastHole() : null) ?? random;
+  return Array.from({ length: BOARD_COLUMNS }, (_, x) => (x === hole ? null : 'junk'));
 }
 
 // верхний занятый ряд, BOARD_ROWS если поле пусто

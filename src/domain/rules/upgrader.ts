@@ -1,8 +1,8 @@
 /** UPGRADER: ценность ставки и цели, шанс */
-import type { Stake, UpgradeTarget } from '../types';
+import type { RelicId, RiskKey, Stake, UpgradeTarget } from '../types';
 import { keys } from '../common/utils';
-import { UPGRADER, UPGRADER_PORTION, UPGRADER_VALUES } from '../config/modes/rogue-upgrader';
-import { UPGRADES } from '../content/cards';
+import { UPGRADER, UPGRADER_PORTION, UPGRADER_RISK, UPGRADER_VALUES } from '../config/modes/rogue-upgrader';
+import { isLegendary, UPGRADES } from '../content/cards';
 import { run, upgrader } from '../state/state';
 import { isUseful, relicLimit } from './perks';
 
@@ -30,9 +30,11 @@ export function isSackNeeded(stakes: Stake[]) {
 export const canStake = (item: Stake) =>
   isStaked(item) || !isSackNeeded([...(upgrader.open?.stakes ?? []), item]);
 
+const relicValue = (id: RelicId) => (isLegendary(id) ? UPGRADER_VALUES.legendary : UPGRADER_VALUES.relic);
+
 const VALUES: Record<Stake['kind'], (item: Stake) => number> = {
   card: item => (item.kind === 'card' ? (run.cards[item.id] ?? 0) * UPGRADER_VALUES.cardLevel : 0),
-  relic: () => UPGRADER_VALUES.relic,
+  relic: item => (item.kind === 'relic' ? relicValue(item.id) : 0),
   souvenir: () => UPGRADER_VALUES.souvenir,
 };
 export const stakeValue = () =>
@@ -44,7 +46,7 @@ export const stakeValue = () =>
 // Обычная цель выдаётся сразу до последнего уровня. Поставил её же: уровни считаются с нуля
 export const targetValue = (target: UpgradeTarget) =>
   target.kind === 'relic'
-    ? UPGRADER_VALUES.relic
+    ? relicValue(target.id)
     : (UPGRADES[target.id].max - (isStaked(target) ? 0 : (run.cards[target.id] ?? 0))) *
       UPGRADER_VALUES.cardLevel;
 
@@ -55,8 +57,10 @@ export const isTargetUseful = (target: UpgradeTarget) =>
     run.souvenirs.filter(id => !isStaked({ kind: 'souvenir', id })),
   );
 
-export function upgradeChance() {
+// шанс в выбранном режиме или в том, который игрок только разглядывает
+export function upgradeChance(risk: RiskKey = upgrader.open?.risk ?? 'calm') {
   const { open } = upgrader;
   if (!open?.target || !isTargetUseful(open.target)) return 0;
-  return Math.min(UPGRADER.maxChance, (UPGRADER.maxChance * stakeValue()) / targetValue(open.target));
+  const calm = Math.min(UPGRADER.maxChance, (UPGRADER.stakeShare * stakeValue()) / targetValue(open.target));
+  return calm * UPGRADER_RISK[risk].chanceShare;
 }

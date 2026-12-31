@@ -5,6 +5,8 @@ import { speaker } from '../../common/speaker';
 import { boardRect } from '../../canvas/field/canvas';
 import { fx } from '../../canvas/field/fx';
 import { drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
+import { markRepainted } from '../../canvas/pixi/repaint';
 
 // радужная клетка в собранном ряду: на пару секунд всё становится радужным
 export const RAINBOW_HALF = 1100, // первая половина в обычном темпе, вторая быстрее
@@ -48,10 +50,11 @@ function paintRays(x: number, y: number, screenW: number, screenH: number, t: nu
     c.arc(x * W, y * H, Math.hypot(W, H), a, a + 0.17);
     c.fill();
   }
+  markRepainted(raysCanvas);
   return raysCanvas;
 }
 
-export function drawRainbow(c: CanvasRenderingContext2D, e: Show, W: number, H: number, dt: number) {
+export function drawRainbow(c: Brush, e: Show, W: number, H: number, dt: number) {
   const r = boardRect(),
     t = rainbowTime(e.t),
     fade = Math.min(1, t / 150) * Math.min(1, (e.dur - e.t) / 400);

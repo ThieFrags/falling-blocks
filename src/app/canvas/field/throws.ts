@@ -11,6 +11,8 @@ import { CELL, boardRect } from './canvas';
 import { drawTheft, isTheftShown } from './theft';
 import { disc } from '../scenery/scene';
 import { drawSpin } from '../items/voxels';
+import type { Brush } from '../pixi/brush';
+import { paintCanvas } from '../pixi/page-canvas';
 
 const NUMBER_MS = 1000, // сколько цифра урона висит над боссом
   NUMBER_FADE_MS = 300; // и сколько из этого гаснет
@@ -30,11 +32,15 @@ export function drawThrows(dt: number) {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
   }
-  const c = canvas.getContext('2d')!,
-    r = boardRect(),
+  for (const n of boss.numbers) n.t += dt;
+  paintCanvas(canvas, drawFlights);
+  boss.numbers = boss.numbers.filter(n => n.t < NUMBER_MS - 10);
+}
+
+function drawFlights(c: Brush) {
+  const r = boardRect(),
     cell = r.width / 10,
     hand = bossHand();
-  c.clearRect(0, 0, canvas.width, canvas.height);
   drawTheft(c, hand);
   for (const item of boss.items) {
     const x = r.left + (itemCenter(item) + 0.5) * cell,
@@ -62,7 +68,6 @@ export function drawThrows(dt: number) {
     drawSpin(c, item.kind, px, py, Math.round(size), item.turn);
   }
   for (const n of boss.numbers) {
-    n.t += dt;
     c.globalAlpha = Math.min(1, (NUMBER_MS - n.t) / NUMBER_FADE_MS);
     c.font = `700 30px ${DISPLAY_FONT}`;
     c.textAlign = 'center';
@@ -73,11 +78,10 @@ export function drawThrows(dt: number) {
     c.fillText(n.text, hand.x + n.dx, hand.y - n.t * 0.04);
     c.globalAlpha = 1;
   }
-  boss.numbers = boss.numbers.filter(n => n.t < NUMBER_MS - 10);
 }
 
 // где приземлится предмет: подсвеченный столбец и место удара
-export function drawThreats(c: CanvasRenderingContext2D) {
+export function drawThreats(c: Brush) {
   if (boss.items.length) drawParryLine(c);
   for (const item of boss.items) {
     if (item.phase === 'back') continue;
@@ -97,14 +101,14 @@ export function drawThreats(c: CanvasRenderingContext2D) {
 
 // зелёная кромка показывает, какой стороной отбивать, а стрелка куда полетит предмет.
 // Босс по центру: кромка со всех сторон, потому что годится любая
-export function drawParryHint(c: CanvasRenderingContext2D, item: BossItem) {
+export function drawParryHint(c: Brush, item: BossItem) {
   if (item.phase !== 'fall') return;
   c.globalAlpha = item.y >= PARRY.firstRow ? 1 : 0.35;
   drawParryMark(c, (itemCenter(item) + 0.5) * CELL, (item.y + 0.5) * CELL, bossSide(), CELL);
   c.globalAlpha = 1;
 }
 
-export function drawParryMark(c: CanvasRenderingContext2D, x: number, y: number, side: number, cell: number) {
+export function drawParryMark(c: Brush, x: number, y: number, side: number, cell: number) {
   const R = cell * 1.35;
   c.fillStyle = '#6dff7c';
   if (side === 0) c.fillRect(x - cell * 0.8, y + R, cell * 1.6, 5);
@@ -116,7 +120,7 @@ export function drawParryMark(c: CanvasRenderingContext2D, x: number, y: number,
 }
 
 // выше этой черты предметы пролетают сквозь фигуру
-export function drawParryLine(c: CanvasRenderingContext2D) {
+export function drawParryLine(c: Brush) {
   c.strokeStyle = '#6dff7c70';
   c.lineWidth = 2;
   c.setLineDash([5, 7]);
@@ -128,7 +132,7 @@ export function drawParryLine(c: CanvasRenderingContext2D) {
 }
 
 // клякса и темнота поверх поля
-export function drawCurses(c: CanvasRenderingContext2D) {
+export function drawCurses(c: Brush) {
   const p = game.piece,
     now = performance.now();
   if (hasCurse('lamp')) {

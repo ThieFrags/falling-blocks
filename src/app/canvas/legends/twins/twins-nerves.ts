@@ -3,6 +3,7 @@ import type { Side } from '../../../../domain/arena/mechanics/split-field';
 import { SIDES } from '../../../../domain/arena/mechanics/split-field';
 import { EYE_COLORS, EYE_PIXEL } from './twins-eye';
 import { WELL, edgeOf, inward } from './twins-layout';
+import type { Brush } from '../../pixi/brush';
 
 const P = EYE_PIXEL;
 const ROWS = Math.floor(WELL.height / P);
@@ -17,7 +18,7 @@ export interface NerveLook {
 }
 
 // Два нерва обвивают друг друга: каждый начинается у своего глаза
-export function drawNerves(c: CanvasRenderingContext2D, look: NerveLook) {
+export function drawNerves(c: Brush, look: NerveLook) {
   for (const hand of [-1, 1]) {
     const center = hand < 0 ? WELL.x - OFFSET : WELL.x + WELL.width + OFFSET;
     // сначала дальняя нить каждого витка, потом ближняя
@@ -27,7 +28,7 @@ export function drawNerves(c: CanvasRenderingContext2D, look: NerveLook) {
 }
 
 function drawStrand(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   { time, reach, dry, whip, pulse }: NerveLook,
   side: Side,
   hand: number,

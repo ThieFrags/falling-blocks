@@ -2,6 +2,9 @@
 import type { BossKey } from '../../../domain/types';
 import type { PixelPainter } from './pixels';
 import { pixelPainter } from './pixels';
+import { el } from '../../common/dom';
+import type { Brush } from '../pixi/brush';
+import { paintCanvas } from '../pixi/page-canvas';
 
 // Боссы 56 на 50 пикселей. t: фаза покачивания, blink: моргает, rage: разозлился.
 export const BOSS_W = 56,
@@ -627,4 +630,25 @@ export function drawBossSprite(canvas: HTMLCanvasElement, look: BossKey, time: n
   c.clearRect(0, 0, BOSS_W, BOSS_H);
   BOSS_PAINTERS[look](p, time / (rage ? 170 : 300), time % 3200 < 160, rage);
   p.paint(c);
+}
+
+// босс на холсте страницы; спрайт у каждого холста свой, на страницу его выводит кисть
+const sprites = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+export function showBoss(
+  canvas: HTMLCanvasElement,
+  look: BossKey,
+  time: number,
+  rage = false,
+  drawOver?: (c: Brush) => void,
+) {
+  if (canvas.width !== BOSS_W) canvas.width = BOSS_W;
+  if (canvas.height !== BOSS_H) canvas.height = BOSS_H;
+  let sprite = sprites.get(canvas);
+  if (!sprite) sprites.set(canvas, (sprite = el('canvas')));
+  drawBossSprite(sprite, look, time, rage);
+  paintCanvas(canvas, c => {
+    c.imageSmoothingEnabled = false;
+    c.drawImage(sprite, 0, 0);
+    drawOver?.(c);
+  });
 }

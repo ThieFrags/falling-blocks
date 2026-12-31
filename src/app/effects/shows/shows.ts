@@ -1,9 +1,12 @@
 /** система больших эффектов */
-import type { Show, ShowData, ShowKind } from '../../canvas/field/fx';
+import type { Ring, Show, ShowData, ShowKind } from '../../canvas/field/fx';
 import { input } from '../../../domain/state/state';
 import { $, el, random, reducedMotion, stopAnimations } from '../../common/dom';
 import { DISPLAY_FONT } from '../../common/fonts';
 import { fx } from '../../canvas/field/fx';
+import type { Brush } from '../../canvas/pixi/brush';
+import { spotSprite } from '../../canvas/field/particles';
+import { clearCanvas, graphics } from '../../canvas/pixi/page-canvas';
 
 // Большие эффекты на весь экран. Игра идёт дальше и управление остаётся у игрока;
 // останавливают её только шоу с пометкой blocking: плашки, знак «STOP», выход и гибель босса.
@@ -67,8 +70,7 @@ export function clearShows() {
   fx.stone = null;
   fx.returned = null;
   fx.box = null;
-  const cv = $<HTMLCanvasElement>('epic');
-  cv.getContext('2d')!.clearRect(0, 0, cv.width, cv.height);
+  clearCanvas($<HTMLCanvasElement>('epic'));
   shakeTargets().forEach(stopAnimations);
 }
 
@@ -120,14 +122,7 @@ const TITLE_MS = 1300, // заголовок целиком, появление 
   TITLE_IN_MS = 220,
   TITLE_OUT_MS = 300;
 
-export function drawTitle(
-  c: CanvasRenderingContext2D,
-  text: string,
-  W: number,
-  y: number,
-  t: number,
-  fill: string,
-) {
+export function drawTitle(c: Brush, text: string, W: number, y: number, t: number, fill: string) {
   if (t > TITLE_MS) return; // заголовок не висит над полем
   const k = Math.min(1, t / TITLE_IN_MS) * Math.min(1, (TITLE_MS - t) / TITLE_OUT_MS),
     size = Math.min(64, W / 8) * (1 + (1 - Math.min(1, t / TITLE_IN_MS)) * 1.6);
@@ -147,7 +142,7 @@ export function drawTitle(
 }
 
 // длинный текст строками не шире width; шрифт холсту уже задан
-export function wrapText(c: CanvasRenderingContext2D, text: string, width: number) {
+export function wrapText(c: Brush, text: string, width: number) {
   const lines = [''];
   for (const word of text.split(' ')) {
     if (c.measureText(lines[lines.length - 1] + word).width > width) lines.push('');
@@ -156,11 +151,23 @@ export function wrapText(c: CanvasRenderingContext2D, text: string, width: numbe
   return lines.map(line => line.trim());
 }
 
-export function drawExplosions(c: CanvasRenderingContext2D, e: Show, dt: number) {
+// свет вокруг взрыва и дым, который остаётся после него
+function drawBlastLight(c: Brush, { x, y, size }: Ring, k: number) {
+  const [light, smoke] = [150 * size * (0.5 + k), 70 * size * (0.4 + k)];
+  c.globalAlpha = 0.32 * k * (1 - k) * 4;
+  c.drawImage(spotSprite('40,34,40'), x - smoke, y - 60 * size * k - smoke, smoke * 2, smoke * 2);
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = 0.4 * (1 - k) ** 2;
+  c.drawImage(spotSprite('255,150,60'), x - light, y - light, light * 2, light * 2);
+  c.globalCompositeOperation = 'source-over';
+}
+
+export function drawExplosions(c: Brush, e: Show, dt: number) {
   for (const o of e.rings) {
     o.life -= dt;
     const k = 1 - Math.max(0, o.life) / o.max,
       r = 1 + 55 * o.size * Math.sqrt(k);
+    if (graphics.isOnGpu) drawBlastLight(c, o, k);
     c.globalAlpha = Math.max(0, o.life / o.max);
     c.drawImage(fireballSprite(), o.x - r, o.y - r, r * 2, r * 2);
     c.strokeStyle = '#ffe8b0';

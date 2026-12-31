@@ -51,6 +51,7 @@ import {
 } from './twins-marks';
 import { LOST_MS, TWINS_MOVES, playMove } from './twins-moves';
 import { drawNerves } from './twins-nerves';
+import type { Brush } from '../../pixi/brush';
 
 const PAIN_MS = 620,
   BLOCKED_MS = 280,
@@ -226,7 +227,7 @@ function createScene(): LegendScenery<TwinsBattle> {
   const ready = (battle: TwinsBattle) =>
     (faces ??= { up: calmFace(battle, 'up'), down: calmFace(battle, 'down') });
 
-  function drawEyes(c: CanvasRenderingContext2D, battle: TwinsBattle, shown: Faces) {
+  function drawEyes(c: Brush, battle: TwinsBattle, shown: Faces) {
     for (const side of SIDES) {
       const { look, push } = faceNow(motions, battle, side, shown[side]),
         [x, y] = eyeCorner(side),
@@ -238,7 +239,7 @@ function createScene(): LegendScenery<TwinsBattle> {
     }
   }
 
-  function drawNerveStrands(c: CanvasRenderingContext2D, battle: TwinsBattle, shown: Faces) {
+  function drawNerveStrands(c: Brush, battle: TwinsBattle, shown: Faces) {
     const grown = progressOf(motions, 'grown'),
       unison = progressOf(motions, 'unison'),
       split = progressOf(motions, 'split'),
@@ -255,7 +256,7 @@ function createScene(): LegendScenery<TwinsBattle> {
     });
   }
 
-  function drawTargets(c: CanvasRenderingContext2D, battle: TwinsBattle) {
+  function drawTargets(c: Brush, battle: TwinsBattle) {
     if (battle.status !== 'play' || progressOf(motions, 'split') !== null) return;
     for (const { flyer, side } of shownFlyers(battle)) {
       if (side) drawTarget(c, landingOf(battle.field, flyer), side);
@@ -264,7 +265,7 @@ function createScene(): LegendScenery<TwinsBattle> {
   }
 
   // поле в своих координатах: клетка 0,0 в углу
-  function drawField(c: CanvasRenderingContext2D, battle: TwinsBattle) {
+  function drawField(c: Brush, battle: TwinsBattle) {
     c.save();
     c.translate(WELL.x, WELL.y);
     c.beginPath();
@@ -283,7 +284,7 @@ function createScene(): LegendScenery<TwinsBattle> {
     c.restore();
   }
 
-  function drawImpacts(c: CanvasRenderingContext2D, battle: TwinsBattle) {
+  function drawImpacts(c: Brush, battle: TwinsBattle) {
     const sent = motionsOf<Side>(motions, 'sent')[0];
     if (sent) {
       // отправка: полоса света уходит к выбранному глазу
@@ -314,7 +315,7 @@ function createScene(): LegendScenery<TwinsBattle> {
   }
 
   // чернота зрачков заливает поле с обеих сторон
-  function drawDarkness(c: CanvasRenderingContext2D, battle: TwinsBattle, k: number) {
+  function drawDarkness(c: Brush, battle: TwinsBattle, k: number) {
     c.save();
     c.beginPath();
     c.rect(WELL.x, WELL.y, WELL.width, WELL.height);
@@ -334,7 +335,7 @@ function createScene(): LegendScenery<TwinsBattle> {
     c.restore();
   }
 
-  function drawPanels(c: CanvasRenderingContext2D, battle: TwinsBattle, shown: Faces) {
+  function drawPanels(c: Brush, battle: TwinsBattle, shown: Faces) {
     const ignored = shownNeglect(battle);
     for (const side of SIDES) {
       const { hp, maxHp } = battle.eyes[side];

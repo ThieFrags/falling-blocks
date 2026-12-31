@@ -3,8 +3,9 @@ import type { Point } from '../../../../domain/types';
 import { reducedMotion } from '../../../common/dom';
 import { easeIn, easeOut, portion, pulse } from '../motion';
 import { CELL, FIELD, type Pole, headCenter } from './magnitude-layout';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const POLE_GLOW = { top: '#ff6a5c', bottom: '#5aa2ff' };
 

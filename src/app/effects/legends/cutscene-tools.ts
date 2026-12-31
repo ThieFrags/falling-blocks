@@ -3,10 +3,11 @@ import type { AnyBattle } from '../../../domain/arena/battle';
 import type { LegendScenery, LegendView } from '../../canvas/legends/legend-view';
 import { easeIn, easeOut, mix, portion } from '../../canvas/legends/motion';
 import { reducedMotion } from '../../common/dom';
+import type { Brush } from '../../canvas/pixi/brush';
 
 // Всё считается из доли k: заставку можно остановить на любом кадре, а случайность берётся из номера частицы
 export interface Shot {
-  c: CanvasRenderingContext2D;
+  c: Brush;
   w: number;
   h: number;
   k: number; // от 0 до 1
@@ -84,21 +85,14 @@ const DISPLAY = '"Press Start 2P", "Golos Text Variable", system-ui, sans-serif'
   TEXT = '"Golos Text Variable", system-ui, sans-serif';
 
 // размер шрифта, при котором надпись занимает не больше share ширины
-export function fitFont(c: CanvasRenderingContext2D, text: string, width: number, max: number) {
+export function fitFont(c: Brush, text: string, width: number, max: number) {
   c.font = `600 ${max}px ${DISPLAY}`;
   const size = Math.floor(Math.min(max, (max * width) / c.measureText(text).width));
   c.font = `600 ${size}px ${DISPLAY}`;
   return size;
 }
 
-export function letter(
-  c: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-) {
+export function letter(c: Brush, text: string, x: number, y: number, size: number, color: string) {
   c.fillStyle = '#000';
   c.fillText(text, x, y + size * 0.13);
   c.fillStyle = color;

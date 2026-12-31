@@ -7,13 +7,14 @@ import { reducedMotion } from '../../common/dom';
 import { CELL } from './canvas';
 import { drawBoxOpening } from './surprise-box';
 import { fx } from './fx';
+import type { Brush } from '../pixi/brush';
 
 const FIELD_H = BOARD_ROWS * CELL;
 const GRAB_MS = 420, // щупальце падает сверху до блоков
   STONE_MS = 650, // волна по окаменевшей фигуре
   SEGMENT = 6; // высота одного кольца щупальца
 
-export function drawBossPhase(c: CanvasRenderingContext2D) {
+export function drawBossPhase(c: Brush) {
   drawBoxOpening(c);
   drawRoot(c);
   drawTentacle(c);
@@ -22,7 +23,7 @@ export function drawBossPhase(c: CanvasRenderingContext2D) {
 
 const GROW_MS = 320; // новая клетка корня вылезает снизу
 
-function drawRoot(c: CanvasRenderingContext2D) {
+function drawRoot(c: Brush) {
   const { root } = boss;
   if (!root) return;
   const x = root.col * CELL,
@@ -53,7 +54,7 @@ function drawRoot(c: CanvasRenderingContext2D) {
 }
 
 // перед каждой клеткой внизу столбца дрожит земля
-function drawSoil(c: CanvasRenderingContext2D, x: number, left: number) {
+function drawSoil(c: Brush, x: number, left: number) {
   const blink = Math.floor(left / 160) % 2;
   c.fillStyle = blink ? '#7fd35a55' : '#7fd35a22';
   c.fillRect(x, FIELD_H - CELL, CELL, CELL);
@@ -65,7 +66,7 @@ function drawSoil(c: CanvasRenderingContext2D, x: number, left: number) {
   }
 }
 
-function drawTentacle(c: CanvasRenderingContext2D) {
+function drawTentacle(c: Brush) {
   const { grab } = boss;
   if (!grab) return;
   const x = grab.col * CELL,
@@ -88,7 +89,7 @@ function drawTentacle(c: CanvasRenderingContext2D) {
 }
 
 // столбец мигает всё чаще, сверху высовывается кончик, снизу идут пузыри
-function drawWarning(c: CanvasRenderingContext2D, x: number, floor: number, left: number) {
+function drawWarning(c: Brush, x: number, floor: number, left: number) {
   const done = 1 - left / TENTACLE.warningMs,
     blink = Math.sin((left / 1000) * (5 + 9 * done)) > 0;
   c.fillStyle = blink ? '#ff5fa84d' : '#ff5fa826';
@@ -106,7 +107,7 @@ function drawWarning(c: CanvasRenderingContext2D, x: number, floor: number, left
 }
 
 // рука сверху вниз: книзу тоньше, извивается, с присосками
-function drawArm(c: CanvasRenderingContext2D, middle: number, length: number) {
+function drawArm(c: Brush, middle: number, length: number) {
   const now = reducedMotion() ? 0 : performance.now() / 260;
   for (let y = 0; y < length; y += SEGMENT) {
     const left = length - y,
@@ -128,7 +129,7 @@ function drawArm(c: CanvasRenderingContext2D, middle: number, length: number) {
 }
 
 // камень расходится по фигуре от нижних клеток к верхним
-function drawStoneWave(c: CanvasRenderingContext2D) {
+function drawStoneWave(c: Brush) {
   if (!fx.stone) return;
   const { cells, start } = fx.stone,
     t = performance.now() - start;
