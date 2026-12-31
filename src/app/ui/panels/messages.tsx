@@ -5,7 +5,6 @@ import { PICKAXE_REACH_CELLS } from '../../../domain/config/shared/tool-effects'
 import { BOSSES, describeTrick } from '../../../domain/content/bosses';
 import { PRANKS } from '../../../domain/content/pranks';
 import { boss, game, prank, progress, quiz } from '../../../domain/state/state';
-import { isWounded } from '../../../domain/rules/boss';
 import { isLocked } from '../../../domain/rules/quiz';
 import { skipWarning } from '../../../domain/rules/skips';
 import { CodeText } from '../common/code-text';
@@ -46,9 +45,9 @@ const POP = [
 ];
 
 // бонус, ошибка или штраф: сама исчезает, рецепт и штраф висят дольше
-function EventMessage({ message: { id, text, isMistake, cells, effects } }: { message: Message }) {
+function EventMessage({ message: { id, text, isMistake, cells } }: { message: Message }) {
   const box = useRef<HTMLDivElement>(null);
-  const duration = cells || effects.length ? LONG_MESSAGE_MS : MESSAGE_MS;
+  const duration = cells ? LONG_MESSAGE_MS : MESSAGE_MS;
 
   useLayoutEffect(() => {
     const pop = box.current!.animate(POP, { duration });
@@ -60,11 +59,6 @@ function EventMessage({ message: { id, text, isMistake, cells, effects } }: { me
     <div className={isMistake ? 'message mistake' : 'message'} ref={box}>
       <CodeText text={text} />
       {cells && <RecipeGrid cells={cells} isMini />}
-      {effects.map(effect => (
-        <span className="effect" key={effect}>
-          {effect}
-        </span>
-      ))}
     </div>
   );
 }
@@ -85,11 +79,9 @@ function LockBadge() {
   );
 }
 
-// штраф за пропуск ещё действует; раненый босс злится и без него
+// штраф за пропуск ещё действует
 function penaltyText() {
   if (!['play', 'quiz', 'aim', 'pause'].includes(game.state)) return '';
-  if (uiState.messages.some(message => message.effects.length)) return ''; // сначала само сообщение о штрафе
-  if (boss.rageLeft && !isWounded()) return `Ярость ещё ${Math.ceil(boss.rageLeft / 1000)} с`;
   return quiz.hasteLeft ? `Быстрее ещё ${Math.ceil(quiz.hasteLeft / 1000)} с` : '';
 }
 

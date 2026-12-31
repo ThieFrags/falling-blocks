@@ -5,6 +5,7 @@ import { launch, openLaunch } from './launch';
 async function openRhythm(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('blocks-guide', '1');
+    localStorage.setItem('blocks-guide-modes', 'quiz,rhythm,boss,rogue,climb');
     for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, 'off'); // лишняя нагрузка
     // записываем, когда звук поставлен и когда это сделано
     const starts: { at: number; asked: number }[] = [];

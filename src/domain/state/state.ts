@@ -66,9 +66,10 @@ export const quiz: Quiz = {
   title: '',
   question: '',
   options: [],
-  hints: [], // какие варианты убрали причмочки
   solution: null,
   craft: null,
+  isAsked: false, // вопрос для этой фигуры уже выпал
+  waited: 0, // сколько мс фигура уже ждала ответа на опоре
   dry: 0,
   streak: 0,
   slowLeft: 0, // мс замедления за серию
@@ -92,7 +93,6 @@ export const rhythm: Rhythm = {
   lastFall: 0,
   lockAt: null, // когда закрепить лежащую фигуру
   mute: 0, // до какого места нажатия не считаются
-  rest: 0, // сколько мс фигура лежит на вопросе
 };
 
 // бой с легендарным боссом, см. mechanics/legends/legend-match
@@ -126,7 +126,6 @@ export const boss: BossFight = {
   x: 0, // где стоит: −1 слева, 0 по центру, 1 справа
   lane: 0, // куда идёт
   laneLeft: 0,
-  rageLeft: 0, // мс ярости за пропущенный вопрос
   shake: 0,
   springReady: false,
   dying: false,
@@ -168,7 +167,7 @@ export const run: Run = {
   floor: 1,
   room: 0,
   level: 'normal', // сложность, ключ DIFFICULTIES
-  phase: 'start', // start | room | done | trivia | boss
+  phase: 'start', // start | room | done | boss
   type: null,
   goal: null,
   reward: null,
@@ -179,9 +178,6 @@ export const run: Run = {
   relics: [],
   trophies: [],
   curse: null,
-  trivia: null,
-  isBossAngry: false,
-  lucky: false,
   crafted: 0, // сколько предметов потрачено, для кузни
   made: 0, // сколько фигур выдано, для заначки палок
   umbrellaUsed: false,
@@ -204,6 +200,7 @@ export const run: Run = {
   furyLeft: 0,
   furyBlasts: 0, // сколько фигур ещё взорвётся
   junkRaised: 0, // мусорных рядов поднято, для «Моли»
+  hardJunkRaised: 0, // то же для «Крепкого мусора»
   startedAt: 0,
 };
 
@@ -256,12 +253,7 @@ export const settings: Settings = {
   sdf: KEY_HOLD.sdf.start,
   dcd: KEY_HOLD.dcd.start,
   binds: {} as Binds, // заполняет loadSettings
-  // вопросы по режимам: включены ли и какая тема; в «Вопросах» включены всегда
-  questions: {
-    quiz: { isOn: true, topic: 'nature' },
-    rhythm: { isOn: false, topic: 'nature' },
-    boss: { isOn: true, topic: 'nature' },
-  },
+  quizTopic: 'nature', // тема «Вопросов»
   quizLevel: 'normal', // сложность «Вопросов», ключ DIFFICULTIES
   bossLevel: 'normal', // сложность битв, ключ DIFFICULTIES
   bossWins: {}, // побеждённые по отдельности: ключ → номер сложности

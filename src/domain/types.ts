@@ -16,7 +16,6 @@ import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
 import type { MODES } from './content/modes';
 import type { TOPICS } from './content/topics';
-import type { NATURE } from './content/questions/nature';
 import type { PATCH_TAGS } from './content/patches';
 import type { PRANKS } from './content/pranks';
 import type { ITEMS } from './content/recipes';
@@ -56,9 +55,7 @@ export type FloorCurse = keyof typeof FLOOR_CURSES;
 export type WorkshopId = keyof typeof WORKSHOP;
 export type IconKey = keyof typeof ICONS;
 export type ModeKey = keyof typeof MODES;
-export type QuestionMode = Extract<ModeKey, 'quiz' | 'rhythm' | 'boss'>; // где можно выбрать тему вопросов
 export type TopicKey = keyof typeof TOPICS;
-export type NatureGrades = keyof typeof NATURE;
 export type TopicChoice = TopicKey | 'random';
 export type PrankKind = keyof typeof PRANKS;
 export type IngredientKey = keyof typeof ITEMS;
@@ -121,7 +118,7 @@ export interface Rules {
   run: { lives: number; garbage: number; rising: number; score: number; floors: FloorSet; bossHp?: number };
   prankPace?: number;
   shop?: number;
-  quizGarbage?: number;
+  hardJunk?: boolean;
   steal?: boolean;
   cursed?: boolean;
   rage?: boolean;
@@ -143,7 +140,6 @@ export interface Mode {
   name: string;
   info: string;
   theme: ThemeKey;
-  themeWithQuestions?: ThemeKey;
   isPure?: boolean; // только фигуры, ряды и уровни: без крафта, взрывов, радуги, комбо и T-spin
   track: TrackKey;
   music: string;
@@ -306,12 +302,6 @@ export interface Machine {
   attempt: Attempt | null;
 }
 
-// подсказка викторины: option это номер неверного ответа, by чья помощь
-export interface Hint {
-  option: number;
-  by: { icon: IconKey; name: string };
-}
-
 // голос босса
 export type VoiceMood = 'windup' | 'throw' | 'hurt' | 'laugh';
 
@@ -382,12 +372,13 @@ export interface Quiz {
   locked: boolean; // на фигуре замок
   pending: Action | null; // действие, которое ждёт ответа
   deck: (Question | Recipe)[];
-  title: string; // над вопросом: тема или номер в викторине
+  title: string; // над вопросом: тема
   question: string;
   options: string[];
-  hints: Hint[];
   solution: string | null;
   craft: Craft | null;
+  isAsked: boolean; // вопрос для этой фигуры уже выпал
+  waited: number; // сколько мс фигура уже ждала ответа на опоре
   dry: number;
   streak: number;
   slowLeft: number; // мс замедления за серию
@@ -415,7 +406,6 @@ export interface Rhythm {
   lastFall: number;
   lockAt: number | null; // когда закрепить лежащую фигуру
   mute: number; // до какого места нажатия не считаются
-  rest: number; // сколько мс фигура лежит на вопросе
 }
 
 export interface BossItem {
@@ -468,7 +458,6 @@ export interface BossFight {
   x: number; // где стоит: −1 слева, 0 по центру, 1 справа
   lane: number; // куда идёт
   laneLeft: number;
-  rageLeft: number; // мс ярости за пропущенный вопрос
   shake: number;
   springReady: boolean;
   dying: boolean;
@@ -556,7 +545,7 @@ export interface Run {
   floor: number;
   room: number;
   level: DifficultyKey;
-  phase: 'start' | 'room' | 'done' | 'trivia' | 'boss';
+  phase: 'start' | 'room' | 'done' | 'boss';
   type: RoomType | null;
   goal: Goal | null;
   reward: RewardKind | null;
@@ -567,9 +556,6 @@ export interface Run {
   relics: RelicId[];
   trophies: BossKey[];
   curse: FloorCurse | null;
-  trivia: { asked: number; right: number; answered: number } | null;
-  isBossAngry: boolean; // викторина без единого ответа: босс этажа начнёт бой в ярости
-  lucky: boolean;
   crafted: number; // сколько предметов потрачено, для кузни
   made: number; // сколько фигур выдано, для заначки палок
   umbrellaUsed: boolean;
@@ -593,6 +579,7 @@ export interface Run {
   furyLeft: number;
   furyBlasts: number; // сколько фигур ещё взорвётся
   junkRaised: number; // мусорных рядов поднято, для «Моли»
+  hardJunkRaised: number; // то же для «Крепкого мусора»
   startedAt: number;
 }
 
@@ -653,7 +640,7 @@ export interface Settings {
   sdf: number;
   dcd: number;
   binds: Binds;
-  questions: Record<QuestionMode, { isOn: boolean; topic: TopicChoice }>;
+  quizTopic: TopicChoice; // тема «Вопросов»
   quizLevel: DifficultyKey; // сложность «Вопросов»
   bossLevel: DifficultyKey; // сложность битв
   bossWins: Partial<Record<BossKey, number>>; // побеждённые по отдельности: ключ → номер сложности

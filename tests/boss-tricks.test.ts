@@ -248,11 +248,10 @@ describe('предметы редко', () => {
     return count;
   }
 
-  it('первый через 12 секунд, потом по одному раз в 30 секунд, даже в ярости', () => {
+  it('первый через 12 секунд, потом по одному раз в 30 секунд', () => {
     fight('king');
     expect(countThrows(BOSS_THROW.firstPauseMs - STEP)).toBe(0);
     expect(countThrows(STEP)).toBe(1);
-    boss.rageLeft = 400000;
     const count = countThrows(300000);
     expect(count).toBeGreaterThanOrEqual(8);
     expect(count).toBeLessThanOrEqual(12);
@@ -264,7 +263,7 @@ describe('предметы редко', () => {
 
   it('в ярости быстрее лезет мусор, а с затягиванием не складывается', () => {
     fight('tree');
-    boss.rageLeft = 60000;
+    boss.hp = 1;
     expect(isEnraged()).toBe(true);
     const spent = (pieceMs: number) => {
       Object.assign(boss, { junkLeft: 60000, pieceMs, pieceSeen: game.pieces });

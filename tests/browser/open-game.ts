@@ -1,6 +1,9 @@
 // Общее начало проверок интерфейса: игра с сохранениями и список ошибок страницы.
 import type { Page } from '@playwright/test';
 
+// правила этих режимов уже показаны: окна не откроются сами
+export const MODES_SEEN = 'quiz,rhythm,boss,rogue,climb';
+
 // свет и ЭЛТ здесь выключены, как в новой игре: без видеокарты они замедляют кадр. С ними играют smoke и glow
 export async function openGame(page: Page, saved: Record<string, string> = {}) {
   const errors: string[] = [];
@@ -12,7 +15,7 @@ export async function openGame(page: Page, saved: Record<string, string> = {}) {
       for (const key of ['glow', 'crt']) localStorage['blocks-' + key] ??= 'off';
       for (const [key, value] of Object.entries(values)) localStorage.setItem('blocks-' + key, value);
     },
-    { guide: '1', ...saved },
+    { guide: '1', 'guide-modes': MODES_SEEN, ...saved },
   );
   await page.goto('/');
   await page.waitForFunction(() => window.__game);

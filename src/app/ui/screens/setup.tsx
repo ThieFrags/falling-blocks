@@ -1,4 +1,4 @@
-/** перед партией: тема и сложность в «Вопросах», вопросы и режим ритма в «Ритмике» */
+/** перед партией: тема и сложность в «Вопросах», режим ритма в «Ритмике» */
 import { keys } from '../../../domain/common/utils';
 import { RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
 import { MODES } from '../../../domain/content/modes';
@@ -11,7 +11,6 @@ import { drawScene } from '../../canvas/scenery/scene';
 import { el } from '../../common/dom';
 import { Chips } from '../common/chips';
 import { DifficultyPicker } from '../common/difficulty-picker';
-import { QuestionPicker } from '../common/question-picker';
 import { SceneCard } from '../common/scene-card';
 import { useGameState } from '../hooks/use-game-state';
 import { setQuizLevel, setRhythmMode } from '../settings';
@@ -52,7 +51,7 @@ function QuizSetup() {
 }
 
 function TopicCard({ topic }: { topic: TopicChoice }) {
-  const isSelected = useGameState(() => settings.questions.quiz.topic === topic);
+  const isSelected = useGameState(() => settings.quizTopic === topic);
   const { name, info, music, theme } = topic === 'random' ? RANDOM_TOPIC : TOPICS[topic];
   return (
     <SceneCard
@@ -89,7 +88,6 @@ function RhythmSetup() {
   const mode = useGameState(() => settings.rhythmMode);
   return (
     <div className="options">
-      <QuestionPicker mode="rhythm" />
       <fieldset className="chips" id="rhythmMode">
         <legend>Режим ритма</legend>
         <Chips

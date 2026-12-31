@@ -6,17 +6,19 @@ import { Dialog } from '../common/dialog';
 import { Tabs } from '../common/tabs';
 import { notifyUi, useGameState } from '../hooks/use-game-state';
 import { closeDialog, uiState } from '../state';
-import { GUIDE } from './guide-pages';
-import type { GuidePage } from './guide-pages';
+import type { GuidePage } from './guide-pages/page';
+import { GUIDE } from './guide-pages/sections';
+import type { GuideSection } from '../state';
+import { keys } from '../../../domain/common/utils';
 
-const GROUPS = [...new Set(GUIDE.map(page => page.group))].map(group => [group, group] as const);
+const TABS = keys(GUIDE).map(section => [section, GUIDE[section].name] as const);
 
-function goToPage(page: number) {
-  uiState.guidePage = clamp(page, 0, GUIDE.length - 1);
+function goTo(section: GuideSection, page: number) {
+  uiState.guide = { ...uiState.guide, section, page: clamp(page, 0, GUIDE[section].pages.length - 1) };
   notifyUi();
 }
 
-const turnPage = (step: number) => goToPage(uiState.guidePage + step);
+const turnPage = (step: number) => goTo(uiState.guide.section, uiState.guide.page + step);
 
 function onArrow(e: KeyboardEvent) {
   if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
@@ -25,10 +27,12 @@ function onArrow(e: KeyboardEvent) {
 }
 
 export function GuideDialog() {
-  const number = useGameState(() => uiState.guidePage);
+  const { section, page: number, hasTabs } = useGameState(() => uiState.guide);
   const next = useRef<HTMLButtonElement>(null);
-  const page = GUIDE[number];
-  const isLast = number === GUIDE.length - 1;
+  const { pages } = GUIDE[section];
+  const page = pages[number];
+  const isLast = number === pages.length - 1;
+  const isSingle = pages.length === 1;
 
   useEffect(() => {
     addEventListener('keydown', onArrow);
@@ -40,24 +44,28 @@ export function GuideDialog() {
       id="guide"
       title={page.title}
       closeLabel="Закрыть обучение"
-      page={number}
+      page={`${section} ${number}`}
       focus={next}
       aside={
-        <span id="guideStep">
-          {number + 1} из {GUIDE.length}
-        </span>
+        !isSingle && (
+          <span id="guideStep">
+            {number + 1} из {pages.length}
+          </span>
+        )
       }
       footer={
         <>
-          <button
-            className="btn"
-            id="guidePrev"
-            type="button"
-            disabled={!number}
-            onClick={() => turnPage(-1)}
-          >
-            Назад
-          </button>
+          {!isSingle && (
+            <button
+              className="btn"
+              id="guidePrev"
+              type="button"
+              disabled={!number}
+              onClick={() => turnPage(-1)}
+            >
+              Назад
+            </button>
+          )}
           <button
             className="btn primary"
             id="guideNext"
@@ -70,13 +78,15 @@ export function GuideDialog() {
         </>
       }
     >
-      <Tabs
-        id="guideTabs"
-        label="Разделы обучения"
-        tabs={GROUPS}
-        current={page.group}
-        onSelect={group => goToPage(GUIDE.findIndex(p => p.group === group))}
-      />
+      {hasTabs && (
+        <Tabs
+          id="guideTabs"
+          label="Разделы обучения"
+          tabs={TABS}
+          current={section}
+          onSelect={key => goTo(key, 0)}
+        />
+      )}
       {page.draw && <GuideArt draw={page.draw} />}
       <div id="guideBody">
         <ul>

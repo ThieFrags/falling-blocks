@@ -1,27 +1,16 @@
 // Пропущенный вопрос: фигура легла с замком, а ответа не было. Правила в docs/BEHAVIOR.md.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BOSS_SKIP_PENALTY } from '../src/domain/config/modes/boss-fight';
 import { SKIP_PENALTY } from '../src/domain/config/modes/quiz-questions';
-import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
-import { listen } from '../src/domain/events/events';
-import type { Listeners } from '../src/domain/events/events';
 import { stage } from '../src/domain/ports/ports';
 import type { Cue } from '../src/domain/ports/ports';
-import { boss, climb, game, landing, quiz, run, settings } from '../src/domain/state/state';
-import { isEnraged } from '../src/domain/rules/boss';
+import { game, quiz, settings } from '../src/domain/state/state';
 import { skipWarning } from '../src/domain/rules/skips';
 import { lockPiece, tickLanding } from '../src/domain/engine/lock';
-import { damageBoss, tickBoss } from '../src/domain/mechanics/bosses/boss';
 import { performAction } from '../src/domain/mechanics/match/actions';
 import { suspendGame, togglePause } from '../src/domain/mechanics/match/match';
-import { cancelQuiz, reply, submitCraft } from '../src/domain/mechanics/questions/answers';
-import { startRunBoss } from '../src/domain/mechanics/run/run-boss';
-import { openTrivia } from '../src/domain/mechanics/run/trivia';
+import { reply, submitCraft } from '../src/domain/mechanics/questions/answers';
+import { hideQuiz, nextQuestion } from '../src/domain/mechanics/questions/quiz';
 import { I, O, T, field, putPiece, setField, startMatch } from './helpers';
-
-const penalty = vi.fn();
-const bonus = vi.fn();
-listen({ penalty, bonus } as unknown as Listeners);
 
 const junk = () => field().filter(row => row.includes('junk')).length;
 // знаки «STOP», которые попросила логика, по порядку
@@ -43,15 +32,13 @@ const skip = () => {
 const wrongAnswer = () => quiz.options.find(option => option !== quiz.solution)!;
 
 beforeEach(() => {
-  settings.questions.boss.isOn = true;
-  settings.questions.quiz = { isOn: true, topic: 'nature' };
+  settings.quizTopic = 'nature';
   vi.mocked(stage.play).mockClear();
 });
 
 describe('что считается пропуском', () => {
   beforeEach(() => {
     startMatch('quiz');
-    penalty.mockClear();
   });
 
   it('вопрос не открыли', () => {
@@ -64,7 +51,7 @@ describe('что считается пропуском', () => {
   it('открыли и отменили', () => {
     lockedPiece();
     performAction('rot');
-    cancelQuiz();
+    hideQuiz();
     expect(quiz.skipped).toBe(0); // фигура ещё падает, можно открыть снова
     lockPiece();
     expect(quiz.skipped).toBe(1);
@@ -114,13 +101,12 @@ describe('что считается пропуском', () => {
   });
 
   it('полный крафт: ошибка это ответ, отмена нет', () => {
-    settings.questions.quiz.topic = 'craft';
+    settings.quizTopic = 'craft';
     startMatch('quiz');
     lockedPiece();
     performAction('rot');
     for (let i = 0; i < 200 && quiz.craft?.mode !== 'full'; i++) {
-      cancelQuiz();
-      performAction('rot');
+      nextQuestion();
     }
     if (quiz.craft?.mode !== 'full') throw new Error('полный крафт не выпал');
     const wrong = quiz.craft.items.find(item => !quiz.craft!.cells.includes(item))!;
@@ -141,10 +127,9 @@ describe('что считается пропуском', () => {
   });
 });
 
-describe('штраф без босса', () => {
+describe('штраф', () => {
   beforeEach(() => {
     startMatch('quiz');
-    penalty.mockClear();
   });
 
   it('растёт за пропуски подряд и останавливается на трёх рядах', () => {
@@ -240,118 +225,5 @@ describe('штраф без босса', () => {
       lockPiece();
     }
     expect([quiz.skipped, junk()]).toEqual([0, 0]);
-  });
-});
-
-describe('штраф в битве', () => {
-  beforeEach(() => {
-    startMatch('boss');
-    penalty.mockClear();
-    bonus.mockClear();
-  });
-
-  it('босс лечится, злится и успокаивается', () => {
-    boss.hp = boss.maxHp - 100;
-    const heal = Math.round(boss.maxHp * BOSS_SKIP_PENALTY.healShare);
-    expect(skipWarning()).toBe('Пропустишь: босс +10% и ярость');
-    skip();
-    expect(boss.hp).toBe(boss.maxHp - 100 + heal);
-    expect(isEnraged()).toBe(true);
-    expect([junk(), quiz.hasteLeft]).toEqual([0, 0]);
-    expect(effects()).toEqual([`Босс: +${heal} здоровья`, 'Ярость босса на 20 секунд']);
-    boss.timer = Infinity;
-    tickBoss(BOSS_SKIP_PENALTY.rageMs);
-    expect(isEnraged()).toBe(false);
-  });
-
-  it('здоровый босс только злится', () => {
-    expect(skipWarning()).toBe('Пропустишь: ярость');
-    skip();
-    expect(boss.hp).toBe(boss.maxHp);
-    expect(effects()).toEqual(['Ярость босса на 20 секунд']);
-  });
-
-  it('раненый босс в ярости и так: пишем только про лечение', () => {
-    boss.hp = 10;
-    expect(skipWarning()).toBe('Пропустишь: босс +10%');
-    skip();
-    expect(effects()).toHaveLength(1);
-  });
-
-  it('фигура добила босса: штрафа нет, а новый бой начинается спокойно', () => {
-    boss.hp = 1;
-    damageBoss(1);
-    expect(boss.dying).toBe(true);
-    skip();
-    expect([quiz.skipped, boss.rageLeft]).toEqual([0, 0]);
-    boss.rageLeft = 5000;
-    startMatch('boss');
-    expect(boss.rageLeft).toBe(0);
-  });
-});
-
-describe('викторина без ответов', () => {
-  const banners = () =>
-    vi.mocked(stage.play).mock.calls.filter(([cue]) => cue.kind === 'banner') as unknown as [
-      { text: string },
-      () => void,
-    ][];
-
-  // как ответить на три вопроса; возвращает обещание, итог и ярость босса
-  function play(answers: ('cancel' | 'wrong')[], mode: 'rogue' | 'climb' = 'rogue') {
-    startMatch(mode);
-    penalty.mockClear();
-    vi.mocked(stage.play).mockClear();
-    openTrivia();
-    const promise = banners()[0][0].text;
-    banners()[0][1]();
-    for (const answer of answers) {
-      if (answer === 'cancel') cancelQuiz();
-      else if (quiz.craft?.mode === 'full') throw new Error('на первом этаже крафта нет');
-      else reply(wrongAnswer());
-    }
-    const summary = banners()[1]?.[0].text ?? '',
-      sign = stops()[0]?.[0];
-    const before = junk();
-    (stops()[0]?.[1] ?? banners()[1][1])(); // знак или плашка закрылись: мусор и двери
-    const raised = junk() - before;
-    Object.assign(landing, { time: 0 });
-    startRunBoss();
-    return { promise, summary, sign, raised, rage: boss.rageLeft };
-  }
-
-  it('три отмены: знак вместо итога, мусор, и босс начинает бой в ярости', () => {
-    const { promise, summary, sign, raised, rage } = play(['cancel', 'cancel', 'cancel']);
-    expect(promise).toContain('Ни одного ответа: босс в ярости');
-    expect(summary).toBe('');
-    expect(sign).toMatchObject({ title: 'Аболтус! Пропущены все вопросы', isLong: true });
-    expect(sign.effects).toEqual([`+${raised} мусорных ряда`, 'Ярость босса этажа: 30 секунд']);
-    expect(rage).toBe(TRIVIA.noAnswerRageMs);
-    expect(penalty).toHaveBeenCalledExactlyOnceWith({
-      title: 'Викторина без ответов',
-      effects: ['Ярость босса на 30 секунд'],
-    });
-    startRunBoss();
-    expect(boss.rageLeft).toBe(0); // только один бой
-  });
-
-  it.each([[['wrong', 'wrong', 'wrong']], [['cancel', 'wrong', 'cancel']]] as ('cancel' | 'wrong')[][][])(
-    'хотя бы один ответ, пусть неверный: %s',
-    answers => {
-      const { summary, sign, rage } = play(answers);
-      expect(summary).toContain('мусорн');
-      expect(sign).toBeUndefined();
-      expect(rage).toBe(0);
-      expect(penalty).not.toHaveBeenCalled();
-    },
-  );
-
-  it('на последней ступени «Подъёма» босс в ярости всегда, и про это не пишем', () => {
-    Object.assign(climb, { step: 10 });
-    const { promise, sign } = play(['cancel', 'cancel', 'cancel'], 'climb');
-    Object.assign(climb, { step: 1 });
-    expect(run.isBossAngry).toBe(false);
-    expect(promise).not.toContain('ярости');
-    expect(sign.effects).toHaveLength(1); // только мусор
   });
 });

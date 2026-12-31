@@ -1,6 +1,4 @@
-/** этажи: здоровье боссов, скорость, вопросы, сердца. Рогалик и «Подъём» */
-import type { NatureGrades, TopicKey } from '../../types';
-
+/** этажи: здоровье боссов, скорость, сердца. Рогалик и «Подъём» */
 export const RUN_FLOORS = 6;
 
 // Дальше по одному числу на этаж.
@@ -12,16 +10,7 @@ export const RUN_BOSS_HP = {
     gentle: [210, 266, 329, 399, 476, 588],
   },
   // уровень скорости; к нему прибавляется startLevel сложности
-  RUN_SPEED = [1, 2, 4, 5, 7, 8],
-  // тема викторины, сложнее с каждым этажом; у «Природы» ещё и классы
-  RUN_QUIZ: { topic: TopicKey; grades?: NatureGrades }[] = [
-    { topic: 'nature', grades: 'grades5to6' },
-    { topic: 'nature', grades: 'grades5to6' },
-    { topic: 'nature', grades: 'grade7' },
-    { topic: 'nature', grades: 'grades8to9' },
-    { topic: 'craft' },
-    { topic: 'hard' },
-  ];
+  RUN_SPEED = [1, 2, 4, 5, 7, 8];
 
 // Мусор сам поднимается только там, где у сложности или ступени задано rising. Первый раз через столько:
 export const FIRST_RISING_MS = 15000;

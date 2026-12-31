@@ -60,28 +60,6 @@
   background: var(--accent);
   color: var(--ink);
 }
-#choices button.wrong {
-  background: color-mix(in srgb, var(--danger) 45%, var(--well));
-  color: #ffd9d4;
-  opacity: 1;
-  cursor: not-allowed;
-  outline: 2px solid #ff5a4f;
-}
-#choices .not-this {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
-  padding-left: 6px;
-  white-space: nowrap;
-  font: 600 0.78rem/1 var(--display);
-  color: #ffb3a8;
-}
-#choices .not-this .px {
-  width: 32px;
-  height: 32px;
-  animation: ready 0.45s steps(2) infinite alternate;
-}
 #choices span {
   min-width: 0;
 }

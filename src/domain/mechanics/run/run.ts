@@ -19,11 +19,11 @@ import { resetFury, tickFury } from '../tools/fury';
 import { raiseGarbage } from '../field/garbage';
 import { giveReward, offerCards } from '../rewards/rewards';
 import { offerStartSouvenirs } from '../rewards/souvenirs';
+import { openDoors } from './doors';
 import { banner, goalProgress, pickRoomType, setFloorLook, startRoom } from './rooms';
 import { startRunBoss } from './run-boss';
-import { openTrivia } from './trivia';
 
-// Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → викторина → дверь → комната → награда → босс.
+// Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
 export function resetRun(prepareRun?: () => void) {
   const active = game.mode === 'rogue' || game.mode === 'climb';
@@ -41,11 +41,9 @@ export function resetRun(prepareRun?: () => void) {
     crafted: 0,
     made: 0,
     junkRaised: 0,
+    hardJunkRaised: 0,
     curse: null,
     goal: null,
-    trivia: null,
-    isBossAngry: false,
-    lucky: false,
     umbrellaUsed: false,
     shelf: [],
     shopDry: 0,
@@ -139,7 +137,7 @@ export function finishRoom() {
   earnShards('room');
   emit('sound', 'win');
   banner('ПРОЙДЕНО!', ROOMS[run.type!].name, () => {
-    if (run.room === 0) offerCards('Выбери причмочку', openTrivia);
+    if (run.room === 0) offerCards('Выбери причмочку', openDoors);
     else giveReward(run.reward, startRunBoss);
   });
 }

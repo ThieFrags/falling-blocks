@@ -19,7 +19,7 @@ import { loadGraphics } from '../canvas/pixi/page-canvas';
 import { drawBackground } from '../canvas/scenery/scene';
 import { loadGlow } from '../effects/glow/glow';
 import { showStage } from '../effects/stage';
-import { openGuide } from '../ui/guide';
+import { showBasics } from '../ui/guide';
 import { loadParts } from '../ui/common/lazy-part';
 import { mountUi } from '../ui/mount';
 import { initKeyboard } from '../input/keyboard';
@@ -63,5 +63,5 @@ export function createGame(storage = browserStorage) {
   requestAnimationFrame(loop);
   void loadParts();
   void loadLegends();
-  if (canStore() && !load('guide')) openGuide(); // в первый раз показываем сами
+  if (canStore() && !load('guide')) showBasics(); // в первый раз показываем сами
 }

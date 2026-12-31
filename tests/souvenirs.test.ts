@@ -9,7 +9,7 @@ import { START_SOUVENIRS } from '../src/domain/config/modes/rogue-rewards';
 import { UPGRADES_POWER } from '../src/domain/config/modes/rogue-upgrades';
 import { SOUVENIRS, UPGRADES } from '../src/domain/content/cards';
 import { stage } from '../src/domain/ports/ports';
-import { boss, cat, choice, climb, game, quiz, run, tools } from '../src/domain/state/state';
+import { boss, cat, choice, climb, game, run, tools } from '../src/domain/state/state';
 import { chargeCount, hasCat, toolCost, toolKeys } from '../src/domain/rules/perks';
 import { tntPiece } from '../src/domain/engine/pieces';
 import { hooks } from '../src/domain/engine/hooks';
@@ -24,7 +24,6 @@ import { openShop } from '../src/domain/mechanics/rewards/shop';
 import { offerSouvenirs, takeSouvenir } from '../src/domain/mechanics/rewards/souvenirs';
 import { beginRun } from '../src/domain/mechanics/run/run';
 import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
-import { openTrivia } from '../src/domain/mechanics/run/trivia';
 import { explodeTnt } from '../src/domain/mechanics/tools/bonuses';
 import { gainResources, stockTotal } from '../src/domain/mechanics/tools/stock';
 import { setField, startMatch } from './helpers';
@@ -329,17 +328,5 @@ describe('причмочки', () => {
     expect([1, 2, 3].map(n => UPGRADES.temper.text(n).match(/\d+/)![0])).toEqual(['20', '40', '60']);
     expect([1, 2, 3].map(n => UPGRADES.heavy.text(n).match(/\+(\d+)/)![1])).toEqual(['10', '15', '25']);
     expect(UPGRADES.pockets.text(1)).toBe('Каждый ряд даёт ещё 0,125 ресурса');
-  });
-
-  it('«Диплом гения» ничего не подсвечивает, «Подсказка» один вариант', () => {
-    const ask = () => {
-      openTrivia();
-      lastCue()[1]!();
-      return quiz.hints.length;
-    };
-    run.relics = ['genius'];
-    expect(ask()).toBe(0);
-    run.cards = { hint: 1 };
-    expect(ask()).toBe(1);
   });
 });

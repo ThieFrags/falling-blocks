@@ -1,5 +1,5 @@
 /** выбор режима и темы вопросов: применить, сохранить, прочитать сохранённое */
-import type { ModeKey, QuestionMode, TopicChoice, TopicKey } from '../../types';
+import type { ModeKey, TopicChoice, TopicKey } from '../../types';
 import { randomInt } from '../../common/random';
 import { MODES } from '../../content/modes';
 import { TOPICS, TOPIC_KEYS } from '../../content/topics';
@@ -7,11 +7,8 @@ import { emit } from '../../events/events';
 import { sound } from '../../ports/ports';
 import { load, save } from '../../ports/saves';
 import { game, quiz, settings } from '../../state/state';
-import { chosenTopic, isQuestionMode, modeTheme, modeTrack } from '../../rules/mode';
+import { chosenTopic, modeTheme, modeTrack } from '../../rules/mode';
 import { rhythmLoad } from '../rhythm';
-
-// «none»: вопросы выключены
-const SAVED_AS = { quiz: 'quiz-topic', rhythm: 'rhythm-quiz', boss: 'boss-quiz' } as const;
 
 // До версии 3.3 режим и тема были одним «паком»
 const OLD_PACKS: Record<string, { mode: ModeKey; topic?: TopicKey }> = {
@@ -19,7 +16,7 @@ const OLD_PACKS: Record<string, { mode: ModeKey; topic?: TopicKey }> = {
   nature7: { mode: 'quiz', topic: 'nature' },
   craft: { mode: 'quiz', topic: 'craft' },
   hard: { mode: 'quiz', topic: 'hard' },
-  rhythmq: { mode: 'rhythm', topic: 'nature' },
+  rhythmq: { mode: 'rhythm' }, // с вопросами: теперь они только в своём режиме
 };
 // две прежние «Природы» теперь одна тема
 const OLD_TOPICS: Record<string, TopicKey> = { nature46: 'nature', nature7: 'nature' };
@@ -41,15 +38,11 @@ export function selectMode(mode: ModeKey) {
   applyScene(chosenTopic());
 }
 
-function changeQuestions(change: { isOn?: boolean; topic?: TopicChoice }) {
-  if (!isQuestionMode(game.mode)) return;
-  const questions = Object.assign(settings.questions[game.mode], change);
-  save(SAVED_AS[game.mode], questions.isOn ? questions.topic : 'none');
-  if (game.mode !== 'boss') applyScene(chosenTopic()); // в битве вид и музыка от босса
+export function chooseTopic(topic: TopicChoice) {
+  settings.quizTopic = topic;
+  save('quiz-topic', topic);
+  applyScene(chosenTopic());
 }
-
-export const chooseTopic = (topic: TopicChoice) => changeQuestions({ topic });
-export const switchQuestions = (isOn: boolean) => changeQuestions({ isOn });
 
 // Тема новой партии. Колода остаётся, пока тема та же: вопросы не повторяются и после «Заново».
 export function drawTopic() {
@@ -62,19 +55,17 @@ export function drawTopic() {
   if (game.mode === 'quiz') applyScene(topic); // случайная тема меняет вид
 }
 
-function loadQuestions(mode: QuestionMode, saved: string | null) {
-  const questions = settings.questions[mode];
+function loadTopic(saved: string | null) {
   const topic = saved && (OLD_TOPICS[saved] ?? saved);
-  if (saved === 'none' && mode !== 'quiz') questions.isOn = false;
-  else if (topic && isTopicChoice(topic)) Object.assign(questions, { isOn: true, topic });
+  if (topic && isTopicChoice(topic)) settings.quizTopic = topic;
 }
 
 export function loadMode() {
   const saved = load('mode'),
     pack = load('pack') ?? '';
   const old = OLD_PACKS[pack] ?? { mode: pack };
-  if (!saved && old.topic) loadQuestions(old.mode as QuestionMode, old.topic);
-  for (const mode of ['quiz', 'rhythm', 'boss'] as const) loadQuestions(mode, load(SAVED_AS[mode]));
+  if (!saved && old.topic) loadTopic(old.topic);
+  loadTopic(load('quiz-topic'));
   const mode = saved ?? old.mode;
   selectMode(isModeKey(mode) ? mode : game.mode);
 }

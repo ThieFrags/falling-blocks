@@ -45,6 +45,7 @@ export const mechanics: EngineHooks = {
   },
 
   pieceSpawned() {
+    quiz.isAsked = false; // у новой фигуры и вопрос новый
     // квадрат и закрытая коробка не крутятся, на них замок не бросаем
     quiz.locked =
       quiz.enabled &&

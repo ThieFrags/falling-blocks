@@ -44,7 +44,6 @@ const marks = () => game.queue.map(p => !!p.isStone || !!p.isBoxed);
 
 beforeEach(() => {
   settings.bossLevel = 'normal';
-  settings.questions.boss.isOn = false;
   startMatch('boss');
   Object.assign(run, { trophies: [] });
   progress.phases = [];

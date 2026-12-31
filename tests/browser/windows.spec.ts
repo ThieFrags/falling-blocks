@@ -5,7 +5,7 @@ import { ACHIEVEMENTS } from '../../src/domain/content/achievements';
 import { PATCHES } from '../../src/domain/content/patches';
 import { openGame, readSaved } from './open-game';
 
-const GUIDE_PAGES = 20;
+const GUIDE_PAGES = 7; // у рогалика, самого длинного раздела
 const TOTAL = Object.keys(ACHIEVEMENTS).length;
 
 // Esc закрывает окно сам браузер, а фокус с кнопки игра снимает чуть позже
@@ -96,16 +96,84 @@ test('полученное достижение выезжает карточк�
   expect(errors).toEqual([]);
 });
 
-test('обучение: в первый раз открывается само, листается стрелками и кнопками', async ({ page }) => {
+test('обучение: в первый раз только основы, одна страница', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('#guide')).toBeVisible();
   expect(await readSaved(page, 'guide')).toBe('1');
+  await expect(page.locator('#guideTitle')).toHaveText('Как играть');
+  await expect(page.locator('#guideTabs, #guideStep, #guidePrev')).toHaveCount(0);
+  await expect(page.locator('#guideNext')).toBeFocused();
+  await expect(page.locator('#guideNext')).toHaveText('Понятно');
+  await page.click('#guideNext');
+  await expect(page.locator('#guide')).toBeHidden();
+  // в «Классике» больше ничего объяснять не надо
+  await page.click('[data-mode=classic]');
+  await page.click('#play');
+  await expect(page.locator('#board')).toBeVisible();
+  await expect(page.locator('#guide')).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => window.__game);
+  await expect(page.locator('#guide')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+const MODE_GUIDES = {
+  quiz: 'Замок на фигуре',
+  rhythm: 'Играй в такт',
+  boss: 'Битва с боссом',
+  rogue: 'Забег',
+  climb: 'Подъём',
+};
+for (const [mode, title] of Object.entries(MODE_GUIDES))
+  test(`правила режима открываются сами один раз, потом по кнопке: ${mode}`, async ({ page }) => {
+    const errors = await openGame(page, { 'guide-modes': '' });
+    const guide = page.locator('#guide');
+    const enter = async () => {
+      await page.click(`[data-mode=${mode}]`);
+      await page.click('#play');
+    };
+    await enter();
+    await expect(page.locator('#guideTitle')).toHaveText(title);
+    await expect(page.locator('#guideTabs')).toHaveCount(0); // только свой режим
+    expect(await readSaved(page, 'guide-modes')).toBe(mode);
+    await closeByEsc(page, '#guide');
+    await page.evaluate(async () => {
+      const path = '/src/domain/mechanics/match/match.ts';
+      ((await import(path)) as typeof import('../../src/domain/mechanics/match/match')).openMenu();
+    });
+    await enter();
+    await expect(page.locator('#menuScreen')).toHaveCount(0);
+    await expect(guide).toBeHidden();
+    // у рогалика верхние кнопки закрыты карточками: сложность, сувенир, причмочка
+    if (mode === 'rogue')
+      await expect(async () => {
+        await page.keyboard.press('Digit1');
+        await expect(page.locator('#choiceScreen')).toHaveCount(0, { timeout: 200 });
+      }).toPass();
+    await page.click('#help');
+    await expect(page.locator('#guideTitle')).toHaveText(title);
+    expect(errors).toEqual([]);
+  });
+
+test('обучение из меню: вкладки всех режимов, листается стрелками и кнопками', async ({ page }) => {
+  const errors = await openGame(page);
+  await page.click('#help2');
+  await expect(page.locator('#guideTabs button')).toHaveText([
+    'Основы',
+    'Вопросы',
+    'Ритмика',
+    'Битва',
+    'Рогалик',
+    'Подъём',
+  ]);
+  await expect(page.locator('#guideTitle')).toHaveText('Как играть');
+  await page.locator('#guideTabs button', { hasText: 'Рогалик' }).click();
+  await expect(page.locator('#guideTitle')).toHaveText('Забег');
   const step = page.locator('#guideStep');
   await expect(step).toHaveText(/^1 из \d+$/);
   await expect(page.locator('#guidePrev')).toBeDisabled();
-  await expect(page.locator('#guideNext')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(step).toHaveText(/^2 из/);
   await page.click('#guideNext');
@@ -113,17 +181,11 @@ test('обучение: в первый раз открывается само, 
   await page.click('#guidePrev');
   await page.keyboard.press('ArrowLeft');
   await expect(step).toHaveText(/^1 из/);
-  await page.locator('#guideTabs button', { hasText: 'Рогалик' }).click();
-  await expect(page.locator('#guideTitle')).toHaveText('Рогалик: забег');
-  for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
   await expect(page.locator('#guideNext')).toHaveText('Понятно');
   await page.click('#guideNext');
   await expect(page.locator('#guide')).toBeHidden();
-  // со второй кнопки открывается снова с начала
-  await page.click('#help2');
-  await expect(step).toHaveText(/^1 из/);
-  await closeByEsc(page, '#guide');
-  await page.keyboard.press('Space');
+  await page.keyboard.press('Space'); // фокус на кнопке не остался
   await page.waitForTimeout(200);
   await expect(page.locator('#guide')).toBeHidden();
   expect(errors).toEqual([]);
@@ -137,6 +199,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     const errors = await openGame(page);
     await page.click('#help');
+    await page.locator('#guideTabs button', { hasText: 'Рогалик' }).click();
     const guide = page.locator('#guide');
     const next = page.locator('#guideNext');
     const place = await next.boundingBox();

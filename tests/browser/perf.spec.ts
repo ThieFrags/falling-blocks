@@ -27,6 +27,7 @@ interface Frames {
 async function openMatch(page: Page, pack: string, isLit: boolean) {
   await page.addInitScript(isOn => {
     localStorage.setItem('blocks-guide', '1');
+    localStorage.setItem('blocks-guide-modes', 'quiz,rhythm,boss,rogue,climb');
     for (const key of ['glow', 'crt']) localStorage.setItem('blocks-' + key, isOn ? 'on' : 'off');
     const work: number[] = [];
     const gaps: number[] = [];

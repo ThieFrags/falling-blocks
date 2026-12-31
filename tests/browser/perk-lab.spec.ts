@@ -116,13 +116,8 @@ test('в забеге цена меняется сразу, бонус вход�
   await expect(page.locator('#board')).toBeHidden();
 });
 
-test('викторина учитывает подсказку, лавка — скидку, босс — ступень и этаж', async ({ page }) => {
+test('лавка учитывает скидку, босс — ступень и этаж', async ({ page }) => {
   const { take, click, scene, card } = lab(page);
-  await take('hint');
-  await scene('trivia');
-  await click('Запустить тест');
-  await expect(page.locator('#choices button:disabled')).toHaveCount(UPGRADES_POWER.hint.wrongOptions);
-  await click('← В каталог');
   await take('discount');
   await scene('shop');
   await page.getByRole('checkbox').check();
@@ -177,7 +172,7 @@ test('журнал сохраняет замер между визитами, п
 
 test('UPGRADER на стенде: машина открывается сценой', async ({ page }) => {
   const { take, click, scene } = lab(page);
-  await take('hint');
+  await take('heavy');
   await scene('upgrader');
   await click('Запустить тест');
   await expect(page.locator('#upgraderItems .upg-tile')).not.toHaveCount(0);

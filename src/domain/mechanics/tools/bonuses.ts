@@ -63,7 +63,6 @@ export function laser() {
       game.lines++;
       updateLevel();
       gainResources(RESOURCE_INCOME.perLaser);
-      damageBoss(BOSS_DAMAGE.laser);
       resolve();
       unstick();
     }

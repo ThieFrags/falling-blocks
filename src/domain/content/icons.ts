@@ -48,7 +48,6 @@ export const ICONS = {
   boot: '..rrr... ..rrr... ..rrr..y ..rrrr.. ..rrrrry .rrrrrr. wwwwwwwy .w.w.w..',
   shard: '...cc... ..cwwc.. .cwccCc. .cwccCc. .cccCCc. ..ccCC.. ..cCCc.. ...cc...',
   flag: '.nrrrr.. .nrrrrrr .nrrrrrr .nrrrr.. .n...... .n...... .n...... nnn.....',
-  diploma: 'ssssssss sNNNNNNs ssssssss sNNNNsss ssssssss sNNsrrss ssssrrss ....r.r.',
   dizzy: '.yyyyyy. yyyyyyyy ykykykyy yykyyyky ykykyyyy yyyykkky .yykyyy. ..yyyy..',
   giant: '..gggg.. ..gllg.. ..gllg.. gggggggg gllgllgg glggggdg gggggggd dddddddd',
   jelly: '........ ..GGGG.. .GwGGGG. .GGGGGG. GGkGGkGG GGGGGGGG GGGkkGGG .GG.GG.G',

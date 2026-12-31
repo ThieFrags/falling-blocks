@@ -1,4 +1,4 @@
-/** выбор босса, сложности и вопросов */
+/** выбор босса и сложности */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { BossKey, LegendKey } from '../../../domain/types';
@@ -19,7 +19,6 @@ import { LEGEND_VIEWS } from '../../canvas/legends/legend-views';
 import { portraitOf } from '../../effects/legends/portraits';
 import { el } from '../../common/dom';
 import { DifficultyPicker } from '../common/difficulty-picker';
-import { QuestionPicker } from '../common/question-picker';
 import { ThrowableRow } from '../common/throwable-row';
 import { useGameState } from '../hooks/use-game-state';
 import { useSprite } from '../hooks/use-paint';
@@ -28,7 +27,7 @@ import { themeStyle } from '../theme';
 import type { Brush } from '../../canvas/pixi/brush';
 import { paintCanvas } from '../../canvas/pixi/page-canvas';
 
-// Экран перед боем: БОСС РАШ (в коде campaign) или отдельный босс, и с какими вопросами.
+// Экран перед боем: БОСС РАШ (в коде campaign) или отдельный босс.
 export function BattleScreen() {
   const level = useGameState(() => settings.bossLevel);
   const isLegend = useGameState(() => legend.choice !== null);
@@ -54,7 +53,6 @@ export function BattleScreen() {
           <About />
           <div className="options">
             <DifficultyPicker current={level} onPick={setBossLevel} />
-            <QuestionPicker mode="boss" />
           </div>
         </>
       )}
@@ -244,7 +242,7 @@ function AboutLegend() {
       <div className="panel" id="bossAbout">
         <p id="bossAboutText">
           Одна жизнь на всех шестерых, последней ждёт Сингулярность. Проиграешь — начнёшь с Магнитуды. Поле
-          очищается перед каждым боссом. Сложности, вопросов и сувениров здесь нет.
+          очищается перед каждым боссом. Сложности и сувениров здесь нет.
         </p>
       </div>
     );

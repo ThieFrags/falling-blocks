@@ -1,7 +1,7 @@
 /** кнопка обучения, само окно загружается отдельно */
 import { PixelIcon } from '../common/picture';
 import { lazyPart } from '../common/lazy-part';
-import { openGuide } from '../guide';
+import { openHelp } from '../guide';
 import { useGameState } from '../hooks/use-game-state';
 import { uiState } from '../state';
 
@@ -19,7 +19,7 @@ export const GuideButton = () => (
     type="button"
     aria-label="Обучение"
     title="Обучение"
-    onClick={openGuide}
+    onClick={openHelp}
   >
     <PixelIcon name="question" />
   </button>

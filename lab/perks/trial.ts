@@ -18,14 +18,12 @@ import { takeSouvenir } from '../../src/domain/mechanics/rewards/souvenirs';
 import { PEACEFUL } from '../../src/domain/mechanics/run/doors';
 import { startRoom } from '../../src/domain/mechanics/run/rooms';
 import { startRunBoss } from '../../src/domain/mechanics/run/run-boss';
-import { openTrivia } from '../../src/domain/mechanics/run/trivia';
 import { $ } from '../../src/app/common/dom';
 import { setPerk } from './loadout';
 
-type Scene = RoomType | 'boss' | 'trivia';
+type Scene = RoomType | 'boss';
 export const SCENES: Record<Scene, { name: string }> = {
   ...ROOMS,
-  trivia: { name: 'Викторина' },
   boss: { name: 'Босс этажа' },
 };
 
@@ -101,7 +99,6 @@ export function startTrial() {
   if (trial.supplies) giveSupplies();
   const { scene } = trial;
   if (scene === 'boss') startRunBoss();
-  else if (scene === 'trivia') openTrivia();
   else {
     const visit = PEACEFUL[scene];
     if (visit) visit();

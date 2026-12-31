@@ -14,9 +14,8 @@ import {
 import { BEATS, hitsBetween } from '../content/song';
 import { emit } from '../events/events';
 import { clock, sound } from '../ports/ports';
-import { game, quiz, rhythm, settings } from '../state/state';
+import { game, rhythm, settings } from '../state/state';
 import { isFrozen } from '../rules/frozen';
-import { isLocked, quizPatience } from '../rules/quiz';
 import { isRhythm, rhythmMode } from '../rules/rhythm';
 import { isLanded } from '../engine/landing';
 import { slamPiece, stepDown } from '../engine/lock';
@@ -80,11 +79,6 @@ export function onBeat(at?: number) {
   }
 
   rhythm.combo = 0;
-  // на замке промах не роняет: иначе так можно обойти вопрос
-  if (isLocked()) {
-    emit('judge', { text: 'Мимо ритма!', good: false });
-    return false;
-  }
   rhythm.misses++;
   const left = rules.misses - rhythm.misses;
   emit('judge', { text: left ? 'Мимо! До падения: ' + left : 'Мимо ритма!', good: false });
@@ -112,7 +106,6 @@ export function rhythmStart() {
     lastFall: start - 1,
     lockAt: null,
     mute: start - BEATS,
-    rest: 0,
   });
   sound.startSong(rhythm.bar, tempo());
 }
@@ -123,11 +116,9 @@ export function rhythmStop() {
   rhythm.pos = null;
 }
 
-// фигура шагает ровно в удар, примерно по клетке за долю; на вопросе и при замедлении вдвое реже
+// фигура шагает ровно в удар, примерно по клетке за долю
 function fallOnHit(hit: number) {
-  const slow = game.state === 'quiz' || quiz.slowLeft > 0;
-  const minStep = slow ? RHYTHM_FALL_BEATS.slowMinStep : RHYTHM_FALL_BEATS.minStep;
-  if (game.state === 'aim' || isFrozen() || hit - rhythm.lastFall < minStep) return;
+  if (game.state === 'aim' || isFrozen() || hit - rhythm.lastFall < RHYTHM_FALL_BEATS.minStep) return;
   rhythm.lastFall = hit;
   if (!isLanded()) stepDown();
   // лежит: закрепляем посередине между метками, когда нажать в такт уже нельзя
@@ -137,33 +128,16 @@ function fallOnHit(hit: number) {
   }
 }
 
-// ускорение за пропущенный вопрос: раз в такт лишний шаг, опору и закрепление не трогает
-function extraStep(from: number, to: number) {
-  if (!quiz.hasteLeft || game.state !== 'play' || isFrozen() || isLanded()) return;
-  const passed = (pos: number) => Math.floor((pos - RHYTHM_FALL_BEATS.extraStepAt) / BEATS);
-  if (passed(to) > passed(from)) stepDown();
-}
-
-export function rhythmTick(dt: number) {
-  if (!['play', 'aim', 'quiz'].includes(game.state)) return;
+export function rhythmTick() {
+  if (!['play', 'aim'].includes(game.state)) return;
   sound.updateSong(tempo(), COMBO_LAYERS.filter(n => rhythm.combo >= n).length);
   const pos = sound.songPosition(clock.now() - settings.audioShift);
   rhythm.pos = pos;
   if (pos === null) return;
 
-  // на вопросе лежащая фигура ждёт столько же, сколько в других режимах
-  if (game.state === 'quiz' && isLanded() && !isFrozen()) {
-    rhythm.rest += dt;
-    if (rhythm.rest >= quizPatience()) {
-      rhythm.rest = 0;
-      stepDown();
-    }
-  } else rhythm.rest = 0;
-
   // вкладка надолго замерла: пропущенные удары не догоняем
   if (pos - rhythm.seen > 1) rhythm.seen = pos - JUST_BEFORE;
   for (const hit of hitsBetween(rhythm.seen, pos)) fallOnHit(hit);
-  extraStep(rhythm.seen, pos);
   rhythm.seen = Math.max(rhythm.seen, pos);
 
   if (rhythm.lockAt !== null && pos >= rhythm.lockAt) {
