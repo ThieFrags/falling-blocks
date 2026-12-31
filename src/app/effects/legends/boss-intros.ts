@@ -23,6 +23,7 @@ import {
   subtitle,
   tint,
 } from './cutscene-tools';
+import type { Brush } from '../../canvas/pixi/brush';
 
 // span: сколько точек облика помещается по высоте экрана
 interface Framing {
@@ -169,7 +170,7 @@ function filings({ c, w, h, time }: Shot, slam: number) {
 }
 
 // шестерёнка силуэтом
-function gear(c: CanvasRenderingContext2D, x: number, y: number, r: number, angle: number, color: string) {
+function gear(c: Brush, x: number, y: number, r: number, angle: number, color: string) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);

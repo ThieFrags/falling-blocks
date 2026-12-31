@@ -2,6 +2,7 @@
 import { useRef } from 'react';
 import type { TrickKind } from '../../../domain/types';
 import { describeTrick } from '../../../domain/content/bosses';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import { SPRITE_SIZE, drawSpin } from '../../canvas/items/voxels';
 import { useSprite } from '../hooks/use-paint';
 import { InfoRow } from './info-row';
@@ -17,9 +18,9 @@ export function ThrowableRow({ kind, shift, isTrick }: ThrowableRowProps) {
   const { name, text, icon } = describeTrick(kind);
   const canvas = useRef<HTMLCanvasElement>(null);
   useSprite(time => {
-    const c = canvas.current!.getContext('2d')!;
-    c.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-    drawSpin(c, icon, SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE, time / 2600 + shift);
+    paintCanvas(canvas.current!, c =>
+      drawSpin(c, icon, SPRITE_SIZE / 2, SPRITE_SIZE / 2, SPRITE_SIZE, time / 2600 + shift),
+    );
   });
   return (
     <InfoRow

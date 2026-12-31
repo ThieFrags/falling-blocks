@@ -15,8 +15,9 @@ import { drawDraught, drawIntake } from '../effects/suction';
 import { easeOut, progressOf, pulse } from '../motion';
 import { CELL, MINT, STAGES } from './looks';
 import { type Scene, centerOf, facePoint } from './scene';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 const TICK = 3; // толщина деления
 
 // Счётчик оболочки: деление на ребре куба горит, если клетка контура напротив занята

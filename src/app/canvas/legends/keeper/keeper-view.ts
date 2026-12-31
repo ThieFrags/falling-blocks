@@ -59,8 +59,9 @@ import {
   put,
 } from './keeper-owl';
 import { gearSprite } from './keeper-sprites';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 type Told = KeeperBattle['events'][number];
 
 const MS = {

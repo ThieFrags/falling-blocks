@@ -1,11 +1,13 @@
 /** UPGRADER: поставить вещи, запустить стрелку, забрать выигрыш */
-import type { Machine, Stake, UpgradeTarget } from '../../types';
-import { dice } from '../../common/random';
-import { UPGRADER } from '../../config/modes/rogue-upgrader';
-import { UPGRADES } from '../../content/cards';
+import type { Machine, RiskKey, Stake, UpgradeTarget } from '../../types';
+import { dice, shuffle } from '../../common/random';
+import { UPGRADER, UPGRADER_RISK } from '../../config/modes/rogue-upgrader';
+import { isLegendary, UPGRADES } from '../../content/cards';
+import { RISKS } from '../../content/risks';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { game, input, run, upgrader } from '../../state/state';
+import { isUseful } from '../../rules/perks';
 import { canStake, isSackNeeded, isSame, portionSize, stakeable, upgradeChance } from '../../rules/upgrader';
 import { startRunBoss } from '../run/run-boss';
 import { payAny, stockTotal } from '../tools/stock';
@@ -27,6 +29,7 @@ export function openUpgrader() {
     stakes: [],
     portions: 0,
     target: null,
+    risk: 'calm',
     triesLeft: UPGRADER.tries,
     attempt: null,
   });
@@ -72,27 +75,44 @@ export function pickTarget(target: UpgradeTarget) {
   if (isIdle()) change({ target });
 }
 
+export function pickRisk(risk: RiskKey) {
+  if (isIdle() && upgrader.open!.triesLeft) change({ risk });
+}
+
 export const canUpgrade = () => isIdle() && upgrader.open!.triesLeft > 0 && upgradeChance() > 0;
 
 // Исход решён и ставка списана сразу: двойной клик и пропуск анимации ничего не меняют.
 // Одно число даёт и исход, и место на круге, где встанет стрелка
 export function startUpgrade() {
   if (!canUpgrade()) return;
-  const { stakes, portions, triesLeft } = upgrader.open!,
+  const { stakes, portions, triesLeft, risk, shelf, target } = upgrader.open!,
     chance = upgradeChance(),
     roll = dice();
   const resources = portions * portionSize();
   const levels = Object.fromEntries(
     stakes.flatMap(s => (s.kind === 'card' ? [[s.id, run.cards[s.id] ?? 0]] : [])),
   );
+  burn(stakes, resources);
+  const bonus = drawBonus(RISKS[risk].bonus, shelf, target!);
   change({
     stakes: [],
     portions: 0,
     triesLeft: triesLeft - 1,
-    attempt: { stage: 'spin', chance, roll, isWon: roll < chance, stakes, resources, levels },
+    attempt: { stage: 'spin', chance, roll, isWon: roll < chance, stakes, resources, levels, bonus },
   });
-  burn(stakes, resources);
-  stage.play({ kind: 'spin', ms: UPGRADER.spinMs }, stopSpin);
+  stage.play({ kind: 'spin', ms: UPGRADER_RISK[risk].spinMs }, stopSpin);
+}
+
+// Что выпадет вместе с целью. Ставка уже сгорела, поэтому вещь, которой нужен сгоревший сувенир, не попадётся.
+// Легендарные в бонус не идут; подходящих редких на полке нет: вместо них уровень обычной
+function drawBonus(kind: UpgradeTarget['kind'] | null, shelf: UpgradeTarget[], target: UpgradeTarget) {
+  if (!kind) return null;
+  const relics = shuffle(
+    shelf.filter(t => t.kind === 'relic' && !isSame(t, target) && isUseful(t.id) && !isLegendary(t.id)),
+  );
+  if (kind === 'relic' && relics.length) return relics[0];
+  const id = openUpgrades().find(card => card !== 'heart' && !isSame({ kind: 'card', id: card }, target));
+  return id ? ({ kind: 'card', id } satisfies UpgradeTarget) : null;
 }
 
 function burn(stakes: Stake[], resources: number) {
@@ -123,18 +143,23 @@ export function closeAttempt() {
     change(next);
     return;
   }
-  Object.assign(next, { target: null, shelf: shelf.filter(t => !isSame(t, target)) });
+  const { bonus } = attempt,
+    prizes = bonus ? [target, bonus] : [target];
+  Object.assign(next, { target: null, shelf: shelf.filter(t => !prizes.some(p => isSame(p, t))) });
+  upgrader.open = null; // мест для редкой может не быть: тогда сначала вопрос, что выбросить
   const back = () => {
     show(next);
     emit('choiceChanged');
   };
-  if (target.kind === 'card') {
-    run.cards[target.id] = UPGRADES[target.id].max;
-    back();
-    return;
-  }
-  upgrader.open = null; // мест для редкой может не быть: тогда сначала вопрос, что выбросить
-  takeRelic(target.id, back);
+  // цель сразу до последнего уровня, бонус на один
+  takePrize(target, ALL_LEVELS, () => (bonus ? takePrize(bonus, 1, back) : back()));
+}
+
+const ALL_LEVELS = Infinity;
+function takePrize(prize: UpgradeTarget, levels: number, next: () => void) {
+  if (prize.kind === 'relic') return takeRelic(prize.id, next);
+  run.cards[prize.id] = Math.min(UPGRADES[prize.id].max, (run.cards[prize.id] ?? 0) + levels);
+  next();
 }
 
 export function leaveUpgrader() {

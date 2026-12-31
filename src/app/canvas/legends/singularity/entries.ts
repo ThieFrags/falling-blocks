@@ -10,8 +10,9 @@ import type {
 import { portion, progressOf, pulse } from '../motion';
 import { CELL, DANGER, ENTRY, MARGIN, MINT } from './looks';
 import type { Scene } from './scene';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 const FIELD = SINGULARITY.field.width * CELL;
 const HALF = FIELD / 2;
 

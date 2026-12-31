@@ -43,8 +43,9 @@ import {
   activeWork,
 } from './architect-moments';
 import { drawBackdrop, drawCard, drawChunks, drawWords } from './architect-signs';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const DEMO_REST_MS = { draft: 1100, xray: 2200, other: 900 }; // сколько показ стоит после приёма
 const HAND_FOLLOW_MS = 90; // за сколько лапа проходит большую часть пути

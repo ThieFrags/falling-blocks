@@ -25,134 +25,152 @@ LLO*I.SSJ.
 xxxxxxxx.x
 
 --- 30 с: play
-очки 8138, ряды 22, уровень 2, фигур 73, комбо 0
-фигура 1 x2 y0 s0, дальше 46030, hold 2
-ресурсы S:4 I:1 Y:4, серия 0, замок false
-этаж 1, room survive, жизней 3, ярость 9, рыба 0, пакость null
+очки 8270, ряды 25, уровень 2, фигур 73, комбо 0
+фигура 1 x2 y0 s0, дальше 46036, hold 2
+ресурсы S:4 I:2 Y:4, серия 0, замок false
+этаж 1, room survive, жизней 3, ярость 26, рыба 0, пакость null
 карточки pockets:1; реликвии -; трофеи -; сувениры bucket
-.J...I....
-TJ*J.I.O..
-TTTTTIJSJ.
+JJ...TTTT.
+*SS.TTITS.
+JZ.LJTIZZS
 
 --- 40 с: play
-очки 10248, ряды 28, уровень 3, фигур 98, комбо 0
-фигура 6 x3 y0 s3, дальше 50261, hold 5
-ресурсы S:5 I:2 Y:5, серия 0, замок false
-этаж 1, room survive, жизней 3, ярость 36, рыба 0, пакость null
+очки 13210, ряды 34, уровень 3, фигур 98, комбо 0
+фигура 6 x3 y0 s0, дальше 03624, hold 5
+ресурсы S:6 I:3 Y:6, серия 0, замок false
+этаж 1, room survive, жизней 3, ярость 80, рыба 0, пакость null
 карточки pockets:1; реликвии -; трофеи -; сувениры bucket
-T.........
-TT.S......
-TZSSS.....
-ZZSSS.....
-ZOOSOO....
-SOOJOO....
-ISL.ZTT*I.
-ISLZZZTOI.
-IZZZIJO.IL
-xx.xxxxxxx
+..I.......
+.ZI.......
+ZZI.......
+ZZISSTTT..
+ZZSSZZTOO.
+.JIOOSSLLL
 
 --- 50 с: play
-очки 13389, ряды 33, уровень 3, фигур 107, комбо 0
-фигура 0 x-1 y-1 s1, дальше 26541, hold 5
-ресурсы S:6 I:3 Y:7, серия 0, замок false
-этаж 1, done survive, жизней 3, ярость 62, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи -; сувениры bucket
-.....SS...
-....SSSZZ.
-.T.SOOSSZZ
-ZSL.OTT*IL
-ZZZZZJO.IL
-xx.xxxxxxx
-xxxxxxxxx.
+очки 15883, ряды 38, уровень 3, фигур 109, комбо 0
+фигура 3 x3 y0 s1, дальше 40551, hold 5
+ресурсы S:8 I:3 Y:7, серия 0, замок false
+этаж 1, done survive, жизней 3, ярость 88, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии -; трофеи -; сувениры bucket
+T.........
+TT........
+SSIOOOO...
+.ZI.JOOLLI
+.JI.JSSLLL
+xxxxxxxx.x
 
 --- 60 с: play
-очки 15512, ряды 40, уровень 1, фигур 120, комбо 0
-фигура 0 x3 y-1 s0, дальше 13624, hold 5
-ресурсы S:8 I:4 Y:8, серия 0, замок false
-этаж 1, done rows, жизней 3, ярость 80, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи -; сувениры bucket
-ZZZZZJ....
-xx.xxx...x
-xxxxxxxxx.
-xx.xxxxxxx
+очки 18573, ряды 48, уровень 1, фигур 120, комбо 0
+фигура 0 x3 y-1 s1, дальше 24563, hold 5
+ресурсы S:10 I:0 Y:8, серия 0, замок false
+этаж 1, done dig, жизней 3, ярость 45, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии -; трофеи -; сувениры bucket
+OO*.......
+OOI.......
+JJIJ...LS.
+JJIJ.LLLSS
+.ZJ.JOTZZS
 
 --- 70 с: play
-очки 16792, ряды 43, уровень 1, фигур 137, комбо 2
-фигура 2 x6 y0 s0, дальше 60160, hold 5
-ресурсы S:8 I:5 Y:8, серия 0, замок false
-босс clown 106/179, место -1, летит -
+очки 19937, ряды 54, уровень 1, фигур 136, комбо 1
+фигура 4 x3 y0 s0, дальше 61302, hold 5
+ресурсы S:10 I:1 Y:10, серия 0, замок false
+босс clown 111/179, место 1, летит -
 пакости -
-этаж 1, boss rows, жизней 3, ярость 17, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи -; сувениры bucket
-ZZ........
-SZZ.JJ....
-SSO.J.S...
+этаж 1, boss dig, жизней 3, ярость 75, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии -; трофеи -; сувениры bucket
+....T.....
+LJ.TTZZ...
 
 --- 80 с: play
-очки 17827, ряды 47, уровень 1, фигур 159, комбо 0
-фигура 3 x2 y0 s1, дальше 05251, hold 5
-ресурсы S:8 I:3 Y:9, серия 0, замок false
-босс clown 66/179, место 0, летит -
+очки 20942, ряды 56, уровень 1, фигур 160, комбо 0
+фигура 0 x6 y0 s0, дальше 55314, hold 2
+ресурсы S:10 I:1 Y:11, серия 0, замок false
+босс clown 79/179, место -1, летит -
 пакости -
-этаж 1, boss rows, жизней 3, ярость 35, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи -; сувениры bucket
-......OO..
-ZZLL.TOOSS
-.ZZLTTTSST
-.Z.LOOJJTT
-ZZT.OOJZZT
-LIIIIOO..*
-IIIIOOL..I
-ZZLLOOL..I
+этаж 1, boss dig, жизней 3, ярость 84, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии -; трофеи -; сувениры bucket
+..SS......
+.SSLL.....
+JJJTL.....
+ZZJOLZ....
+.ZZOZZ....
+..OOZTOO..
+.JJJ.TOO..
+.IIIIT*S..
+..I..SS...
+JOI.SZZLL.
+*OI.SSZZL.
+O.ZZT.TSL.
+JJ.TTZZ*S.
 
 --- 90 с: play
-очки 18709, ряды 51, уровень 1, фигур 179, комбо 0
-фигура 2 x3 y0 s0, дальше 36556, hold 5
-ресурсы S:9 I:4 Y:10, серия 0, замок false
-босс clown 22/179, место 1, летит -
+очки 21974, ряды 58, уровень 1, фигур 179, комбо 0
+фигура 2 x3 y0 s3, дальше 41623, hold 2
+ресурсы S:11 I:1 Y:12, серия 0, замок false
+босс clown 3/179, место 0, летит -
 пакости -
-этаж 1, boss rows, жизней 3, ярость 56, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи -; сувениры bucket
-......ZZ..
-IOO...TZZ.
-IOOZZ*TT*.
-ISSJZZLLL.
-IZZ.OOIIII
-SZLLOOOOJ.
-SS.LO.OOJ.
-ISTLSJJJJ.
-*TTSSJOO..
-ZZT.OJJZZT
-LIIIIOO..*
-IIIIOOL..I
-ZZLLOOL..I
-xxxxxxxxx.
+этаж 1, boss dig, жизней 3, ярость 0, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии -; трофеи -; сувениры bucket
+.....S...T
+IIII.SSTTT
+...JJJSTTT
+...SSJZTOO
+...SSZZ.OO
+...LLZIII*
+...OZTOO..
+J..OZTOO..
+JJJJ.T*S..
+LLL..SS...
+LSS.SZZLL.
+SSS.SSZZL.
+O.ZZT.TSL.
+JJ.TTZZ*S.
+x.xxxxxxxx
 
 --- 100 с: play
-очки 20114, ряды 54, уровень 2, фигур 192, комбо 1
-фигура 2 x3 y0 s0, дальше 15646, hold 4
-ресурсы S:10 I:4 Y:10, серия 0, замок false
-этаж 2, done rows, жизней 3, ярость 84, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи clown; сувениры bucket
+очки 23863, ряды 61, уровень 2, фигур 189, комбо 0
+фигура 3 x2 y0 s0, дальше 51034, hold 5
+ресурсы S:12 I:2 Y:12, серия 0, замок false
+этаж 2, room dig, жизней 3, ярость 29, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии twins; трофеи clown; сувениры bucket
+..OOIIIIL.
+OOOOZZLLL.
+.xxxxxxxxx
+.xxxxxxxxx
+xxxxxxxx.x
+xxxxx.xxxx
+.xxxxxxxxx
+x.xxxxxxxx
 
 --- 110 с: play
-очки 22809, ряды 58, уровень 2, фигур 214, комбо 0
-фигура 1 x3 y0 s0, дальше 53045, hold 5
-ресурсы S:12 I:4 Y:10, серия 0, замок false
-этаж 2, room survive, жизней 3, ярость 55, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи clown; сувениры bucket
-.........I
-.........I
-.........I
-........SI
-.......J.S
-.....xxxxx
+очки 27104, ряды 70, уровень 2, фигур 211, комбо 0
+фигура 3 x4 y0 s0, дальше 05162, hold 5
+ресурсы S:13 I:4 Y:14, серия 0, замок false
+этаж 2, room dig, жизней 3, ярость 75, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии twins; трофеи clown; сувениры bucket
+.ii.......
+ii.ZOO...S
+I.ZZOO...I
+I.ZnnnnnSI
+xxxxxxxx.x
+xxxxx.xxxx
+.xxxxxxxxx
+x.xxxxxxxx
 
 --- 120 с: play
-очки 27003, ряды 67, уровень 2, фигур 241, комбо 1
-фигура 4 x6 y0 s1, дальше 54212, hold 3
-ресурсы S:12 I:7 Y:12, серия 0, замок false
-этаж 2, room survive, жизней 3, ярость 47, рыба 0, пакость null
-карточки pockets:1 fuse:1; реликвии -; трофеи clown; сувениры bucket
-I.........
-xxxxxxx.xx
+очки 31619, ряды 78, уровень 3, фигур 236, комбо 1
+фигура 0 x5 y-1 s1, дальше 25102, hold 2
+ресурсы S:15 I:6 Y:14, серия 0, замок false
+этаж 2, room dig, жизней 3, ярость 97, рыба 0, пакость null
+карточки pockets:1 prism:1; реликвии twins; трофеи clown; сувениры bucket
+...S......
+.Z.SS.....
+Z*OOS.OO..
+I.ZZnnSSS.
+I.ZnnnnnS.
+xxxxxxxx.x
+xxxxx.xxxx
+.xxxxxxxxx
+x.xxxxxxxx

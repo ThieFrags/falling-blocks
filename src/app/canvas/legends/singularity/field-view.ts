@@ -14,8 +14,9 @@ import { drawBody } from './body';
 import { CELL, PIXEL, STAGES } from './looks';
 import { LOST_FALL, type Shot, WON_FALL } from './pose';
 import { type FaceBurst, type Gulp, type Scene, buildTurn, centerOf, flyerCenter } from './scene';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const toPoints = ([x, y]: Point): Point => [x * CELL, y * CELL];
 

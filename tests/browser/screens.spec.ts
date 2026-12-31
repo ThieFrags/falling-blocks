@@ -378,13 +378,14 @@ async function openMachine(page: Page, roll: number) {
   return errors;
 }
 const stake = (page: Page, name: string) => page.locator('#upgraderItems .upg-tile', { hasText: name });
-const goal = (page: Page) => page.locator('#upgraderShelf .upg-tile[data-kind=relic]:enabled').first();
+const goal = (page: Page) =>
+  page.locator('#upgraderShelf .upg-tile[data-kind=relic]:not([data-legendary]):enabled').first();
 
 for (const [width, height] of [
   [1500, 900],
   [800, 600],
 ])
-  test(`UPGRADER ${width}×${height}: две вещи в ставке, шанс на круге, удача`, async ({ page }) => {
+  test(`UPGRADER ${width}×${height}: две вещи в ставке, рычаг риска, удача`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const errors = await openMachine(page, 0.3);
     const start = page.locator('#upgraderStart'),
@@ -393,11 +394,18 @@ for (const [width, height] of [
     await expect(start).toBeDisabled();
     await goal(page).click();
     await stake(page, 'Вспыльчивость').click();
-    await expect(chance).toHaveText('23%');
+    await expect(chance).toHaveText('18%');
     await stake(page, 'Тяжёлые ряды').click();
-    await expect(chance).toHaveText('90%');
+    await expect(chance).toHaveText('70%');
     await page.getByLabel('Вспыльчивость: убрать').click();
-    await expect(chance).toHaveText('68%');
+    await expect(chance).toHaveText('52%');
+    // рычаг: мышью и цифрой; шансы всех режимов видны сразу
+    const levers = page.locator('.upg-risk-keys button');
+    await expect(levers.locator('b')).toHaveText(['52%', '37%', '21%']);
+    await levers.nth(2).click();
+    await expect(chance).toHaveText('21%');
+    await page.keyboard.press('Digit1');
+    await expect(chance).toHaveText('52%');
     const name = await page.locator('.upg-target strong').textContent();
     await start.click();
     await expect(result).toHaveCount(0); // стрелка ещё крутится
@@ -419,6 +427,24 @@ for (const [width, height] of [
     expect(errors).toEqual([]);
   });
 
+test('UPGRADER, ва-банк: с целью приходит вторая вещь, обе видны в итоге', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  const errors = await openMachine(page, 0.1);
+  await goal(page).click();
+  await stake(page, 'Тяжёлые ряды').click();
+  await page.keyboard.press('Digit3');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter'); // остановить
+  await expect(page.locator('.upg-bonus')).toContainText('И ещё:');
+  await expect(page.locator('.upg-prize canvas')).toBeVisible();
+  const gone = await page
+    .locator('#upgrader')
+    .evaluate(e => [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]);
+  expect(gone).toEqual([0, 0]);
+  await page.keyboard.press('Enter');
+  expect(errors).toEqual([]);
+});
+
 test('UPGRADER с клавиатуры: стрелку можно не ждать, ставка сгорела, потом босс', async ({ page }) => {
   const errors = await openMachine(page, 0.99);
   await stake(page, 'Динамит').click();
@@ -427,7 +453,8 @@ test('UPGRADER с клавиатуры: стрелку можно не ждат�
   await page.keyboard.press('Enter'); // остановить
   await expect(page.locator('.upg-result')).toContainText('Сгорело: Динамит');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.upg-tries')).toHaveText('Осталось попыток: 1');
+  await expect(page.locator('#upgraderStart')).toBeDisabled(); // запуск один
+  await expect(page.locator('.upg-risk')).toContainText('Запуск был один');
   await expect(stake(page, 'Динамит')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#upgrader')).toHaveCount(0);

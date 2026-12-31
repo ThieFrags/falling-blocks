@@ -1,7 +1,8 @@
 /** заготовки для слоя света: рисуются один раз на обычном холсте */
 import { el } from '../../common/dom';
+import type { Brush } from '../../canvas/pixi/brush';
 
-type Paint = (c: CanvasRenderingContext2D, w: number, h: number) => void;
+type Paint = (c: Brush, w: number, h: number) => void;
 
 function paint(w: number, h: number, draw: Paint) {
   const canvas = el('canvas');
@@ -10,7 +11,7 @@ function paint(w: number, h: number, draw: Paint) {
   return canvas;
 }
 
-function fillRadial(c: CanvasRenderingContext2D, size: number, stops: [at: number, color: string][]) {
+function fillRadial(c: Brush, size: number, stops: [at: number, color: string][]) {
   const half = size / 2,
     g = c.createRadialGradient(half, half, 0, half, half, half);
   for (const [at, color] of stops) g.addColorStop(at, color);

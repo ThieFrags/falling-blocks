@@ -4,6 +4,7 @@ import type { Point } from '../../../../domain/types';
 import type { PlacedBlock } from '../../../../domain/arena/field';
 import { hexOf } from '../../field/block';
 import { easeIn, easeOut, portion } from '../motion';
+import type { Brush } from '../../pixi/brush';
 
 export interface Shard {
   from: Point; // в клетках
@@ -38,13 +39,7 @@ export const createShatter = (
     }),
   );
 
-export function drawShatter(
-  c: CanvasRenderingContext2D,
-  shards: Shard[],
-  center: Point,
-  k: number,
-  cell: number,
-) {
+export function drawShatter(c: Brush, shards: Shard[], center: Point, k: number, cell: number) {
   const away = easeOut(portion(k, 0, 0.75)),
     back = easeIn(portion(k, 0.45, 1));
   c.save();

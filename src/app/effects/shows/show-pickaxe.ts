@@ -8,6 +8,7 @@ import { hexOf } from '../../canvas/field/block';
 import { boardRect } from '../../canvas/field/canvas';
 import { icon } from '../../canvas/sprites/icons';
 import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 // кирка: три удара в центр прицела, на третьем блоки разлетаются
 const PICKAXE_MS = 1150;
@@ -51,13 +52,7 @@ export function pickaxeShow(cellX: number, cellY: number, breakBlocks: () => voi
   speaker.pickaxe(PICKAXE_HITS);
 }
 
-export function drawPickaxe(
-  c: CanvasRenderingContext2D,
-  e: Show<'pickaxe'>,
-  W: number,
-  H: number,
-  dt: number,
-) {
+export function drawPickaxe(c: Brush, e: Show<'pickaxe'>, W: number, H: number, dt: number) {
   const { x, y, s, cracks, sprite } = e.data,
     t = e.t;
   // всё вокруг темнеет, выбранная область остаётся на свету

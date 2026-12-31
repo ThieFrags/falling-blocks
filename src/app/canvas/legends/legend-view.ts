@@ -1,6 +1,7 @@
 /** договор картинки легендарного босса */
 import type { AnyBattle } from '../../../domain/arena/battle';
 import type { Motions } from './motion';
+import type { Brush } from '../pixi/brush';
 
 // Рисуем на холсте size логических точек; стенд растягивает его под экран
 export interface LegendView<B extends AnyBattle = AnyBattle> {
@@ -23,5 +24,5 @@ export interface LegendScenery<B extends AnyBattle = AnyBattle> {
   react: (battle: B, event: B['events'][number]) => void; // событие логики: начать анимацию
   play: (battle: B, id: string) => void; // показать move без игры: на примерных местах поля
   tick?: (battle: B, dt: number) => void; // частицы и плавные следования; motions стенд двигает сам
-  draw: (c: CanvasRenderingContext2D, battle: B) => void; // холст уже очищен
+  draw: (c: Brush, battle: B) => void; // холст уже очищен
 }

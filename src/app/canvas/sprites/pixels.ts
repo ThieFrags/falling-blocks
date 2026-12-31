@@ -1,4 +1,7 @@
 /** рисование по пикселям */
+import type { Brush } from '../pixi/brush';
+import { markRepainted } from '../pixi/repaint';
+
 // Рисование по пикселям без сглаживания: спрайты боссов и предметов.
 export function pixelPainter(w: number, h: number) {
   const px = Array<string | null>(w * h).fill(null);
@@ -59,7 +62,7 @@ export function pixelPainter(w: number, h: number) {
     oval(x - rx * 0.35, y - ry * 0.45, rx * 0.4, ry * 0.3, light);
   };
   // тёмный контур вокруг силуэта и перенос на холст
-  const paint = (c: CanvasRenderingContext2D, dx = 0, dy = 0) => {
+  const paint = (c: Brush, dx = 0, dy = 0) => {
     const solid = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h && px[y * w + x];
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
@@ -70,6 +73,7 @@ export function pixelPainter(w: number, h: number) {
         c.fillStyle = color;
         c.fillRect(dx + x, dy + y, 1, 1);
       }
+    if ('canvas' in c) markRepainted(c.canvas as HTMLCanvasElement); // спрайт мог рисоваться не первый раз
   };
   return { dot, rect, oval, line, poly, arc, ball, paint };
 }

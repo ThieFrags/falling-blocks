@@ -191,6 +191,7 @@ function runBot({ seed, seconds }: { seed: number; seconds: number }) {
     if (!start.disabled) return press('Enter');
     if (chance(0.3) || !items.length || !targets.length) return press('Escape');
     items[0].click();
+    press('Digit' + (1 + pickOf(3))); // рычаг риска
     targets[pickOf(targets.length)].click();
   }
 

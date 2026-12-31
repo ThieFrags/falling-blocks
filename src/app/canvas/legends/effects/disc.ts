@@ -1,5 +1,6 @@
 /** светящийся диск вокруг тяжёлого тела: дальняя половина за ним, ближняя перед ним */
 import { seededRandom } from '../../../../domain/common/random';
+import type { Brush } from '../../pixi/brush';
 
 const SIZE = 128; // текстура рисуется один раз
 const SEED = 7;
@@ -32,7 +33,7 @@ export function createDisc({ colors, inner = 0.42 }: { colors: string[]; inner?:
 }
 
 export function drawDisc(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   disc: HTMLCanvasElement,
   { x, y, radius, flat, tilt, spin, part, alpha = 1 }: DiscOptions,
 ) {

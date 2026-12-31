@@ -1,6 +1,7 @@
 /** Стенд боссов на /bosses.html: облик, механики и бой. В игру отсюда ничего не попадает. */
 import { createRoot } from 'react-dom/client';
 import { $, dropFocus } from '../../src/app/common/dom';
+import { loadGraphics } from '../../src/app/canvas/pixi/page-canvas';
 import { Tabs } from '../../src/app/ui/common/tabs';
 import { notifyUi, useGameState } from '../../src/app/ui/hooks/use-game-state';
 import { tickPainters } from '../../src/app/ui/hooks/use-paint';
@@ -66,6 +67,7 @@ function frame(time: number) {
   requestAnimationFrame(frame);
 }
 
+loadGraphics(localStorage.getItem('blocks-gpu'));
 openFromAddress();
 initKeys();
 initSound();

@@ -43,8 +43,9 @@ import {
   sway,
   tickEater,
 } from './eater-stage';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const WELL = { width: EATER.field.width * CELL, height: EATER.field.height * CELL };
 const SIDE = 86; // место для пузыря

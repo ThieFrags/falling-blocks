@@ -5,7 +5,9 @@ import {
   SINGULARITY_WON_MS,
 } from '../../../domain/config/modes/legend-match';
 import { legend } from '../../../domain/state/state';
+import type { LegendKey } from '../../../domain/types';
 import { $ } from '../../common/dom';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import { arenaScene } from './arena-scene';
 import { drawBossIntro } from './boss-intros';
 import {
@@ -90,11 +92,8 @@ export function drawCutscene(canvas: HTMLCanvasElement) {
     won = key === 'singularity' ? SINGULARITY_WON_MS : LEGEND_OUTRO_MS.won,
     length = stage === 'intro' ? LEGEND_INTRO_MS[key] : isWon ? won : LEGEND_OUTRO_MS.lost,
     time = length - left,
-    c = canvas.getContext('2d')!,
     { legend: logic, view, scenery, battle } = scene;
-  c.imageSmoothingEnabled = false;
-  const shot: Shot = {
-    c,
+  const shot: Omit<Shot, 'c'> = {
     w,
     h,
     k: Math.min(1, time / length),
@@ -106,13 +105,19 @@ export function drawCutscene(canvas: HTMLCanvasElement) {
     line: logic.line,
     field: fieldCamera(view.size.width, w, h, density),
   };
+  paintCanvas(canvas, c => {
+    c.imageSmoothingEnabled = false;
+    drawStage({ ...shot, c }, key, stage, isWon);
+  });
+}
+
+function drawStage(shot: Shot, key: LegendKey, stage: 'intro' | 'outro', isWon: boolean) {
   if (stage === 'intro') {
     if (key === 'singularity') drawSingularityIntro(shot);
     else drawBossIntro(shot, key);
     return;
   }
-  c.clearRect(0, 0, w, h);
   if (!isWon) drawLoss(shot);
   else if (key === 'singularity') drawSingularityEnd(shot);
-  else drawWin(shot, view.accent);
+  else drawWin(shot, shot.view.accent);
 }

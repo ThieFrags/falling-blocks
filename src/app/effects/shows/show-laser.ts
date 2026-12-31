@@ -4,6 +4,7 @@ import { random, reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { boardRect } from '../../canvas/field/canvas';
 import { drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const LASER_MS = 2800,
   SALVO_AT = 1700; // общий залп, в этот момент сгорает ряд
@@ -31,7 +32,7 @@ export function laserShow(burnRow: () => void) {
   speaker.play('laserCharge');
 }
 
-export function drawLaser(c: CanvasRenderingContext2D, e: Show, W: number, H: number, dt: number) {
+export function drawLaser(c: Brush, e: Show, W: number, H: number, dt: number) {
   const r = boardRect(),
     t = e.t,
     floor = r.bottom - r.height / 40;

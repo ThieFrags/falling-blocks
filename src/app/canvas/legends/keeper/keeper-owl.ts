@@ -25,8 +25,9 @@ import {
   spiritSprite,
   weightSprite,
 } from './keeper-sprites';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export interface OwlPose {
   clock: number; // мс на её часах: во второй фазе идут назад, на поражении стоят

@@ -1,5 +1,6 @@
 /** искривлённая сетка: линии проседают к тяжёлым точкам */
 import type { Point } from '../../../../domain/types';
+import type { Brush } from '../../pixi/brush';
 
 // всё в клетках
 export interface Mass {
@@ -30,7 +31,7 @@ export function bendPoint([x, y]: Point, masses: Mass[]): Point {
 }
 
 export function drawBentGrid(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   { width, height, cell }: { width: number; height: number; cell: number },
   masses: Mass[],
   color: string,

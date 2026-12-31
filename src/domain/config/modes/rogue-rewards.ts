@@ -13,6 +13,9 @@ export const SOUVENIR_EVERY_BOSSES = 2;
 // шанс, что редкая карточка («Запасное сердце») вообще попадёт в колоду
 export const RARE_CARD_CHANCE = 0.4;
 
+// шанс, что каждая легендарная окажется среди редких: у босса, в сундуке, в лавке и на полке UPGRADER
+export const LEGENDARY_CHANCE = 0.35;
+
 // сколько редких причмочек можно носить
 export const RELIC_LIMIT = 5;
 

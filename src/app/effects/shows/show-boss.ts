@@ -11,6 +11,8 @@ import { speaker } from '../../common/speaker';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { THEMES } from '../../canvas/scenery/themes';
 import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
+import { drawAshes, takeAshes } from './boss-ashes';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const INTRO_MS = 2500,
   LANDED_AT = 420, // босс упал сверху
@@ -29,7 +31,7 @@ export function bossIntroShow(b: Boss) {
   startShow('bossIntro', INTRO_MS, 0, null, { sprite, b, round, look: boss.key! }, true);
 }
 
-export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>, W: number, H: number) {
+export function drawBossIntro(c: Brush, e: Show<'bossIntro'>, W: number, H: number) {
   const { sprite, b, round, look } = e.data,
     t = e.t,
     fade = Math.min(1, t / 200) * Math.min(1, (e.dur - t) / 300),
@@ -92,6 +94,7 @@ export function bossDeathShow(next: () => void) {
     BLAST_AT,
     e => {
       const { x, y } = e.data;
+      e.data.ashes = takeAshes($<HTMLCanvasElement>('bossSprite'));
       $('bossSprite').style.visibility = 'hidden';
       for (let i = 0; i < 90; i++) {
         const a = random(0, 6.29),
@@ -108,7 +111,13 @@ export function bossDeathShow(next: () => void) {
       speaker.play('boom');
       speaker.play('win');
     },
-    { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: rect.width, h: rect.height },
+    {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      w: rect.width,
+      h: rect.height,
+      ashes: [],
+    },
     true,
   );
   show.onEnd = () => {
@@ -124,14 +133,8 @@ export function bossDeathShow(next: () => void) {
   );
 }
 
-export function drawBossDeath(
-  c: CanvasRenderingContext2D,
-  e: Show<'bossDeath'>,
-  W: number,
-  H: number,
-  dt: number,
-) {
-  const { x, y, w, h } = e.data;
+export function drawBossDeath(c: Brush, e: Show<'bossDeath'>, W: number, H: number, dt: number) {
+  const { x, y, w, h, ashes } = e.data;
   c.fillStyle = `rgba(6,4,14,${0.45 * Math.min(1, e.t / 300) * Math.min(1, (e.dur - e.t) / 400)})`;
   c.fillRect(0, 0, W, H);
   e.timer += dt;
@@ -142,6 +145,7 @@ export function drawBossDeath(
   }
   drawExplosions(c, e, dt);
   const after = e.t - e.hitAt;
+  drawAshes(c, ashes, after, { x, y, scale: w / BOSS_W });
   if (after > 0 && after < 260 && !reducedMotion()) {
     c.fillStyle = `rgba(255,246,216,${0.9 * (1 - after / 260)})`;
     c.fillRect(0, 0, W, H);

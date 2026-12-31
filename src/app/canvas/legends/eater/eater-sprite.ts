@@ -3,6 +3,7 @@ import type { Point } from '../../../../domain/types';
 import type { Direction } from '../../../../domain/arena/direction';
 import { pixelPainter } from '../../sprites/pixels';
 import { mix, portion } from '../motion';
+import type { Brush } from '../../pixi/brush';
 
 export type EaterMood = 'calm' | 'greedy' | 'angry' | 'disgust' | 'pain' | 'happy' | 'stunned';
 
@@ -85,7 +86,7 @@ const FACES: Record<Direction | 'shut', { eyes: Point; belly: Point; mouth: numb
   down: { eyes: [MIDDLE, 11], belly: [MIDDLE, 22], mouth: MIDDLE },
 };
 
-export function paintEater(c: CanvasRenderingContext2D, pose: EaterPose) {
+export function paintEater(c: Brush, pose: EaterPose) {
   const p = shifted(pixelPainter(SPRITE_SIZE, SPRITE_SIZE)),
     colors = paintsFor(pose.sick),
     face = FACES[pose.side],
@@ -125,7 +126,7 @@ export function shifted(p: ReturnType<typeof pixelPainter>) {
         points.map(([x, y]) => [x + MARGIN, y + MARGIN]),
         color,
       ),
-    paint: (c: CanvasRenderingContext2D) => p.paint(c),
+    paint: (c: Brush) => p.paint(c),
   };
 }
 export type Painter = ReturnType<typeof shifted>;

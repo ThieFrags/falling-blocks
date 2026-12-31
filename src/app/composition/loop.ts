@@ -25,6 +25,7 @@ import { tickRun } from '../../domain/mechanics/run/run';
 import { drawGame } from '../canvas/field/board';
 import { fx } from '../canvas/field/fx';
 import { drawThrows } from '../canvas/field/throws';
+import { tickBlasts } from '../effects/blasts';
 import { tickGlow } from '../effects/glow/glow';
 import { tickParticles } from '../effects/particles';
 import { tickShows } from '../effects/stage';
@@ -55,6 +56,7 @@ export function loop(time: number) {
   }
   tickLegends(dt);
   if (fx.particles.length && game.state !== 'pause') tickParticles(dt);
+  if (fx.blasts.length && game.state !== 'pause') tickBlasts(dt);
   drawFrame(time, dt);
   requestAnimationFrame(loop);
 }

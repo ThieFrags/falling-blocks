@@ -4,6 +4,7 @@ import { random } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { boardRect, boardRightAtRest } from '../../canvas/field/canvas';
 import { addBit, drawExplosions, shakeScreen, startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 export const TSUNAMI_MS = 2300;
 
@@ -25,13 +26,7 @@ export function tsunamiShow(fillHoles: () => void) {
   speaker.water(dur);
 }
 
-export function drawTsunami(
-  c: CanvasRenderingContext2D,
-  e: Show<'tsunami'>,
-  W: number,
-  H: number,
-  dt: number,
-) {
+export function drawTsunami(c: Brush, e: Show<'tsunami'>, W: number, H: number, dt: number) {
   const t = e.t,
     r = boardRect(),
     px = Math.max(6, Math.round(W / 130)), // волна собрана из крупных пикселей

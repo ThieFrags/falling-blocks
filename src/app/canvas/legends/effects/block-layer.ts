@@ -1,10 +1,12 @@
 /** неподвижные блоки поля одной картинкой: перерисовываем, только когда поле изменилось */
 import { type ArenaField, blocksWhere, cellIndex } from '../../../../domain/arena/field';
 import { drawBlock } from '../../field/block';
+import type { Brush } from '../../pixi/brush';
+import { markRepainted } from '../../pixi/repaint';
 
 export interface BlockLayer {
   // hidden: клетки, которые сейчас рисует анимация
-  draw: (c: CanvasRenderingContext2D, field: ArenaField, cell: number, hidden?: Set<number>) => void;
+  draw: (c: Brush, field: ArenaField, cell: number, hidden?: Set<number>) => void;
 }
 
 export function createBlockLayer(): BlockLayer {
@@ -28,6 +30,7 @@ export function createBlockLayer(): BlockLayer {
         const own = canvas.getContext('2d')!;
         own.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
         for (const { x, y, look } of blocks) drawBlock(own, x - left, y - top, look, cell);
+        markRepainted(canvas);
       }
       c.drawImage(canvas, left * cell, top * cell, width, height);
     },

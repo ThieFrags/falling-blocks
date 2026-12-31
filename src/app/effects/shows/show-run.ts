@@ -8,6 +8,7 @@ import { boardRect } from '../../canvas/field/canvas';
 import { icon } from '../../canvas/sprites/icons';
 import { THEMES } from '../../canvas/scenery/themes';
 import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow, wrapText } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const BANNER_MS = 1500,
   CART_MS = 1100,
@@ -21,7 +22,7 @@ export function bannerShow(title: string, text: string, next: () => void) {
   e.onEnd = next;
 }
 
-export function drawBanner(c: CanvasRenderingContext2D, e: Show<'banner'>, W: number, H: number) {
+export function drawBanner(c: Brush, e: Show<'banner'>, W: number, H: number) {
   const { title, text } = e.data,
     t = e.t,
     open = Math.min(1, t / 180) * Math.min(1, (e.dur - t) / 180),
@@ -64,7 +65,7 @@ export function cartShow(rows: number[], burn: () => void) {
   speaker.play('cart');
 }
 
-export function drawCart(c: CanvasRenderingContext2D, e: Show<'cart'>, W: number, H: number, dt: number) {
+export function drawCart(c: Brush, e: Show<'cart'>, W: number, H: number, dt: number) {
   const r = boardRect(),
     s = r.width / 10,
     k = Math.min(1, e.t / CART_BLAST_AT),
@@ -96,7 +97,7 @@ export function blockFx(cellX: number, cellY: number, size: number) {
   shakeScreen(200, 5);
 }
 
-export function drawBurst(c: CanvasRenderingContext2D, e: Show, W: number, H: number, dt: number) {
+export function drawBurst(c: Brush, e: Show, W: number, H: number, dt: number) {
   drawExplosions(c, e, dt);
 }
 
@@ -106,7 +107,7 @@ export function rewindFx() {
   speaker.play('rewind');
 }
 
-export function drawRewind(c: CanvasRenderingContext2D, e: Show) {
+export function drawRewind(c: Brush, e: Show) {
   const r = boardRect(),
     k = e.t / e.dur;
   c.globalAlpha = 0.5 * (1 - k);

@@ -16,7 +16,7 @@ import { cellsWhere, removeCells } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
 import { damageBoss } from '../bosses/boss';
-import { gainFury } from './fury';
+import { gainFury, spendFury } from './fury';
 import { noteSmash } from '../run/rooms';
 import { gainResources } from './stock';
 
@@ -72,7 +72,9 @@ export function laser() {
 
 const FURY_BLAST_SIZE = 2.4; // размер вспышки на экране, на поле не влияет
 
-// в ярости фигура взрывается вместе со всеми клетками вокруг
+// В ярости фигура взрывается вместе со всеми клетками вокруг. Гигант сначала ложится: разбить его могут следующие
+export const isFuryPiece = () => run.furyLeft > 0 && game.piece.prank !== 'giant';
+
 export function furyBlast() {
   const p = game.piece,
     reach = FURY.reachCells,
@@ -96,4 +98,5 @@ export function furyBlast() {
   damageBoss(broken.length * BOSS_DAMAGE.furyPerCell);
   run.smashed += broken.length;
   emit('blast', 1);
+  spendFury();
 }

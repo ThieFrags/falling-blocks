@@ -2,6 +2,7 @@
 import { el } from '../../../common/dom';
 import { type PixelPainter, pixelPainter } from '../../sprites/pixels';
 import { AXIS_LENGTH, BACK_X, PIXEL, type Pole, SIZE, projectToAxis } from './magnitude-layout';
+import type { Brush } from '../../pixi/brush';
 
 const W = SIZE.width / PIXEL,
   H = SIZE.height / PIXEL,
@@ -162,7 +163,7 @@ const SCRAP_SIZE = 48;
 const scrapSprite = (index: number) =>
   sprite(`scrap${index}`, SCRAP_SIZE, SCRAP_SIZE, p => SCRAP[index].paint(p, SCRAP_SIZE / 2, SCRAP_SIZE / 2));
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 // half: только верхняя или нижняя половина, для разлома в конце
 export function drawBody(c: Canvas, look: BodyLook, half?: Pole) {

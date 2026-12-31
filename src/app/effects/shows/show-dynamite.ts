@@ -4,9 +4,11 @@ import type { Show } from '../../canvas/field/fx';
 import { random, reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { hexOf } from '../../canvas/field/block';
-import { boardRect } from '../../canvas/field/canvas';
+import { CELL, boardRect } from '../../canvas/field/canvas';
+import { addWave } from '../blasts';
 import { fx } from '../../canvas/field/fx';
 import { addBit, drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const DYNAMITE_MS = 1700,
   SMOKE_MS = 900; // сколько растёт дымный гриб
@@ -44,17 +46,12 @@ export function dynamiteShow(cellX: number, cellY: number, colors: Cell[]) {
     });
   }
   showExplosion(e, x, y, 5.5);
+  addWave((cellX + 0.5) * CELL, (cellY + 0.5) * CELL, 16);
   shakeScreen(700, 18);
   speaker.play('boom');
 }
 
-export function drawDynamite(
-  c: CanvasRenderingContext2D,
-  e: Show<'dynamite'>,
-  W: number,
-  H: number,
-  dt: number,
-) {
+export function drawDynamite(c: Brush, e: Show<'dynamite'>, W: number, H: number, dt: number) {
   const { x, y, s } = e.data,
     t = e.t,
     R = Math.hypot(W, H);

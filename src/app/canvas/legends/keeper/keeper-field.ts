@@ -13,8 +13,9 @@ import { easeIn, easeInOut, easeOut, mix, portion } from '../motion';
 import { drawRoman } from './keeper-dial';
 import { CELL, DANGER, FIELD, GHOST, GLOW, WINDOW, fieldPoint, miniCells } from './keeper-layout';
 import { drawSpirit } from './keeper-owl';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export const REPLAY_PAUSE_MS = 700; // призрак показал ход и замер, прежде чем показать снова
 

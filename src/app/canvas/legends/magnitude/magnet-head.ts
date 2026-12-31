@@ -2,6 +2,7 @@
 import type { PixelPainter } from '../../sprites/pixels';
 import { RAMPS, sprite } from './magnet-body';
 import { PIXEL, type Pole, headCenter } from './magnitude-layout';
+import type { Brush } from '../../pixi/brush';
 
 export type Mouth = 'shut' | 'snarl' | 'open' | 'roar' | 'snore' | 'yawn' | 'laugh' | 'hurt';
 
@@ -259,7 +260,7 @@ export interface HeadPose {
 }
 
 export function drawHead(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   look: HeadLook,
   { dx = 0, dy = 0, scaleX = 1, scaleY = 1, turn = 0 }: HeadPose = {},
 ) {

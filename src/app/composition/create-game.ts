@@ -15,6 +15,7 @@ import { gameSound } from '../../infrastructure/audio/sound';
 import { gameSpeaker } from '../../infrastructure/audio/speaker';
 import { browserStorage, canStore } from '../../infrastructure/storage/local-storage';
 import { connectSpeaker } from '../common/speaker';
+import { loadGraphics } from '../canvas/pixi/page-canvas';
 import { drawBackground } from '../canvas/scenery/scene';
 import { loadGlow } from '../effects/glow/glow';
 import { showStage } from '../effects/stage';
@@ -43,6 +44,7 @@ export function createGame(storage = browserStorage) {
   loadClimb();
   loadRecords();
   mountUi();
+  loadGraphics();
   loadGlow();
   initKeyboard();
   initPointer();

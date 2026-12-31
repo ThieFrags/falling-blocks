@@ -51,14 +51,14 @@ test('в новой игре свет и ЭЛТ выключены', async ({ pa
   await expect(page.locator('#glow canvas')).toHaveCount(0);
 });
 
-test('выключенный слой библиотеку не грузит', async ({ page }) => {
+test('выключенный слой не грузится', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', r => requests.push(r.url()));
   await openGame(page);
   await startGame(page);
   await expectGameRuns(page);
   await expect(page.locator('#glow canvas')).toHaveCount(0);
-  expect(requests.filter(url => /pixi[._]js|glow-scene/.test(url))).toEqual([]);
+  expect(requests.filter(url => /glow-scene/.test(url))).toEqual([]);
 });
 
 test('свечение и ЭЛТ включаются в настройках и запоминаются', async ({ page }) => {

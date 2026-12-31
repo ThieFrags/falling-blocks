@@ -21,7 +21,7 @@ import { earnShards, winClimb } from '../src/domain/mechanics/run/climb';
 import { secondDoor } from '../src/domain/mechanics/run/doors';
 import { startRoom } from '../src/domain/mechanics/run/rooms';
 import { stockTotal } from '../src/domain/mechanics/tools/stock';
-import { furyLength, gainFury } from '../src/domain/mechanics/tools/fury';
+import { furyBlasts, furyLength, gainFury, startFury, tickFury } from '../src/domain/mechanics/tools/fury';
 import { gameOver } from '../src/domain/mechanics/match/match';
 import { loadMode } from '../src/domain/mechanics/match/modes';
 import { giantPiece } from '../src/domain/mechanics/field/pranks';
@@ -377,12 +377,63 @@ describe('рогалик', () => {
     expect(doors.at(-1)).toBe('shop');
   });
 
-  it('ярость длится 2,5 секунды, с реликвией 4, и копится вполсилы', () => {
-    expect(furyLength()).toBe(2500);
+  it('ярость: 3 взрыва за 5 секунд, с реликвией 4 за 7, и копится вполсилы', () => {
+    expect([furyBlasts(), furyLength()]).toEqual([3, 5000]);
     gainFury(10);
     expect(run.fury).toBe(10 * FURY.gain);
     Object.assign(run, { relics: ['berserk'] });
-    expect(furyLength()).toBe(4000);
+    expect([furyBlasts(), furyLength()]).toEqual([4, 7000]);
+  });
+
+  describe('ярость в деле', () => {
+    const drop = (extra: object = {}) => {
+      setField('#.........');
+      putPiece(O, 5, 18, extra);
+      lockPiece();
+    };
+    beforeEach(() => {
+      startMatch('rogue');
+      Object.assign(run, { fury: FURY.full });
+      Object.assign(game, { state: 'play' });
+      startFury();
+    });
+
+    it('после третьего взрыва кончается сразу, четвёртая фигура ложится как обычно', () => {
+      const left = [1, 2, 3].map(() => {
+        drop();
+        expect(filledCells()).toBe(1); // от фигуры ничего не осталось
+        return run.furyBlasts;
+      });
+      expect([left, run.furyLeft, run.fury]).toEqual([[2, 1, 0], 0, 0]);
+      drop();
+      expect(filledCells()).toBe(5);
+    });
+
+    it('время вышло: оставшиеся взрывы сгорают', () => {
+      drop();
+      tickFury(4999);
+      expect(run.furyBlasts).toBe(2);
+      tickFury(1);
+      expect([run.furyLeft, run.furyBlasts, run.fury]).toEqual([0, 0, 0]);
+      drop();
+      expect(filledCells()).toBe(5);
+    });
+
+    it('гигант сначала ложится: не взрывается, заряд не тратит, награда одна', () => {
+      const giant = giantPiece(piece());
+      setField('#.........');
+      Object.assign(game, { piece: { ...giant, x: 4, y: 20 - giant.m.length } });
+      const before = stockTotal() + tools.change;
+      lockPiece();
+      expect(filledCells()).toBe(17);
+      expect(run.furyBlasts).toBe(3);
+      expect(stockTotal() + tools.change - before).toBeCloseTo(6 / 7);
+      // следующая фигура уже может его разбить
+      putPiece(O, 5, 20 - giant.m.length - 2);
+      lockPiece();
+      expect(filledCells()).toBeLessThan(17);
+      expect(run.furyBlasts).toBe(2);
+    });
   });
 
   it('гигант: 16 клеток, не убирается в Hold, доход забега меньше', () => {
