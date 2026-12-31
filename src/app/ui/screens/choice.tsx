@@ -62,11 +62,11 @@ function OpenChoice({ choice: open }: { choice: Choice }) {
 }
 
 function ChoiceCard({ option, index }: { option: ChoiceOption; index: number }) {
-  const { kind, name, text, note, rare, price, level = 0, max = 1 } = option;
+  const { kind, name, text, note, rare, legendary, price, level = 0, max = 1 } = option;
   const isAffordable = useGameState(() => affordable(option));
   return (
     <button
-      className={rare ? 'card rare' : 'card'}
+      className={['card', rare && 'rare', legendary && 'legendary'].filter(Boolean).join(' ')}
       type="button"
       disabled={!isAffordable}
       onClick={e => {
@@ -75,6 +75,7 @@ function ChoiceCard({ option, index }: { option: ChoiceOption; index: number }) 
       }}
     >
       <Picture of={option} />
+      {legendary && <span className="card-badge">Легендарная</span>}
       <span className="card-kind">{kind}</span>
       <strong>{name}</strong>
       <span className="card-text">{text}</span>

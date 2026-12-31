@@ -24,6 +24,7 @@ import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { PRANK_TIMING } from '../../../domain/config/modes/rogue-pranks';
 import { RELIC_LIMIT, REWARD_CHOICE, START_SOUVENIRS } from '../../../domain/config/modes/rogue-rewards';
 import { UPGRADER } from '../../../domain/config/modes/rogue-upgrader';
+import { RISKS } from '../../../domain/content/risks';
 import { SHOP_PRICES } from '../../../domain/config/modes/rogue-shop-prices';
 import { ACHIEVEMENTS } from '../../../domain/content/achievements';
 import { BOSS_ORDER } from '../../../domain/content/bosses';
@@ -436,7 +437,10 @@ export const GUIDE: GuidePage[] = [
     text: () => [
       'За первую комнату этажа дают причмочку на выбор, потом викторина и две двери.',
       'За первой дверью обычная комната с наградой. За второй бывает лавка, UPGRADER или сундук: там боя нет.',
-      `UPGRADER: поставь причмочки, сувениры или ресурсы и выбери цель. Чем дороже ставка, тем больше зелёный сектор на круге, но не больше ${percent(UPGRADER.maxChance)}%. Стрелка встала не на зелёное: ставка сгорела. Попыток за визит: ${UPGRADER.tries}.`,
+      `UPGRADER: поставь причмочки, сувениры или ресурсы и выбери цель. Чем дороже ставка, тем больше зелёный сектор на круге, но не больше ${percent(UPGRADER.maxChance)}%. Стрелка встала не на зелёное: ставка сгорела. Запусков за визит: ${UPGRADER.tries}.`,
+      `Рычаг риска под кругом меняет шанс и награду. ${Object.values(RISKS)
+        .map(({ name, text }) => `«${name}»: ${text[0].toLowerCase()}${text.slice(1)}`)
+        .join('. ')}.`,
       `Награда за дверью: ${Object.values(DOOR_REWARDS)
         .map(r => `${r.name} (${r.text.toLowerCase()})`)
         .join(' или ')}.`,
@@ -478,7 +482,7 @@ export const GUIDE: GuidePage[] = [
     text: () => [
       `Кот гуляет по блокам и иногда скидывает верхний. Дай ему рыбу (${keysOf('fish')}), и он съест самый мешающий.`,
       'Кот приходит сувениром. Рыбу дают за собранные ряды.',
-      `Ярость копится от рядов и взрывов. Полная шкала (${keysOf('fury')}) даёт ${seconds(FURY.durationMs)}, когда каждая фигура взрывается.`,
+      `Ярость копится от рядов и взрывов. Полная шкала (${keysOf('fury')}) даёт ${plural(FURY.blasts, 'взрыв', 'взрыва', 'взрывов')} на ${seconds(FURY.durationMs)}: столько следующих фигур взорвутся. Не успел, остаток сгорит.`,
       'Со второго этажа попадаются живые фигуры: лёд скользит до стены, песок осыпается в щели, лава прожигает блок под собой.',
     ],
   },
@@ -486,7 +490,7 @@ export const GUIDE: GuidePage[] = [
     group: 'Рогалик',
     title: 'Рогалик: лавка и пакости',
     text: () => [
-      `В лавке платишь любыми ресурсами. На первом этаже причмочка стоит ${SHOP_PRICES.card}, редкая ${SHOP_PRICES.relic}, сердце ${SHOP_PRICES.heart}. Чем выше этаж, тем дороже.`,
+      `В лавке платишь любыми ресурсами. На первом этаже причмочка стоит ${SHOP_PRICES.card}, редкая ${SHOP_PRICES.relic}, легендарная ${SHOP_PRICES.legendary}, сердце ${SHOP_PRICES.heart}. Чем выше этаж, тем дороже.`,
       `Со второго этажа в комнатах случаются пакости. За ${seconds(PRANK_TIMING.warningMs)} над полем появляется предупреждение. Ещё их прячет подарок Гада.`,
     ],
     rows: () => Object.values(PRANKS).map(p => <Row key={p.name} of={p} name={p.name} text={p.text} />),

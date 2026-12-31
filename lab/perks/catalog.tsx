@@ -1,6 +1,6 @@
 /** Поиск по игровым карточкам, просмотр уровней и смена сборки. */
 import { useState } from 'react';
-import { cardOf, RELICS, UPGRADES } from '../../src/domain/content/cards';
+import { cardOf, isLegendary, RELICS, UPGRADES } from '../../src/domain/content/cards';
 import { run } from '../../src/domain/state/state';
 import { relicLimit } from '../../src/domain/rules/perks';
 import { Picture, PixelIcon } from '../../src/app/ui/common/picture';
@@ -105,7 +105,10 @@ function PerkCard({ id }: { id: PerkId }) {
       <header>
         <Picture of={card} />
         <div>
-          <h2>{card.name}</h2>
+          <h2>
+            {card.name}
+            {isLegendary(id) && ' · легендарная'}
+          </h2>
           <small>
             {card.build}
             {!isUpgrade(id) && <b> · Редкая</b>}

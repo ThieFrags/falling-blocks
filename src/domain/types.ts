@@ -217,6 +217,7 @@ export interface Relic {
   build?: string;
   icon: IconKey;
   text: string;
+  legendary?: boolean; // дороже и попадается реже остальных редких
 }
 export interface Good {
   name: string;
@@ -261,6 +262,7 @@ export interface ChoiceOption {
   kind?: string;
   note?: string;
   rare?: boolean;
+  legendary?: boolean;
   level?: number;
   max?: number;
   price?: number;
@@ -286,12 +288,20 @@ export interface Attempt {
   stakes: Stake[];
   levels: Partial<Record<UpgradeId, number>>; // какими были поставленные причмочки
   resources: number;
+  bonus: UpgradeTarget | null; // что выпадет вместе с целью, решено при запуске
+}
+export type RiskKey = 'calm' | 'bold' | 'allIn';
+export interface Risk {
+  name: string;
+  text: string;
+  bonus: UpgradeTarget['kind'] | null;
 }
 export interface Machine {
   shelf: UpgradeTarget[];
   stakes: Stake[];
   portions: number; // порций ресурсов в ставке
   target: UpgradeTarget | null;
+  risk: RiskKey;
   triesLeft: number;
   attempt: Attempt | null;
 }
@@ -581,6 +591,8 @@ export interface Run {
   acornAt?: number; // с какого ряда жёлудь считает следующие 8
   fury: number; // 0…100
   furyLeft: number;
+  furyBlasts: number; // сколько фигур ещё взорвётся
+  junkRaised: number; // мусорных рядов поднято, для «Моли»
   startedAt: number;
 }
 

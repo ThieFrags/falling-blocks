@@ -10,6 +10,7 @@ import {
   isBossFight,
   isEnraged,
   isHardBoss,
+  isJunkPaused,
   isStalling,
   junkPause,
   notchShares,
@@ -112,10 +113,11 @@ function Notches() {
 
 // когда снизу поднимется мусор; целые проценты: чаще перерисовывать незачем
 function JunkTimer() {
-  const isFast = useGameState(isStalling);
+  const isPaused = useGameState(isJunkPaused);
+  const isFast = useGameState(isStalling) && !isPaused;
   return (
-    <div className="junk-timer" data-fast={isFast || undefined}>
-      <span>Мусор</span>
+    <div className="junk-timer" data-fast={isFast || undefined} data-paused={isPaused || undefined}>
+      <span>{isPaused ? 'Мусор ждёт' : 'Мусор'}</span>
       <div aria-hidden="true">
         <Bar
           id="bossJunk"

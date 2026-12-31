@@ -592,7 +592,7 @@ test('забег: жизни, цель, ярость по клику и сбор
   }).toPass({ timeout: 8000 });
   await expect(fury).toHaveClass(/active/);
   await expect(flames).toHaveCount(0);
-  await expect(page.locator('#furyText')).toHaveText(/^\d с$/);
+  await expect(page.locator('#furyText')).toHaveText(/^3 взрыва · \d с$/);
   await page.keyboard.press('KeyP');
   await expect(page.locator('#pauseBuild .build-item')).toHaveCount(1);
   expect(errors).toEqual([]);

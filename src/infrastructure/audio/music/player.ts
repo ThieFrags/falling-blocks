@@ -21,9 +21,18 @@ const FILTER_HZ = { ink: 420, lamp: 1500, open: 20000 };
 const RAGE_TEMPO = 1.1,
   MIC_TEMPO = 1.3;
 
+// Срез общий для мелодий и песни «Ритмики», поэтому следит за ним каждый такт планировщика, а не только с мелодией:
+// иначе после боя под чернилами песня осталась бы глухой
+function tuneFilter() {
+  if (!audio.ctx) return;
+  const hz = hasCurse('ink') ? FILTER_HZ.ink : hasCurse('lamp') ? FILTER_HZ.lamp : FILTER_HZ.open;
+  if (audio.filter.frequency.value !== hz) audio.filter.frequency.value = hz;
+}
+
 // планировщик фоновой музыки
 export function startMusicLoop() {
   setInterval(() => {
+    tuneFilter();
     const track = TRACKS[audio.track] ?? BOSS_TRACKS[audio.track],
       playing = ['play', 'quiz', 'aim', 'choice'].includes(game.state);
     if (!audio.ctx || !settings.music || !track || !playing) {
@@ -34,11 +43,6 @@ export function startMusicLoop() {
     const rage = isEnraged();
     const boost = (rage && audio.track !== 'circus' ? RAGE_TEMPO : 1) * (hasCurse('mic') ? MIC_TEMPO : 1);
     const dur = 60 / Math.min(MAX_BPM, (bpm + (game.level - 1) * BPM_PER_LEVEL) * boost) / 4; // шестнадцатая; темп растёт с уровнем
-    audio.filter.frequency.value = hasCurse('ink')
-      ? FILTER_HZ.ink
-      : hasCurse('lamp')
-        ? FILTER_HZ.lamp
-        : FILTER_HZ.open;
     if (audio.nextAt < audio.ctx.currentTime) audio.nextAt = audio.ctx.currentTime + START_DELAY_SECONDS;
     while (audio.nextAt < audio.ctx.currentTime + AHEAD_SECONDS) {
       const i = audio.step % STEPS;

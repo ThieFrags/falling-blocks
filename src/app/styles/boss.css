@@ -151,6 +151,9 @@ body.boss .game {
   height: 100%;
   background: #7d8290;
 }
+.junk-timer[data-paused] {
+  opacity: 0.6;
+}
 .junk-timer[data-fast] span {
   color: #ff6a5c;
 }

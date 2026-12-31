@@ -176,6 +176,23 @@ describe('Спрут: щупальце', () => {
     expect(boss.grab!.stage).toBe('leave');
   });
 
+  it('пока держит столбец, мусор ждёт; предупреждение и уход его не останавливают', () => {
+    // сколько таймер мусора прошёл за один шаг
+    const passed = () => {
+      Object.assign(boss, { junkLeft: 60000, pieceMs: 0, pieceSeen: game.pieces });
+      tickBoss(STEP);
+      return 60000 - boss.junkLeft;
+    };
+    wait(firstPauseMs);
+    expect(boss.grab!.stage).toBe('warn');
+    expect(passed()).toBeGreaterThan(0);
+    wait(warningMs);
+    expect([boss.grab!.stage, passed(), boss.pieceMs]).toEqual(['hold', 0, 0]);
+    damageBoss(TENTACLE.releaseDamage);
+    expect(boss.grab!.stage).toBe('leave');
+    expect(passed()).toBeGreaterThan(0);
+  });
+
   it('новая фигура всегда выходит, а победа убирает щупальце', () => {
     grabAll();
     for (let n = 0; n < 14; n++) {

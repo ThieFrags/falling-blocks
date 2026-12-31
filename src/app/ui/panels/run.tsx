@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { FLOOR_CURSES } from '../../../domain/content/cards';
-import { clamp } from '../../../domain/common/utils';
+import { clamp, plural } from '../../../domain/common/utils';
 import { run, settings } from '../../../domain/state/state';
 import { difficulty } from '../../../domain/rules/difficulty';
 import { cellsWhere } from '../../../domain/engine/board';
@@ -125,7 +125,8 @@ function FuryFire() {
 }
 
 function furyText() {
-  if (run.furyLeft > 0) return Math.ceil(run.furyLeft / 1000) + ' с';
+  if (run.furyLeft > 0)
+    return `${plural(run.furyBlasts, 'взрыв', 'взрыва', 'взрывов')} · ${Math.ceil(run.furyLeft / 1000)} с`;
   if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') || 'В бой!';
   return Math.round((run.fury / FURY.full) * 100) + '%';
 }

@@ -1,12 +1,20 @@
 /** клавиатура */
 import type { Action, Point } from '../../domain/types';
+import { keys } from '../../domain/common/utils';
 import { isToolKey } from '../../domain/config/shared/tool-prices';
+import { RISKS } from '../../domain/content/risks';
 import { game, input, legend, quiz, upgrader } from '../../domain/state/state';
 import { isRuledOut } from '../../domain/rules/quiz';
 import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/questions/answers';
 import { feedCat } from '../../domain/mechanics/field/cat';
 import { pickChoice, rerollChoice } from '../../domain/mechanics/rewards/choice';
-import { closeAttempt, leaveUpgrader, startUpgrade, stopSpin } from '../../domain/mechanics/rewards/upgrader';
+import {
+  closeAttempt,
+  leaveUpgrader,
+  pickRisk,
+  startUpgrade,
+  stopSpin,
+} from '../../domain/mechanics/rewards/upgrader';
 import { selectCraftItem } from '../../domain/mechanics/questions/craft';
 import { startFury } from '../../domain/mechanics/tools/fury';
 import { togglePause } from '../../domain/mechanics/match/match';
@@ -100,6 +108,7 @@ function upgraderKey(e: KeyboardEvent) {
   else if (isEnter && stage === 'done') closeAttempt();
   else if (isEnter) startUpgrade();
   else if (e.code === 'Escape' && !stage) leaveUpgrader();
+  else if (/^(Digit|Numpad)[1-3]$/.test(e.code)) pickRisk(keys(RISKS)[Number(e.code.at(-1)) - 1]);
   else return;
   e.preventDefault();
 }

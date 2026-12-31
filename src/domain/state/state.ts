@@ -202,6 +202,8 @@ export const run: Run = {
   history: [], // снимки для часов
   fury: 0, // 0…100
   furyLeft: 0,
+  furyBlasts: 0, // сколько фигур ещё взорвётся
+  junkRaised: 0, // мусорных рядов поднято, для «Моли»
   startedAt: 0,
 };
 

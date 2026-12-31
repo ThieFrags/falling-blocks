@@ -1,8 +1,9 @@
 /** мусор снизу, огонь и зонт */
 import { BOARD_COLUMNS, LAST_ROW } from '../../config/shared/board-size';
+import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { game, run } from '../../state/state';
-import { hasRelic } from '../../rules/perks';
+import { hasRelic, perk } from '../../rules/perks';
 import { cellsWhere, junkRow } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 
@@ -15,9 +16,18 @@ export function umbrellaBlocks() {
   return true;
 }
 
+// «Моль» второго уровня съедает каждый третий мусорный ряд
+function mothEats() {
+  const { eatFromLevel, eatEvery } = UPGRADES_POWER.holey;
+  if (perk('holey') < eatFromLevel || ++run.junkRaised % eatEvery) return false;
+  emit('bonus', 'Моль съела ряд!');
+  return true;
+}
+
 // только ряды: фигуру, если она на поле, поправит тот, кто зовёт
 export function pushJunkRows(n: number) {
   for (let i = 0; i < n; i++) {
+    if (mothEats()) continue;
     game.grid.shift();
     game.grid.push(junkRow());
   }

@@ -117,9 +117,9 @@ src/
 | Сколько засечек и как часто кидает предмет | `boss` в `shared/difficulty-levels` и `modes/climb-steps` |
 | Этажи: здоровье боссов, скорость, вопросы, потеря сердца | `modes/rogue-floors` |
 | Цели комнат, осада, викторина, сундук, проклятие скорости | `modes/rogue-rooms` |
-| Сколько карточек на выбор, шансы редких, замена, список стартовых сувениров | `modes/rogue-rewards` |
+| Сколько карточек на выбор, шансы редких и легендарных, замена, список стартовых сувениров | `modes/rogue-rewards` |
 | Лавка | `modes/rogue-shop-prices` |
-| UPGRADER: шанс, ценности, дверь | `modes/rogue-upgrader` |
+| UPGRADER: шанс, ценности, рычаг риска, дверь | `modes/rogue-upgrader`; названия режимов и бонусы в `content/risks` |
 | Доход забега: доля от обычного, порог «Трофеев взрыва» | `modes/rogue-resource-income` |
 | Сила причмочек, редких причмочек, трофеев | `modes/rogue-upgrades`; число уровней в `content/cards` |
 | Ярость игрока, пакости, кот, живые фигуры | `modes/rogue-fury`, `rogue-pranks`, `rogue-cat`, `rogue-elements` |
