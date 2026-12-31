@@ -11,6 +11,7 @@ import { speaker } from '../../common/speaker';
 import { BOSS_H, BOSS_W, drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { THEMES } from '../../canvas/scenery/themes';
 import { addBit, drawExplosions, drawTitle, shakeScreen, showExplosion, startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const INTRO_MS = 2500,
   LANDED_AT = 420, // босс упал сверху
@@ -29,7 +30,7 @@ export function bossIntroShow(b: Boss) {
   startShow('bossIntro', INTRO_MS, 0, null, { sprite, b, round, look: boss.key! }, true);
 }
 
-export function drawBossIntro(c: CanvasRenderingContext2D, e: Show<'bossIntro'>, W: number, H: number) {
+export function drawBossIntro(c: Brush, e: Show<'bossIntro'>, W: number, H: number) {
   const { sprite, b, round, look } = e.data,
     t = e.t,
     fade = Math.min(1, t / 200) * Math.min(1, (e.dur - t) / 300),
@@ -124,13 +125,7 @@ export function bossDeathShow(next: () => void) {
   );
 }
 
-export function drawBossDeath(
-  c: CanvasRenderingContext2D,
-  e: Show<'bossDeath'>,
-  W: number,
-  H: number,
-  dt: number,
-) {
+export function drawBossDeath(c: Brush, e: Show<'bossDeath'>, W: number, H: number, dt: number) {
   const { x, y, w, h } = e.data;
   c.fillStyle = `rgba(6,4,14,${0.45 * Math.min(1, e.t / 300) * Math.min(1, (e.dur - e.t) / 400)})`;
   c.fillRect(0, 0, W, H);

@@ -4,11 +4,12 @@ import { catY } from '../../../domain/mechanics/field/cat';
 import { el } from '../../common/dom';
 import { CELL } from './canvas';
 import { pixelPainter } from '../sprites/pixels';
+import type { Brush } from '../pixi/brush';
 
 // Кот 18 на 14 пикселей: идёт, сидит или ест.
 export let catCanvas: HTMLCanvasElement | null = null;
 
-export function drawCat(c: CanvasRenderingContext2D) {
+export function drawCat(c: Brush) {
   catCanvas ??= el('canvas');
   const W = 20,
     H = 15,

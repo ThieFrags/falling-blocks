@@ -6,8 +6,9 @@ import { DISPLAY_FONT, TEXT_FONT } from '../../../common/fonts';
 import { type Motions, easeIn, easeOut, mix, motionsOf, portion, progressOf, pulse } from '../motion';
 import { FIELD, VIEW, WORK_COLORS, WORK_NAMES } from './architect-layout';
 import { type Chunk, GOLD, HEAD } from './architect-moments';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export function drawBackdrop(c: Canvas, battle: ArchitectBattle) {
   const isRebuilt = battle.phase > 0;

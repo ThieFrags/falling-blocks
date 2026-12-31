@@ -6,6 +6,8 @@ import type { AnyBattle } from '../../../domain/arena/battle';
 import type { QueuedPiece } from '../../../domain/arena/piece-queue';
 import { type Legend, matrixCells } from '../../../domain/arena/legend';
 import { drawBlock } from '../../canvas/field/block';
+import type { Brush } from '../../canvas/pixi/brush';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import type { LegendScenery, LegendView } from '../../canvas/legends/legend-view';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame } from '../hooks/use-paint';
@@ -34,15 +36,12 @@ export function ArenaCanvas({ of, onPaint }: ArenaProps) {
       w = Math.round(width * density),
       h = Math.round(height * density);
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
-    const c = canvas.getContext('2d')!,
-      start = performance.now();
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, w, h);
-    c.setTransform(w / width, 0, 0, h / height, 0, 0);
-    c.save();
-    const { scenery, battle } = of();
-    scenery.draw(c, battle);
-    c.restore();
+    const start = performance.now(),
+      { scenery, battle } = of();
+    paintCanvas(canvas, c => {
+      c.scale(w / width, h / height);
+      scenery.draw(c, battle);
+    });
     onPaint?.(performance.now() - start);
   });
   return (
@@ -67,6 +66,19 @@ function matrixOf(legend: Legend, piece: QueuedPiece, isHeld: boolean) {
   return m;
 }
 
+// фигура по центру окошка
+function drawPiece(c: Brush, legend: Legend, piece: QueuedPiece, isHeld: boolean) {
+  const { width, height } = PREVIEW,
+    cells = matrixCells(matrixOf(legend, piece, isHeld)),
+    xs = cells.map(([x]) => x),
+    ys = cells.map(([, y]) => y),
+    [left, top] = [Math.min(...xs), Math.min(...ys)],
+    [wide, tall] = [Math.max(...xs) - left + 1, Math.max(...ys) - top + 1],
+    cell = Math.floor(Math.min(PREVIEW.cell, width / wide, height / tall));
+  c.translate((width - wide * cell) >> 1, (height - tall * cell) >> 1);
+  for (const [x, y] of cells) drawBlock(c, x - left, y - top, piece.look, cell);
+}
+
 interface PreviewProps {
   legend: Legend;
   piece: QueuedPiece | null;
@@ -76,19 +88,7 @@ interface PreviewProps {
 function Preview({ legend, piece, isHeld = false }: PreviewProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   useFrame(() => {
-    const c = ref.current!.getContext('2d')!,
-      { width, height } = PREVIEW;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, width, height);
-    if (!piece) return;
-    const cells = matrixCells(matrixOf(legend, piece, isHeld)),
-      xs = cells.map(([x]) => x),
-      ys = cells.map(([, y]) => y),
-      [left, top] = [Math.min(...xs), Math.min(...ys)],
-      [wide, tall] = [Math.max(...xs) - left + 1, Math.max(...ys) - top + 1],
-      cell = Math.floor(Math.min(PREVIEW.cell, width / wide, height / tall));
-    c.translate((width - wide * cell) >> 1, (height - tall * cell) >> 1);
-    for (const [x, y] of cells) drawBlock(c, x - left, y - top, piece.look, cell);
+    paintCanvas(ref.current!, c => piece && drawPiece(c, legend, piece, isHeld));
   });
   return (
     <span className="boss-preview">

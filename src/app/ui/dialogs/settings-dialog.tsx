@@ -12,6 +12,7 @@ import {
 import { resetBinds } from '../../../domain/mechanics/match/settings';
 import type { TUNING } from '../../../domain/mechanics/match/settings';
 import { input, settings } from '../../../domain/state/state';
+import { graphics, toggleGraphics } from '../../canvas/pixi/page-canvas';
 import { glow, toggleCrt, toggleGlow } from '../../effects/glow/glow';
 import { Dialog } from '../common/dialog';
 import { Slider } from '../common/slider';
@@ -173,6 +174,8 @@ function LookTab() {
   const isGlowing = useGameState(() => glow.isGlowing);
   const isCrt = useGameState(() => glow.isCrt);
   const hasFailed = useGameState(() => glow.hasFailed);
+  const isOnGpu = useGameState(() => graphics.isWanted);
+  const hasNoGpu = useGameState(() => graphics.hasFailed);
   return (
     <>
       <p className="note">Украшения поверх поля, на ход игры не влияют. С ними игра может идти рывками.</p>
@@ -181,6 +184,12 @@ function LookTab() {
       {hasFailed && (
         <p className="note" id="glowFailed">
           Не получилось включить: нет доступа к видеокарте или не загрузился файл. Игра идёт как обычно.
+        </p>
+      )}
+      <Switch id="gpuOn" label="Рисовать на видеокарте" isOn={isOnGpu} onToggle={toggleGraphics} />
+      {isOnGpu && hasNoGpu && (
+        <p className="note" id="gpuFailed">
+          Видеокарта недоступна, поэтому рисует процессор. Картинка та же.
         </p>
       )}
     </>

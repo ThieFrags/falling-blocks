@@ -23,8 +23,9 @@ import { drawBlock } from '../../field/block';
 import { drawLanding, outlineCells } from '../arena-painter';
 import { reducedMotion } from '../../../common/dom';
 import { CELL, sway } from './eater-stage';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const GOOD = '#8dff9a';
 const BAD = '#ff5d6c';

@@ -1,5 +1,6 @@
 /** звуковой стенд: слушать музыку и звуки игры, отмечать, что поправить. Открывается на /sound.html */
 import { createRoot } from 'react-dom/client';
+import { loadGraphics } from '../src/app/canvas/pixi/page-canvas';
 import { game } from '../src/domain/state/state';
 import { $, dropFocus } from '../src/app/common/dom';
 import { notifyUi } from '../src/app/ui/hooks/use-game-state';
@@ -57,6 +58,7 @@ const opened = location.hash.slice(1);
 if (Object.hasOwn(TRACK_INFO, opened)) lab.track = opened as typeof lab.track;
 game.state = 'pause';
 openMelody();
+loadGraphics(localStorage.getItem('blocks-gpu'));
 createRoot($('root')).render(<Lab />);
 addEventListener('keydown', handleKey);
 addEventListener('click', handleClick);

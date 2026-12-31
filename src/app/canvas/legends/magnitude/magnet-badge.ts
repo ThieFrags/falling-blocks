@@ -3,8 +3,9 @@ import { DISPLAY_FONT } from '../../../common/fonts';
 import { easeOut } from '../motion';
 import { RAMPS, sprite } from './magnet-body';
 import { DIAL, FIELD, PIXEL, SIZE } from './magnitude-layout';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const DIAL_SIZE = 44;
 const dialSprite = () =>

@@ -28,8 +28,9 @@ import {
 import { drawDeck, drawGhosts, drawPlan, drawSection, drawXray, sketchBlocks } from './architect-blueprint';
 import { CELL, FIELD } from './architect-layout';
 import { type ActiveWork, activeWork } from './architect-moments';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const STILL_TIME = 450; // в этот миг ни одна риска не погашена
 

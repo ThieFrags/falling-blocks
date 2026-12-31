@@ -53,17 +53,18 @@ import { Picture } from '../common/picture';
 import type { Pictured } from '../common/picture';
 import { keysOf } from '../key-names';
 import { ToolHelp } from './tool-help';
+import type { Brush } from '../../canvas/pixi/brush';
 
 export interface GuidePage {
   group: string; // раздел
   title: string;
-  draw?: (c: CanvasRenderingContext2D) => void; // рисунок сверху
+  draw?: (c: Brush) => void; // рисунок сверху
   text: () => string[]; // пункты
   rows?: () => ReactNode; // строки с картинками под ними
 }
 
 // кисти для рисунков, поле 280×100
-function art(c: CanvasRenderingContext2D) {
+function art(c: Brush) {
   const block = (x: number, y: number, color: string) => drawBlock(c, x, y, color, 20);
   const many = (cells: number[][], color: string) => cells.forEach(([x, y]) => block(x, y, color));
   const say = (text: string, x: number, y: number, size = 16, color = '#e8ecff') => {

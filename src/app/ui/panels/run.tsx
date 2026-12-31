@@ -14,6 +14,7 @@ import { Bar } from '../common/bar';
 import { BuildList } from '../common/build-list';
 import { PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import { useFrame } from '../hooks/use-paint';
 import { keyName } from '../key-names';
 
@@ -107,11 +108,11 @@ function FuryFire() {
     frame.nextFrame = time + FIRE_FRAME_MS;
     const still = reducedMotion();
     if (still && frame.still) return;
-    const c = canvas.current?.getContext('2d');
-    if (!c) return;
+    if (!canvas.current) return;
     frame.startedAt ??= time;
     frame.still = still;
-    drawFuryFire(c, still ? STILL_FIRE_MS : time - frame.startedAt, still);
+    const elapsedMs = still ? STILL_FIRE_MS : time - frame.startedAt;
+    paintCanvas(canvas.current, c => drawFuryFire(c, elapsedMs, still));
   });
   return (
     <canvas

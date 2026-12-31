@@ -3,6 +3,7 @@ import type { Point } from '../../../../domain/types';
 import type { MovedBlock, PlacedBlock } from '../../../../domain/arena/field';
 import { type BlockPose, drawPosedBlock } from '../arena-painter';
 import { portion, pulse } from '../motion';
+import type { Brush } from '../../pixi/brush';
 
 const QUARTER = Math.PI / 2;
 const NARROWING = 0.35; // насколько уже становится то, что вытянули на 1
@@ -70,7 +71,7 @@ export interface SuckOptions extends SpiralOptions {
 
 // Много блоков разом: ближние уходят первыми
 export function drawSucked(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   blocks: PlacedBlock[],
   to: Point,
   k: number,
@@ -90,7 +91,7 @@ export function drawSucked(
 
 // Струи к точке: воздух, который втягивают. side: насколько широко они начинаются, всё в точках холста
 export function drawDraught(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   from: Point,
   to: Point,
   { time, count = 9, side = 60, size = 3, color, alpha = 0.5 }: DraughtOptions,
@@ -143,7 +144,7 @@ const scatter = (i: number) => {
 
 // Квадратные волны сжимаются к телу: видно, что тянет со всех сторон. half: от середины до края
 export function drawIntake(
-  c: CanvasRenderingContext2D,
+  c: Brush,
   x: number,
   y: number,
   { from, to, shift, count = 3, color, alpha = 0.5, width = 3 }: IntakeOptions,

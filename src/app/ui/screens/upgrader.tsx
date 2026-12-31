@@ -28,13 +28,14 @@ import {
   toggleStake,
 } from '../../../domain/mechanics/rewards/upgrader';
 import { reducedMotion } from '../../common/dom';
-import { CRUMBLE_MS, crumbsOf, drawCrumbs } from '../../canvas/sprites/crumble';
-import { drawWheel, lightStep, restTurn } from '../../canvas/sprites/wheel';
+import { CRUMBLE_MS, crumbsCanvas, crumbsOf, drawCrumbs } from '../../canvas/sprites/crumble';
+import { WHEEL_SIZE, drawWheel, lightStep, restTurn } from '../../canvas/sprites/wheel';
 import type { WheelMood } from '../../canvas/sprites/wheel';
 import { LevelPips } from '../common/level-pips';
 import { Picture, PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame } from '../hooks/use-paint';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 
 export function UpgraderScreen() {
   const machine = useGameState(() => upgrader.open);
@@ -231,9 +232,10 @@ function Crumbling({ of }: { of: { icon: IconKey } }) {
   const startedAt = useRef<number | null>(null);
   useFrame(time => {
     startedAt.current ??= time;
-    drawCrumbs(canvas.current!, crumbs, reducedMotion() ? CRUMBLE_MS : time - startedAt.current);
+    const ms = reducedMotion() ? CRUMBLE_MS : time - startedAt.current;
+    paintCanvas(canvas.current!, c => drawCrumbs(c, crumbs, ms));
   });
-  return <canvas className="px upg-crumbs" aria-hidden="true" ref={canvas} />;
+  return <canvas {...crumbsCanvas(crumbs)} className="px upg-crumbs" aria-hidden="true" ref={canvas} />;
 }
 
 function Portions({ machine: { portions, triesLeft } }: { machine: Machine }) {
@@ -295,7 +297,7 @@ function Wheel({ machine }: { machine: Machine }) {
     const key = [s.chance.toFixed(3), mood, risk, step].join();
     if (key === s.drawn) return;
     s.drawn = key;
-    drawWheel(canvas.current!, { chance: s.chance, mood, risk, step });
+    paintCanvas(canvas.current!, c => drawWheel(c, { chance: s.chance, mood, risk, step }));
   });
   const turn = attempt ? restTurn(attempt.roll, attempt.chance) + FULL_TURNS : 0;
   const style = { '--turn': `${turn}turn`, '--spin': `${UPGRADER_RISK[risk].spinMs}ms` } as CSSProperties;
@@ -303,7 +305,7 @@ function Wheel({ machine }: { machine: Machine }) {
   return (
     <div className="upg-wheel" data-stage={attempt?.stage} style={style}>
       {isWon && <div className="upg-rays" data-legendary={isTop(target) || undefined} aria-hidden="true" />}
-      <canvas className="px" aria-hidden="true" ref={canvas} />
+      <canvas width={WHEEL_SIZE} height={WHEEL_SIZE} className="px" aria-hidden="true" ref={canvas} />
       {attempt?.stage === 'spin' &&
         TRAIL.map(i => (
           <div

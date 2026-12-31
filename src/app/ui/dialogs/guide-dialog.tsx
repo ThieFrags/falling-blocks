@@ -1,6 +1,7 @@
 /** окно обучения */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { clamp } from '../../../domain/common/utils';
+import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import { Dialog } from '../common/dialog';
 import { Tabs } from '../common/tabs';
 import { notifyUi, useGameState } from '../hooks/use-game-state';
@@ -93,10 +94,10 @@ export function GuideDialog() {
 function GuideArt({ draw }: { draw: NonNullable<GuidePage['draw']> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const c = canvas.current!.getContext('2d')!;
-    c.setTransform(2, 0, 0, 2, 0, 0);
-    c.clearRect(0, 0, 280, 100);
-    draw(c);
+    paintCanvas(canvas.current!, c => {
+      c.scale(2, 2);
+      draw(c);
+    });
   }, [draw]);
   return (
     <canvas id="guideArt" width={560} height={200} role="img" aria-label="Рисунок к странице" ref={canvas} />

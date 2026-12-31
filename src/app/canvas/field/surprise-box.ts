@@ -7,6 +7,7 @@ import { boxCorner } from '../../../domain/rules/boss';
 import { reducedMotion } from '../../common/dom';
 import { CELL } from './canvas';
 import { fx } from './fx';
+import type { Brush } from '../pixi/brush';
 
 export const BOX_COLOR = '#ff5fa8'; // розовый, как у Гада
 
@@ -43,7 +44,7 @@ const LID_PARTS: Part[] = [
   [WALL_STRIPE, 17, 0, 6, 6],
 ];
 
-function put(c: CanvasRenderingContext2D, parts: Part[], u: number) {
+function put(c: Brush, parts: Part[], u: number) {
   for (const [color, x, y, w, h] of parts) {
     c.fillStyle = color;
     c.fillRect(x * u, y * u, w * u, h * u);
@@ -51,7 +52,7 @@ function put(c: CanvasRenderingContext2D, parts: Part[], u: number) {
 }
 
 // закрытая: внутри кто-то толкает крышку. u: сколько точек холста в пикселе рисунка
-export function drawBox(c: CanvasRenderingContext2D, x: number, y: number, u: number) {
+export function drawBox(c: Brush, x: number, y: number, u: number) {
   const beat = reducedMotion() ? 1 : (performance.now() % 1100) / 260,
     lift = beat < 1 ? Math.sin(beat * Math.PI) * 1.6 : 0;
   c.save();
@@ -63,7 +64,7 @@ export function drawBox(c: CanvasRenderingContext2D, x: number, y: number, u: nu
 }
 
 // Вместо тени фигуры: где встанет сама коробка. По ней форму не угадать, она смотрит только на поле
-export function drawClosedPiece(c: CanvasRenderingContext2D, p: Piece) {
+export function drawClosedPiece(c: Brush, p: Piece) {
   const { width, height } = SURPRISE_BOX,
     [x, y] = boxCorner(p),
     fits = (top: number) =>
@@ -82,7 +83,7 @@ export function drawClosedPiece(c: CanvasRenderingContext2D, p: Piece) {
 }
 
 // крышка улетает, стенки падают, выскакивает пружина, сыплется конфетти. Фигура рисуется поверх
-export function drawBoxOpening(c: CanvasRenderingContext2D) {
+export function drawBoxOpening(c: Brush) {
   if (!fx.box) return;
   const { x, y, start } = fx.box,
     t = performance.now() - start,
@@ -116,7 +117,7 @@ export function drawBoxOpening(c: CanvasRenderingContext2D) {
 }
 
 // половина коробки заваливается наружу
-function drawHalf(c: CanvasRenderingContext2D, side: number, k: number, u: number) {
+function drawHalf(c: Brush, side: number, k: number, u: number) {
   c.save();
   c.globalAlpha = Math.max(0, 1 - k * 1.8);
   c.translate((side < 0 ? 0 : W) * u, H * u);
@@ -129,7 +130,7 @@ function drawHalf(c: CanvasRenderingContext2D, side: number, k: number, u: numbe
   c.restore();
 }
 
-function drawSpring(c: CanvasRenderingContext2D, k: number, u: number) {
+function drawSpring(c: Brush, k: number, u: number) {
   const height = 62 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.75),
     middle = (W / 2) * u,
     TURNS = 7;
@@ -149,7 +150,7 @@ function drawSpring(c: CanvasRenderingContext2D, k: number, u: number) {
   c.fillRect(middle - 6, top - 11, 5, 5);
 }
 
-function drawConfetti(c: CanvasRenderingContext2D, seconds: number, alpha: number, u: number) {
+function drawConfetti(c: Brush, seconds: number, alpha: number, u: number) {
   c.globalAlpha = alpha;
   for (let i = 0; i < 26; i++) {
     const a = -Math.PI * (0.08 + 0.84 * ((i * 0.618) % 1)), // веером вверх
@@ -166,7 +167,7 @@ function drawConfetti(c: CanvasRenderingContext2D, seconds: number, alpha: numbe
 }
 
 // коробку убрали в Hold: окошко вспыхивает, и видно, что было внутри
-export function drawHoldFlash(c: CanvasRenderingContext2D) {
+export function drawHoldFlash(c: Brush) {
   if (!fx.box?.inHold) return;
   const left = 1 - (performance.now() - fx.box.start) / HOLD_FLASH_MS;
   if (left <= 0) return;

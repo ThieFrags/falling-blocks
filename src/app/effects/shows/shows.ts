@@ -4,6 +4,8 @@ import { input } from '../../../domain/state/state';
 import { $, el, random, reducedMotion, stopAnimations } from '../../common/dom';
 import { DISPLAY_FONT } from '../../common/fonts';
 import { fx } from '../../canvas/field/fx';
+import type { Brush } from '../../canvas/pixi/brush';
+import { clearCanvas } from '../../canvas/pixi/page-canvas';
 
 // Большие эффекты на весь экран. Игра идёт дальше и управление остаётся у игрока;
 // останавливают её только шоу с пометкой blocking: плашки, знак «STOP», выход и гибель босса.
@@ -67,8 +69,7 @@ export function clearShows() {
   fx.stone = null;
   fx.returned = null;
   fx.box = null;
-  const cv = $<HTMLCanvasElement>('epic');
-  cv.getContext('2d')!.clearRect(0, 0, cv.width, cv.height);
+  clearCanvas($<HTMLCanvasElement>('epic'));
   shakeTargets().forEach(stopAnimations);
 }
 
@@ -120,14 +121,7 @@ const TITLE_MS = 1300, // заголовок целиком, появление 
   TITLE_IN_MS = 220,
   TITLE_OUT_MS = 300;
 
-export function drawTitle(
-  c: CanvasRenderingContext2D,
-  text: string,
-  W: number,
-  y: number,
-  t: number,
-  fill: string,
-) {
+export function drawTitle(c: Brush, text: string, W: number, y: number, t: number, fill: string) {
   if (t > TITLE_MS) return; // заголовок не висит над полем
   const k = Math.min(1, t / TITLE_IN_MS) * Math.min(1, (TITLE_MS - t) / TITLE_OUT_MS),
     size = Math.min(64, W / 8) * (1 + (1 - Math.min(1, t / TITLE_IN_MS)) * 1.6);
@@ -147,7 +141,7 @@ export function drawTitle(
 }
 
 // длинный текст строками не шире width; шрифт холсту уже задан
-export function wrapText(c: CanvasRenderingContext2D, text: string, width: number) {
+export function wrapText(c: Brush, text: string, width: number) {
   const lines = [''];
   for (const word of text.split(' ')) {
     if (c.measureText(lines[lines.length - 1] + word).width > width) lines.push('');
@@ -156,7 +150,7 @@ export function wrapText(c: CanvasRenderingContext2D, text: string, width: numbe
   return lines.map(line => line.trim());
 }
 
-export function drawExplosions(c: CanvasRenderingContext2D, e: Show, dt: number) {
+export function drawExplosions(c: Brush, e: Show, dt: number) {
   for (const o of e.rings) {
     o.life -= dt;
     const k = 1 - Math.max(0, o.life) / o.max,

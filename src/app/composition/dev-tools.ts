@@ -5,11 +5,12 @@ import { rhythmMode } from '../../domain/rules/rhythm';
 import { judge } from '../../domain/mechanics/rhythm';
 import { audio } from '../../infrastructure/audio/state';
 import { fx } from '../canvas/field/fx';
+import { graphics } from '../canvas/pixi/page-canvas';
 import { loadParts } from '../ui/common/lazy-part';
 import { loadLegends } from './legends';
 import * as domainState from '../../domain/state/state';
 
-const state = { ...domainState, audio, fx };
+const state = { ...domainState, audio, fx, graphics };
 
 await Promise.all([loadParts(), loadLegends()]); // проверки ждут __game и после этого могут открыть любой экран
 

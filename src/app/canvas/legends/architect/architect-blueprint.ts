@@ -10,8 +10,9 @@ import type { Work } from '../../../../domain/mechanics/legends/architect/archit
 import { drawPosedBlock, outlineCells } from '../arena-painter';
 import { mix, portion } from '../motion';
 import { CELL, FIELD, WORK_COLORS } from './architect-layout';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const BEAM = 7;
 

@@ -2,6 +2,7 @@
 import type { IconKey } from '../../../domain/types';
 import { random } from '../../common/dom';
 import { icon } from './icons';
+import type { Brush } from '../pixi/brush';
 
 interface Crumb {
   x: number;
@@ -40,16 +41,15 @@ export function crumbsOf(name: IconKey, color?: string): { size: number; crumbs:
   return { size, crumbs };
 }
 
+// размер холста под осыпающуюся вещь
+export const crumbsCanvas = ({ size }: { size: number }) => ({
+  width: size * SCALE,
+  height: size * SCALE * CRUMBLE_HEIGHT,
+});
+
 // ms: сколько прошло с конца вращения
-export function drawCrumbs(
-  canvas: HTMLCanvasElement,
-  { size, crumbs }: ReturnType<typeof crumbsOf>,
-  ms: number,
-) {
-  canvas.width = size * SCALE;
-  canvas.height = size * SCALE * CRUMBLE_HEIGHT;
-  const c = canvas.getContext('2d')!,
-    unit = size / 8; // иконки бывают 8×8 и 16×16
+export function drawCrumbs(c: Brush, { size, crumbs }: ReturnType<typeof crumbsOf>, ms: number) {
+  const unit = size / 8; // иконки бывают 8×8 и 16×16
   for (const { x, y, color, delay, drift } of crumbs) {
     const t = Math.min(1, Math.max(0, (ms - delay) / FALL_MS));
     if (t === 1) continue;

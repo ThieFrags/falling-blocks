@@ -65,8 +65,9 @@ import {
   playMove,
   reactTo,
 } from './magnitude-moves';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const SPARK_COLORS = ['#fff3b0', '#ffc23a', '#ff9d2e', '#ffffff'];
 const DUST = ['#c9ced9', '#939db3', '#6c7489', '#e8ecf5'];

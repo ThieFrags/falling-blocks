@@ -1,5 +1,6 @@
 /** искры и осколки: летят, падают или тянутся к точке */
 import { random } from '../../../common/dom';
+import type { Brush } from '../../pixi/brush';
 
 export interface Spark {
   x: number;
@@ -72,7 +73,7 @@ export function tickSparks(sparks: Spark[], dt: number, gravity = 0, pull?: Spar
 }
 
 // квадратные, как всё в игре
-export function drawSparks(c: CanvasRenderingContext2D, sparks: Spark[]) {
+export function drawSparks(c: Brush, sparks: Spark[]) {
   c.save();
   for (const { x, y, size, color, life, max } of sparks) {
     c.globalAlpha = Math.min(1, (life / max) * 1.6);

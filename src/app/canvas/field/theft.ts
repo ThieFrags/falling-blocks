@@ -8,6 +8,8 @@ import { $, reducedMotion } from '../../common/dom';
 import { DISPLAY_FONT } from '../../common/fonts';
 import { drawBlock, hexOf, pieceCell } from './block';
 import { fx } from './fx';
+import type { Brush } from '../pixi/brush';
+import { BOSS_W } from '../sprites/boss-sprites';
 
 const FLY_MS = 480, // фигура летит от окна к боссу и обратно
   FUR = '#8f3f22',
@@ -33,7 +35,7 @@ export const isTheftShown = () =>
 
 type Spot = { x: number; y: number };
 
-export function drawTheft(c: CanvasRenderingContext2D, paw: Spot) {
+export function drawTheft(c: Brush, paw: Spot) {
   if (!isTheftShown()) return;
   const r = $('holdc').getBoundingClientRect(),
     window = { x: r.left + r.width / 2, y: r.top + r.height / 2 },
@@ -58,7 +60,7 @@ export function drawTheft(c: CanvasRenderingContext2D, paw: Spot) {
 }
 
 // рука от босса: толстая линия из квадратов и ладонь с пальцами на конце
-function drawArm(c: CanvasRenderingContext2D, at: (k: number) => Spot, reach: number) {
+function drawArm(c: Brush, at: (k: number) => Spot, reach: number) {
   const STEPS = 26;
   for (const [color, half] of [
     [FUR_DARK, 11],
@@ -80,7 +82,7 @@ function drawArm(c: CanvasRenderingContext2D, at: (k: number) => Spot, reach: nu
 }
 
 // фигура крутится в полёте
-function drawFlying(c: CanvasRenderingContext2D, held: HeldPiece, to: Spot, size: number, turn: number) {
+function drawFlying(c: Brush, held: HeldPiece, to: Spot, size: number, turn: number) {
   const { piece, rows } = rowsOf(held);
   c.save();
   c.translate(to.x, to.y);
@@ -93,12 +95,11 @@ function drawFlying(c: CanvasRenderingContext2D, held: HeldPiece, to: Spot, size
 // ---------- в лапах у босса, на его собственном холсте 56 на 50 ----------
 const LOOT_CELL = 5;
 
-export function drawLoot(canvas: HTMLCanvasElement) {
+export function drawLoot(c: Brush) {
   const { theft } = boss;
   if (theft?.stage !== 'away' || (stealing() < 1 && !reducedMotion())) return;
-  const c = canvas.getContext('2d')!,
-    { piece, rows } = rowsOf(theft.piece!),
-    left = Math.round((canvas.width - rows[0].length * LOOT_CELL) / 2),
+  const { piece, rows } = rowsOf(theft.piece!),
+    left = Math.round((BOSS_W - rows[0].length * LOOT_CELL) / 2),
     top = 45 - rows.length * LOOT_CELL,
     cells = rows.flatMap((r, j) => r.flatMap((v, i) => (v ? [[i, j, v]] : [])));
   c.fillStyle = '#1b1118';
@@ -123,7 +124,7 @@ export function drawLoot(canvas: HTMLCanvasElement) {
 // ---------- окно Hold, 80 на 64 ----------
 
 // фигуру сейчас утащат: дрожит, рамка мигает, полоска показывает, сколько осталось
-export function shakeHeld(c: CanvasRenderingContext2D, draw: () => void) {
+export function shakeHeld(c: Brush, draw: () => void) {
   const { left } = boss.theft!;
   c.save();
   if (!reducedMotion()) c.translate(Math.sin(left / 35) * 1.6, 0);
@@ -139,7 +140,7 @@ export function shakeHeld(c: CanvasRenderingContext2D, draw: () => void) {
 }
 
 // украдено: пустое место и ряды, которые осталось убрать
-export function drawStolen(c: CanvasRenderingContext2D) {
+export function drawStolen(c: Brush) {
   const { rows, left } = boss.theft!,
     need = THEFT.rowsToReturn - rows;
   c.strokeStyle = '#ffffff40';

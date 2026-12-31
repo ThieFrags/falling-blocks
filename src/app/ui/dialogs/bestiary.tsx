@@ -5,7 +5,7 @@ import { percent } from '../../../domain/common/utils';
 import { SECOND_PHASE_HEALTH_SHARE } from '../../../domain/config/modes/boss-phases';
 import { BOSSES, BOSS_ORDER } from '../../../domain/content/bosses';
 import { boss, progress } from '../../../domain/state/state';
-import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
+import { showBoss } from '../../canvas/sprites/boss-sprites';
 import { Dialog } from '../common/dialog';
 import { InfoRow } from '../common/info-row';
 import { ItemPicture, PixelIcon } from '../common/picture';
@@ -63,7 +63,7 @@ function BestiaryDialog() {
 
 function Portrait({ of, shift }: { of: BossKey; shift: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  useSprite(time => drawBossSprite(canvas.current!, of, time + shift));
+  useSprite(time => showBoss(canvas.current!, of, time + shift));
   return <canvas aria-hidden="true" ref={canvas} />;
 }
 

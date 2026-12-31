@@ -16,8 +16,9 @@ import {
 import { FIELD, SPRITE, VIEW, toSprite } from './architect-layout';
 import { HEAD, activeWork } from './architect-moments';
 import { type ArchitectPose, type Mood, SPRITE_H, SPRITE_W, paintArchitect } from './architect-sprite';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 const SPRITE_FRAME_MS = 40; // спрайт пиксельный: 25 рисунков в секунду хватает, а кадр дешевле
 const TILE = 13; // на такие квадраты распадается спрайт

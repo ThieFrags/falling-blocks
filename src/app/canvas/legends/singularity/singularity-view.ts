@@ -15,6 +15,7 @@ import { drawAppetite, drawTally, drawTarget, drawThreat } from './marks';
 import { shotOf } from './pose';
 import { type Scene, createScene, reactTo, tickScene } from './scene';
 import { drawNumbers, drawShows } from './shows';
+import type { Brush } from '../../pixi/brush';
 
 const WIDTH = SINGULARITY.field.width * CELL,
   HEIGHT = SINGULARITY.field.height * CELL;
@@ -35,7 +36,7 @@ const QUIET = new Set([
   'choke',
 ]);
 
-function drawScene(c: CanvasRenderingContext2D, scene: Scene, battle: SingularityBattle) {
+function drawScene(c: Brush, scene: Scene, battle: SingularityBattle) {
   const calm = reducedMotion(),
     shot = shotOf(scene, battle, calm),
     isMarked = battle.status === 'play' && !scene.motions.list.some(m => QUIET.has(m.id));

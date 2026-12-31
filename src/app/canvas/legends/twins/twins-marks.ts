@@ -12,8 +12,9 @@ import { reducedMotion } from '../../../common/dom';
 import { DISPLAY_FONT } from '../../../common/fonts';
 import { outlineCells } from '../arena-painter';
 import { CELL, MIDDLE, SIZE, WELL, edgeOf, inward } from './twins-layout';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export const EYE_ACCENT: Record<Side, string> = { up: '#ffc23f', down: '#b987ff' };
 const ALARM = '#ff5d6c';

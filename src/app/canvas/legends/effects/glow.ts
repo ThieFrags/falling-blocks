@@ -1,4 +1,5 @@
 /** пятно света: градиент рисуется один раз на цвет, дальше только растягивается */
+import type { Brush } from '../../pixi/brush';
 const SIZE = 64;
 const spots = new Map<string, HTMLCanvasElement>();
 
@@ -20,14 +21,7 @@ function spotOf(color: string) {
 }
 
 // color в виде #rrggbb
-export function drawGlow(
-  c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  color: string,
-  alpha: number,
-) {
+export function drawGlow(c: Brush, x: number, y: number, radius: number, color: string, alpha: number) {
   if (alpha <= 0 || radius <= 0) return;
   c.save();
   c.globalAlpha *= Math.min(1, alpha);

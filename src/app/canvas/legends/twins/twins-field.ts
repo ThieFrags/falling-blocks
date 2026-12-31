@@ -19,8 +19,9 @@ import {
 } from '../motion';
 import { CELL, WELL, inward } from './twins-layout';
 import { beat } from './twins-marks';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export interface Collapse {
   shift: Map<number, number>; // ряд поля → на сколько рядов дальше от края он был

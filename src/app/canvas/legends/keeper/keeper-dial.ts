@@ -18,8 +18,9 @@ import {
 } from './keeper-layout';
 import { put } from './keeper-owl';
 import { MAX_CRACKS, cracksSprite, gearSprite, rimSprite } from './keeper-sprites';
+import type { Brush } from '../../pixi/brush';
 
-type Canvas = CanvasRenderingContext2D;
+type Canvas = Brush;
 
 export type DialMode = 'record' | 'echo' | 'repeat' | 'rest';
 

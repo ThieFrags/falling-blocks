@@ -2,6 +2,7 @@
 import type { Side } from '../../../../domain/arena/mechanics/split-field';
 import { pixelPainter } from '../../sprites/pixels';
 import { mix } from '../motion';
+import type { Brush } from '../../pixi/brush';
 
 export const EYE_PIXEL = 3; // точек холста в одном пикселе глаза
 // Ряды считаем от спины глаза к полю. Первые OUTSIDE рядов за краем холста: видны, только когда глаз подаётся вперёд
@@ -61,7 +62,7 @@ let sprite: CanvasRenderingContext2D | null = null;
 
 type Dot = (x: number, y: number, color: string) => void;
 
-export function paintEye(c: CanvasRenderingContext2D, look: EyeLook) {
+export function paintEye(c: Brush, look: EyeLook) {
   const p = pixelPainter(EYE_GRID.width, EYE_GRID.height),
     isUp = look.side === 'up';
   const dot: Dot = (x, y, color) => p.dot(x, isUp ? y : EYE_GRID.height - 1 - Math.round(y), color);

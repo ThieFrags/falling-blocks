@@ -1,7 +1,9 @@
 /** круг UPGRADER: зелёный сектор равен шансу, по ободу лампочки */
 import type { RiskKey } from '../../../domain/types';
+import type { Brush } from '../pixi/brush';
 
-const SIZE = 88, // пикселей спрайта
+export const WHEEL_SIZE = 88;
+const SIZE = WHEEL_SIZE, // пикселей спрайта
   OUTER = 37,
   INNER = 25,
   NOTCHES = 24,
@@ -34,12 +36,10 @@ function isLit(mood: WheelMood, bulb: number, step: number) {
 
 // начало наверху, дальше по часовой стрелке, 0…1
 export function drawWheel(
-  canvas: HTMLCanvasElement,
+  c: Brush,
   { chance, mood, risk, step }: { chance: number; mood: WheelMood; risk: RiskKey; step: number },
 ) {
-  canvas.width = canvas.height = SIZE;
-  const c = canvas.getContext('2d')!,
-    middle = (SIZE - 1) / 2;
+  const middle = (SIZE - 1) / 2;
   for (let y = 0; y < SIZE; y++)
     for (let x = 0; x < SIZE; x++) {
       const dx = x - middle,

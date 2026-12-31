@@ -3,6 +3,7 @@ import type { Show } from '../../canvas/field/fx';
 import { reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { startShow } from './shows';
+import type { Brush } from '../../canvas/pixi/brush';
 
 const CLICKS = 56, // щелчков за всё вращение
   WINDUP_SHARE = 0.1, // сколько времени стрелка отходит назад, как в @keyframes upg-spin
@@ -13,7 +14,7 @@ export function spinShow(ms: number, next: () => void) {
 }
 
 // та же кривая, что у .upg-needle: замах, рывок, и к концу всё медленнее
-export function tickSpin(_c: CanvasRenderingContext2D, show: Show<'spin'>) {
+export function tickSpin(_c: Brush, show: Show<'spin'>) {
   const t = Math.min(1, show.t / show.dur),
     run = Math.max(0, (t - WINDUP_SHARE) / (1 - WINDUP_SHARE));
   const clicks = Math.floor(CLICKS * (1 - (1 - run) ** 4));

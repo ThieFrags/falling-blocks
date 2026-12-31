@@ -1,6 +1,7 @@
 /** огонь и искры внутри поля: рисование */
 import { el } from '../../common/dom';
 import { fx } from './fx';
+import type { Brush } from '../pixi/brush';
 
 // Пятно каждого цвета рисуем один раз: за четыре ряда искр больше тысячи, и свой градиент каждой тормозит кадр.
 const SPOT_SIZE = 64;
@@ -20,7 +21,7 @@ function spotSprite(color: string) {
   return sprite;
 }
 
-export function drawParticles(ctx: CanvasRenderingContext2D) {
+export function drawParticles(ctx: Brush) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (const p of fx.particles) {
