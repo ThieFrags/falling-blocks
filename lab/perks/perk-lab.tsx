@@ -45,6 +45,7 @@ function PerkLab() {
 // Прогресс, настройки и рекорды тестовой игры живут только до закрытия страницы.
 const saves = new Map([
   ['guide', '1'],
+  ['guide-modes', 'rogue,climb'],
   ['mode', 'rogue'],
   ['music', 'off'],
   ['glow', 'off'],

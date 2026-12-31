@@ -74,15 +74,11 @@ export const freeRelics = () =>
     ),
   );
 
-// сколько причмочек на выбор: больше с «Четвёртой картой» и после викторины без ошибок
-export const cardsOnChoice = () =>
-  REWARD_CHOICE.cards +
-  WORKSHOP_POWER.fourth.cards * workshop('fourth') +
-  (run.lucky ? REWARD_CHOICE.luckyExtra : 0);
+// сколько причмочек на выбор: больше с «Четвёртой картой»
+export const cardsOnChoice = () => REWARD_CHOICE.cards + WORKSHOP_POWER.fourth.cards * workshop('fourth');
 
 export function offerCards(title: string, next: () => void) {
   const amount = cardsOnChoice();
-  run.lucky = false;
   const roll = () => {
     const upgrades = openUpgrades();
     // то, что уже есть, попадается чаще: так складывается сборка

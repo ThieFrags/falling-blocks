@@ -14,7 +14,7 @@ import { el } from '../../common/dom';
 import { SceneCard } from '../common/scene-card';
 import { AchievementsButton } from '../dialogs/achievements';
 import { BestiaryButton } from '../dialogs/bestiary';
-import { openGuide } from '../guide';
+import { openHelp } from '../guide';
 import { useGameState } from '../hooks/use-game-state';
 
 export function MenuScreen() {
@@ -32,8 +32,8 @@ export function MenuScreen() {
         <button className="btn primary big" id="play" type="button" onClick={openSelectedMode}>
           Играть
         </button>
-        <button className="btn" id="help2" type="button" onClick={openGuide}>
-          Как играть и бонусы
+        <button className="btn" id="help2" type="button" onClick={openHelp}>
+          Как играть
         </button>
         <AchievementsButton />
         <BestiaryButton />

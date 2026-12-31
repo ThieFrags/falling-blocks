@@ -13,7 +13,6 @@ export const LAUNCHES: Record<string, Launch> = {
   javascript: { mode: 'quiz', topic: 'javascript' },
   hard: { mode: 'quiz', topic: 'hard' },
   rhythm: { mode: 'rhythm' },
-  rhythmq: { mode: 'rhythm', topic: 'nature' },
   boss: { mode: 'boss' },
   rogue: { mode: 'rogue' },
   climb: { mode: 'climb' },
@@ -24,8 +23,6 @@ export async function openLaunch(page: Page, name: string) {
   const { mode, topic } = LAUNCHES[name];
   await page.click(`[data-mode=${mode}]`);
   await page.click('#play');
-  if (mode === 'rhythm') await page.click(`label:has(#questions-${topic ? 'on' : 'off'})`);
-  if (mode === 'rhythm' && topic) await page.click(`label:has(#topic-${topic})`);
   if (mode === 'quiz') await page.click(`[data-topic=${topic}]`);
 }
 

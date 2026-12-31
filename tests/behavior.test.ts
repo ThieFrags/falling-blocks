@@ -6,7 +6,6 @@ import { DIFFICULTY_KEYS } from '../src/domain/config/shared/difficulty-levels';
 import { LANDING_MOVES } from '../src/domain/config/shared/piece-speed';
 import { BOSS_THROW, PARRY } from '../src/domain/config/modes/boss-fight';
 import { FURY } from '../src/domain/config/modes/rogue-fury';
-import { TRIVIA } from '../src/domain/config/modes/rogue-rooms';
 import { SHOP_DOOR } from '../src/domain/config/modes/rogue-shop-prices';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, climb, game, landing, prank, quiz, run, settings, tools } from '../src/domain/state/state';
@@ -26,7 +25,6 @@ import { gameOver } from '../src/domain/mechanics/match/match';
 import { loadMode } from '../src/domain/mechanics/match/modes';
 import { giantPiece } from '../src/domain/mechanics/field/pranks';
 import { openQuiz } from '../src/domain/mechanics/questions/quiz';
-import { answerTrivia, openTrivia } from '../src/domain/mechanics/run/trivia';
 import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { I, O, T, field, filledCells, piece, putPiece, setField, startMatch } from './helpers';
 
@@ -268,9 +266,8 @@ describe('режим, тема и сложность', () => {
   afterEach(() => {
     vi.mocked(storage.load).mockReturnValue(null);
     settings.quizLevel = 'normal';
-    settings.questions = structuredClone(DEFAULT_QUESTIONS);
+    settings.quizTopic = 'nature';
   });
-  const DEFAULT_QUESTIONS = structuredClone(settings.questions);
 
   it.each([
     ['classic', 'classic', null],
@@ -278,8 +275,8 @@ describe('режим, тема и сложность', () => {
     ['nature7', 'quiz', 'nature'],
     ['craft', 'quiz', 'craft'],
     ['rhythm', 'rhythm', null],
-    ['rhythmq', 'rhythm', 'nature'],
-    ['boss', 'boss', 'nature'],
+    ['rhythmq', 'rhythm', null],
+    ['boss', 'boss', null],
     ['climb', 'climb', null],
     ['чего-то нет', 'classic', null],
   ])('старый пак %s открывается как режим %s', (pack, mode, topic) => {
@@ -288,19 +285,24 @@ describe('режим, тема и сложность', () => {
 
   it('новый выбор важнее старого пака', () => {
     expect(open({ pack: 'hard', mode: 'quiz', 'quiz-topic': 'random' })).toEqual(['quiz', 'random']);
-    expect(open({ pack: 'rhythmq', mode: 'rhythm', 'rhythm-quiz': 'none' })).toEqual(['rhythm', null]);
-    expect(open({ mode: 'boss', 'boss-quiz': 'none' })).toEqual(['boss', null]);
+  });
+
+  it('прежний выбор вопросов в «Ритмике» и битве больше ничего не включает', () => {
+    expect(open({ mode: 'rhythm', 'rhythm-quiz': 'craft' })).toEqual(['rhythm', null]);
+    expect(open({ mode: 'boss', 'boss-quiz': 'hard' })).toEqual(['boss', null]);
+    expect(settings.quizTopic).toBe('nature');
   });
 
   it('две прежние «Природы» в сохранениях становятся одной', () => {
     expect(open({ mode: 'quiz', 'quiz-topic': 'nature7' })).toEqual(['quiz', 'nature']);
-    expect(open({ mode: 'boss', 'boss-quiz': 'nature46' })).toEqual(['boss', 'nature']);
+    expect(open({ mode: 'quiz', 'quiz-topic': 'nature46' })).toEqual(['quiz', 'nature']);
   });
 
-  it('без вопросов у партии нет темы и замков', () => {
-    settings.questions.boss.isOn = false;
-    startMatch('boss');
-    expect([game.topic, quiz.enabled]).toEqual([null, false]);
+  it('тема и замки есть только в «Вопросах»', () => {
+    for (const mode of ['classic', 'rhythm', 'boss', 'rogue', 'climb'] as const) {
+      startMatch(mode);
+      expect([game.topic, quiz.enabled]).toEqual([null, false]);
+    }
     startMatch('quiz');
     expect([game.topic, quiz.enabled]).toEqual(['nature', true]);
   });
@@ -319,7 +321,7 @@ describe('режим, тема и сложность', () => {
     const left = quiz.deck.length;
     startMatch('quiz');
     expect(quiz.deck).toHaveLength(left);
-    settings.questions.quiz.topic = 'hard';
+    settings.quizTopic = 'hard';
     startMatch('quiz');
     expect(quiz.deck).toHaveLength(0);
   });
@@ -473,47 +475,6 @@ describe('рогалик', () => {
     expect(piece().prank).toBe('jelly');
     spawnPiece();
     expect(piece().prank).toBeUndefined();
-  });
-});
-
-describe('викторина', () => {
-  const lastBanner = () =>
-    vi
-      .mocked(stage.play)
-      .mock.calls.filter(([cue]) => cue.kind === 'banner')
-      .at(-1)!;
-  const bannerText = () => (lastBanner()[0] as { text: string }).text;
-
-  function playTrivia(wrong: number) {
-    startMatch('rogue');
-    run.level = level;
-    openTrivia();
-    lastBanner()[1]!();
-    const promise = bannerText();
-    for (let i = 0; i < TRIVIA.questions; i++) answerTrivia(i >= wrong);
-    const summary = bannerText();
-    game.grid = game.grid.map(r => r.map(() => null));
-    lastBanner()[1]!();
-    return { promise, summary, raised: field().filter(r => r.includes('junk')).length };
-  }
-
-  let level: DifficultyKey = 'normal';
-  for (const key of DIFFICULTY_KEYS)
-    it(`обещает и поднимает одинаковый мусор: ${key}`, () => {
-      level = key;
-      const one = playTrivia(1);
-      expect(one.promise).toContain(`первая ошибка: ${one.raised} мусорн`);
-      expect(one.summary).toContain(`снизу ${one.raised} мусорн`);
-      const all = playTrivia(3);
-      expect(all.summary).toContain(`снизу ${all.raised} мусорн`);
-      expect(all.raised).toBe(one.raised + 2);
-    });
-
-  it('без ошибок обещает столько карточек, сколько будет', () => {
-    level = 'normal';
-    const { summary, raised } = playTrivia(0);
-    expect(raised).toBe(0);
-    expect(summary).toContain('карточек: 4');
   });
 });
 

@@ -4,9 +4,10 @@ import { BOARD_ROWS, NEXT_PIECES } from '../config/shared/board-size';
 import { isColor } from '../config/shared/piece-shapes';
 import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
-import { game, input, landing, rhythm } from '../state/state';
+import { game, input, landing, quiz, rhythm } from '../state/state';
 import { hasCurse, isHoldStolen, isShorted } from '../rules/boss';
 import { floorCurse } from '../rules/perks';
+import { questionPace } from '../rules/quiz';
 import { isRhythm } from '../rules/rhythm';
 import { topRow } from './board';
 import { hooks } from './hooks';
@@ -100,6 +101,12 @@ export function slamPiece(pointsPerCell = 0) {
 export function tickLanding(dt: number) {
   syncLanding();
   if (!isLanded()) return false;
+  // на вопросе свой счёт: он не начинается заново, если вопрос закрыть и открыть
+  if (game.state === 'quiz') {
+    quiz.waited += dt;
+    if (quiz.waited >= questionPace().waitMs) lockPiece();
+    return true;
+  }
   landing.time += dt;
   if (landing.time >= lockDelay()) lockPiece();
   return true;

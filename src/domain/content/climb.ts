@@ -26,9 +26,9 @@ export const CLIMB_STEPS: ClimbStep[] = [
     change: d => (d.boss.hp *= CLIMB_STEP_POWER.bossHealth),
   },
   {
-    name: 'Строгий учитель',
-    text: 'Ошибки в викторине поднимают на ряд больше',
-    change: d => (d.quizGarbage = CLIMB_STEP_POWER.quizGarbageRows),
+    name: 'Крепкий мусор',
+    text: 'В комнатах каждый третий мусорный ряд с кристаллом: собери его дважды. В «Раскопках» их нет',
+    change: d => (d.hardJunk = true),
   },
   {
     name: 'Тонкий воздух',

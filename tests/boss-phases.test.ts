@@ -53,7 +53,6 @@ const phaseCues = () =>
 
 beforeEach(() => {
   settings.bossLevel = 'normal';
-  settings.questions.boss.isOn = false;
   startMatch('boss');
   progress.phases = [];
 });

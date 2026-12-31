@@ -4,7 +4,7 @@ import type { Rules } from '../../types';
 // Основа для всех ступеней, поля как у DIFFICULTIES в shared/difficulty-levels.
 //   prankPace   множитель паузы между пакостями
 //   shop        множитель цен в лавке
-//   quizGarbage лишние ряды за ошибки в викторине
+//   hardJunk    в комнатах часть мусорных рядов с кристаллом
 //   steal, cursed, rage  босс знает чужой приём, проклятие на каждом этаже, ярость боссов сразу
 export const CLIMB_RULES: Required<Rules> = {
   name: 'Подъём',
@@ -16,19 +16,20 @@ export const CLIMB_RULES: Required<Rules> = {
   run: { lives: 1, garbage: 1, rising: 0, score: 1.5, floors: 'gentle' },
   prankPace: 1,
   shop: 1,
-  quizGarbage: 0,
+  hardJunk: false,
   steal: false,
   cursed: false,
   rage: false,
 };
 
 // усложнения ступеней по порядку, со второй; что именно они меняют, написано в content/climb.
-// Слова «вдвое» и «в полтора раза» в описаниях ступеней поправить там же, если поменялись prankPace и shop
+// Слова «вдвое», «каждый третий» и «в полтора раза» в описаниях ступеней поправить там же,
+// если поменялись prankPace, hardJunkEvery и shopPrices
 export const CLIMB_STEP_POWER = {
   risingMs: 20000, // раз в столько поднимается мусорный ряд в комнатах
   prankPace: 0.5, // множитель паузы между пакостями
   bossHealth: 1.2, // множитель здоровья боссов
-  quizGarbageRows: 1, // лишние ряды за викторину с ошибками
+  hardJunkEvery: 3, // каждый какой мусорный ряд с кристаллом
   startLevels: 1, // прибавка к стартовому уровню скорости
   shopPrices: 1.5, // множитель цен в лавке
 };

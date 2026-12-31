@@ -10,7 +10,7 @@ interface DialogProps {
   closeLabel?: string; // подпись крестика; без неё крестика нет
   aside?: ReactNode; // рядом с заголовком
   footer?: ReactNode;
-  page?: number; // сменилась: прокрутить наверх
+  page?: number | string; // сменилась: прокрутить наверх
   focus?: RefObject<HTMLElement | null>; // что выбрать при открытии, иначе первую кнопку
   canCancel?: () => boolean; // закрывать ли по Esc
   children: ReactNode;

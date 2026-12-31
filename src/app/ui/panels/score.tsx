@@ -42,11 +42,11 @@ function BigNumber({ id, name, value }: { id: string; name: string; value: numbe
 // пять ступенек серии: на третьей замедление, на пятой лазер
 const PIPS = ['', '', '⏳', '', '⚡'];
 
-// серия верных ответов, а в ритме без вопросов серия точных нажатий; в забеге её место занимает этаж, а в классике считать нечего
+// серия верных ответов, а в ритме серия точных нажатий; в забеге её место занимает этаж, а в классике считать нечего
 export function StreakPanel() {
   const isHidden = useGameState(() => run.active || isPure());
   const hasQuiz = useGameState(() => quiz.enabled);
-  const isCombo = useGameState(() => isRhythm() && !quiz.enabled);
+  const isCombo = useGameState(isRhythm);
   const streak = useGameState(() => quiz.streak);
   const text = useGameState(streakText);
   if (isHidden) return null;

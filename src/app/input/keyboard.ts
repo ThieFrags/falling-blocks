@@ -4,8 +4,8 @@ import { keys } from '../../domain/common/utils';
 import { isToolKey } from '../../domain/config/shared/tool-prices';
 import { RISKS } from '../../domain/content/risks';
 import { game, input, legend, quiz, upgrader } from '../../domain/state/state';
-import { isRuledOut } from '../../domain/rules/quiz';
-import { cancelQuiz, reply, submitCraft } from '../../domain/mechanics/questions/answers';
+import { reply, submitCraft } from '../../domain/mechanics/questions/answers';
+import { hideQuiz } from '../../domain/mechanics/questions/quiz';
 import { feedCat } from '../../domain/mechanics/field/cat';
 import { pickChoice, rerollChoice } from '../../domain/mechanics/rewards/choice';
 import {
@@ -55,9 +55,9 @@ export function quizKey(e: KeyboardEvent) {
     enter = e.code === 'Enter' || e.code === 'NumpadEnter',
     choosing = quiz.options.length > 0;
   if (e.code === 'Escape') {
-    cancelQuiz();
+    hideQuiz();
   } else if (choosing && n >= 1 && n <= 4) {
-    if (!e.repeat && !isRuledOut(n - 1)) reply(quiz.options[n - 1]);
+    if (!e.repeat) reply(quiz.options[n - 1]);
   } else if (!choosing && n) selectCraftItem(n - 1);
   else if (!choosing && enter) {
     if (!e.repeat) submitCraft();

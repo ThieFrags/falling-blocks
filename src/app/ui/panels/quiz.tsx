@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import type { Craft } from '../../../domain/types';
 import { ITEMS } from '../../../domain/content/recipes';
 import { game, quiz } from '../../../domain/state/state';
-import { cancelQuiz, reply, submitCraft } from '../../../domain/mechanics/questions/answers';
+import { reply, submitCraft } from '../../../domain/mechanics/questions/answers';
+import { hideQuiz } from '../../../domain/mechanics/questions/quiz';
 import { clearCraftCell, placeCraftItem, selectCraftItem } from '../../../domain/mechanics/questions/craft';
 import { CodeText } from '../common/code-text';
-import { IngredientIcon, Picture, PixelIcon } from '../common/picture';
+import { IngredientIcon, PixelIcon } from '../common/picture';
 import { RecipeGrid } from '../common/recipe-grid';
 import { useGameState } from '../hooks/use-game-state';
 
@@ -42,7 +43,7 @@ function OpenQuiz() {
           </ChoiceButton>
         ))}
       </div>
-      <button className="btn small" type="button" id="skip" onClick={cancelQuiz}>
+      <button className="btn small" type="button" id="skip" onClick={hideQuiz}>
         Отмена (Esc)
       </button>
     </form>
@@ -56,18 +57,10 @@ interface ChoiceButtonProps {
 }
 
 function ChoiceButton({ option, index, children }: ChoiceButtonProps) {
-  // в забеге причмочка встаёт рядом с неверным ответом, который она убрала
-  const hint = useGameState(() => quiz.hints.find(h => h.option === index));
   return (
-    <button className={hint && 'wrong'} type="button" disabled={!!hint} onClick={() => reply(option)}>
+    <button type="button" onClick={() => reply(option)}>
       <kbd>{index + 1}</kbd>
       {children}
-      {hint && (
-        <span className="not-this" title={hint.by.name}>
-          <Picture of={hint.by} />
-          не это
-        </span>
-      )}
     </button>
   );
 }

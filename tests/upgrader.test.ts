@@ -244,12 +244,12 @@ describe('рычаг риска', () => {
   });
 
   it('две редкие, а место одно: сначала выбрать, что выбросить', () => {
-    run.relics = ['runup', 'umbrella', 'genius', 'spinner'];
+    run.relics = ['runup', 'umbrella', 'palette', 'spinner'];
     prepare('allIn', [relic('breath')]);
     upgrade(true);
     expect(choice.open!.title).toBe('Мест нет. Что выбросить?');
     pickChoice(0);
-    expect(run.relics).toEqual(['umbrella', 'genius', 'spinner', 'forge', 'breath']);
+    expect(run.relics).toEqual(['umbrella', 'palette', 'spinner', 'forge', 'breath']);
     expect([game.state, upgrader.open!.triesLeft]).toEqual(['choice', 0]);
   });
 });
@@ -268,7 +268,7 @@ describe('что можно ставить', () => {
   });
 
   it('мешок только вместе с редкими, которые без него не поместятся', () => {
-    run.relics = ['sack', 'runup', 'stick', 'umbrella', 'forge', 'genius', 'spinner'];
+    run.relics = ['sack', 'runup', 'stick', 'umbrella', 'forge', 'palette', 'spinner'];
     openUpgrader();
     expect(canStake(relic('sack'))).toBe(false);
     toggleStake(relic('runup'));
@@ -279,12 +279,12 @@ describe('что можно ставить', () => {
   });
 
   it('для редкой нет места: сначала выбрать, что выбросить, потом снова машина', () => {
-    run.relics = ['runup', 'umbrella', 'forge', 'genius', 'spinner'];
+    run.relics = ['runup', 'umbrella', 'forge', 'palette', 'spinner'];
     chanceOf([card('heavy')], relic('stick'));
     upgrade(true);
     expect([upgrader.open, choice.open!.title]).toEqual([null, 'Мест нет. Что выбросить?']);
     pickChoice(0);
-    expect(run.relics).toEqual(['umbrella', 'forge', 'genius', 'spinner', 'stick']);
+    expect(run.relics).toEqual(['umbrella', 'forge', 'palette', 'spinner', 'stick']);
     expect([choice.open, game.state, upgrader.open!.triesLeft]).toEqual([null, 'choice', 0]);
   });
 });

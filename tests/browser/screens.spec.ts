@@ -86,38 +86,19 @@ test('вопросы: случайная тема выпадает на кажд
   ]);
 });
 
-test('ритмика: вопросы включаются отдельно от режима ритма, ничего не прыгает', async ({ page }) => {
-  const errors = await openGame(page);
+test('ритмика: режим ритма сохраняется, вопросов нет, ничего не прыгает', async ({ page }) => {
+  const errors = await openGame(page, { 'rhythm-quiz': 'craft' }); // так было до патча 4.1
   await page.click('[data-mode=rhythm]');
   await page.click('#play');
-  await expect(page.locator('#questions-off')).toBeChecked();
-  await expect(page.locator('#topicList')).toBeHidden();
+  await expect(page.locator('#setupScreen fieldset')).toHaveCount(1);
   const places = await placesOf(page, `.chip-row label, ${START_BUTTONS}`);
   await page.click('label:has(#rhythm-mode-hard)');
   await expect(page.locator('#rhythmModeText')).toContainText('Только удары песни');
-  await page.click('label:has(#questions-on)');
-  await expect(page.locator('#topicList')).toBeVisible();
-  await page.click('label:has(#topic-craft)');
   expect(await placesOf(page, `.chip-row label, ${START_BUTTONS}`)).toEqual(places);
-  expect([await readSaved(page, 'rhythm-quiz'), await readSaved(page, 'rhythm-mode')]).toEqual([
-    'craft',
-    'hard',
-  ]);
-  const match = () =>
-    page.evaluate(() => {
-      const { game, quiz } = window.__game.state;
-      return [game.topic, quiz.enabled, quiz.deck.length];
-    });
-  await page.click('#setupPlay');
-  await expect(page.locator('#matchTitle')).toHaveText('Ритмика: Крафт');
-  expect((await match()).slice(0, 2)).toEqual(['craft', true]);
-  await page.keyboard.press('KeyP');
-  await page.click('#menu');
-  await page.click('#play');
-  await page.click('label:has(#questions-off)');
+  expect(await readSaved(page, 'rhythm-mode')).toBe('hard');
   await page.click('#setupPlay');
   await expect(page.locator('#matchTitle')).toHaveText('Ритмика');
-  expect(await match()).toEqual([null, false, 0]); // от прошлой партии ничего не осталось
+  expect(await page.evaluate(() => window.__game.state.quiz.enabled)).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -161,7 +142,10 @@ test('экран, который ещё не загрузился, появля�
     await waiting;
     await route.continue();
   });
-  await page.addInitScript(() => localStorage.setItem('blocks-guide', '1'));
+  await page.addInitScript(() => {
+    localStorage.setItem('blocks-guide', '1');
+    localStorage.setItem('blocks-guide-modes', 'quiz,rhythm,boss,rogue,climb');
+  });
   await page.goto('/', { waitUntil: 'commit' }); // событие load ждёт и этот файл
   await page.dblclick('[data-mode=boss]');
   await expect(page.locator('#menuScreen')).toHaveCount(0);
@@ -198,7 +182,7 @@ test('меню после партии показывает новый реко�
   expect(errors).toEqual([]);
 });
 
-test('битва: выбор босса, сложности и вопросов сохраняется и попадает в бой', async ({ page }) => {
+test('битва: выбор босса и сложности сохраняется и попадает в бой', async ({ page }) => {
   const errors = await openGame(page, { 'boss-campaign': '2', 'boss-wins': '{"king":4}' });
   await openLaunch(page, 'boss');
   await expect(page.locator('[data-mode=campaign]')).toHaveAttribute('aria-pressed', 'true');
@@ -210,13 +194,11 @@ test('битва: выбор босса, сложности и вопросов 
   await expect(page.locator('#bossAboutItems .throwable')).toHaveCount(3);
   await page.click('label:has(#level-nightmare)');
   await expect(page.locator('#bossAboutText')).toContainText('1441 здоровья');
-  await page.click('label:has(#questions-off)');
   await page.click('#bossBack');
   await expect(page.locator('#menuScreen')).toBeVisible();
   await page.click('#play');
   await expect(page.locator('[data-mode=king]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#level-nightmare')).toBeChecked();
-  await expect(page.locator('#questions-off')).toBeChecked();
   await page.click('#bossPlay');
   await expect(page.locator('#bossHpText')).toHaveText('1441 / 1441');
   await expect(page.locator('.hotbar')).toHaveCount(0);

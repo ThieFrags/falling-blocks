@@ -1,8 +1,11 @@
 /** мусор снизу, огонь и зонт */
+import { shuffle } from '../../common/random';
 import { BOARD_COLUMNS, LAST_ROW } from '../../config/shared/board-size';
+import { CLIMB_STEP_POWER } from '../../config/modes/climb-steps';
 import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { game, run } from '../../state/state';
+import { difficulty } from '../../rules/difficulty';
 import { hasRelic, perk } from '../../rules/perks';
 import { cellsWhere, junkRow } from '../../engine/board';
 import { unstick } from '../../engine/movement';
@@ -24,12 +27,22 @@ function mothEats() {
   return true;
 }
 
+// Ступень «Крепкий мусор»: в комнатах каждый третий ряд с кристаллом, такой собирают дважды.
+// В «Раскопках» нет: там считают серые клетки, а кристалл остался бы лишним.
+function nextJunkRow() {
+  const row = junkRow();
+  if (!difficulty().hardJunk || run.phase !== 'room' || run.type === 'dig') return row;
+  if (++run.hardJunkRaised % CLIMB_STEP_POWER.hardJunkEvery) return row;
+  const [column] = shuffle([...row.keys()].filter(x => row[x]));
+  return row.map((cell, x) => (x === column ? 'hard' : cell));
+}
+
 // только ряды: фигуру, если она на поле, поправит тот, кто зовёт
 export function pushJunkRows(n: number) {
   for (let i = 0; i < n; i++) {
     if (mothEats()) continue;
     game.grid.shift();
-    game.grid.push(junkRow());
+    game.grid.push(nextJunkRow());
   }
 }
 

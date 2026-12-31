@@ -16,7 +16,7 @@ import { resetBoss, selectBossMode } from '../bosses/campaign';
 import { closeLegend, selectLegend, setLegendPause, toggleLegendPause } from '../legends/legend-control';
 import { closeChoice } from '../rewards/choice';
 import { resetPranks } from '../field/pranks';
-import { closeQuiz } from '../questions/quiz';
+import { hideQuiz } from '../questions/quiz';
 import { drawTopic, selectMode } from './modes';
 import { saveRecord } from './record';
 import { rhythmStart, rhythmStop } from '../rhythm';
@@ -116,7 +116,7 @@ export function togglePause() {
 // окно или скрытая вкладка: закрыть всё, что ждёт игрока, и встать на паузу
 export function suspendGame() {
   setLegendPause(true);
-  if (game.state === 'quiz' && !run.trivia) closeQuiz();
+  if (game.state === 'quiz') hideQuiz();
   if (game.state === 'aim') cancelAim();
   if (game.state === 'play') togglePause();
   input.dirs = [];
