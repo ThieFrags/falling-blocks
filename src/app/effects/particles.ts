@@ -4,6 +4,7 @@ import { game } from '../../domain/state/state';
 import { $, random, reducedMotion, rgb } from '../common/dom';
 import { hexOf } from '../canvas/field/block';
 import { fx } from '../canvas/field/fx';
+import { graphics } from '../canvas/pixi/page-canvas';
 
 // поле дрожит вместе со слоем света над ним
 function shakeField(frames: Keyframe[], options: KeyframeAnimationOptions) {
@@ -64,12 +65,17 @@ export function dropFx(m: Matrix, x: number, from: number, to: number) {
     );
 }
 
+// на видеокарте искр меньше: рядом летят осколки из effects/blasts, и сплошной белый их бы закрыл
+const ROW_SPARKS = 28,
+  ROW_SPARKS_ON_GPU = 9;
+
 // большой взрыв собранных рядов
 export function rowsFx(rows: number[]) {
+  const count = graphics.isOnGpu ? ROW_SPARKS_ON_GPU : ROW_SPARKS;
   for (const y of rows) {
     const py = y * 30 + 15;
     for (let x = 0; x < 10; x++)
-      for (let k = 0; k < 28; k++) {
+      for (let k = 0; k < count; k++) {
         const life = random(500, 1300);
         fx.particles.push({
           px: x * 30 + random(0, 30),
@@ -82,8 +88,8 @@ export function rowsFx(rows: number[]) {
           g: 0.0009,
         });
       }
-    for (const px of [50, 150, 250])
-      fx.particles.push({ flash: true, px, py, life: 550, max: 550, size: 1.7 });
+    const [places, size] = graphics.isOnGpu ? [[150], 1] : [[50, 150, 250], 1.7];
+    for (const px of places) fx.particles.push({ flash: true, px, py, life: 550, max: 550, size });
   }
   if (!reducedMotion()) {
     const d = 10 + rows.length * 4;

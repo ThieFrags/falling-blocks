@@ -48,3 +48,9 @@ export type Brush = Pick<
   | 'strokeText'
   | 'measureText'
 >;
+
+// Кисть страницы. На видеокарте умеет и то, чего холст не может
+export interface PageBrush extends Brush {
+  // сдвинуть всё, что уже нарисовано: shift получает точку холста и отвечает, на сколько её подвинуть
+  bend?: (shift: (x: number, y: number) => [number, number]) => void;
+}

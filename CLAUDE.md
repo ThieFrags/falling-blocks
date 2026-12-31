@@ -45,7 +45,7 @@
 | `storage`, `audio` | localStorage; музыка и звуки на WebAudio, песня «Ритмики» на Tone.js, файлов нет |
 | **`app`** | **всё, что видит и нажимает игрок** |
 | `common` | помощники DOM (`dom`), звук для окон и эффектов (`speaker`) |
-| `canvas` | поле (`field`), боссы и иконки (`sprites`), псевдо-3D предметы (`items`), пейзажи и цвета видов (`scenery`) |
+| `canvas` | кисть на PixiJS (`pixi`), поле (`field`), боссы и иконки (`sprites`), псевдо-3D предметы (`items`), пейзажи и цвета видов (`scenery`) |
 | `effects` | эффекты на весь экран (`shows`), свет и ЭЛТ (`glow`), искры внутри поля |
 | `ui` | весь интерфейс на React: `screens`, `panels`, `dialogs`, `common`, `hooks` |
 | `input` | клавиатура, автоповтор (DAS, ARR, SDF, DCD), мышь |

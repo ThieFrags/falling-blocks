@@ -1,6 +1,5 @@
 /** холсты страницы: рисует их PixiJS на видеокарте, а без неё сам холст */
 import { load, save } from '../../../domain/ports/saves';
-import type { Brush } from './brush';
 import type { Painter, PixiPainter } from './renderer';
 
 export const graphics = {
@@ -92,7 +91,7 @@ export function paintCanvas(canvas: HTMLCanvasElement, draw: Painter) {
   }
   const c = canvas.getContext('2d')!;
   c.reset();
-  draw(c satisfies Brush);
+  draw(c);
   pixi?.forget(canvas);
 }
 

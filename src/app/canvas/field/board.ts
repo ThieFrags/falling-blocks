@@ -18,8 +18,9 @@ import { drawParticles } from './particles';
 import { drawHold, drawQueue } from './previews';
 import { drawClosedPiece } from './surprise-box';
 import { drawCurses, drawThreats } from './throws';
-import type { Brush } from '../pixi/brush';
-import { paintCanvas } from '../pixi/page-canvas';
+import type { Brush, PageBrush } from '../pixi/brush';
+import { drawBlasts, drawFuryHalo, fieldWave } from './blasts';
+import { graphics, paintCanvas } from '../pixi/page-canvas';
 
 export function drawGame() {
   if (!game.piece) return;
@@ -28,7 +29,7 @@ export function drawGame() {
   drawQueue();
 }
 
-function drawBoard(c: Brush) {
+function drawBoard(c: PageBrush) {
   c.scale(2, 2);
   drawField(c);
   if (isBossFight()) {
@@ -36,7 +37,18 @@ function drawBoard(c: Brush) {
     drawThreats(c);
   }
   if (hasCat()) drawCat(c);
-  if (game.state !== 'over' && !boss.dying) drawActivePiece(c);
+  drawBlasts(c);
+  // волна сдвигает нарисованное до неё: фигура, которой управляет игрок, стоит ровно
+  const wave = fieldWave();
+  if (wave)
+    c.bend?.((x, y) => {
+      const [dx, dy] = wave(x / 2, y / 2);
+      return [dx * 2, dy * 2];
+    });
+  if (game.state !== 'over' && !boss.dying) {
+    if (graphics.isOnGpu) drawFuryHalo(c);
+    drawActivePiece(c);
+  }
   if (tools.aim) drawAim(c);
   if (isBossFight()) drawCurses(c);
   drawParticles(c);

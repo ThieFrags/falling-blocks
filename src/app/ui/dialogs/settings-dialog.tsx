@@ -189,7 +189,7 @@ function LookTab() {
       <Switch id="gpuOn" label="Рисовать на видеокарте" isOn={isOnGpu} onToggle={toggleGraphics} />
       {isOnGpu && hasNoGpu && (
         <p className="note" id="gpuFailed">
-          Видеокарта недоступна, поэтому рисует процессор. Картинка та же.
+          Видеокарта недоступна, рисует процессор. Осколков, волны и огня вокруг фигуры не будет.
         </p>
       )}
     </>

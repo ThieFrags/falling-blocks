@@ -197,3 +197,23 @@ test('видеокарта пропала посреди партии: дори�
   await expectGameRuns(page);
   expect(errors).toEqual([]);
 });
+
+test('взрывы на видеокарте не мешают играть', async ({ page }) => {
+  const errors = await openGame(page, { gpu: 'always' });
+  test.skip(!(await canUseWebGL(page)), 'в этом браузере нет WebGL');
+  await expect.poll(() => isOnGpu(page)).toBe(true);
+  await startGame(page);
+  const flying = await page.evaluate(() => {
+    const { game, fx } = window.__game.state;
+    for (let y = 16; y < 20; y++)
+      game.grid[y] = Array.from({ length: 10 }, (_, x) => (x === 9 ? null : '#38c6ea'));
+    game.piece.m = [['#f8c734'], ['#f8c734'], ['#f8c734'], ['#f8c734']] as unknown as typeof game.piece.m;
+    Object.assign(game.piece, { x: 9, y: 0 });
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }));
+    return new Set(fx.blasts.map((blast: { kind: string }) => blast.kind)).size;
+  });
+  expect(flying).toBeGreaterThan(2); // вспышка, осколки, дым и волна
+  await expectGameRuns(page);
+  await expect.poll(() => page.evaluate(() => window.__game.state.fx.blasts.length)).toBe(0);
+  expect(errors).toEqual([]);
+});

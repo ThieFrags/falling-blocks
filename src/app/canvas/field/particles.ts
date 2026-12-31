@@ -6,7 +6,7 @@ import type { Brush } from '../pixi/brush';
 // Пятно каждого цвета рисуем один раз: за четыре ряда искр больше тысячи, и свой градиент каждой тормозит кадр.
 const SPOT_SIZE = 64;
 const spots = new Map<string, HTMLCanvasElement>();
-function spotSprite(color: string) {
+export function spotSprite(color: string) {
   const ready = spots.get(color);
   if (ready) return ready;
   const sprite = Object.assign(el('canvas'), { width: SPOT_SIZE, height: SPOT_SIZE });

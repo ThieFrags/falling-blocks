@@ -1,7 +1,7 @@
 /** PixiJS в деле: один на всю игру. Импортировать только лениво, см. page-canvas */
 import { Container, Ticker, WebGLRenderer } from 'pixi.js';
 import { el } from '../../common/dom';
-import type { Brush } from './brush';
+import type { PageBrush } from './brush';
 import { BrushMesh } from './mesh';
 import { PixiBrush } from './pixi-brush';
 import { markRepainted } from './repaint';
@@ -14,7 +14,7 @@ interface Layer {
   size: { width: number; height: number };
 }
 
-export type Painter = (c: Brush) => void;
+export type Painter = (c: PageBrush) => void;
 
 export interface PixiPainter {
   // запомнить рисунок; вернувшаяся функция покажет его на странице

@@ -4,7 +4,8 @@ import type { Show } from '../../canvas/field/fx';
 import { random, reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
 import { hexOf } from '../../canvas/field/block';
-import { boardRect } from '../../canvas/field/canvas';
+import { CELL, boardRect } from '../../canvas/field/canvas';
+import { addWave } from '../blasts';
 import { fx } from '../../canvas/field/fx';
 import { addBit, drawExplosions, shakeScreen, showExplosion, startShow } from './shows';
 import type { Brush } from '../../canvas/pixi/brush';
@@ -45,6 +46,7 @@ export function dynamiteShow(cellX: number, cellY: number, colors: Cell[]) {
     });
   }
   showExplosion(e, x, y, 5.5);
+  addWave((cellX + 0.5) * CELL, (cellY + 0.5) * CELL, 16);
   shakeScreen(700, 18);
   speaker.play('boom');
 }

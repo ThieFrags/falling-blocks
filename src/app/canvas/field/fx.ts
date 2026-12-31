@@ -24,6 +24,37 @@ export interface Flash {
   col?: string;
 }
 
+// Взрывы, которые рисует только видеокарта. life убывает от max до нуля
+interface Lasting {
+  px: number;
+  py: number;
+  life: number;
+  max: number;
+}
+interface Flying extends Lasting {
+  vx: number;
+  vy: number;
+  r: number;
+}
+export type Blast =
+  | (Flying & { kind: 'shard'; turn: number; spin: number; color: string })
+  | (Flying & { kind: 'puff' })
+  | (Lasting & { kind: 'band'; color: string }) // вспышка вдоль ряда
+  | (Lasting & { kind: 'ring'; reach: number; color: string })
+  | (Lasting & { kind: 'wave'; reach: number; power: number }); // сдвигает блоки, сама не видна
+
+// пиксель рассыпавшегося босса
+export interface AshPixel {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  swirl: number;
+  delay: number;
+  life: number;
+  rgb: string;
+}
+
 // что каждому шоу нужно для рисования
 type NoData = Record<string, never>;
 export interface ShowData {
@@ -44,7 +75,7 @@ export interface ShowData {
   bossIntro: { sprite: HTMLCanvasElement; b: Boss; round: string; look: BossKey; landed?: boolean };
   bossPhase: { key: BossKey; isNew: boolean; sprite: HTMLCanvasElement };
   zap: { x: number; y: number; toX: number; toY: number };
-  bossDeath: { x: number; y: number; w: number; h: number };
+  bossDeath: { x: number; y: number; w: number; h: number; ashes: AshPixel[] };
   banner: { title: string; text: string };
   stop: { title: string; effects: string[] };
   spin: { clicks: number };
@@ -91,6 +122,7 @@ export interface Show<K extends ShowKind = any> {
 }
 export interface Fx {
   particles: (Spark | Flash)[];
+  blasts: Blast[];
   shows: Show[];
   rainbowUntil: number;
   rootAt: number; // когда корень вырос в последний раз
@@ -102,6 +134,7 @@ export interface Fx {
 // эффекты
 export const fx: Fx = {
   particles: [],
+  blasts: [],
   shows: [],
   rainbowUntil: 0,
   rootAt: 0,

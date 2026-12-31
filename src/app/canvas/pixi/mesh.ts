@@ -152,6 +152,14 @@ export class BrushMesh extends ViewContainer {
     for (let i = 2; i < count; i++) this.addTriangle(run, first, first + i - 1, first + i);
   }
 
+  bend(shift: (x: number, y: number) => [number, number]) {
+    for (let at = 0; at < this.vertexCount * VERTEX; at += VERTEX) {
+      const [dx, dy] = shift(this.points[at], this.points[at + 1]);
+      this.points[at] += dx;
+      this.points[at + 1] += dy;
+    }
+  }
+
   // Отпечаток рисунка: совпал с прошлым, и рисовать заново незачем. versionOf: сколько раз обновляли картинку
   fingerprint(versionOf: (texture: Texture) => number): number {
     let hash = 0x811c9dc5;

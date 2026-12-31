@@ -1,7 +1,7 @@
 /** кисть на PixiJS: те же команды, что у холста, а рисует видеокарта */
 import { type BLEND_MODES, type Texture, Texture as Textures2d, buildLine, earcut } from 'pixi.js';
 import { el } from '../../common/dom';
-import type { Brush } from './brush';
+import type { PageBrush } from './brush';
 import {
   type Points,
   type Shape,
@@ -112,7 +112,7 @@ interface Contour {
   isClosed: boolean;
 }
 
-export class PixiBrush implements Brush {
+export class PixiBrush implements PageBrush {
   private now: State = { ...START };
   private saved: State[] = [];
   private contours: Contour[] = [];
@@ -132,6 +132,10 @@ export class PixiBrush implements Brush {
     this.contours = [];
     this.pen = null;
     this.mesh.clear();
+  }
+
+  bend(shift: (x: number, y: number) => [number, number]) {
+    this.mesh.bend(shift);
   }
 
   // ---------- настройки ----------
