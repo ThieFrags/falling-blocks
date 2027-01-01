@@ -17,7 +17,7 @@ const WIDTH = 600,
 // форма звука
 function drawWave(c: Brush) {
   const y = (v: number) => (HEIGHT / 2) * (1 - v / TOP);
-  c.fillStyle = '#c4203a66'; // выше и ниже этих полос звук срезается
+  c.fillStyle = '#c4203a66'; // выше и ниже этих полос звук приглушает ограничитель
   c.fillRect(0, 0, WIDTH, y(1));
   c.fillRect(0, y(-1), WIDTH, HEIGHT);
   c.fillStyle = '#ffb52e';
@@ -53,7 +53,7 @@ export function MeterPanel() {
         Самый громкий: <b id="peak">{peak}</b>
         {isOver && (
           <strong id="overload" role="alert">
-            Перегрузка: звук хрипит
+            Громче предела: ограничитель приглушит
           </strong>
         )}
         {peakAt && <small>{peakAt}</small>}

@@ -239,3 +239,73 @@ test('песня «Ритмики»: старт с части, слои, пау�
   await expect(place).toHaveText('отсчёт к такту 10');
   await waitPlace(page, 'такт 10, доля 2');
 });
+
+test('всё разом на полной громкости не перегружает колонки', async ({ page }) => {
+  await page.addInitScript(() => {
+    const names: string[] = [];
+    Object.assign(window, { __worklets: names });
+    window.AudioWorkletNode = class extends AudioWorkletNode {
+      constructor(ctx: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
+        super(ctx, name, options);
+        names.push(name);
+      }
+    };
+  });
+  await openLab(page, '#tribe');
+  // настоящий звук игры тоже идёт через ограничитель
+  await page.click('#play');
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __worklets: string[] }).__worklets))
+    .toEqual(['limiter']);
+  await page.click('#play');
+
+  const loud = await page.evaluate(async () => {
+    const load = (path: string) => import(/* @vite-ignore */ path);
+    const { record, peakOf } = (await load('/lab/record.ts')) as typeof import('../../lab/record');
+    const { gameSpeaker } = (await load(
+      '/src/infrastructure/audio/speaker.ts',
+    )) as typeof import('../../src/infrastructure/audio/speaker');
+    const { tribe } = (await load(
+      '/src/infrastructure/audio/music/boss-tracks.ts',
+    )) as typeof import('../../src/infrastructure/audio/music/boss-tracks');
+    const { LEGEND_SOUNDS } = (await load(
+      '/src/infrastructure/audio/legends/legend-sounds.ts',
+    )) as typeof import('../../src/infrastructure/audio/legends/legend-sounds');
+    const { cuesOf, stepSeconds } = (await load(
+      '/src/infrastructure/audio/legends/legend-player.ts',
+    )) as typeof import('../../src/infrastructure/audio/legends/legend-player');
+
+    const STEPS = 16;
+    const scenes: Record<string, () => void> = {
+      explosion() {
+        for (let i = 0; i < STEPS; i++) tribe(0.01 + i * 0.13, i, 0.13, true);
+        gameSpeaker.play('thud');
+        gameSpeaker.play('boom');
+        gameSpeaker.play('laserHit');
+        gameSpeaker.blast(4);
+      },
+    };
+    // последняя фаза каждого босса: музыка на пределе и все его звуки в один момент
+    for (const [key, sound] of Object.entries(LEGEND_SOUNDS))
+      scenes[key] = () => {
+        const phase = sound.bpm.length - 1,
+          dur = stepSeconds(sound, phase);
+        for (let i = 0; i < STEPS; i++) sound.step({ t: 0.05 + i * dur, i, dur, phase, tension: 1 });
+        for (const cue of Object.values(cuesOf(sound))) cue.play(0.05, 1);
+      };
+    const peaks: [string, number, number][] = [];
+    for (const [name, play] of Object.entries(scenes))
+      peaks.push([
+        name,
+        peakOf(await record({ seconds: 3, volume: 1 }, play)),
+        peakOf(await record({ seconds: 3, volume: 1, limited: true }, play)),
+      ]);
+    return peaks;
+  });
+  expect(loud).toHaveLength(7);
+  for (const [name, before, after] of loud) {
+    expect(before, name).toBeGreaterThan(1); // без ограничителя здесь хрип
+    expect(after, name).toBeLessThan(0.96);
+    expect(after, name).toBeGreaterThan(0.5);
+  }
+});
