@@ -18,17 +18,27 @@ export const LAUNCHES: Record<string, Launch> = {
   climb: { mode: 'climb' },
 };
 
-// открыть экран перед партией и выбрать тему; у классики и рогалика его нет, партия начнётся сразу
+// кнопка старта на экране перед партией; у классики и рогалика его нет, партия начнётся сразу
+const START_BUTTONS: Record<string, string> = {
+  quiz: '#setupPlay',
+  rhythm: '#setupPlay',
+  boss: '#bossPlay',
+  climb: '#climbPlay',
+};
+
+// Открыть экран перед партией и выбрать тему. Экраны битвы и «Подъёма» грузятся отдельно, поэтому ждём кнопку.
 export async function openLaunch(page: Page, name: string) {
   const { mode, topic } = LAUNCHES[name];
   await page.click(`[data-mode=${mode}]`);
   await page.click('#play');
+  const start = START_BUTTONS[mode];
+  if (start) await page.locator(start).waitFor();
   if (mode === 'quiz') await page.click(`[data-topic=${topic}]`);
 }
 
 // с экрана перед партией в саму партию
 export async function pressStart(page: Page) {
-  for (const start of ['#setupPlay', '#bossPlay', '#climbPlay'])
+  for (const start of new Set(Object.values(START_BUTTONS)))
     if (await page.isVisible(start)) await page.click(start);
 }
 
