@@ -23,7 +23,9 @@ export const shareOf = (percents: number) => percents / 100;
 // 200 → «0,2»
 export const secondsShort = (ms: number) => decimal(ms / 1000);
 // взрыв на 1 клетку во все стороны → «3×3»
-export const squareText = (reach: number) => `${2 * reach + 1}×${2 * reach + 1}`;
+export const squareText = (reach: number) => areaText({ x: reach, y: reach });
+// на 1 вбок и на 2 вверх и вниз → «3×5»
+export const areaText = ({ x, y }: { x: number; y: number }) => `${2 * x + 1}×${2 * y + 1}`;
 // 4 → «4 нижних ряда»
 export const bottomRows = (n: number) => plural(n, 'нижний ряд', 'нижних ряда', 'нижних рядов');
 // 2 → «2», 1.5 → «1,5»

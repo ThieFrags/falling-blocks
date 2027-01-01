@@ -11,7 +11,7 @@ import { achieve } from '../match/achievements';
 import { enterBoss, leaveBoss } from '../bosses/boss';
 import { closeChoice } from '../rewards/choice';
 import { earnShards } from './climb';
-import { offerRelics } from '../rewards/rewards';
+import { offerRelics, offerSouvenirUpgrade } from '../rewards/rewards';
 import { offerSouvenirs } from '../rewards/souvenirs';
 import { banner, pickRoomType, recallPiece, resumeRun, setFloorLook, startRoom } from './rooms';
 import { finishRun } from './run-end';
@@ -21,6 +21,8 @@ export function startRunBoss() {
   run.phase = 'boss';
   run.goal = null;
   run.umbrellaUsed = false;
+  run.loopUsed = false;
+  run.isRewound = false;
   boss.mode = 'run';
   recallPiece();
   if (game.state === 'over') return;
@@ -49,7 +51,10 @@ export function finishRunBoss() {
       nextFloor,
       `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
     );
-  if (run.floor % SOUVENIR_EVERY_BOSSES === 0) offerSouvenirs('Сувенир с босса', offerRare);
+  if (run.floor % SOUVENIR_EVERY_BOSSES === 0)
+    offerSouvenirs('Сувенир с босса', taken =>
+      taken ? offerSouvenirUpgrade(taken, offerRare) : offerRare(),
+    );
   else offerRare();
 }
 
