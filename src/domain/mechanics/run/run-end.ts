@@ -9,6 +9,7 @@ import { hasRelic } from '../../rules/perks';
 import { cellsWhere, topRow } from '../../engine/board';
 import { achieve } from '../match/achievements';
 import { winClimb } from './climb';
+import { dropRun } from './run-save';
 import { saveRecord } from '../match/record';
 
 // true, если жизнь потрачена и игра продолжается
@@ -37,6 +38,7 @@ export function finishRun(won: boolean) {
   } else save('run-best', Math.max(loadNumber('run-best', 0), won ? RUN_FLOORS + 1 : run.floor));
   if (won) achieve('winner');
   game.state = 'over';
+  dropRun();
   if (!won) emit('sound', 'doom');
   boss.items = [];
   game.score = Math.round(game.score * difficulty().run.score);

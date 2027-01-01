@@ -20,8 +20,9 @@ import { raiseGarbage } from '../field/garbage';
 import { giveReward, offerCards } from '../rewards/rewards';
 import { offerStartSouvenirs } from '../rewards/souvenirs';
 import { openDoors } from './doors';
-import { banner, goalProgress, pickRoomType, setFloorLook, startRoom } from './rooms';
+import { banner, goalProgress, setFloorLook, startFirstRoom } from './rooms';
 import { startRunBoss } from './run-boss';
+import { claimOnce, keepOffer, saveRun } from './run-save';
 
 // Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
@@ -58,6 +59,8 @@ export function resetRun(prepareRun?: () => void) {
     history: [],
     acornAt: undefined,
     startedAt: clock.now(),
+    workshop: null,
+    checkpoint: null,
     risingLeft: FIRST_RISING_MS,
   });
   resetFury();
@@ -74,7 +77,11 @@ export function resetRun(prepareRun?: () => void) {
 
 // после создания партии игрок выбирает сувенир, затем первую причмочку
 export function beginRun() {
-  const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType()));
+  const enter = () =>
+    offerCards('С чего начнём?', () => {
+      saveRun();
+      startFirstRoom();
+    });
   if (run.climb) {
     run.lives = difficulty().run.lives;
     offerStartSouvenirs(() => packForClimb(enter));
@@ -133,11 +140,12 @@ export function tickRun(dt: number) {
 export function finishRoom() {
   run.phase = 'done';
   game.score += SCORE_POINTS.roomPerFloor * run.floor;
-  if (run.type === 'dig') achieve('digger');
+  if (run.type === 'dig' && claimOnce('dig' + run.room)) achieve('digger');
   earnShards('room');
   emit('sound', 'win');
   banner('ПРОЙДЕНО!', ROOMS[run.type!].name, () => {
-    if (run.room === 0) offerCards('Выбери причмочку', openDoors);
+    if (run.room === 0)
+      keepOffer('cards', () => offerCards('Выбери причмочку', () => keepOffer('doors', openDoors)));
     else giveReward(run.reward, startRunBoss);
   });
 }

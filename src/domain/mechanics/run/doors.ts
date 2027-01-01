@@ -13,8 +13,9 @@ import { openChoice } from '../rewards/choice';
 import { offerRelics } from '../rewards/rewards';
 import { pickRoomType, startRoom } from './rooms';
 import { startRunBoss } from './run-boss';
+import { keepOffer, keepRolls } from './run-save';
 import { openShop } from '../rewards/shop';
-import { openUpgrader } from '../rewards/upgrader';
+import { openUpgrader, startUpgrade } from '../rewards/upgrader';
 import { stockTotal } from '../tools/stock';
 
 // За второй дверью иногда лавка, UPGRADER или сундук вместо боя. Лавка и машина делят один бросок
@@ -39,10 +40,13 @@ export function openChest() {
 }
 
 export const PEACEFUL: Partial<Record<RoomType, () => void>> = {
-  chest: openChest,
-  shop: openShop,
-  upgrader: openUpgrader,
+  chest: () => keepOffer('chest', openChest),
+  shop: () => keepOffer('shop', openShop),
+  upgrader: () => keepOffer('upgrader', openUpgrader),
 };
+
+// рычаг UPGRADER: загрузка не меняет, где встанет стрелка
+export const pullLever = () => keepRolls('spin', startUpgrade);
 
 export function openDoors() {
   const first = pickRoomType([run.type]),

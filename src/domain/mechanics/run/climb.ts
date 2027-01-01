@@ -7,6 +7,7 @@ import { climb, run } from '../../state/state';
 import { workshop, workshopPrice } from '../../rules/climb';
 import { offerRelics } from '../rewards/rewards';
 import { gainResources } from '../tools/stock';
+import { unpaidShards } from './run-save';
 
 // «Подъём»: ступени, осколки и мастерская. Сохраняется между заходами, данные в content/climb.
 export function loadClimb() {
@@ -27,8 +28,8 @@ export function selectClimbStep(step: number) {
 export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
   if (!run.climb) return;
   const n = Math.round((SHARDS[kind] + extra) * (1 + SHARDS.stepShare * (run.step - 1)));
-  climb.shards += n;
   run.shards += n;
+  climb.shards += unpaidShards(n);
   saveClimb();
 }
 

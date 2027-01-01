@@ -9,6 +9,7 @@ import { climb, game } from '../../../domain/state/state';
 import { bestScore, isPure } from '../../../domain/rules/mode';
 import { openSelectedMode } from '../../../domain/mechanics/match/match';
 import { selectMode } from '../../../domain/mechanics/match/modes';
+import { savedRun } from '../../../domain/mechanics/run/run-save';
 import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { el } from '../../common/dom';
 import { SceneCard } from '../common/scene-card';
@@ -62,8 +63,10 @@ function ModeCard({ mode }: { mode: ModeKey }) {
   );
 }
 
-// лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
+// сохранённый забег, лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
 function modeInfo(mode: ModeKey) {
+  const saved = savedRun(mode);
+  if (saved) return `продолжить: этаж ${saved.run.floor} из ${RUN_FLOORS}`;
   if (mode === 'rogue') {
     const best = loadNumber('run-best', 0);
     if (best > RUN_FLOORS) return 'забег пройден!';

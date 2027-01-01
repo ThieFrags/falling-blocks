@@ -8,13 +8,8 @@ import { reply, submitCraft } from '../../domain/mechanics/questions/answers';
 import { hideQuiz } from '../../domain/mechanics/questions/quiz';
 import { feedCat } from '../../domain/mechanics/field/cat';
 import { pickChoice, rerollChoice } from '../../domain/mechanics/rewards/choice';
-import {
-  closeAttempt,
-  leaveUpgrader,
-  pickRisk,
-  startUpgrade,
-  stopSpin,
-} from '../../domain/mechanics/rewards/upgrader';
+import { closeAttempt, leaveUpgrader, pickRisk, stopSpin } from '../../domain/mechanics/rewards/upgrader';
+import { pullLever } from '../../domain/mechanics/run/doors';
 import { selectCraftItem } from '../../domain/mechanics/questions/craft';
 import { startFury } from '../../domain/mechanics/tools/fury';
 import { togglePause } from '../../domain/mechanics/match/match';
@@ -106,7 +101,7 @@ function upgraderKey(e: KeyboardEvent) {
   const stage = upgrader.open?.attempt?.stage;
   if (stage === 'spin' && (isEnter || e.code === 'Space' || e.code === 'Escape')) stopSpin();
   else if (isEnter && stage === 'done') closeAttempt();
-  else if (isEnter) startUpgrade();
+  else if (isEnter) pullLever();
   else if (e.code === 'Escape' && !stage) leaveUpgrader();
   else if (/^(Digit|Numpad)[1-3]$/.test(e.code)) pickRisk(keys(RISKS)[Number(e.code.at(-1)) - 1]);
   else return;

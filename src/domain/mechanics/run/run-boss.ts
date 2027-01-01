@@ -13,8 +13,9 @@ import { closeChoice } from '../rewards/choice';
 import { earnShards } from './climb';
 import { offerRelics } from '../rewards/rewards';
 import { offerSouvenirs } from '../rewards/souvenirs';
-import { banner, pickRoomType, recallPiece, resumeRun, setFloorLook, startRoom } from './rooms';
+import { banner, recallPiece, resumeRun, setFloorLook, startFirstRoom } from './rooms';
 import { finishRun } from './run-end';
+import { keepOffer, saveRun } from './run-save';
 
 export function startRunBoss() {
   closeChoice();
@@ -44,12 +45,15 @@ export function finishRunBoss() {
   }
   spawnPiece();
   const offerRare = () =>
-    offerRelics(
-      'Добыча с босса',
-      nextFloor,
-      `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+    keepOffer('loot', () =>
+      offerRelics(
+        'Добыча с босса',
+        nextFloor,
+        `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+      ),
     );
-  if (run.floor % SOUVENIR_EVERY_BOSSES === 0) offerSouvenirs('Сувенир с босса', offerRare);
+  if (run.floor % SOUVENIR_EVERY_BOSSES === 0)
+    keepOffer('souvenir', () => offerSouvenirs('Сувенир с босса', offerRare));
   else offerRare();
 }
 
@@ -58,7 +62,10 @@ export function nextFloor() {
   run.floor++;
   run.room = 0;
   setFloorLook();
-  banner('ЭТАЖ ' + run.floor, 'Впереди: ' + BOSSES[run.bosses[run.floor - 1]].name, () =>
-    startRoom(pickRoomType()),
-  );
+  saveRun();
+  enterFloor();
 }
+
+// сюда же ведёт «Продолжить»
+export const enterFloor = () =>
+  banner('ЭТАЖ ' + run.floor, 'Впереди: ' + BOSSES[run.bosses[run.floor - 1]].name, startFirstRoom);

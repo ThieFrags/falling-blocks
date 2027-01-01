@@ -443,3 +443,51 @@ test('UPGRADER с клавиатуры: стрелку можно не ждат�
   expect(await page.evaluate(() => window.__game.state.run.phase)).toBe('boss');
   expect(errors).toEqual([]);
 });
+
+// забег, который дошёл до второго этажа и оборвался вместе с вкладкой
+async function breakOffRun(page: Page, mode: 'rogue' | 'climb') {
+  await launch(page, mode);
+  while ((await stateOf(page)) === 'choice') await page.keyboard.press('Digit1');
+  await page.evaluate(async () => {
+    const path = '/src/domain/mechanics/run/run-boss.ts';
+    window.__game.state.game.score = 1234;
+    (await import(path)).nextFloor();
+  });
+  await page.reload();
+  await page.waitForFunction(() => window.__game);
+}
+const runOf = (page: Page) =>
+  page.evaluate(() => {
+    const { run, game } = window.__game.state;
+    return { floor: run.floor, score: game.score, souvenirs: run.souvenirs.length };
+  });
+
+test('рогалик: после перезагрузки забег продолжается с начала этажа', async ({ page }) => {
+  const errors = await openGame(page);
+  await breakOffRun(page, 'rogue');
+  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('продолжить: этаж 2 из 6');
+  await page.click('#play');
+  await expect(page.locator('#savedRun')).toContainText('этаж 2 из 6');
+  await page.click('#setupPlay');
+  await expect(page.locator('#gameScreen')).toBeVisible();
+  expect(await runOf(page)).toEqual({ floor: 2, score: 1234, souvenirs: 1 });
+  // «Новый забег» начинает сначала
+  await page.reload();
+  await page.click('#play');
+  await page.click('#newRun');
+  await expect(page.locator('#choiceTitle')).toHaveText('Насколько сложно?');
+  expect(errors).toEqual([]);
+});
+
+test('«Подъём»: «Продолжить» есть, только пока есть сохранённый забег', async ({ page }) => {
+  const errors = await openGame(page);
+  await openLaunch(page, 'climb');
+  await expect(page.locator('#climbContinue')).toHaveCount(0);
+  await page.click('#climbBack');
+  await breakOffRun(page, 'climb');
+  await openLaunch(page, 'climb');
+  await page.click('#climbContinue');
+  await expect(page.locator('#gameScreen')).toBeVisible();
+  expect(await runOf(page)).toMatchObject({ floor: 2, score: 1234 });
+  expect(errors).toEqual([]);
+});
