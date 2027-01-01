@@ -7,7 +7,6 @@ const BOSSES = ['magnitude', 'twins', 'eater', 'keeper', 'architect', 'singulari
 async function openBattle(page: Page, choice: string) {
   const errors = await openGame(page);
   await page.locator('#modes [data-mode="boss"]').click();
-  await page.locator('#play').click();
   await page.locator(`[data-legend="${choice}"]`).click();
   await page.locator('#bossPlay').click();
   await expect(page.locator('#cutscene')).toBeVisible();
