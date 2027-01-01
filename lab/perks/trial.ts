@@ -75,7 +75,7 @@ export function showCatalog() {
 }
 
 export function startTrial() {
-  const { cards, relics, souvenirs } = run;
+  const { cards, relics, fusions, souvenirs } = run;
   stopTrial();
   usedAids.clear();
   setRandomSource(seededRandom(trial.seed));
@@ -89,7 +89,7 @@ export function startTrial() {
     run.lives = difficulty().run.lives;
     run.floor = trial.floor;
     run.type = null;
-    run.relics = relics;
+    Object.assign(run, { relics, fusions });
     souvenirs.forEach(takeSouvenir);
     for (const id of keys(cards)) setPerk(id, cards[id]!);
   });

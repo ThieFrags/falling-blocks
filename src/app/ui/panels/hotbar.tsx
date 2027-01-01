@@ -4,16 +4,17 @@ import type { Action, Resource, ToolKey } from '../../../domain/types';
 import { keys, plural } from '../../../domain/common/utils';
 import { TOOLS } from '../../../domain/config/shared/tool-prices';
 import { ITEMS } from '../../../domain/content/recipes';
-import { boss, cat, settings, tools } from '../../../domain/state/state';
+import { boss, cat, legend, tools } from '../../../domain/state/state';
 import { hasHotbar, isBossRush } from '../../../domain/rules/mode';
 import { chargeCount, hasCat, toolCost, toolKeys } from '../../../domain/rules/perks';
 import { feedCat } from '../../../domain/mechanics/field/cat';
+import { applyLegendTool, feedLegendCat } from '../../../domain/mechanics/legends/souvenirs';
 import { canAfford } from '../../../domain/mechanics/tools/stock';
 import { applyTool } from '../../../domain/mechanics/tools/tools';
 import { dropFocus } from '../../common/dom';
 import { IngredientIcon, PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
-import { keyName } from '../key-names';
+import { capOf } from '../legends/arena-codes';
 
 export function Hotbar() {
   const visible = useGameState(hasHotbar);
@@ -50,13 +51,20 @@ function Stock({ resource }: { resource: Resource }) {
 }
 
 function KeyCap({ action }: { action: Action }) {
-  const name = useGameState(() => keyName(settings.binds[action][0] ?? ''));
+  const name = useGameState(() => capOf(action));
   return <kbd>{name}</kbd>;
+}
+
+function spendTool(tool: ToolKey, at?: number) {
+  if (legend.battle) applyLegendTool(tool);
+  else applyTool(tool, false, at);
 }
 
 function ToolSlot({ tool }: { tool: ToolKey }) {
   const { name, pic, color, cost } = TOOLS[tool];
-  const isAvailable = useGameState(() => toolKeys().includes(tool));
+  const isAvailable = useGameState(
+    () => toolKeys().includes(tool) && !(tool === 'pick' && legend.logic?.souvenirs.hasOwnPickaxe),
+  );
   const isAffordable = useGameState(() => canAfford(tool));
   const charges = useGameState(() => (isBossRush() ? chargeCount(tool) : null));
   const isFree = useGameState(() => !keys(toolCost(tool)).length);
@@ -78,10 +86,10 @@ function ToolSlot({ tool }: { tool: ToolKey }) {
       // судим по нажатию, а не по отпусканию: в ритме это важно
       onPointerDown={e => {
         e.preventDefault();
-        applyTool(tool, false, e.timeStamp);
+        spendTool(tool, e.timeStamp);
       }}
       onClick={e => {
-        if (e.detail === 0) applyTool(tool); // нажали с клавиатуры
+        if (e.detail === 0) spendTool(tool); // нажали с клавиатуры
       }}
     >
       <KeyCap action={tool} />
@@ -147,7 +155,7 @@ function CatSlot() {
       disabled={rush ? !charges : !fish}
       aria-label={rush ? 'Кот, ' + plural(charges, 'заряд', 'заряда', 'зарядов') : undefined}
       onClick={() => {
-        feedCat();
+        (legend.battle ? feedLegendCat : feedCat)();
         dropFocus();
       }}
     >

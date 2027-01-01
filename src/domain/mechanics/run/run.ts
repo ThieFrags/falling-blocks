@@ -2,7 +2,7 @@
 import { shuffle } from '../../common/random';
 import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../config/shared/difficulty-levels';
 import { SCORE_POINTS } from '../../config/shared/score-points';
-import { FIRST_RISING_MS, RUN_FLOORS } from '../../config/modes/rogue-floors';
+import { FIRST_RISING_MS, LEGEND_FLOORS } from '../../config/modes/rogue-floors';
 import { SURVIVE_ROOM } from '../../config/modes/rogue-rooms';
 import { BOSS_ORDER } from '../../content/bosses';
 import { ROOMS } from '../../content/cards';
@@ -11,6 +11,7 @@ import { clock } from '../../ports/ports';
 import { climb, game, run } from '../../state/state';
 import { climbRules } from '../../rules/climb';
 import { describeRun, describeSpeed, difficulty } from '../../rules/difficulty';
+import { ROGUE_FLOORS, newBossFloors } from '../../rules/run-floors';
 import { achieve } from '../match/achievements';
 import { resetCat } from '../field/cat';
 import { openChoice } from '../rewards/choice';
@@ -20,10 +21,11 @@ import { raiseGarbage } from '../field/garbage';
 import { giveReward, offerCards } from '../rewards/rewards';
 import { offerStartSouvenirs } from '../rewards/souvenirs';
 import { openDoors } from './doors';
-import { banner, goalProgress, pickRoomType, setFloorLook, startRoom } from './rooms';
+import { banner, goalProgress, setFloorLook, startFirstRoom } from './rooms';
 import { startRunBoss } from './run-boss';
+import { claimOnce, keepOffer, saveRun } from './run-save';
 
-// Рогалик: RUN_FLOORS этажей. На каждом: комната → карточка → дверь → комната → награда → босс.
+// Забег: этажи с обычными боссами, за ними легенды (см. run-boss). На каждом обычном: комната → карточка → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
 export function resetRun(prepareRun?: () => void) {
   const active = game.mode === 'rogue' || game.mode === 'climb';
@@ -37,7 +39,9 @@ export function resetRun(prepareRun?: () => void) {
     cards: {},
     souvenirs: [],
     relics: [],
+    fusions: [],
     trophies: [],
+    legends: [],
     crafted: 0,
     made: 0,
     junkRaised: 0,
@@ -45,6 +49,11 @@ export function resetRun(prepareRun?: () => void) {
     curse: null,
     goal: null,
     umbrellaUsed: false,
+    loopUsed: false,
+    isRewound: false,
+    hasHit: false,
+    quietPieces: 0,
+    calmLeft: 0,
     shelf: [],
     shopDry: 0,
     heartsBought: 0,
@@ -58,13 +67,15 @@ export function resetRun(prepareRun?: () => void) {
     history: [],
     acornAt: undefined,
     startedAt: clock.now(),
+    workshop: null,
+    checkpoint: null,
     risingLeft: FIRST_RISING_MS,
   });
   resetFury();
   resetCat();
   if (!active) return;
-  // случайные боссы по возрастанию силы, последний всегда Король
-  const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, RUN_FLOORS - 1);
+  // боссы по возрастанию силы, последний всегда Король; в рогалике случайные, в «Подъёме» все
+  const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, newBossFloors(run.climb) - 1);
   run.bosses = [...BOSS_ORDER.filter(k => others.includes(k)), BOSS_ORDER[BOSS_ORDER.length - 1]];
   run.linesAt = 0;
   // Стартовый этаж и сборка влияют уже на фон и первую очередь фигур.
@@ -74,7 +85,11 @@ export function resetRun(prepareRun?: () => void) {
 
 // после создания партии игрок выбирает сувенир, затем первую причмочку
 export function beginRun() {
-  const enter = () => offerCards('С чего начнём?', () => startRoom(pickRoomType()));
+  const enter = () =>
+    offerCards('С чего начнём?', () => {
+      saveRun();
+      startFirstRoom();
+    });
   if (run.climb) {
     run.lives = difficulty().run.lives;
     offerStartSouvenirs(() => packForClimb(enter));
@@ -82,7 +97,7 @@ export function beginRun() {
   }
   openChoice({
     title: 'Насколько сложно?',
-    text: `${RUN_FLOORS} этажей, на каждом босс. Поле переносится из комнаты в комнату`,
+    text: `${ROGUE_FLOORS} этажей, на каждом босс, последние ${LEGEND_FLOORS} легендарные`,
     options: DIFFICULTY_KEYS.map(key => {
       const d = DIFFICULTIES[key];
       return {
@@ -104,6 +119,7 @@ export function beginRun() {
 
 export function tickRun(dt: number) {
   tickFury(dt);
+  run.calmLeft = Math.max(0, run.calmLeft - dt);
   const { rising } = difficulty().run;
   if (
     rising &&
@@ -133,11 +149,12 @@ export function tickRun(dt: number) {
 export function finishRoom() {
   run.phase = 'done';
   game.score += SCORE_POINTS.roomPerFloor * run.floor;
-  if (run.type === 'dig') achieve('digger');
+  if (run.type === 'dig' && claimOnce('dig' + run.room)) achieve('digger');
   earnShards('room');
   emit('sound', 'win');
   banner('ПРОЙДЕНО!', ROOMS[run.type!].name, () => {
-    if (run.room === 0) offerCards('Выбери причмочку', openDoors);
+    if (run.room === 0)
+      keepOffer('cards', () => offerCards('Выбери причмочку', () => keepOffer('doors', openDoors)));
     else giveReward(run.reward, startRunBoss);
   });
 }

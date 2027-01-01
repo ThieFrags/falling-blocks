@@ -17,7 +17,7 @@ const REFLECTED: Partial<Record<number, number>> = {
   [PIECE.L]: PIECE.J,
 };
 const reflected = (t: number) => REFLECTED[t] ?? t;
-const upsideDown = (m: Matrix): Matrix => [...m].reverse();
+const turned = (m: Matrix, quarters: number): Matrix => (quarters ? turned(turnMatrix(m), quarters - 1) : m);
 
 // часы падения: такие же поля есть у боя, поэтому обе фигуры живут по одним правилам
 export interface FallClock {
@@ -72,8 +72,8 @@ export function turnPair(field: ArenaField, pair: Pair, quarter: 1 | -1 | 2) {
   const quarters = (quarter + TURNS) % TURNS,
     turns = (up.turns + quarters) % TURNS,
     table = up.t === PIECE.I ? KICKS_I : KICKS;
-  let { m } = up;
-  for (let i = 0; i < quarters; i++) m = turnMatrix(m);
+  const m = turned(up.m, quarters),
+    downM = turned(down.m, TURNS - quarters);
   const kicks =
     quarter === 2
       ? KICKS_HALF_TURN
@@ -88,7 +88,7 @@ export function turnPair(field: ArenaField, pair: Pair, quarter: 1 | -1 | 2) {
       { ...up, m, turns, x: up.x + dx, y: up.y + dy },
       {
         ...down,
-        m: upsideDown(m),
+        m: downM,
         turns: (down.turns + TURNS - quarters) % TURNS,
         x: down.x + dx,
         y: down.y - dy,
@@ -105,11 +105,17 @@ export function refreshClock(clock: FallClock) {
 }
 
 // обычное падение для верхней фигуры; true: она отстояла на опоре своё, пора укладывать
-export function fallPartner(field: ArenaField, partner: PairPartner, dt: number, fallMs: number) {
+export function fallPartner(
+  field: ArenaField,
+  partner: PairPartner,
+  dt: number,
+  fallMs: number,
+  landingMs = LANDING_TIME_MS,
+) {
   if (!canAdvance(field, partner.flyer)) {
     partner.fallTime = 0;
     partner.landTime += dt;
-    return partner.landTime >= LANDING_TIME_MS;
+    return partner.landTime >= landingMs;
   }
   partner.landTime = 0;
   partner.fallTime += dt;

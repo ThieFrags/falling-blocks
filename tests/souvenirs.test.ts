@@ -156,6 +156,10 @@ describe('сувениры', () => {
     expect(choice.open?.title).toBe(title);
     if (floor % 2) return;
     pickChoice(0);
+    expect(choice.open?.title).toBe('Что прокачать сразу?');
+    expect(names()).toHaveLength(3);
+    pickChoice(0);
+    expect(Object.values(run.cards)).toEqual([1]);
     expect(choice.open?.title).toBe('Добыча с босса'); // после сувенира ещё и редкая причмочка
   });
 
@@ -168,10 +172,10 @@ describe('сувениры', () => {
   });
 
   it('рыба в лавке только для кота', () => {
-    openShop();
+    openShop(() => {});
     expect(names()).not.toContain('Связка рыбы');
     takeSouvenir('cat');
-    openShop();
+    openShop(() => {});
     expect(names()).toContain('Связка рыбы');
   });
 

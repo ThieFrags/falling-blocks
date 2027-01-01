@@ -51,6 +51,6 @@ describe('кирка', () => {
 
   it('под фигурой пусто: бить нечего', () => {
     const field = drawn(['....', '....', '....', '....', '...#']);
-    expect(swingPickaxe(field, launch(field, PIECE.T, 'red', 0, 'down'))).toBeNull();
+    expect(swingPickaxe(field, launch(field, PIECE.T, 'red', 0, 'down'))).toEqual([]);
   });
 });

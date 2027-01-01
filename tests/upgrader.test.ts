@@ -20,6 +20,7 @@ import {
   stopSpin,
   toggleStake,
 } from '../src/domain/mechanics/rewards/upgrader';
+import { startRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { secondDoor } from '../src/domain/mechanics/run/doors';
 import { startMatch } from './helpers';
 
@@ -34,7 +35,7 @@ const souvenir = (id: 'tnt' | 'cat'): Stake => ({ kind: 'souvenir', id });
 const roll = (value: number) => setRandomSource(() => value);
 const spins = () => vi.mocked(stage.play).mock.calls.filter(([cue]) => cue.kind === 'spin');
 const chanceOf = (stakes: Stake[], target: UpgradeTarget) => {
-  openUpgrader();
+  openUpgrader(startRunBoss);
   stakes.forEach(toggleStake);
   pickTarget(target);
   return Math.round(upgradeChance() * 100);
@@ -269,7 +270,7 @@ describe('что можно ставить', () => {
 
   it('мешок только вместе с редкими, которые без него не поместятся', () => {
     run.relics = ['sack', 'runup', 'stick', 'umbrella', 'forge', 'palette', 'spinner'];
-    openUpgrader();
+    openUpgrader(startRunBoss);
     expect(canStake(relic('sack'))).toBe(false);
     toggleStake(relic('runup'));
     expect(canStake(relic('sack'))).toBe(true);

@@ -10,24 +10,26 @@ import { cat, run } from '../../state/state';
 import { workshop } from '../../rules/climb';
 import { difficulty } from '../../rules/difficulty';
 import { hasCat, perk } from '../../rules/perks';
+import { isLegendFloor, priceFloor } from '../../rules/run-floors';
 import { achieve, resetAchievements } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
 import { cardOption, freeRelics, openUpgrades, takeRelic } from './rewards';
-import { startRunBoss } from '../run/run-boss';
+import { partnerNote } from './fusions';
 import { payAny, stockTotal } from '../tools/stock';
 
 // Лавка: комната без боя, где ресурсы меняются на карточки, реликвию, сердце и мелочи.
 // Цена списывается любыми ресурсами. Цены и товары в content/shop.
 export function shopPrice(kind: keyof typeof SHOP_PRICES) {
   const base =
-    (SHOP_PRICES[kind] + (kind === 'heart' ? run.heartsBought * SHOP_PRICES.heartStep : 0)) * run.floor;
+    (SHOP_PRICES[kind] + (kind === 'heart' ? run.heartsBought * SHOP_PRICES.heartStep : 0)) * priceFloor();
   const cardDiscount = 1 - UPGRADES_POWER.discount.priceShare * perk('discount'),
     friendDiscount = 1 - WORKSHOP_POWER.friend.priceShare * workshop('friend');
   return Math.max(1, Math.round(base * (difficulty().shop ?? 1) * cardDiscount * friendDiscount));
 }
 
-export function openShop() {
+// leave: куда идём из лавки
+export function openShop(leave: () => void) {
   run.shopDry = 0;
   resetAchievements('shop');
   const cards = openUpgrades().slice(0, SHOP_STOCK.cards),
@@ -38,23 +40,25 @@ export function openShop() {
       ? [{ kind: 'relic' as const, id: relic, price: shopPrice(isLegendary(relic) ? 'legendary' : 'relic') }]
       : []),
     { kind: 'heart', price: shopPrice('heart') },
-    { kind: 'burn', price: shopPrice('burn') },
+    // у легенд поле своё, жечь там нечего
+    ...(isLegendFloor() ? [] : [{ kind: 'burn' as const, price: shopPrice('burn') }]),
     ...(hasCat() ? [{ kind: 'fish' as const, price: shopPrice('fish') }] : []),
   ];
-  showShelf();
+  showShelf(leave);
 }
 
-export function showShelf() {
+function showShelf(leave: () => void) {
   openChoice({
     title: 'Лавка',
     text: `У тебя ${resources(stockTotal())}. Платить можно любыми`,
-    options: run.shelf.map(shopOption),
-    skip: startRunBoss,
+    options: run.shelf.map(item => shopOption(item, leave)),
+    skip: leave,
     skipText: 'К боссу',
   });
 }
 
-export function shopOption(item: ShelfItem): ChoiceOption {
+function shopOption(item: ShelfItem, leave: () => void): ChoiceOption {
+  const back = () => showShelf(leave);
   const buy = (act: () => void) => ({
     price: item.price,
     pick() {
@@ -65,15 +69,16 @@ export function shopOption(item: ShelfItem): ChoiceOption {
     },
   });
   if (item.kind === 'card') {
-    const card = cardOption(item.id, showShelf);
+    const card = cardOption(item.id, back);
     return { ...card, ...buy(card.pick) };
   }
   if (item.kind === 'relic')
     return {
       ...RELICS[item.id],
+      note: partnerNote(item.id),
       kind: isLegendary(item.id) ? 'причмочка' : 'редкая причмочка',
       rare: true,
-      ...buy(() => takeRelic(item.id, showShelf)),
+      ...buy(() => takeRelic(item.id, back)),
     };
   return {
     ...SHOP_GOODS[item.kind],
@@ -84,7 +89,7 @@ export function shopOption(item: ShelfItem): ChoiceOption {
         run.heartsBought++;
       } else if (item.kind === 'burn') burnBottomRows(SHOP_STOCK.burnRows);
       else cat.fish += SHOP_STOCK.fish;
-      showShelf();
+      back();
     }),
   };
 }

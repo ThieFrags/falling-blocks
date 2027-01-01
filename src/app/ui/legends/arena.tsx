@@ -9,6 +9,8 @@ import { drawBlock } from '../../canvas/field/block';
 import type { Brush } from '../../canvas/pixi/brush';
 import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import type { LegendScenery, LegendView } from '../../canvas/legends/legend-view';
+import { cellLook } from '../../canvas/legends/arena-painter';
+import type { SouvenirShow } from '../../canvas/legends/souvenir-show';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame } from '../hooks/use-paint';
 
@@ -17,6 +19,7 @@ export interface Arena {
   view: LegendView;
   battle: AnyBattle;
   scenery: LegendScenery;
+  show?: SouvenirShow; // только в игре: на стенде сувениров нет
 }
 // Бой сменяется, пока компонент на странице, поэтому каждый раз спрашиваем, какой он сейчас
 interface ArenaProps {
@@ -37,10 +40,11 @@ export function ArenaCanvas({ of, onPaint }: ArenaProps) {
       h = Math.round(height * density);
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     const start = performance.now(),
-      { scenery, battle } = of();
+      { scenery, battle, show } = of();
     paintCanvas(canvas, c => {
       c.scale(w / width, h / height);
       scenery.draw(c, battle);
+      show?.draw(c);
     });
     onPaint?.(performance.now() - start);
   });
@@ -66,6 +70,8 @@ function matrixOf(legend: Legend, piece: QueuedPiece, isHeld: boolean) {
   return m;
 }
 
+const JELLY = '#b6ffdc8c'; // желейная фигура просвечивает
+
 // фигура по центру окошка
 function drawPiece(c: Brush, legend: Legend, piece: QueuedPiece, isHeld: boolean) {
   const { width, height } = PREVIEW,
@@ -76,7 +82,10 @@ function drawPiece(c: Brush, legend: Legend, piece: QueuedPiece, isHeld: boolean
     [wide, tall] = [Math.max(...xs) - left + 1, Math.max(...ys) - top + 1],
     cell = Math.floor(Math.min(PREVIEW.cell, width / wide, height / tall));
   c.translate((width - wide * cell) >> 1, (height - tall * cell) >> 1);
-  for (const [x, y] of cells) drawBlock(c, x - left, y - top, piece.look, cell);
+  cells.forEach(([x, y], i) => drawBlock(c, x - left, y - top, cellLook(piece.look, i === piece.mark), cell));
+  if (!piece.isJelly) return;
+  c.fillStyle = JELLY;
+  for (const [x, y] of cells) c.fillRect((x - left) * cell, (y - top) * cell, cell, cell);
 }
 
 interface PreviewProps {
@@ -103,7 +112,7 @@ export function Queue({ of }: ArenaProps) {
   // «Дальше» логика меняет на месте: следим за номерами и сторонами
   useGameState(() =>
     [of().battle.queue.held, ...of().battle.queue.next]
-      .map(p => (p ? `${p.id}${p.dir}${p.look}${p.isDirHidden}` : ''))
+      .map(p => (p ? `${p.id}${p.dir}${p.look}${p.isDirHidden}${p.mark}` : ''))
       .join(),
   );
   const { legend, battle } = of(),

@@ -8,14 +8,14 @@ import {
   LAST_ROW,
   MIDDLE_COLUMN,
 } from '../../config/shared/board-size';
-import { BUCKET_HOLES, PICKAXE_REACH_CELLS } from '../../config/shared/tool-effects';
+import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { boss, game, input, quiz, run, tools } from '../../state/state';
 import { isShorted } from '../../rules/boss';
 import { isFrozen } from '../../rules/frozen';
 import { isBossRush } from '../../rules/mode';
-import { toolKeys } from '../../rules/perks';
+import { bucketHoles, perkPower, pickaxeReach, toolKeys } from '../../rules/perks';
 import { isLocked } from '../../rules/quiz';
 import { isRhythm } from '../../rules/rhythm';
 import { cellsWhere } from '../../engine/board';
@@ -23,6 +23,7 @@ import { unstick } from '../../engine/movement';
 import { collides, tntPiece, remakePiece } from '../../engine/pieces';
 import { resolve } from '../../engine/resolve';
 import { applyCart, applyMagnet, applyRewind } from './run-tools';
+import { damageBoss } from '../bosses/boss';
 import { openQuiz } from '../questions/quiz';
 import { onBeat } from '../rhythm';
 import { canAfford, payFor } from './stock';
@@ -101,10 +102,11 @@ export function applyBucket() {
   stage.play({ kind: 'tsunami' }, () => {
     const poured = findHoles()
       .sort((a, b) => b[1] - a[1])
-      .slice(0, BUCKET_HOLES);
+      .slice(0, bucketHoles());
     poured.forEach(([x, y]) => (game.grid[y][x] = 'water'));
     emit('sparks', poured);
     emit('bonus', 'Вода залила пустот: ' + poured.length);
+    damageBoss(poured.length * perkPower('boil', UPGRADES_POWER.boil.damagePerHole));
     resolve();
     unstick();
   });
@@ -135,11 +137,10 @@ export function cancelAim() {
   game.state = 'play';
 }
 
-const pickaxeTargets = (x: number, y: number) =>
-  cellsWhere(
-    (c, col, row) =>
-      c && Math.abs(col - x) <= PICKAXE_REACH_CELLS && Math.abs(row - y) <= PICKAXE_REACH_CELLS,
-  );
+function pickaxeTargets(x: number, y: number) {
+  const reach = pickaxeReach();
+  return cellsWhere((c, col, row) => c && Math.abs(col - x) <= reach.x && Math.abs(row - y) <= reach.y);
+}
 
 export function confirmAim() {
   if (!tools.aim) return;
@@ -156,5 +157,6 @@ export function confirmAim() {
     if (!broken.length) return;
     emit('sparks', broken);
     for (const [col, row] of broken) game.grid[row][col] = null;
+    damageBoss(broken.length * perkPower('sharp', UPGRADES_POWER.sharp.damagePerCell));
   });
 }

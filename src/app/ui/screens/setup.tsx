@@ -1,30 +1,46 @@
-/** перед партией: тема и сложность в «Вопросах», режим ритма в «Ритмике» */
+/** перед партией: тема и сложность в «Вопросах», режим ритма в «Ритмике», сохранённый забег в «Рогалике» */
+import { useState } from 'react';
 import { keys } from '../../../domain/common/utils';
 import { RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
 import { MODES } from '../../../domain/content/modes';
 import { RANDOM_TOPIC, TOPICS, TOPIC_KEYS } from '../../../domain/content/topics';
 import type { TopicChoice } from '../../../domain/types';
 import { game, settings } from '../../../domain/state/state';
-import { openMenu, startGame } from '../../../domain/mechanics/match/match';
+import { savedRun } from '../../../domain/mechanics/run/run-save';
+import { continueRun, openMenu, startGame } from '../../../domain/mechanics/match/match';
 import { chooseTopic } from '../../../domain/mechanics/match/modes';
 import { drawScene } from '../../canvas/scenery/scene';
 import { el } from '../../common/dom';
 import { Chips } from '../common/chips';
 import { DifficultyPicker } from '../common/difficulty-picker';
+import { SavedRunInfo } from '../common/saved-run';
 import { SceneCard } from '../common/scene-card';
 import { useGameState } from '../hooks/use-game-state';
 import { setQuizLevel, setRhythmMode } from '../settings';
 
 export function SetupScreen() {
   const mode = useGameState(() => game.mode);
+  const [saved] = useState(() => savedRun(mode));
   return (
     <section className="menu" id="setupScreen" data-shake>
       <h2 className="screen-title">{MODES[mode].name}</h2>
-      {mode === 'rhythm' ? <RhythmSetup /> : <QuizSetup />}
+      {mode === 'rhythm' && <RhythmSetup />}
+      {mode === 'quiz' && <QuizSetup />}
+      {saved && <SavedRunInfo saved={saved} />}
       <div className="menu-actions">
-        <button className="btn primary big" id="setupPlay" type="button" onClick={startGame}>
-          Играть
+        <button
+          className="btn primary big"
+          id="setupPlay"
+          type="button"
+          onClick={saved ? continueRun : startGame}
+        >
+          {saved ? 'Продолжить' : 'Играть'}
         </button>
+        {saved && (
+          <button className="btn" id="newRun" type="button" onClick={startGame}>
+            Новый забег
+          </button>
+        )}
         <button className="btn" id="setupBack" type="button" onClick={openMenu}>
           Назад
         </button>

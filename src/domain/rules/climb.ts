@@ -5,7 +5,8 @@ import { CLIMB_STEPS, WORKSHOP } from '../content/climb';
 import { climb, run } from '../state/state';
 
 // уровень покупки в мастерской; вне «Подъёма» всегда 0
-export const workshop = (id: WorkshopId) => (run.active && run.climb ? climb.levels[id] || 0 : 0);
+export const workshop = (id: WorkshopId) =>
+  run.active && run.climb ? (run.workshop ?? climb.levels)[id] || 0 : 0;
 
 // правила забега: основа и усложнения всех ступеней до выбранной
 export function climbRules(step: number) {

@@ -1,34 +1,43 @@
 /** бой с легендарным боссом: поле, правило фазы, пауза, итоги; заставки поверх всей страницы */
 import { useRef } from 'react';
 import type { Legend } from '../../../domain/arena/legend';
-import { legend } from '../../../domain/state/state';
+import { legend, run } from '../../../domain/state/state';
+import { runFloors } from '../../../domain/rules/run-floors';
 import { LEGEND_ORDER } from '../../../domain/mechanics/legends/legend-list';
 import { skipLegendIntro } from '../../../domain/mechanics/legends/legend-control';
 import { startLegend } from '../../../domain/mechanics/legends/legend-match';
-import { openBattle, togglePause } from '../../../domain/mechanics/match/match';
+import { openBattle, openMenu, togglePause } from '../../../domain/mechanics/match/match';
 import { arenaScene } from '../../effects/legends/arena-scene';
 import { drawCutscene } from '../../effects/legends/cutscene';
 import { useGameState } from '../hooks/use-game-state';
 import { useFrame } from '../hooks/use-paint';
 import { arenaKeyNames } from '../legends/arena-codes';
 import { ArenaCanvas, Health, Queue } from '../legends/arena';
+import { Hotbar } from '../panels/hotbar';
+import { Messages } from '../panels/messages';
+import { FuryPanel, Hearts } from '../panels/run';
 import { PowerHelp } from '../legends/power-help';
 
 const arena = () => arenaScene()!;
 
 export function LegendScreen() {
   const isOpen = useGameState(() => legend.battle !== null);
+  const isRun = useGameState(() => legend.isRun);
   if (!isOpen) return null;
   return (
-    <section className="legend-screen" id="legendScreen">
+    <section className={isRun ? 'legend-screen run' : 'legend-screen'} id="legendScreen">
       <div className="legend-main">
         <Health of={arena} />
+        {isRun && <Messages />}
         <div className="boss-stage">
           <ArenaCanvas of={arena} />
           <Queue of={arena} />
         </div>
       </div>
-      <Rules />
+      <div className="legend-aside">
+        <Rules />
+      </div>
+      {isRun && <Hotbar />}
       <PhaseCard />
       <Cutscene />
       <LegendOverlay />
@@ -48,6 +57,19 @@ function Rules() {
         <p id="legendRound">
           БОСС РАШ: {round + 1} из {LEGEND_ORDER.length}
         </p>
+      )}
+      {legend.isRun && (
+        <div id="legendRun">
+          <p>
+            Этаж {run.floor} из {runFloors()}
+          </p>
+          <Hearts id="legendLives" />
+        </div>
+      )}
+      {legend.isRun && (
+        <div id="legendFury">
+          <FuryPanel />
+        </div>
       )}
       <h2>Что происходит</h2>
       <p>{rule}</p>
@@ -186,8 +208,8 @@ const Cover = ({ title, tone, button, onButton, children }: CoverProps) => (
         Ещё раз
       </button>
     ) : (
-      <button className="btn" id="legendLeave" type="button" onClick={openBattle}>
-        К выбору боссов
+      <button className="btn" id="legendLeave" type="button" onClick={legend.isRun ? openMenu : openBattle}>
+        {legend.isRun ? 'В меню' : 'К выбору боссов'}
       </button>
     )}
   </div>

@@ -24,24 +24,29 @@ import { game, run } from '../../state/state';
 import { workshop } from '../../rules/climb';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
 import { perk } from '../../rules/perks';
+import { isLegendFloor } from '../../rules/run-floors';
 import { cellsWhere, topRow } from '../../engine/board';
 import { hooks } from '../../engine/hooks';
 import { collides, remakePiece } from '../../engine/pieces';
 import { closeChoice } from '../rewards/choice';
 import { burnBottomRows, raiseGarbage } from '../field/garbage';
 import { gainResources } from '../tools/stock';
+import { keepRolls } from './run-save';
 
 // плашка между комнатами: останавливает игру и передаёт ход дальше
 export const banner = (title: string, text: string, next: () => void) =>
   stage.play({ kind: 'banner', title, text }, next);
 
+const LEGEND_THEME = 'tower'; // как у легенд в «Битве»
+
 export function setFloorLook() {
-  const theme = BOSSES[run.bosses[run.floor - 1]].theme;
+  const isLegend = isLegendFloor(),
+    theme = isLegend ? LEGEND_THEME : BOSSES[run.bosses[run.floor - 1]].theme;
   game.theme = theme;
   emit('themeChanged');
   sound.setTrack(RUN_TRACKS[theme] ?? 'retro');
   run.freeRolls = workshop('deck') * WORKSHOP_POWER.deck.freeRerolls;
-  if (difficulty().cursed) run.curse = shuffle(keys(FLOOR_CURSES))[0];
+  if (difficulty().cursed && !isLegend) run.curse = shuffle(keys(FLOOR_CURSES))[0];
 }
 
 export const pickRoomType = (except: (RoomType | null)[] = []) => {
@@ -65,6 +70,8 @@ export function startRoom(type: RoomType, reward: RewardKind | null = null) {
     linesAt: game.lines,
     smashed: 0,
     umbrellaUsed: false,
+    loopUsed: false,
+    isRewound: false,
     siege: SURVIVE_ROOM.firstRowMs,
   });
   const { floors, garbage } = difficulty().run;
@@ -91,6 +98,9 @@ export function startRoom(type: RoomType, reward: RewardKind | null = null) {
     resumeRun();
   });
 }
+
+// первая комната этажа: после загрузки та же самая
+export const startFirstRoom = () => startRoom(keepRolls('room', () => pickRoomType()));
 
 // фигура начинает с верха, чтобы пауза между комнатами не сбивала
 export function recallPiece() {

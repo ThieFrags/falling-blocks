@@ -5,7 +5,7 @@ import { emit } from '../../events/events';
 import { game, legend } from '../../state/state';
 
 // когда бой уже решён, останавливать нечего
-const canPause = () => legend.key !== null && legend.stage !== 'over';
+const canPause = () => legend.battle !== null && legend.stage !== 'over';
 
 export function setLegendPause(isPaused: boolean) {
   if (canPause()) legend.isPaused = isPaused;
@@ -13,7 +13,20 @@ export function setLegendPause(isPaused: boolean) {
 export const toggleLegendPause = () => setLegendPause(!legend.isPaused);
 
 export const closeLegend = () =>
-  void Object.assign(legend, { key: null, logic: null, battle: null, stage: 'over', isPaused: false });
+  void Object.assign(legend, {
+    key: null,
+    logic: null,
+    battle: null,
+    stage: 'over',
+    isPaused: false,
+    isRun: false,
+  });
+
+// Бой на этаже рогалика. Сам босс мог ещё не загрузиться: бой создаст openRunLegend, когда код будет на месте
+export function callRunLegend(key: LegendKey) {
+  closeLegend();
+  Object.assign(legend, { key, isRush: false, round: 0, isRun: true });
+}
 
 export function skipLegendIntro() {
   if (legend.stage === 'intro' && !legend.isPaused) startFight();

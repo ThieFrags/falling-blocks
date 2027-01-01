@@ -750,6 +750,7 @@ function createScene(): LegendScenery<MagnitudeBattle> {
 
 export const magnitudeView: LegendView<MagnitudeBattle> = {
   size: SIZE,
+  board: { x: FIELD.x, y: FIELD.y, cell: CELL },
   accent: ACCENT,
   moves: MAGNITUDE_MOVES,
   createScene,
