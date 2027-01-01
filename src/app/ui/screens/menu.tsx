@@ -5,10 +5,11 @@ import { keys } from '../../../domain/common/utils';
 import { MODES } from '../../../domain/content/modes';
 import { climb, game } from '../../../domain/state/state';
 import { bestScore, isPure } from '../../../domain/rules/mode';
-import { ROGUE_FLOORS } from '../../../domain/rules/run-floors';
+import { ROGUE_FLOORS, runFloors } from '../../../domain/rules/run-floors';
 import { runBest } from '../../../domain/mechanics/run/run-best';
 import { openSelectedMode } from '../../../domain/mechanics/match/match';
 import { selectMode } from '../../../domain/mechanics/match/modes';
+import { savedRun } from '../../../domain/mechanics/run/run-save';
 import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
 import { el } from '../../common/dom';
 import { SceneCard } from '../common/scene-card';
@@ -62,8 +63,10 @@ function ModeCard({ mode }: { mode: ModeKey }) {
   );
 }
 
-// лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
+// сохранённый забег, лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
 function modeInfo(mode: ModeKey) {
+  const saved = savedRun(mode);
+  if (saved) return `продолжить: этаж ${saved.run.floor} из ${runFloors(saved.run)}`;
   if (mode === 'rogue') {
     const { isWon, floor } = runBest();
     if (isWon) return 'забег пройден!';

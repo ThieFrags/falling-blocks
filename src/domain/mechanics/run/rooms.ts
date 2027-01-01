@@ -31,6 +31,7 @@ import { collides, remakePiece } from '../../engine/pieces';
 import { closeChoice } from '../rewards/choice';
 import { burnBottomRows, raiseGarbage } from '../field/garbage';
 import { gainResources } from '../tools/stock';
+import { keepRolls } from './run-save';
 
 // плашка между комнатами: останавливает игру и передаёт ход дальше
 export const banner = (title: string, text: string, next: () => void) =>
@@ -97,6 +98,9 @@ export function startRoom(type: RoomType, reward: RewardKind | null = null) {
     resumeRun();
   });
 }
+
+// первая комната этажа: после загрузки та же самая
+export const startFirstRoom = () => startRoom(keepRolls('room', () => pickRoomType()));
 
 // фигура начинает с верха, чтобы пауза между комнатами не сбивала
 export function recallPiece() {

@@ -23,6 +23,8 @@ import { rhythmStart, rhythmStop } from '../rhythm';
 import { recallPiece } from '../run/rooms';
 import { finishRun, spendLife } from '../run/run-end';
 import { beginRun, resetRun } from '../run/run';
+import { enterFloor } from '../run/run-boss';
+import { savedRun, unpackRun } from '../run/run-save';
 import { cancelAim } from '../tools/tools';
 
 export function resetGame(prepareRun?: () => void) {
@@ -79,6 +81,21 @@ export function startGame() {
   emit('matchStarted');
   rhythmStart();
   if (fresh && run.active) beginRun();
+}
+
+// сохранённый забег с начала этажа; без сохранения начнётся новый
+export function continueRun() {
+  const saved = savedRun(game.mode);
+  if (!saved) {
+    startGame();
+    return;
+  }
+  sound.unlock();
+  game.state = 'play';
+  resetGame(() => unpackRun(saved)); // фону и музыке этаж нужен уже здесь
+  unpackRun(saved); // а очередь и проклятие новая партия успела перебросить
+  emit('matchStarted');
+  enterFloor();
 }
 
 export function gameOver() {
@@ -160,7 +177,7 @@ export function openClimb() {
   emit('climbOpened');
 }
 
-// тема вопросов и сложность, вариант ритма
+// тема вопросов и сложность, вариант ритма, сохранённый забег рогалика
 function openSetup() {
   stage.clear();
   game.state = 'idle';
@@ -171,7 +188,8 @@ function openSetup() {
 export function openSelectedMode() {
   if (game.mode === 'boss') openBattle();
   else if (game.mode === 'climb') openClimb();
-  else if (game.mode === 'quiz' || game.mode === 'rhythm') openSetup();
+  else if (game.mode === 'quiz' || game.mode === 'rhythm' || (game.mode === 'rogue' && savedRun('rogue')))
+    openSetup();
   else startGame();
 }
 

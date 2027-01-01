@@ -20,8 +20,9 @@ import { openShop } from '../rewards/shop';
 import { offerSouvenirs } from '../rewards/souvenirs';
 import { openUpgrader } from '../rewards/upgrader';
 import { stockTotal } from '../tools/stock';
-import { banner, pickRoomType, recallPiece, resumeRun, setFloorLook, startRoom } from './rooms';
+import { banner, recallPiece, resumeRun, setFloorLook, startFirstRoom } from './rooms';
 import { finishRun } from './run-end';
+import { keepOffer, saveRun } from './run-save';
 
 export function startRunBoss() {
   closeChoice();
@@ -59,16 +60,20 @@ export function finishRunBoss() {
   }
   spawnPiece();
   const offerRare = () =>
-    offerRelics(
-      'Добыча с босса',
-      nextFloor,
-      run.floor === RUN_FLOORS
-        ? 'Король повержен, но забег не кончился: дальше легенды'
-        : `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+    keepOffer('loot', () =>
+      offerRelics(
+        'Добыча с босса',
+        nextFloor,
+        run.floor === RUN_FLOORS
+          ? 'Король повержен, но забег не кончился: дальше легенды'
+          : `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+      ),
     );
   if (run.floor % SOUVENIR_EVERY_BOSSES === 0)
-    offerSouvenirs('Сувенир с босса', taken =>
-      taken ? offerSouvenirUpgrade(taken, offerRare) : offerRare(),
+    keepOffer('souvenir', () =>
+      offerSouvenirs('Сувенир с босса', taken =>
+        taken ? offerSouvenirUpgrade(taken, offerRare) : offerRare(),
+      ),
     );
   else offerRare();
 }
@@ -78,7 +83,7 @@ export function finishRunLegend(isWon: boolean) {
   run.phase = 'done';
   if (isWon && run.lives === 1) achieve('brink');
   if (!isWon || run.floor === runFloors()) finishRun(isWon);
-  else offerRelics('Добыча с босса', nextFloor);
+  else keepOffer('loot', () => offerRelics('Добыча с босса', nextFloor));
 }
 
 const FINAL_LEGEND = 'singularity';
@@ -92,10 +97,14 @@ function drawLegends() {
 // Перед легендой боя в комнатах нет: причмочка, потом лавка или машина
 function openLegendStop() {
   const doors = [
-    { ...ROOMS.shop, pick: () => openShop(startRunBoss), note: `Сейчас у тебя ${resources(stockTotal())}` },
-    { ...ROOMS.upgrader, pick: () => openUpgrader(startRunBoss), note: '' },
+    {
+      ...ROOMS.shop,
+      pick: () => keepOffer('shop', () => openShop(startRunBoss)),
+      note: `Сейчас у тебя ${resources(stockTotal())}`,
+    },
+    { ...ROOMS.upgrader, pick: () => keepOffer('upgrader', () => openUpgrader(startRunBoss)), note: '' },
   ];
-  offerCards('Выбери причмочку', () =>
+  const openStop = () =>
     openChoice({
       title: 'Куда пойдём?',
       text: `Потом сразу ${floorBossName()}. Причмочки и сувениры там пока не действуют, помогут только сердца`,
@@ -108,8 +117,8 @@ function openLegendStop() {
         rare: true,
         pick,
       })),
-    }),
-  );
+    });
+  keepOffer('cards', () => offerCards('Выбери причмочку', openStop));
 }
 
 export function nextFloor() {
@@ -118,8 +127,14 @@ export function nextFloor() {
   run.room = 0;
   if (run.floor > RUN_FLOORS && !run.legends.length) drawLegends();
   setFloorLook();
-  banner('ЭТАЖ ' + run.floor, 'Впереди: ' + floorBossName(), () => {
-    if (isLegendFloor()) openLegendStop();
-    else startRoom(pickRoomType());
-  });
+  saveRun();
+  enterFloor();
 }
+
+// сюда же ведёт «Продолжить»
+export const enterFloor = () =>
+  banner(
+    'ЭТАЖ ' + run.floor,
+    'Впереди: ' + floorBossName(),
+    isLegendFloor() ? openLegendStop : startFirstRoom,
+  );

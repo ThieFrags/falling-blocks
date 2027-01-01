@@ -8,6 +8,7 @@ import { hasRelic } from '../../rules/perks';
 import { cellsWhere, topRow } from '../../engine/board';
 import { achieve } from '../match/achievements';
 import { winClimb } from './climb';
+import { dropRun } from './run-save';
 import { saveRecord } from '../match/record';
 import { saveRunBest } from './run-best';
 
@@ -47,6 +48,7 @@ export function finishRun(won: boolean) {
   } else saveRunBest(won);
   if (won) achieve('winner');
   game.state = 'over';
+  dropRun();
   if (!won) emit('sound', 'doom');
   boss.items = [];
   game.score = Math.round(game.score * difficulty().run.score);
