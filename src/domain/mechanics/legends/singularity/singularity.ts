@@ -15,6 +15,7 @@ import { settle } from './singularity-damage';
 import { playerAct } from './singularity-player';
 import { SCENES } from './singularity-scenes';
 import { showcase } from './singularity-showcase';
+import { SINGULARITY_SOUVENIRS } from './singularity-souvenirs';
 import type { SingularityBattle } from './singularity-state';
 import {
   LAST_PHASE,
@@ -99,8 +100,11 @@ function enterPhase(battle: SingularityBattle) {
 }
 
 function beforeSpawn(battle: SingularityBattle) {
-  blink(battle);
-  planThreat(battle);
+  // после динамита глаз и угроза ждут дальше: ход был не их
+  if (!battle.isFree) {
+    blink(battle);
+    planThreat(battle);
+  }
   if (!battle.charge || !openRescue(battle, ms.rescue)) return;
   emit(battle, { kind: 'rescueOpened', piece: battle.queue.next[0], dirs: battle.rescue!.dirs });
 }
@@ -156,6 +160,7 @@ export const singularity: Legend<SingularityBattle> = {
   beforeSpawn,
   duePhase,
   enterPhase,
+  souvenirs: SINGULARITY_SOUVENIRS,
   showcase,
   tricks: TRICKS,
   scenes: SCENES,

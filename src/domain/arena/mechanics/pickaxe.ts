@@ -1,7 +1,7 @@
 /** кирка: разбить ближайший блок на пути летящей фигуры */
 import type { Point } from '../../types';
-import { vectorOf } from '../direction';
-import { type ArenaField, blockAt, isInside, takeBlocks } from '../field';
+import { isSideways, vectorOf } from '../direction';
+import { type ArenaField, blockAt, isInside, rectCells, takeBlocks } from '../field';
 import { type Flyer, flyerCells } from '../flight';
 
 // Ближайший по ходу полёта; из одинаково близких тот, что ближе к середине фигуры
@@ -21,7 +21,17 @@ export function pickaxeTarget(field: ArenaField, flyer: Flyer): Point | null {
   return targets[0]?.cell ?? null;
 }
 
-export function swingPickaxe(field: ArenaField, flyer: Flyer) {
+// Сколько клеток захватывает в каждую сторону от цели: y вдоль полёта, x поперёк
+export interface PickaxeReach {
+  x: number;
+  y: number;
+}
+
+// цель в списке первая
+export function swingPickaxe(field: ArenaField, flyer: Flyer, reach: PickaxeReach = { x: 0, y: 0 }) {
   const target = pickaxeTarget(field, flyer);
-  return target ? takeBlocks(field, [target])[0] : null;
+  if (!target) return [];
+  const { x, y } = isSideways(flyer.dir) ? { x: reach.y, y: reach.x } : reach,
+    around = rectCells(target[0] - x, target[1] - y, 2 * x + 1, 2 * y + 1);
+  return takeBlocks(field, [target, ...around]);
 }

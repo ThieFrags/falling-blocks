@@ -23,6 +23,11 @@ function takeHeart() {
   return run.lives > 0;
 }
 
+// «Отдышаться»
+function startBreather() {
+  if (perk('breather')) run.calmLeft = UPGRADES_POWER.breather.ms;
+}
+
 export function spendLife() {
   if (!run.active || !takeHeart()) return false;
   const top = topRow(),
@@ -30,7 +35,7 @@ export function spendLife() {
     burnt = cellsWhere((c, x, y) => c && y < cut);
   emit('sparks', burnt);
   burnt.forEach(([x, y]) => (game.grid[y][x] = null));
-  if (perk('breather')) run.calmLeft = UPGRADES_POWER.breather.ms;
+  startBreather();
   emit('heartLost');
   emit('bonus', 'Минус сердце! Верх поля сгорел');
   game.state = 'play';
@@ -40,6 +45,7 @@ export function spendLife() {
 // у легенды поле своё, его очищает сама арена
 export function spendLegendHeart() {
   if (!takeHeart()) return false;
+  startBreather();
   emit('heartLost');
   return true;
 }

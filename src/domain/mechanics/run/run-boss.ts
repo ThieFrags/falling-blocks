@@ -15,7 +15,7 @@ import { enterBoss, leaveBoss } from '../bosses/boss';
 import { callRunLegend } from '../legends/legend-control';
 import { closeChoice, openChoice } from '../rewards/choice';
 import { earnShards } from './climb';
-import { offerCards, offerRelics, offerSouvenirUpgrade } from '../rewards/rewards';
+import { offerAnyUpgrade, offerCards, offerRelics, offerSouvenirUpgrade } from '../rewards/rewards';
 import { openShop } from '../rewards/shop';
 import { offerSouvenirs } from '../rewards/souvenirs';
 import { openUpgrader } from '../rewards/upgrader';
@@ -85,7 +85,10 @@ export function finishRunLegend(isWon: boolean) {
   run.phase = 'done';
   if (isWon && run.lives === 1) achieve('brink');
   if (!isWon || run.floor === runFloors()) finishRun(isWon);
-  else keepOffer('loot', () => offerRelics('Добыча с босса', nextFloor));
+  else
+    keepOffer('loot', () =>
+      offerRelics('Добыча с босса', () => keepOffer('training', () => offerAnyUpgrade(nextFloor))),
+    );
 }
 
 const FINAL_LEGEND = 'singularity';
@@ -109,7 +112,7 @@ function openLegendStop() {
   const openStop = () =>
     openChoice({
       title: 'Куда пойдём?',
-      text: `Потом сразу ${floorBossName()}. Причмочки и сувениры там пока не действуют, помогут только сердца`,
+      text: `Потом сразу ${floorBossName()}. Сувениры и причмочки пойдут в бой с тобой`,
       options: doors.map(({ icon, name, kind = '', text, note, pick }) => ({
         icon,
         name,

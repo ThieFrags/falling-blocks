@@ -72,6 +72,7 @@
   padding: 4px 0 14px;
 }
 .legend-main {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
@@ -80,6 +81,43 @@
 .legend-screen .boss-health h1 {
   font-size: 1.2rem;
   text-align: left;
+}
+/* забег: внизу панель предметов, как в обычном бою */
+.legend-screen.run {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px 24px;
+}
+.legend-screen.run .hotbar {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.legend-aside {
+  display: grid;
+  align-content: start;
+  min-height: 0;
+}
+/* плашки справа от имени босса, над шкалой здоровья: там всегда пусто */
+.legend-main .messages {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: min(60%, 360px);
+}
+/* панель предметов забрала высоту, поэтому правила плотнее */
+.legend-screen.run .legend-rules {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.legend-screen.run .legend-rules > p {
+  margin-bottom: 10px;
+}
+#legendFury {
+  --fury: 56px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 .legend-rules {
   align-self: start;

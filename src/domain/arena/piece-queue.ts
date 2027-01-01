@@ -10,6 +10,8 @@ export interface QueuedPiece {
   look: string;
   dir: Direction; // куда полетит
   isDirHidden?: boolean; // сторона ещё не объявлена: в «Дальше» вместо стрелки вопрос
+  mark?: number; // какая по счёту клетка радужная, с нуля
+  isJelly?: boolean; // ляжет и зальёт дырку
 }
 
 export interface PieceQueue {

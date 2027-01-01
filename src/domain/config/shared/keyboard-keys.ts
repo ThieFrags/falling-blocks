@@ -41,6 +41,12 @@ export const DEFAULT_BINDS = {
   music: ['KeyM'],
 };
 
+// У легендарных боссов F, Q и E бывают заняты их приёмами: тогда ярость и рыба переезжают сюда
+export const SPARE_BINDS: Partial<Record<keyof typeof ACTIONS, string[]>> = {
+  fury: ['KeyR'],
+  fish: ['KeyT'],
+};
+
 export const KEY_NAMES = {
   ArrowLeft: '←',
   ArrowRight: '→',

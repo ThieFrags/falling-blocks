@@ -72,6 +72,9 @@ export const surviveRoomMs = (f: number, floors: FloorSet = 'steep') => {
 };
 export const livingRoomRows = (f: number) => LIVING_ROOM.first + f;
 
+// Легендам нечего на это ответить: мусора, пакостей и предметов у них нет, а поле каждый раз чистое
+const NOT_ON_LEGENDS = '. На легендах не действует';
+
 // причмочки (в коде upgrades): копятся до max уровней
 const upgrades = {
   fuse: {
@@ -116,7 +119,8 @@ const upgrades = {
     build: 'Крафтер',
     icon: 'table',
     max: 3,
-    text: n => `В начале комнаты: ${resources(runIncome(n * UPGRADES_POWER.toolbox.resources))}`,
+    text: n =>
+      `В начале комнаты и боя с легендой: ${resources(runIncome(n * UPGRADES_POWER.toolbox.resources))}`,
   },
   heavy: {
     name: 'Тяжёлые ряды',
@@ -153,7 +157,7 @@ const upgrades = {
     build: 'Защита',
     icon: 'broom',
     max: 2,
-    text: n => `В начале комнаты сгорают нижние ряды: ${n * UPGRADES_POWER.broom.rows}`,
+    text: n => `В начале комнаты сгорают нижние ряды: ${n * UPGRADES_POWER.broom.rows}${NOT_ON_LEGENDS}`,
   },
   // открываются за достижения, см. content/achievements
   patience: {
@@ -176,16 +180,17 @@ const upgrades = {
     icon: 'moth',
     max: 2,
     text: n =>
-      n < UPGRADES_POWER.holey.eatFromLevel
+      (n < UPGRADES_POWER.holey.eatFromLevel
         ? 'Дырки в мусорных рядах всегда друг под другом'
-        : 'Дырки в мусоре друг под другом, а каждый третий ряд моль съедает',
+        : 'Дырки в мусоре друг под другом, а каждый третий ряд моль съедает') + NOT_ON_LEGENDS,
   },
   echo: {
     name: 'Тяжёлая рука',
     build: 'Защита',
     icon: 'glove',
     max: 3,
-    text: n => `Отбитый предмет бьёт босса сильнее на ${percent(n * UPGRADES_POWER.echo.damageShare)}%`,
+    text: n =>
+      `Отбитый предмет бьёт босса сильнее на ${percent(n * UPGRADES_POWER.echo.damageShare)}%${NOT_ON_LEGENDS}`,
   },
   heart: {
     name: 'Запасное сердце',
@@ -223,7 +228,7 @@ const upgrades = {
     build: 'Крафтер',
     icon: 'bread',
     max: 2,
-    text: n => `У босса началась вторая фаза: ${resources(UPGRADES_POWER.snack.resources[n - 1])}`,
+    text: n => `Босс сменил фазу: ${resources(UPGRADES_POWER.snack.resources[n - 1])}`,
   },
   breather: {
     name: 'Отдышаться',
@@ -431,7 +436,7 @@ const relics = {
     name: 'Крепкий зонт',
     build: 'Защита',
     icon: 'shield',
-    text: 'Первая пакость или мусорный ряд в комнате отскакивает',
+    text: 'Первая пакость или мусорный ряд в комнате отскакивает' + NOT_ON_LEGENDS,
   },
   // открываются за достижения
   breath: {
@@ -444,7 +449,7 @@ const relics = {
     name: 'Щупальце',
     build: 'Защита',
     icon: 'tentacle',
-    text: 'Каждый второй предмет босса отлетает в него сам',
+    text: 'Каждый второй предмет босса отлетает в него сам' + NOT_ON_LEGENDS,
   },
   spread: {
     name: 'Цепная реакция',

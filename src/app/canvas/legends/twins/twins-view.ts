@@ -397,6 +397,7 @@ function createScene(): LegendScenery<TwinsBattle> {
 
 export const twinsView: LegendView<TwinsBattle> = {
   size: SIZE,
+  board: { x: WELL.x, y: WELL.y, cell: CELL },
   accent: '#f2b134',
   moves: TWINS_MOVES,
   createScene,

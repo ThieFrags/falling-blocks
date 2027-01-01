@@ -10,6 +10,7 @@ import { stage, storage } from '../src/domain/ports/ports';
 import { boss, choice, game, legend, run, tools, upgrader } from '../src/domain/state/state';
 import { skipLegendIntro } from '../src/domain/mechanics/legends/legend-control';
 import { LEGENDS, LEGEND_ORDER } from '../src/domain/mechanics/legends/legend-list';
+import { createRunPerks } from '../src/domain/mechanics/legends/run-perks';
 import { openRunLegend, tickLegend } from '../src/domain/mechanics/legends/legend-match';
 import { togglePause } from '../src/domain/mechanics/match/match';
 import { pickChoice, skipChoice } from '../src/domain/mechanics/rewards/choice';
@@ -76,11 +77,24 @@ describe('этажи после Короля', () => {
       if (i === 2) break;
       expect(choice.open?.title).toBe('Добыча с босса');
       skipChoice();
+      if (choice.open?.title === 'Прокачай сувенир') pickChoice(0);
       expect(run.floor).toBe(8 + i);
     }
     expect([game.state, run.floor]).toEqual(['over', 9]);
     expect(runBest().isWon).toBe(true);
     expect(saved['legend-wins']).toBeUndefined();
+  });
+
+  it('за легенду один свой сувенир становится сильнее', () => {
+    beatKing();
+    Object.assign(run, { souvenirs: ['bucket'], cards: {}, relics: [] });
+    enterFight();
+    beat();
+    skipChoice();
+    expect(choice.open?.title).toBe('Прокачай сувенир');
+    expect([...names()!].sort()).toEqual(['Второе дно', 'Кипяток', 'Ржавый кран']);
+    pickChoice(0);
+    expect([Object.keys(run.cards).length, run.floor]).toEqual([1, 8]);
   });
 
   it('в «Подъёме» Король по-прежнему последний', () => {
@@ -123,13 +137,15 @@ describe('сердца', () => {
 
   it.each(LEGEND_ORDER)('%s: за одно поражение уходит одно сердце, и бой идёт дальше', key => {
     const logic = LEGENDS[key],
-      battle = createBattle(logic);
-    let spent = 0;
-    const spentAt: number[] = [];
-    battle.spendHeart = () => {
-      spentAt.push(battle.moves);
-      return ++spent < 5;
-    };
+      spentAt: number[] = [];
+    legend.logic = logic;
+    const battle = createBattle(logic, 1, {
+      ...createRunPerks(logic),
+      spendHeart() {
+        spentAt.push(battle.moves);
+        return spentAt.length < 5;
+      },
+    });
     // роняем всё подряд не глядя
     for (let i = 0; i < 3000 && battle.status === 'play'; i++) {
       settle(logic, battle);

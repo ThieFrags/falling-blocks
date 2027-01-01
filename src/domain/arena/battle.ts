@@ -3,6 +3,7 @@ import type { Point } from '../types';
 import type { ArenaField, PlacedBlock } from './field';
 import type { Flyer } from './flight';
 import type { PieceQueue } from './piece-queue';
+import type { BattlePerks } from './perks';
 
 // События общие для всех боссов. Свои босс описывает рядом с собой и передаёт в Battle<СвоиСобытия>.
 // Картинка узнаёт о происходящем только из них
@@ -14,6 +15,8 @@ export type CommonEvent =
   | { kind: 'damaged'; points: number; source: string; at: Point | null }
   | { kind: 'phase'; phase: number }
   | { kind: 'rescued'; blocks: PlacedBlock[] } // поле очистили сердце в забеге или бессмертие на стенде
+  | { kind: 'tool'; tool: string; gone: PlacedBlock[]; filled: Point[] } // сувенир: что убрал и куда положил
+  | { kind: 'dimmed'; cells: Point[] } // цвет ударил босса, блоки остались
   | { kind: 'won' }
   | { kind: 'lost'; blocks: PlacedBlock[] };
 
@@ -42,13 +45,20 @@ export interface Battle<E = never> {
   landTime: number;
   landMoves: number;
   isImmortal: boolean; // только для стенда
-  spendHeart: (() => boolean) | null; // в забеге: потратить сердце; true: поле очищается, бой идёт дальше
+  perks: BattlePerks | null; // сборка забега; null: бой вне забега
+  countedMoves: number; // после скольких укладок уже подведён итог хода
+  holds: number; // обменов через Hold за эту фигуру
+  isSpun: boolean; // последним действием был поворот
+  isFree: boolean; // сейчас ходит сувенир, а не фигура: счётчики босса стоят
 }
 // для общих функций, которым чужие события не мешают
 // eslint-disable-next-line typescript/no-explicit-any -- состояние любого босса
 export type AnyBattle = Battle<any>;
 
-export const emit = <E>(battle: Battle<E>, event: CommonEvent | E) => void battle.events.push(event);
+export function emit<E>(battle: Battle<E>, event: CommonEvent | E) {
+  battle.events.push(event);
+  battle.perks?.seen(battle, event as CommonEvent);
+}
 
 export function drainEvents<E>(battle: Battle<E>) {
   const { events } = battle;
@@ -61,7 +71,15 @@ export const after = (battle: AnyBattle, ms: number, run: () => void = () => {})
   void battle.steps.push({ ms, run });
 
 // at: куда попали, в клетках поля; там всплывёт цифра
-export function hit(battle: AnyBattle, points: number, source: string, at: Point | null = null) {
+export const hit = (battle: AnyBattle, points: number, source: string, at: Point | null = null) =>
+  deal(battle, boosted(battle, points, source), source, at);
+
+// удар вместе с прибавками сборки
+export const boosted = (battle: AnyBattle, points: number, source: string) =>
+  points > 0 && battle.perks ? battle.perks.damage(battle, points, source) : points;
+
+// прибавки уже посчитаны
+export function deal(battle: AnyBattle, points: number, source: string, at: Point | null = null) {
   if (battle.status !== 'play' || points <= 0) return;
   battle.hp = Math.max(0, battle.hp - Math.round(points));
   emit(battle, { kind: 'damaged', points: Math.round(points), source, at });

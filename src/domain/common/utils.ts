@@ -2,6 +2,10 @@
 // Object.keys, который помнит, что это ключи таблицы
 export const keys = <K extends string>(table: Partial<Record<K, unknown>>) => Object.keys(table) as K[];
 
+// часть полей объекта
+export const pick = <T, K extends keyof T>(from: T, fields: readonly K[]) =>
+  Object.fromEntries(fields.map(field => [field, from[field]])) as Pick<T, K>;
+
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 // plural(2, 'ряд', 'ряда', 'рядов') → '2 ряда'

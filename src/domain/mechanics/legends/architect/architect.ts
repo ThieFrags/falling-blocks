@@ -13,6 +13,7 @@ import type { Legend } from '../../../arena/legend';
 import { addLedges, deckCells } from '../../../arena/mechanics/ledges';
 import { countLock, planWork } from '../../../arena/mechanics/work-plan';
 import { architectScenes, architectTricks, buildShowcase } from './architect-scenes';
+import { ARCHITECT_SOUVENIRS } from './architect-souvenirs';
 import { type ArchitectBattle, draftWorks, performWorks, settleTurn } from './architect-works';
 
 export const architect: Legend<ArchitectBattle> = {
@@ -67,6 +68,7 @@ export const architect: Legend<ArchitectBattle> = {
     Object.assign(battle, { plan: [], cycle: 0 });
     after(battle, REBUILD_MS);
   },
+  souvenirs: ARCHITECT_SOUVENIRS,
   showcase: buildShowcase,
   tricks: architectTricks,
   scenes: architectScenes,
