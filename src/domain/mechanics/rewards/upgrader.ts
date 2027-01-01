@@ -9,14 +9,13 @@ import { stage } from '../../ports/ports';
 import { game, input, run, upgrader } from '../../state/state';
 import { isUseful } from '../../rules/perks';
 import { canStake, isSackNeeded, isSame, portionSize, stakeable, upgradeChance } from '../../rules/upgrader';
-import { startRunBoss } from '../run/run-boss';
 import { payAny, stockTotal } from '../tools/stock';
 import { freeRelics, openUpgrades, takeRelic } from './rewards';
 import { loseSouvenir } from './souvenirs';
 
 // Комната без боя, как лавка. Партия стоит в состоянии choice, в upgrader.open всё, что видно на экране:
 // объект каждый раз новый, по нему интерфейс замечает перемены
-export function openUpgrader() {
+export function openUpgrader(leave: () => void) {
   const cards = openUpgrades()
     .filter(id => id !== 'heart')
     .slice(0, UPGRADER.shelf.cards)
@@ -32,6 +31,7 @@ export function openUpgrader() {
     risk: 'calm',
     triesLeft: UPGRADER.tries,
     attempt: null,
+    leave,
   });
   emit('choiceOpened');
 }
@@ -163,5 +163,5 @@ function takePrize(prize: UpgradeTarget, levels: number, next: () => void) {
 }
 
 export function leaveUpgrader() {
-  if (isIdle()) startRunBoss(); // экран закроет closeChoice
+  if (isIdle()) upgrader.open!.leave(); // экран закроет closeChoice
 }

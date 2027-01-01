@@ -33,7 +33,7 @@ export interface TwinsBattle extends Battle<TwinsEvent> {
 }
 
 export const TWINS_EXTRA = (): Omit<TwinsBattle, keyof Battle> => ({
-  eyes: { up: { hp: TWINS.hp / 2, maxHp: TWINS.hp / 2 }, down: { hp: TWINS.hp / 2, maxHp: TWINS.hp / 2 } },
+  eyes: { up: { hp: 0, maxHp: 0 }, down: { hp: 0, maxHp: 0 } }, // раздаёт setup
   neglect: { up: 0, down: 0 },
   wait: null,
   isPair: false,

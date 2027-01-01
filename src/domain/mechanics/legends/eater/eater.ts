@@ -1,5 +1,6 @@
 /** Пожиратель фигур: сидит в поле, требует фигуры и попадается в ловушку. Договор босса */
 import { EATER } from '../../../config/modes/legend-eater';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { plural } from '../../../common/utils';
 import type { Legend } from '../../../arena/legend';
 import { standBody } from '../../../arena/mechanics/body-in-field';
@@ -14,7 +15,7 @@ const term = plural(order.moves, 'ход', 'хода', 'ходов'),
 
 export const eater: Legend<EaterBattle> = {
   key: 'eater',
-  name: 'Пожиратель фигур',
+  name: LEGEND_NAMES.eater,
   line: 'Ммм… палочка. Дай сюда, пока я не взялся за стакан!',
   hp: EATER.hp,
   size: EATER.field,

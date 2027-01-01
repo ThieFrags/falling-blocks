@@ -35,6 +35,7 @@ import {
   isStalling,
   junkSpeed,
   junkPause,
+  runBossHealth,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
 import { hasRelic, perk, perkPower } from '../../rules/perks';
@@ -85,7 +86,7 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     order = BOSS_ORDER.indexOf(key),
     hp = Math.round(
       run.active
-        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * (difficulty().run.bossHp ?? bossLevel().hp)
+        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * runBossHealth()
         : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1) * bossLevel().hp,
     );
   Object.assign(boss, {

@@ -25,7 +25,7 @@ test('меню: выбранный режим запоминается, реко
   await page.click('[data-mode=classic]');
   await expect(page.locator('#menuBest')).toHaveText('Рекорд «Классики»: 678');
   await expect(page.locator('#modes .scene-card')).toHaveCount(6);
-  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 6');
+  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 9');
   await expect(page.locator('[data-mode=climb] .scene-info')).toHaveText('ступень 4, осколков: 60');
   const places = await placesOf(page, `#modes .scene-card, ${START_BUTTONS}`);
   for (const mode of ['classic', 'quiz', 'boss', 'rogue', 'climb', 'rhythm']) {
@@ -350,8 +350,9 @@ async function openMachine(page: Page, roll: number) {
       const { setRandomSource } = await import(random);
       const { closeChoice } = await import(rewards + 'choice.ts');
       const { openUpgrader } = await import(rewards + 'upgrader.ts');
+      const { startRunBoss } = await import(rewards + '../run/run-boss.ts');
       closeChoice();
-      openUpgrader();
+      openUpgrader(startRunBoss);
       setRandomSource(() => value);
     },
     [roll, '/src/domain/common/random.ts', '/src/domain/mechanics/rewards/'] as const,

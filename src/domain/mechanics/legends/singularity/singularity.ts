@@ -1,6 +1,7 @@
 /** Сингулярность: правила боя, собранные из механик арены */
 import type { Point } from '../../../types';
 import { SINGULARITY } from '../../../config/modes/legend-singularity';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { after, emit } from '../../../arena/battle';
 import { canAdvance } from '../../../arena/flight';
 import { type Legend, phaseByHealth } from '../../../arena/legend';
@@ -117,7 +118,7 @@ function tick(battle: SingularityBattle, dt: number) {
 
 export const singularity: Legend<SingularityBattle> = {
   key: 'singularity',
-  name: 'Сингулярность',
+  name: LEGEND_NAMES.singularity,
   line: 'Всё возвращается ко мне.',
   hp: SINGULARITY.hp,
   size: SINGULARITY.field,

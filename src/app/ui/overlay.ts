@@ -1,9 +1,9 @@
 /** окна поверх поля: пауза, проигрыш, победа, итоги забега */
-import { RUN_FLOORS } from '../../domain/config/modes/rogue-floors';
 import { boss, game, quiz, run } from '../../domain/state/state';
 import { isBossFight } from '../../domain/rules/boss';
 import { isBossRush } from '../../domain/rules/mode';
 import { difficulty } from '../../domain/rules/difficulty';
+import { runFloors } from '../../domain/rules/run-floors';
 import { flashScreen } from '../effects/shows/shows';
 import { notifyUi } from './hooks/use-game-state';
 import { uiState } from './state';
@@ -50,7 +50,7 @@ export const showVictory = (title: string) =>
   });
 
 export function showRunResult(isWon: boolean, isRecord: boolean) {
-  const { climb, step, shards, floor, trophies, startedAt } = run;
+  const { climb, step, shards, floor, startedAt } = run;
   show({
     title: isWon ? 'Забег пройден!' : 'Забег окончен',
     button: climb ? 'В мастерскую' : 'Новый забег',
@@ -63,9 +63,9 @@ export function showRunResult(isWon: boolean, isRecord: boolean) {
           ] satisfies Overlay['result'])
         : ([['Сложность', difficulty().name]] satisfies Overlay['result'])),
       ['Счёт', score()],
-      ['Этаж', `${floor} из ${RUN_FLOORS}`],
+      ['Этаж', `${floor} из ${runFloors()}`],
       ['Линии', game.lines],
-      ['Боссов', trophies.length],
+      ['Боссов', floor - 1 + +isWon],
       ['Минут', Math.round((performance.now() - startedAt) / 60000)],
       ...skipped(),
     ],

@@ -3,7 +3,7 @@ import type { AnyBattle } from '../../domain/arena/battle';
 import { drainEvents } from '../../domain/arena/battle';
 import { legend } from '../../domain/state/state';
 import { pressLegend } from '../../domain/mechanics/legends/legend-control';
-import { tickLegend } from '../../domain/mechanics/legends/legend-match';
+import { openRunLegend, tickLegend } from '../../domain/mechanics/legends/legend-match';
 import {
   closeLegendBus,
   openFilter,
@@ -36,6 +36,7 @@ function followStage() {
 }
 
 export function tickLegends(dt: number) {
+  openRunLegend();
   followStage();
   const { key, battle, isPaused } = legend;
   // Только когда пауза сменилась: на ней открывают настройки, и «Настроить на слух» будит звук само.

@@ -13,7 +13,7 @@ export type CommonEvent =
   | { kind: 'cleared'; blocks: PlacedBlock[]; lines: number } // блоки, которых на поле уже нет
   | { kind: 'damaged'; points: number; source: string; at: Point | null }
   | { kind: 'phase'; phase: number }
-  | { kind: 'rescued'; blocks: PlacedBlock[] } // бессмертие на стенде очистило поле
+  | { kind: 'rescued'; blocks: PlacedBlock[] } // поле очистили сердце в забеге или бессмертие на стенде
   | { kind: 'won' }
   | { kind: 'lost'; blocks: PlacedBlock[] };
 
@@ -42,6 +42,7 @@ export interface Battle<E = never> {
   landTime: number;
   landMoves: number;
   isImmortal: boolean; // только для стенда
+  spendHeart: (() => boolean) | null; // в забеге: потратить сердце; true: поле очищается, бой идёт дальше
 }
 // для общих функций, которым чужие события не мешают
 // eslint-disable-next-line typescript/no-explicit-any -- состояние любого босса

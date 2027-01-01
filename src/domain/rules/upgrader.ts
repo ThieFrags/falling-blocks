@@ -5,12 +5,13 @@ import { UPGRADER, UPGRADER_PORTION, UPGRADER_RISK, UPGRADER_VALUES } from '../c
 import { isLegendary, UPGRADES } from '../content/cards';
 import { run, upgrader } from '../state/state';
 import { isUseful, relicLimit } from './perks';
+import { priceFloor } from './run-floors';
 
 export const isSame = (a: Stake, b: Stake) => a.kind === b.kind && a.id === b.id;
 const isStaked = (item: Stake) => !!upgrader.open?.stakes.some(s => isSame(s, item));
 
 // сколько ресурсов в одной порции
-export const portionSize = () => UPGRADER_PORTION * run.floor;
+export const portionSize = () => UPGRADER_PORTION * priceFloor();
 
 // Что лежит у игрока. «Запасного сердца» здесь нет: жизнь уже выдана. Потраченное «Второе дыхание» тоже ни к чему
 export const stakeable = (): Stake[] => [

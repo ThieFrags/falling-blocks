@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import type { ModeKey } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
-import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { MODES } from '../../../domain/content/modes';
-import { loadNumber } from '../../../domain/ports/saves';
 import { climb, game } from '../../../domain/state/state';
 import { bestScore, isPure } from '../../../domain/rules/mode';
+import { ROGUE_FLOORS } from '../../../domain/rules/run-floors';
+import { runBest } from '../../../domain/mechanics/run/run-best';
 import { openSelectedMode } from '../../../domain/mechanics/match/match';
 import { selectMode } from '../../../domain/mechanics/match/modes';
 import { drawBossSprite } from '../../canvas/sprites/boss-sprites';
@@ -65,9 +65,9 @@ function ModeCard({ mode }: { mode: ModeKey }) {
 // лучший этаж на карточке рогалика, ступень и осколки на карточке «Подъёма»
 function modeInfo(mode: ModeKey) {
   if (mode === 'rogue') {
-    const best = loadNumber('run-best', 0);
-    if (best > RUN_FLOORS) return 'забег пройден!';
-    if (best) return `лучший этаж: ${best} из ${RUN_FLOORS}`;
+    const { isWon, floor } = runBest();
+    if (isWon) return 'забег пройден!';
+    if (floor) return `лучший этаж: ${floor} из ${ROGUE_FLOORS}`;
   }
   if (mode === 'climb' && (climb.best || climb.shards))
     return `ступень ${climb.open}, осколков: ${climb.shards}`;

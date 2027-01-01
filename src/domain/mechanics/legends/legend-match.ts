@@ -1,4 +1,4 @@
-/** бои с легендарными боссами в «Битве»: заставка, бой, концовка, БОСС РАШ */
+/** бои с легендарными боссами в «Битве» и рогалике: заставка, бой, концовка, БОСС РАШ */
 import type { LegendKey } from '../../types';
 import { LEGEND_INTRO_MS, LEGEND_OUTRO_MS, SINGULARITY_WON_MS } from '../../config/modes/legend-match';
 import { createBattle, tickBattle } from '../../arena/legend';
@@ -6,7 +6,10 @@ import { emit } from '../../events/events';
 import { sound } from '../../ports/ports';
 import { loadJson, loadNumber, save } from '../../ports/saves';
 import { legend } from '../../state/state';
-import { startFight } from './legend-control';
+import { runLegendHpShare } from '../../rules/boss';
+import { finishRunLegend } from '../run/run-boss';
+import { spendLegendHeart } from '../run/run-end';
+import { closeLegend, startFight } from './legend-control';
 import { LEGENDS, LEGEND_ORDER } from './legend-list';
 
 const isLegendKey = (key: unknown): key is LegendKey => LEGEND_ORDER.some(known => known === key);
@@ -21,15 +24,23 @@ export function startLegend() {
   sound.unlock();
   legend.isRush = legend.choice === 'rush';
   legend.round = 0;
+  legend.isRun = false;
   enterLegend(legend.isRush || !legend.choice ? LEGEND_ORDER[0] : (legend.choice as LegendKey));
 }
 
-function enterLegend(key: LegendKey) {
+// забег позвал легенду, см. callRunLegend
+export function openRunLegend() {
+  if (!legend.isRun || !legend.key || legend.battle) return;
+  enterLegend(legend.key, runLegendHpShare());
+  legend.battle!.spendHeart = spendLegendHeart;
+}
+
+function enterLegend(key: LegendKey, hpShare?: number) {
   const logic = LEGENDS[key];
   Object.assign(legend, {
     key,
     logic,
-    battle: createBattle(logic),
+    battle: createBattle(logic, hpShare),
     stage: 'intro',
     left: LEGEND_INTRO_MS[key],
     isPaused: false,
@@ -61,14 +72,18 @@ function finishFight() {
     : key === 'singularity'
       ? SINGULARITY_WON_MS
       : LEGEND_OUTRO_MS.won;
-  if (!isWon) return;
+  if (!isWon || legend.isRun) return; // победы в забеге на карточках «Битвы» не отмечаем
   save('legend-wins', JSON.stringify([...new Set([...legendWins(), key!])]));
   if (legend.isRush && legend.round === LEGEND_ORDER.length - 1) save('legend-rush', legendRushWins() + 1);
 }
 
 function afterFight() {
   const isWon = legend.battle!.status === 'won';
-  if (isWon && legend.isRush && legend.round < LEGEND_ORDER.length - 1) {
+  if (legend.isRun) {
+    closeLegend();
+    emit('legendClosed');
+    finishRunLegend(isWon);
+  } else if (isWon && legend.isRush && legend.round < LEGEND_ORDER.length - 1) {
     legend.round++;
     enterLegend(LEGEND_ORDER[legend.round]);
   } else legend.stage = 'over';
