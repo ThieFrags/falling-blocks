@@ -2,14 +2,15 @@
 import type { LegendKey } from '../../types';
 import { LEGEND_INTRO_MS, LEGEND_OUTRO_MS, SINGULARITY_WON_MS } from '../../config/modes/legend-match';
 import { createBattle, tickBattle } from '../../arena/legend';
+import type { BattlePerks } from '../../arena/perks';
 import { emit } from '../../events/events';
 import { sound } from '../../ports/ports';
 import { loadJson, loadNumber, save } from '../../ports/saves';
-import { legend } from '../../state/state';
+import { legend, run } from '../../state/state';
 import { runLegendHpShare } from '../../rules/boss';
 import { finishRunLegend } from '../run/run-boss';
-import { spendLegendHeart } from '../run/run-end';
 import { closeLegend, startFight } from './legend-control';
+import { createRunPerks } from './run-perks';
 import { LEGENDS, LEGEND_ORDER } from './legend-list';
 
 const isLegendKey = (key: unknown): key is LegendKey => LEGEND_ORDER.some(known => known === key);
@@ -31,16 +32,15 @@ export function startLegend() {
 // забег позвал легенду, см. callRunLegend
 export function openRunLegend() {
   if (!legend.isRun || !legend.key || legend.battle) return;
-  enterLegend(legend.key, runLegendHpShare());
-  legend.battle!.spendHeart = spendLegendHeart;
+  enterLegend(legend.key, runLegendHpShare(), createRunPerks(LEGENDS[legend.key]));
 }
 
-function enterLegend(key: LegendKey, hpShare?: number) {
+function enterLegend(key: LegendKey, hpShare?: number, perks?: BattlePerks) {
   const logic = LEGENDS[key];
   Object.assign(legend, {
     key,
     logic,
-    battle: createBattle(logic, hpShare),
+    battle: createBattle(logic, hpShare, perks),
     stage: 'intro',
     left: LEGEND_INTRO_MS[key],
     isPaused: false,
@@ -52,6 +52,7 @@ export function tickLegend(dt: number) {
   const { logic, battle, stage } = legend;
   if (!logic || !battle || legend.isPaused || stage === 'over') return;
   if (stage === 'fight') {
+    if (legend.isRun) run.calmLeft = Math.max(0, run.calmLeft - dt);
     tickBattle(logic, battle, dt);
     if (battle.status !== 'play') finishFight();
     return;

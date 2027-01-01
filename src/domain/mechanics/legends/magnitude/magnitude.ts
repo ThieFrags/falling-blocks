@@ -8,6 +8,7 @@ import type { Legend } from '../../../arena/legend';
 import { clearRowsWithStrips } from '../../../arena/mechanics/gray-strip';
 import { swingPickaxe } from '../../../arena/mechanics/pickaxe';
 import { aimQueue, createSchedule, setPace } from '../../../arena/mechanics/turn-schedule';
+import { MAGNITUDE_SOUVENIRS } from './magnitude-souvenirs';
 import { magnitudeScenes, showcase } from './magnitude-scenes';
 import { magnitudeTricks } from './magnitude-tricks';
 import {
@@ -26,10 +27,14 @@ const everyPieces = (count: number) => plural(count, 'фигуру', 'фигур
 
 function usePickaxe(battle: MagnitudeBattle) {
   if (!battle.pickaxes || !battle.flyer) return;
-  const block = swingPickaxe(battle.field, battle.flyer);
-  if (!block) return;
+  // с сувениром удар шире, а лишнее бьёт босса «Заточкой»
+  const reach = battle.perks?.pickaxeReach() ?? undefined,
+    broken = swingPickaxe(battle.field, battle.flyer, reach);
+  if (!broken.length) return;
   battle.pickaxes--;
-  emit(battle, { kind: 'picked', block });
+  for (const block of broken) emit(battle, { kind: 'picked', block });
+  battle.perks?.picked(battle, broken);
+  if (battle.status !== 'play') return;
   refreshThreat(battle, true);
   after(battle, MS.pickaxe);
 }
@@ -84,12 +89,13 @@ export const magnitude: Legend<MagnitudeBattle> = {
   beforeSpawn(battle) {
     refreshThreat(battle);
     const { left, dir, turn } = battle.schedule;
-    if (isWarning(battle)) emit(battle, { kind: 'warned', left, to: turn(dir) });
+    if (isWarning(battle) && !battle.isFree) emit(battle, { kind: 'warned', left, to: turn(dir) });
   },
   enterPhase(battle) {
     setPace(battle.schedule, MAGNITUDE.phases[battle.phase].piecesPerTurn);
     after(battle, MS.phase);
   },
+  souvenirs: MAGNITUDE_SOUVENIRS,
   showcase,
   tricks: magnitudeTricks,
   scenes: magnitudeScenes,

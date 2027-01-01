@@ -108,6 +108,8 @@ export const legend: LegendMatch = {
   left: 0,
   isPaused: false,
   isRun: false,
+  move: { hasHit: false, lines: 0, rainbows: [], isTwist: false, isSaved: false },
+  clock: { now: null, past: [] },
 };
 
 // битва с боссом; key: кто сейчас дерётся (null вне боя), mode: 'campaign' или ключ босса

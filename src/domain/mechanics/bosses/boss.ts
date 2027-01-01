@@ -38,7 +38,7 @@ import {
   runBossHealth,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
-import { hasRelic, perk, perkPower } from '../../rules/perks';
+import { damageShare, hasRelic, perk, perkPower } from '../../rules/perks';
 import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
@@ -273,21 +273,9 @@ export const touchesPiece = (item: BossItem) =>
     ),
   );
 
-// сколько прибавляет к удару сборка забега
-function damageShare() {
-  const { dejavu, kick, finish, grudge } = UPGRADES_POWER;
-  const isWeak = boss.hp < boss.maxHp * finish.healthShare;
-  return (
-    (run.isRewound ? perkPower('dejavu', dejavu.damageShare) : 0) +
-    (run.hasHit ? 0 : perkPower('kick', kick.damageShare)) +
-    (isWeak ? perkPower('finish', finish.damageShare) : 0) +
-    Math.min(grudge.maxShare, Math.max(0, run.quietPieces) * perkPower('grudge', grudge.sharePerPiece))
-  );
-}
-
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
-  points *= 1 + damageShare();
+  points *= 1 + damageShare(boss);
   run.hasHit = true;
   run.quietPieces = -1;
   boss.hp = Math.max(0, boss.hp - Math.round(points));

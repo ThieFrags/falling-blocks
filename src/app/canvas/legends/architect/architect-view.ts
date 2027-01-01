@@ -293,6 +293,7 @@ function createScene(): LegendScenery<ArchitectBattle> {
 
 export const architectView: LegendView<ArchitectBattle> = {
   size: VIEW,
+  board: { x: FIELD.x, y: FIELD.y, cell: CELL },
   accent: '#7fb2ff',
   moves: [
     { id: 'draft', name: 'Чертит план' },

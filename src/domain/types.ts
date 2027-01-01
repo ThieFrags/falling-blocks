@@ -3,6 +3,7 @@
 // сразу попадают в проверку.
 import type { AnyBattle } from './arena/battle';
 import type { Legend } from './arena/legend';
+import type { BattleSnapshot } from './arena/snapshot';
 import type { LEGEND_INTRO_MS } from './config/modes/legend-match';
 import type { RHYTHM_MODES } from './config/modes/rhythm-timing';
 import type { RUN_BOSS_HP } from './config/modes/rogue-floors';
@@ -444,6 +445,24 @@ export interface LegendMatch {
   left: number; // мс до конца заставки или концовки
   isPaused: boolean;
   isRun: boolean; // бой на этаже рогалика: есть сердца, после боя забег идёт дальше
+  move: LegendMove;
+  clock: { now: LegendRecord | null; past: LegendRecord[] }; // снимки для «Часов»: now этого хода, past прошлых
+}
+
+// что уже случилось за этот ход, для причмочек
+export interface LegendMove {
+  hasHit: boolean; // боссу досталось
+  lines: number; // сколько рядов собрано последней очисткой
+  rainbows: string[]; // радужные клетки из собранных рядов: какой цвет унесут, пусто: самый частый
+  isTwist: boolean; // T-spin
+  isSaved: boolean; // снимок этого хода уже в прошлом
+}
+
+// бой и всё, что ход меняет в забеге
+export interface LegendRecord {
+  battle: BattleSnapshot;
+  game: Pick<Game, 'combo' | 'dryMoves' | 'lines' | 'rainbowDry'>;
+  run: Pick<Run, 'hasHit' | 'quietPieces' | 'made' | 'fury' | 'furyLeft' | 'furyBlasts'>;
 }
 
 export interface BossFight {

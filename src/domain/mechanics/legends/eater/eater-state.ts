@@ -43,6 +43,8 @@ export interface EaterBattle extends Battle<EaterEvent> {
   mustTurn: boolean; // прыгать было некуда: следующая пасть откроется с другой стороны
 }
 
+export const TNT_MEAL = { t: -1, look: 'tnt' }; // динамит от игрока: не фигура, но еда годная
+
 export const DIGEST_PHASE = 1; // со второй фазы съеденное возвращается
 export const LAST_PHASE = 2; // пасть больше не закрывается
 
@@ -74,7 +76,8 @@ export const openMouth = (battle: EaterBattle): Point[] => (battle.order ? mouth
 // что будет, если сбросить фигуру сейчас: накормит, рассердит или пролетит мимо
 export function foresee(battle: EaterBattle): 'right' | 'wrong' | null {
   if (!battle.order || !willFeed(battle, openMouth(battle))) return null;
-  return battle.flyer!.t === battle.order.t ? 'right' : 'wrong';
+  const { t, isTnt } = battle.flyer!;
+  return isTnt || t === battle.order.t ? 'right' : 'wrong';
 }
 
 // Последняя стадия: три бока закрыты, а в четвёртом открытая пасть. Верная фигура застрянет в ней вместо блока

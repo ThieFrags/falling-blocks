@@ -74,6 +74,7 @@ function drawScene(c: Brush, scene: Scene, battle: SingularityBattle) {
 
 export const singularityView: LegendView<SingularityBattle> = {
   size: { width: WIDTH + 2 * MARGIN, height: HEIGHT + 2 * MARGIN },
+  board: { x: MARGIN, y: MARGIN, cell: CELL },
   accent: '#ffc27a',
   moves: MOVES,
   createScene() {

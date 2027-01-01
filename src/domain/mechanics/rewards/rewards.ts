@@ -105,16 +105,36 @@ const relicOption = (id: RelicId, next: () => void): ChoiceOption => ({
   pick: () => takeRelic(id, next),
 });
 
-// сувенир с босса приходит сразу с одним уровнем: иначе с последнего его не успеть прокачать
-export function offerSouvenirUpgrade(souvenir: SouvenirId, next: () => void) {
-  const options = [
+// что ещё можно прокачать у этих сувениров
+const souvenirUpgrades = (owned: readonly SouvenirId[], next: () => void) => {
+  const isOwn = ({ souvenir }: { souvenir?: SouvenirId }) => !!souvenir && owned.includes(souvenir);
+  return [
     ...keys(UPGRADES)
-      .filter(id => UPGRADES[id].souvenir === souvenir && (run.cards[id] || 0) < UPGRADES[id].max)
+      .filter(id => isOwn(UPGRADES[id]) && (run.cards[id] || 0) < UPGRADES[id].max)
       .map(id => cardOption(id, next)),
     ...keys(RELICS)
-      .filter(id => RELICS[id].souvenir === souvenir && !run.relics.includes(id))
+      .filter(id => isOwn(RELICS[id]) && !run.relics.includes(id))
       .map(id => relicOption(id, next)),
   ];
+};
+
+// За легенду: новых сувениров уже не будет, зато один из своих станет сильнее
+export function offerAnyUpgrade(next: () => void) {
+  const options = shuffle(souvenirUpgrades(run.souvenirs, next)).slice(0, REWARD_CHOICE.souvenirs);
+  if (!options.length) {
+    next();
+    return;
+  }
+  openChoice({
+    title: 'Прокачай сувенир',
+    text: 'Подарок за легенду: один уровень даром',
+    options,
+  });
+}
+
+// сувенир с босса приходит сразу с одним уровнем: иначе с последнего его не успеть прокачать
+export function offerSouvenirUpgrade(souvenir: SouvenirId, next: () => void) {
+  const options = souvenirUpgrades([souvenir], next);
   if (!options.length) {
     next();
     return;

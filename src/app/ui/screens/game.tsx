@@ -1,5 +1,5 @@
 /** игра: поле, панели и плашки вокруг, вопрос и пауза поверх поля */
-import { run } from '../../../domain/state/state';
+import { legend, run } from '../../../domain/state/state';
 import { isBossFight } from '../../../domain/rules/boss';
 import { useGameState } from '../hooks/use-game-state';
 import { BeatBar, isOnHit } from '../panels/beat-bar';
@@ -16,6 +16,7 @@ import { uiState } from '../state';
 export function GameScreen() {
   const isOpen = useGameState(() => uiState.screen === 'game');
   const isRun = useGameState(() => run.active);
+  const isLegend = useGameState(() => legend.battle !== null); // там своя панель предметов и ярость
   const isFight = useGameState(isBossFight);
   return (
     <section className="game" id="gameScreen" data-shake hidden={!isOpen}>
@@ -29,11 +30,11 @@ export function GameScreen() {
           <StreakPanel />
           {isRun && <RunPanel />}
           {isFight && <Curses />}
-          <Messages />
+          {!isLegend && <Messages />}
         </aside>
         <div className="field-column">
           <Well />
-          {isRun && <FuryPanel />}
+          {isRun && !isLegend && <FuryPanel />}
         </div>
         <aside className="side">
           <div className="panel">
@@ -46,7 +47,7 @@ export function GameScreen() {
         {isFight && <BossKit />}
       </div>
       <BeatBar />
-      <Hotbar />
+      {!isLegend && <Hotbar />}
     </section>
   );
 }

@@ -3,7 +3,7 @@ import { TWINS } from '../../../config/modes/legend-twins';
 import { randomInt } from '../../../common/random';
 import type { Point } from '../../../types';
 import { after, emit } from '../../../arena/battle';
-import { fits } from '../../../arena/flight';
+import { fits, queuedOf } from '../../../arena/flight';
 import { blocksWhere, takeBlocks } from '../../../arena/field';
 import { lose } from '../../../arena/legend';
 import { CLEAR_MS, rowDamage } from '../../../arena/mechanics/clear-rows';
@@ -27,9 +27,22 @@ import {
   survivorOf,
 } from './twins-battle';
 
-export function wound(battle: TwinsBattle, side: Side, points: number, at: Point | null = null) {
-  if (woundPart(battle, battle.eyes[side], points, 'rows', at) && battle.status === 'play')
-    closeEye(battle, side);
+export function wound(
+  battle: TwinsBattle,
+  side: Side,
+  points: number,
+  at: Point | null = null,
+  source = 'rows',
+) {
+  if (!woundPart(battle, battle.eyes[side], points, source, at) || battle.status !== 'play') return;
+  closeEye(battle, side);
+  if (battle.perks && battle.flyer) recallFlyer(battle);
+}
+
+// Глаз закрыл сувенир, и фигура ещё летит: она выйдет заново, уже к оставшемуся
+function recallFlyer(battle: TwinsBattle) {
+  battle.queue.next.unshift(queuedOf(battle.flyer!));
+  cutMove(battle);
 }
 
 // вместе с глазом рассыпается и его постройка: играть там больше не придётся
