@@ -1,5 +1,6 @@
 /** Магнитуда: босс, который переворачивает гравитацию */
 import { MAGNITUDE, MAGNITUDE_LOOKS, MAGNITUDE_MS as MS } from '../../../config/modes/legend-magnitude';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { plural } from '../../../common/utils';
 import { after, emit } from '../../../arena/battle';
 import { opposite } from '../../../arena/direction';
@@ -35,7 +36,7 @@ function usePickaxe(battle: MagnitudeBattle) {
 
 export const magnitude: Legend<MagnitudeBattle> = {
   key: 'magnitude',
-  name: 'Магнитуда',
+  name: LEGEND_NAMES.magnitude,
   line: 'Вверх, вниз… Мне всё равно. А тебе?',
   hp: MAGNITUDE.hp,
   size: MAGNITUDE.field,

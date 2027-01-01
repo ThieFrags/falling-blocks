@@ -1,5 +1,6 @@
 /** Близнецы: легендарный босс с двумя глазами и двумя половинами поля */
 import { TWINS } from '../../../config/modes/legend-twins';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { plural, seconds } from '../../../common/utils';
 import { after, emit } from '../../../arena/battle';
 import { fits } from '../../../arena/flight';
@@ -31,7 +32,7 @@ const fallPause = ({ wait, isPair, phase }: TwinsBattle) =>
 
 export const twins: Legend<TwinsBattle> = {
   key: 'twins',
-  name: 'Близнецы',
+  name: LEGEND_NAMES.twins,
   line: 'Эта фигура моя! Нет, моя! А ты что скажешь?',
   hp: TWINS.hp,
   size: TWINS.field,
@@ -63,6 +64,10 @@ export const twins: Legend<TwinsBattle> = {
     drop: 'сброс: до отправки к глазу, на которого показывает стрелка у центра, у пары сразу обе',
   },
   extra: TWINS_EXTRA,
+  setup({ eyes, hp }) {
+    for (const side of SIDES) eyes[side].maxHp = Math.ceil(hp / SIDES.length);
+    shareHealth(eyes, hp, SIDES);
+  },
 
   // в ярости выбирать нечего, поэтому сторона известна уже в «Дальше»
   dress(battle, piece) {

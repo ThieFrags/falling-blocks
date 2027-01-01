@@ -106,6 +106,7 @@ export const legend: LegendMatch = {
   stage: 'over',
   left: 0,
   isPaused: false,
+  isRun: false,
 };
 
 // битва с боссом; key: кто сейчас дерётся (null вне боя), mode: 'campaign' или ключ босса
@@ -173,6 +174,7 @@ export const run: Run = {
   reward: null,
   lives: 0,
   bosses: [],
+  legends: [],
   cards: {}, // причмочка → уровень
   souvenirs: [],
   relics: [],

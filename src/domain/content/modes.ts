@@ -1,7 +1,7 @@
 /** режимы игры: карточки главного меню */
 import type { Mode } from '../types';
 import { plural } from '../common/utils';
-import { RUN_FLOORS } from '../config/modes/rogue-floors';
+import { LEGEND_FLOORS, RUN_FLOORS } from '../config/modes/rogue-floors';
 
 // У каждого режима своя музыка (audio/music/tracks) и вид (canvas/scenery/themes).
 // Вопросы есть только в режиме quiz: о чём спрашивают, какой вид и музыка, решает тема из content/topics.
@@ -37,7 +37,7 @@ const modes = {
   },
   rogue: {
     name: 'Рогалик',
-    info: `забег на ${plural(RUN_FLOORS, 'этаж', 'этажа', 'этажей')}`,
+    info: `забег на ${plural(RUN_FLOORS + LEGEND_FLOORS, 'этаж', 'этажа', 'этажей')}`,
     theme: 'tower',
     track: 'retro',
     music: 'разная',

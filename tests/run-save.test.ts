@@ -4,7 +4,19 @@ import type { ModeKey } from '../src/domain/types';
 import { seededRandom, setRandomSource } from '../src/domain/common/random';
 import { RUN_FLOORS } from '../src/domain/config/modes/rogue-floors';
 import { stage, storage } from '../src/domain/ports/ports';
-import { boss, cat, choice, climb, game, progress, run, tools, upgrader } from '../src/domain/state/state';
+import { ROGUE_FLOORS } from '../src/domain/rules/run-floors';
+import {
+  boss,
+  cat,
+  choice,
+  climb,
+  game,
+  legend,
+  progress,
+  run,
+  tools,
+  upgrader,
+} from '../src/domain/state/state';
 import { keys } from '../src/domain/common/utils';
 import { RELICS, UPGRADES } from '../src/domain/content/cards';
 import { hasRelic, perk, toolCost } from '../src/domain/rules/perks';
@@ -13,7 +25,12 @@ import { continueRun, gameOver, openMenu, startGame } from '../src/domain/mechan
 import { pickChoice, rerollChoice } from '../src/domain/mechanics/rewards/choice';
 import { PEACEFUL, pullLever } from '../src/domain/mechanics/run/doors';
 import { finishRoom } from '../src/domain/mechanics/run/run';
-import { finishRunBoss, nextFloor, startRunBoss } from '../src/domain/mechanics/run/run-boss';
+import {
+  finishRunBoss,
+  finishRunLegend,
+  nextFloor,
+  startRunBoss,
+} from '../src/domain/mechanics/run/run-boss';
 import { savedRun } from '../src/domain/mechanics/run/run-save';
 
 const disk = new Map<string, string>();
@@ -101,14 +118,63 @@ describe.each(['rogue', 'climb'] as const)('сохранение забега: %
   });
 });
 
-it('победа стирает сохранение', () => {
-  begin();
+it('победа стирает сохранение: в рогалике на девятом этаже, в «Подъёме» на шестом', () => {
+  begin('climb');
   while (run.floor < RUN_FLOORS) nextFloor();
-  expect(savedRun('rogue')).not.toBeNull();
+  expect(savedRun('climb')).not.toBeNull();
   startRunBoss();
   finishRunBoss();
   expect(game.state).toBe('over');
+  expect(savedRun('climb')).toBeNull();
+
+  begin('rogue');
+  while (run.floor < ROGUE_FLOORS) nextFloor();
+  expect(savedRun('rogue')?.run.floor).toBe(ROGUE_FLOORS);
+  finishRunLegend(true);
+  expect(game.state).toBe('over');
   expect(savedRun('rogue')).toBeNull();
+});
+
+describe.each([7, 8])('этаж легенды: %i', floor => {
+  it('после загрузки те же легенды, причмочки, лавка, машина и добыча', () => {
+    begin();
+    while (run.floor < floor) nextFloor();
+    const visit = (door: number) => {
+      const seen: unknown[] = [[...run.legends], names()];
+      rerollChoice();
+      seen.push(names());
+      pickChoice(0);
+      seen.push(names());
+      pickChoice(door);
+      seen.push(door ? upgrader.open!.shelf : names());
+      startRunBoss();
+      finishRunLegend(true);
+      seen.push(names());
+      return seen;
+    };
+    for (const door of [0, 1]) {
+      reload();
+      tools.stock.S = 50;
+      expect(run.floor).toBe(floor);
+      const seen = visit(door);
+      reload();
+      tools.stock.S = 50;
+      expect(visit(door)).toEqual(seen);
+    }
+  });
+
+  it('вышел посреди боя с легендой: снова начало этажа с прежними сердцами', () => {
+    begin();
+    run.lives = 3;
+    while (run.floor < floor) nextFloor();
+    startRunBoss();
+    expect(legend.isRun).toBe(true);
+    run.lives = 1;
+    reload();
+    expect(legend.isRun).toBe(false);
+    expect(run).toMatchObject({ floor, lives: 3 });
+    expect(choice.open?.title).toBe('Выбери причмочку');
+  });
 });
 
 it('новый забег заменяет старый только с первой комнаты', () => {
@@ -279,6 +345,8 @@ describe('негодное сохранение пропадает молча', 
     ['неизвестный босс', s => (s.run.bosses[0] = 'nope')],
     ['другое число этажей', s => s.run.bosses.pop()],
     ['этаж за пределом', s => (s.run.floor = 99)],
+    ['этаж легенды без легенд', s => (s.run.floor = 7)],
+    ['неизвестная легенда', s => (s.run.legends = ['nope'])],
     ['сломана фигура', s => (s.game.queue[0] = { t: 99 })],
     ['нет ресурсов', s => delete s.tools.stock],
     ['нет отметок этажа', s => delete s.checkpoint],

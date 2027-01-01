@@ -98,3 +98,93 @@ test('пауза останавливает звук, а выход с неё в
   await expect.poll(sound).toBe('running');
   await expect(page.locator('[data-legend="magnitude"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+// шестой этаж пройден, добычу пропустили: плашка седьмого этажа
+async function reachLegends(page: Page) {
+  const errors = await openGame(page);
+  await page.locator('#modes [data-mode="rogue"]').click();
+  await page.locator('#play').click();
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(async () => {
+    const { run, game } = window.__game.state;
+    Object.assign(run, { floor: 6, lives: 2, legends: ['magnitude', 'twins', 'singularity'] });
+    game.state = 'play';
+    const { nextFloor } = await import('/src/domain/mechanics/run/run-boss.ts' as string);
+    nextFloor();
+  });
+  return errors;
+}
+
+test('рогалик: причмочка, лавка, легенда с сердцами, пауза, добыча и поражение', async ({ page }) => {
+  const errors = await reachLegends(page);
+  const title = page.locator('#choiceTitle');
+  await expect(title).toHaveText('Выбери причмочку', { timeout: 10_000 });
+  await expect(page.locator('#choiceText')).toHaveText('Этаж 7 из 9');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#choiceText')).toContainText('Магнитуда');
+  await page.keyboard.press('Digit1');
+  await expect(title).toHaveText('Лавка');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await expect(page.locator('#legendRun')).toContainText('Этаж 7 из 9');
+  await expect(page.locator('#legendLives .px')).toHaveCount(2);
+
+  // складываем башню, пока не кончится первое сердце
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('Space');
+        return page.locator('#legendLives .px').count();
+      },
+      { timeout: 30_000, intervals: [50] },
+    )
+    .toBe(1);
+  expect(await page.evaluate(() => window.__game.state.legend.battle!.status)).toBe('play');
+
+  await page.keyboard.press('KeyP');
+  await expect(page.locator('#legendLeave')).toHaveText('В меню');
+  await page.locator('#legendNext').click();
+  await page.evaluate(() => {
+    const { battle } = window.__game.state.legend;
+    Object.assign(battle!, { hp: 0, steps: [], flyer: null, status: 'won' });
+    battle!.events.push({ kind: 'won' });
+  });
+  await expect(title).toHaveText('Добыча с босса', { timeout: 15_000 });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'game');
+  await page.locator('#choiceSkip').click();
+  await expect(title).toHaveText('Выбери причмочку', { timeout: 10_000 });
+  await page.locator('#choiceSkip').click();
+  await page.keyboard.press('Digit1');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await page.evaluate(() => {
+    const { battle } = window.__game.state.legend;
+    window.__game.state.run.lives = 0;
+    Object.assign(battle!, { steps: [], flyer: null, status: 'lost' });
+    battle!.events.push({ kind: 'lost', blocks: [] });
+  });
+  await expect(page.locator('#over')).toContainText('Забег окончен', { timeout: 15_000 });
+  await expect(page.locator('#result')).toContainText('8 из 9');
+  await page.locator('#menu').click();
+  await expect(page.locator('#modes [data-mode="rogue"]')).toContainText('лучший этаж: 8 из 9');
+  expect(errors).toEqual([]);
+});
+
+test('рогалик: выход в меню с паузы заканчивает забег', async ({ page }) => {
+  const errors = await reachLegends(page);
+  await page.locator('#choiceSkip').click({ timeout: 10_000 });
+  await page.keyboard.press('Digit2');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await page.keyboard.press('KeyP');
+  await page.locator('#legendLeave').click();
+  await expect(page.locator('#menuScreen')).toBeVisible();
+  expect(await page.evaluate(() => window.__game.state.run.active)).toBe(false);
+  expect(errors).toEqual([]);
+});

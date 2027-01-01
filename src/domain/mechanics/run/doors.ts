@@ -41,8 +41,8 @@ export function openChest() {
 
 export const PEACEFUL: Partial<Record<RoomType, () => void>> = {
   chest: () => keepOffer('chest', openChest),
-  shop: () => keepOffer('shop', openShop),
-  upgrader: () => keepOffer('upgrader', openUpgrader),
+  shop: () => keepOffer('shop', () => openShop(startRunBoss)),
+  upgrader: () => keepOffer('upgrader', () => openUpgrader(startRunBoss)),
 };
 
 // рычаг UPGRADER: загрузка не меняет, где встанет стрелка
