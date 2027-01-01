@@ -34,6 +34,38 @@ const cues = {
       hiss(t, 2400, 0.12, 0.07, audio.sfxBus);
     },
   },
+  tool: {
+    name: 'Сувенир сработал',
+    play(t) {
+      tone(t, 520, 'square', 0.1, 0.08, 780, audio.sfxBus);
+      hiss(t + 0.04, 2000, 0.16, 0.12, audio.sfxBus);
+    },
+  },
+  blast: {
+    name: 'Динамит взорвался',
+    play(t) {
+      tone(t, 130, 'sine', 0.5, 0.45, 32, audio.sfxBus);
+      hiss(t, 900, 0.34, 0.35, audio.sfxBus, 'lowpass');
+    },
+  },
+  flood: {
+    name: 'Вода залила пустоты',
+    play: t => hiss(t, 700, 0.3, 0.45, audio.sfxBus, 'lowpass'),
+  },
+  rewind: {
+    name: 'Ход отмотан',
+    play: t =>
+      [88, 84, 81, 76, 72].forEach((n, k) =>
+        tone(t + k * 0.06, noteToHz(n), 'triangle', 0.16, 0.12, 0, audio.sfxBus),
+      ),
+  },
+  color: {
+    name: 'Цвет ударил босса',
+    play: t =>
+      [72, 79, 84, 91].forEach((n, k) =>
+        tone(t + k * 0.035, noteToHz(n), 'square', 0.07, 0.14, 0, audio.sfxBus),
+      ),
+  },
   phase: {
     name: 'Новая фаза',
     play(t) {
@@ -66,6 +98,13 @@ const cues = {
 export type CommonCueId = keyof typeof cues;
 export const COMMON_CUES: Record<CommonCueId, LegendCue> = cues;
 
+const TOOL_CUES: Record<string, CommonCueId> = {
+  tnt: 'blast',
+  bucket: 'flood',
+  jelly: 'flood',
+  rewind: 'rewind',
+};
+
 // своих событий босса здесь нет, они проходят мимо
 export function reactCommon(event: CommonEvent, play: PlayCue) {
   switch (event.kind) {
@@ -77,6 +116,10 @@ export function reactCommon(event: CommonEvent, play: PlayCue) {
       return play('clear', { power: event.lines });
     case 'damaged':
       return play('hurt');
+    case 'tool':
+      return play(TOOL_CUES[event.tool] ?? 'tool');
+    case 'dimmed':
+      return play('color');
     case 'phase':
     case 'rescued':
     case 'won':

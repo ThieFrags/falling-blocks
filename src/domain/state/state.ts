@@ -38,6 +38,7 @@ export const game: Game = {
   bag: [],
   held: null,
   canHold: true,
+  holds: 0,
   pieces: 0,
   rainbowDry: 0,
   fallTime: 0,
@@ -106,6 +107,9 @@ export const legend: LegendMatch = {
   stage: 'over',
   left: 0,
   isPaused: false,
+  isRun: false,
+  move: { hasHit: false, lines: 0, rainbows: [], isTwist: false, isStick: false, isSaved: false },
+  clock: { now: null, past: [] },
 };
 
 // битва с боссом; key: кто сейчас дерётся (null вне боя), mode: 'campaign' или ключ босса
@@ -173,14 +177,21 @@ export const run: Run = {
   reward: null,
   lives: 0,
   bosses: [],
+  legends: [],
   cards: {}, // причмочка → уровень
   souvenirs: [],
   relics: [],
+  fusions: [],
   trophies: [],
   curse: null,
   crafted: 0, // сколько предметов потрачено, для кузни
   made: 0, // сколько фигур выдано, для заначки палок
   umbrellaUsed: false,
+  loopUsed: false, // «Петля» уже отмотала в этой комнате
+  isRewound: false, // фигура после отмотки ещё не легла, для «Дежавю»
+  hasHit: false, // босса в этом бою уже били, для «С ноги»
+  quietPieces: 0, // фигур подряд без урона, для «Злопамятности»
+  calmLeft: 0, // «Отдышаться»: сколько мс ещё падать медленнее
   shelf: [], // товары в открытой лавке
   shopDry: 0, // этажей подряд без лавки
   heartsBought: 0,
@@ -202,6 +213,8 @@ export const run: Run = {
   junkRaised: 0, // мусорных рядов поднято, для «Моли»
   hardJunkRaised: 0, // то же для «Крепкого мусора»
   startedAt: 0,
+  workshop: null,
+  checkpoint: null, // см. mechanics/run/run-save
 };
 
 // что сейчас на выбор: карточки, двери, товары; null, если выбора нет
@@ -225,7 +238,7 @@ export const cat: Cat = {
 export const prank: PrankState = { next: null, warn: 0, kind: null, left: 0, wait: 0, sway: 0, steps: 0 };
 
 // достижения: done навсегда, count счётчики
-export const progress: Progress = { done: {}, count: {}, phases: [] };
+export const progress: Progress = { done: {}, count: {}, phases: [], fusions: [] };
 
 // «Подъём»: осколки, открытые ступени и покупки в мастерской
 export const climb: Climb = { shards: 0, open: 1, step: 1, best: 0, levels: {} };
@@ -256,5 +269,6 @@ export const settings: Settings = {
   quizTopic: 'nature', // тема «Вопросов»
   quizLevel: 'normal', // сложность «Вопросов», ключ DIFFICULTIES
   bossLevel: 'normal', // сложность битв, ключ DIFFICULTIES
+  runLevel: 'normal', // сложность рогалика, ключ DIFFICULTIES
   bossWins: {}, // побеждённые по отдельности: ключ → номер сложности
 };

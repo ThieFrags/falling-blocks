@@ -10,6 +10,7 @@ import type { EngineHooks } from '../../engine/hooks';
 import { emit } from '../../events/events';
 import { boss, game, quiz, run } from '../../state/state';
 import { hasCat, perkPower } from '../../rules/perks';
+import { rainbowDamage } from '../../rules/fusions';
 import { collides } from '../../engine/pieces';
 import { achieve } from './achievements';
 import { rememberMove } from '../tools/run-tools';
@@ -61,7 +62,10 @@ export const mechanics: EngineHooks = {
   },
 
   pieceSlammed: smashJunk,
-  tntLanded: explodeTnt,
+  tntLanded() {
+    explodeTnt();
+    run.isRewound = false;
+  },
   beforeLock() {
     rememberMove();
     openBox(); // уронили закрытой
@@ -91,7 +95,7 @@ export const mechanics: EngineHooks = {
     damageBoss(damage * heavy + bombs * BOSS_DAMAGE.bomb);
   },
 
-  rainbowBurned: cells => damageBoss(cells * BOSS_DAMAGE.rainbowPerCell),
+  rainbowBurned: cells => damageBoss(cells * rainbowDamage()),
 
   clusterBurned(cells, chain, paint) {
     if (chain === ACHIEVEMENT_GOALS.chainBlasts) achieve('chain');
@@ -105,6 +109,8 @@ export const mechanics: EngineHooks = {
     scoreMove(spin, game.cleared);
     growAcorn();
     if (run.active && hasCat()) catchFish();
+    run.isRewound = false;
+    run.quietPieces++;
   },
 
   beforeHold: () => openBox(true),

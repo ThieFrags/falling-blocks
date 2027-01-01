@@ -6,6 +6,17 @@ let source: RandomSource = Math.random;
 
 export const setRandomSource = (next: RandomSource) => (source = next);
 
+// на время act числа идут через прослойку wrap, потом всё как было
+export function withRandom<T>(wrap: (live: RandomSource) => RandomSource, act: () => T): T {
+  const live = source;
+  source = wrap(live);
+  try {
+    return act();
+  } finally {
+    source = live;
+  }
+}
+
 // число от 0 до 1
 export const dice = () => source();
 export const random = (a: number, b: number) => a + dice() * (b - a);

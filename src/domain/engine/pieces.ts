@@ -1,32 +1,20 @@
 /** фигуры: создание и столкновения */
 import type { ElementKind, Matrix, Piece } from '../types';
-import { dice, randomInt, shuffle } from '../common/random';
+import { shuffle } from '../common/random';
 import { BOARD_COLUMNS, LAST_COLUMN, LAST_ROW } from '../config/shared/board-size';
-import { RAINBOW_CHANCE_STEP } from '../config/shared/color-blasts';
 import { PIECE, SHAPES } from '../config/shared/piece-shapes';
-import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
+import { RELICS_POWER } from '../config/modes/rogue-upgrades';
 import { game, run } from '../state/state';
 import { isGrabbed } from '../rules/boss';
 import { isPure } from '../rules/mode';
-import { colorOf, hasRelic, perkPower } from '../rules/perks';
+import { colorOf, hasRelic, rollRainbow } from '../rules/perks';
 import { hooks } from './hooks';
-
-const CELLS_IN_PIECE = 4;
 
 export function makePiece() {
   if (!game.bag.length) game.bag = shuffle([...SHAPES.keys()]);
   run.made++;
   const t = hasRelic('stick') && run.made % RELICS_POWER.stick.every === 0 ? PIECE.I : game.bag.pop()!;
-  let mark = -1; // какая клетка радужная
-  if (
-    !isPure() &&
-    ++game.rainbowDry * RAINBOW_CHANCE_STEP * (1 + perkPower('star', UPGRADES_POWER.star.chanceShare)) >
-      dice()
-  ) {
-    game.rainbowDry = 0;
-    mark = randomInt(0, CELLS_IN_PIECE - 1);
-  }
-  return createPiece(t, mark, hooks.rollElement());
+  return createPiece(t, isPure() ? -1 : rollRainbow(), hooks.rollElement());
 }
 
 // element: null или 'ice', 'sand', 'lava', см. mechanics/elements

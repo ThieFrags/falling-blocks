@@ -9,16 +9,17 @@ import {
   MIDDLE_COLUMN,
 } from '../../config/shared/board-size';
 import { CAT_MEAL, CAT_MISCHIEF, CAT_WALK } from '../../config/modes/rogue-cat';
-import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
+import { RELICS_POWER, UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { fishEvery } from '../../content/cards';
 import { emit } from '../../events/events';
 import { cat, game, run, tools } from '../../state/state';
 import { isFrozen } from '../../rules/frozen';
 import { isBossRush } from '../../rules/mode';
-import { chargeCount, hasCat, hasRelic, perk } from '../../rules/perks';
+import { chargeCount, hasCat, hasRelic, perk, perkPower } from '../../rules/perks';
 import { cellsWhere, dropCell, topOf } from '../../engine/board';
 import { unstick } from '../../engine/movement';
 import { resolve } from '../../engine/resolve';
+import { damageBoss } from '../bosses/boss';
 
 // Кот гуляет по верхушкам и иногда скидывает блок.
 export function resetCat() {
@@ -124,6 +125,7 @@ export function feedCat() {
   setCatMood('eat', CAT_MEAL.eatMs);
   emit('sparks', eaten);
   eaten.forEach(([x, y]) => (game.grid[y][x] = null));
+  damageBoss(eaten.length * perkPower('claws', UPGRADES_POWER.claws.damagePerBlock));
   emit('sound', 'purr');
   emit('bonus', 'Ням! Кот съел блоков: ' + eaten.length);
   resolve();

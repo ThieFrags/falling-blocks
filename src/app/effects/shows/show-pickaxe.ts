@@ -1,6 +1,6 @@
 /** удары киркой */
 import type { Show } from '../../canvas/field/fx';
-import { PICKAXE_REACH_CELLS } from '../../../domain/config/shared/tool-effects';
+import { pickaxeReach } from '../../../domain/rules/perks';
 import { game } from '../../../domain/state/state';
 import { random, reducedMotion } from '../../common/dom';
 import { speaker } from '../../common/speaker';
@@ -56,7 +56,9 @@ export function drawPickaxe(c: Brush, e: Show<'pickaxe'>, W: number, H: number, 
   const { x, y, s, cracks, sprite } = e.data,
     t = e.t;
   // всё вокруг темнеет, выбранная область остаётся на свету
-  const light = c.createRadialGradient(x, y, s * Math.SQRT2 * (PICKAXE_REACH_CELLS + 0.5), x, y, s * 6);
+  const reach = pickaxeReach(),
+    lit = Math.hypot(reach.x + 0.5, reach.y + 0.5);
+  const light = c.createRadialGradient(x, y, s * lit, x, y, s * 6);
   light.addColorStop(0, 'transparent');
   light.addColorStop(1, `rgba(0,0,0,${0.34 * Math.min(1, t / 120) * Math.min(1, (e.dur - t) / 250)})`);
   c.fillStyle = light;

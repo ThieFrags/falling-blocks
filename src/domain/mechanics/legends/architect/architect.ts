@@ -6,17 +6,19 @@ import {
   REBUILD_MS,
   SECTION,
 } from '../../../config/modes/legend-architect';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { plural } from '../../../common/utils';
 import { after } from '../../../arena/battle';
 import type { Legend } from '../../../arena/legend';
 import { addLedges, deckCells } from '../../../arena/mechanics/ledges';
 import { countLock, planWork } from '../../../arena/mechanics/work-plan';
 import { architectScenes, architectTricks, buildShowcase } from './architect-scenes';
+import { ARCHITECT_SOUVENIRS } from './architect-souvenirs';
 import { type ArchitectBattle, draftWorks, performWorks, settleTurn } from './architect-works';
 
 export const architect: Legend<ArchitectBattle> = {
   key: 'architect',
-  name: 'Архитектор',
+  name: LEGEND_NAMES.architect,
   line: 'Кто вам это так построил? Сейчас переделаем.',
   hp: ARCHITECT.hp,
   size: ARCHITECT.field,
@@ -47,6 +49,7 @@ export const architect: Legend<ArchitectBattle> = {
     battle.deck = addLedges(battle.field, deckCells(x, row, width));
     battle.plan = [planWork({ kind: 'demolish', cells: battle.deck }, FIRST_DEMOLISH_LOCKS)];
   },
+  fallMs: battle => ARCHITECT.fallMs[battle.phase],
   act(battle, action, isRepeat) {
     if (action !== 'power') return false;
     if (!isRepeat) battle.isXray = !battle.isXray;
@@ -66,6 +69,7 @@ export const architect: Legend<ArchitectBattle> = {
     Object.assign(battle, { plan: [], cycle: 0 });
     after(battle, REBUILD_MS);
   },
+  souvenirs: ARCHITECT_SOUVENIRS,
   showcase: buildShowcase,
   tricks: architectTricks,
   scenes: architectScenes,

@@ -35,9 +35,10 @@ import {
   isStalling,
   junkSpeed,
   junkPause,
+  runBossHealth,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
-import { hasRelic, perk } from '../../rules/perks';
+import { damageShare, hasRelic, perk, perkPower } from '../../rules/perks';
 import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
@@ -45,6 +46,7 @@ import { landItem } from './boss-effects';
 import { clearMarks, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
 import { freshTricks, passNotches, stolenTrick, tickTricks } from './boss-tricks';
 import { gainFury } from '../tools/fury';
+import { gainResources } from '../tools/stock';
 import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
 
 // Битва с боссом: ход боя, броски, урон. Что делает каждый предмет, см. boss-effects.
@@ -85,7 +87,7 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
     order = BOSS_ORDER.indexOf(key),
     hp = Math.round(
       run.active
-        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * (difficulty().run.bossHp ?? bossLevel().hp)
+        ? RUN_BOSS_HP[difficulty().run.floors][run.floor - 1] * runBossHealth()
         : b.hp * (isHardBoss() ? HARD_BOSS.hp : 1) * bossLevel().hp,
     );
   Object.assign(boss, {
@@ -133,7 +135,10 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
 export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
   moveBoss(dt);
+  const wasFirstPhase = !boss.isSecondPhase;
   tickPhase(dt);
+  if (wasFirstPhase && boss.isSecondPhase)
+    gainResources(0, perkPower('snack', UPGRADES_POWER.snack.resources));
   tickTricks(dt);
   tickJunk(dt);
   // бонго: фигура приплясывает
@@ -270,6 +275,9 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
+  points *= 1 + damageShare(boss);
+  run.hasHit = true;
+  run.quietPieces = -1;
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });

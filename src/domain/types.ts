@@ -3,6 +3,7 @@
 // сразу попадают в проверку.
 import type { AnyBattle } from './arena/battle';
 import type { Legend } from './arena/legend';
+import type { BattleSnapshot } from './arena/snapshot';
 import type { LEGEND_INTRO_MS } from './config/modes/legend-match';
 import type { RHYTHM_MODES } from './config/modes/rhythm-timing';
 import type { RUN_BOSS_HP } from './config/modes/rogue-floors';
@@ -12,6 +13,7 @@ import type { TOOLS } from './config/shared/tool-prices';
 import type { ACHIEVEMENTS } from './content/achievements';
 import type { BOSSES, THROWABLES } from './content/bosses';
 import type { DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
+import type { FUSIONS } from './content/fusions';
 import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
 import type { MODES } from './content/modes';
@@ -48,6 +50,7 @@ export type ThrowKind = keyof typeof THROWABLES;
 export type TrickKind = ThrowKind | 'swap'; // приём на засечке: те же пакости, что в предметах, и подмена Гада
 export type UpgradeId = keyof typeof UPGRADES;
 export type RelicId = keyof typeof RELICS;
+export type FusionId = keyof typeof FUSIONS;
 export type SouvenirId = ToolKey | 'cat';
 export type RoomType = keyof typeof ROOMS;
 export type RewardKind = keyof typeof DOOR_REWARDS;
@@ -206,6 +209,7 @@ export interface Upgrade {
   icon: IconKey;
   max: number;
   rare?: boolean;
+  souvenir?: SouvenirId; // про этот сувенир: без него не выпадает, а взятая спит
   text(level: number): string;
 }
 export interface Relic {
@@ -213,7 +217,15 @@ export interface Relic {
   build?: string;
   icon: IconKey;
   text: string;
+  souvenir?: SouvenirId;
   legendary?: boolean; // дороже и попадается реже остальных редких
+}
+// две редкие в одной, см. content/fusions
+export interface Fusion {
+  name: string;
+  icon: IconKey;
+  parts: [RelicId, RelicId];
+  text: string;
 }
 export interface Good {
   name: string;
@@ -259,6 +271,7 @@ export interface ChoiceOption {
   note?: string;
   rare?: boolean;
   legendary?: boolean;
+  isFusion?: boolean;
   level?: number;
   max?: number;
   price?: number;
@@ -300,6 +313,7 @@ export interface Machine {
   risk: RiskKey;
   triesLeft: number;
   attempt: Attempt | null;
+  leave: () => void; // куда идём из машины
 }
 
 // голос босса
@@ -326,6 +340,7 @@ export interface Game {
   bag: number[];
   held: HeldPiece | null;
   canHold: boolean;
+  holds: number; // сколько раз уже обменяли эту фигуру
   pieces: number;
   rainbowDry: number;
   fallTime: number;
@@ -439,6 +454,26 @@ export interface LegendMatch {
   stage: 'intro' | 'fight' | 'outro' | 'over';
   left: number; // мс до конца заставки или концовки
   isPaused: boolean;
+  isRun: boolean; // бой на этаже рогалика: есть сердца, после боя забег идёт дальше
+  move: LegendMove;
+  clock: { now: LegendRecord | null; past: LegendRecord[] }; // снимки для «Часов»: now этого хода, past прошлых
+}
+
+// что уже случилось за этот ход, для причмочек
+export interface LegendMove {
+  hasHit: boolean; // боссу досталось
+  lines: number; // сколько рядов собрано последней очисткой
+  rainbows: string[]; // радужные клетки из собранных рядов: какой цвет унесут, пусто: самый частый
+  isTwist: boolean; // T-spin
+  isStick: boolean; // легла палка
+  isSaved: boolean; // снимок этого хода уже в прошлом
+}
+
+// бой и всё, что ход меняет в забеге
+export interface LegendRecord {
+  battle: BattleSnapshot;
+  game: Pick<Game, 'combo' | 'dryMoves' | 'lines' | 'rainbowDry'>;
+  run: Pick<Run, 'hasHit' | 'quietPieces' | 'made' | 'fury' | 'furyLeft' | 'furyBlasts'>;
 }
 
 export interface BossFight {
@@ -551,14 +586,21 @@ export interface Run {
   reward: RewardKind | null;
   lives: number;
   bosses: BossKey[];
+  legends: LegendKey[]; // этажи после Короля; пусто, пока до них не дошли
   cards: Partial<Record<UpgradeId, number>>; // причмочка → уровень
   souvenirs: SouvenirId[]; // предметы крафта и кот
   relics: RelicId[];
+  fusions: FusionId[]; // какие пары из relics сплавлены
   trophies: BossKey[];
   curse: FloorCurse | null;
   crafted: number; // сколько предметов потрачено, для кузни
   made: number; // сколько фигур выдано, для заначки палок
   umbrellaUsed: boolean;
+  loopUsed: boolean; // «Петля» уже отмотала в этой комнате
+  isRewound: boolean; // фигура после отмотки ещё не легла, для «Дежавю»
+  hasHit: boolean; // босса в этом бою уже били, для «С ноги»
+  quietPieces: number; // фигур подряд без урона, для «Злопамятности»; −1: урон был, а фигура ещё не легла
+  calmLeft: number; // «Отдышаться»: сколько мс ещё падать медленнее
   shelf: ShelfItem[]; // товары в открытой лавке
   shopDry: number; // этажей подряд без лавки
   heartsBought: number;
@@ -581,7 +623,42 @@ export interface Run {
   junkRaised: number; // мусорных рядов поднято, для «Моли»
   hardJunkRaised: number; // то же для «Крепкого мусора»
   startedAt: number;
+  workshop: Climb['levels'] | null; // мастерская на начало забега: купленное потом ждёт следующего
+  checkpoint: Checkpoint | null; // null, пока забег ни разу не сохранён
 }
+
+// что уже случилось на этом этаже и не должно повториться после загрузки
+export interface Checkpoint {
+  paid: number; // до какого run.shards осколки уже выданы
+  claimed: string[]; // что уже засчитано в достижения
+  rolls: Record<string, number[]>; // какие случайные числа выпали наградам
+}
+
+// забег на начало этажа, см. mechanics/run/run-save
+export interface SavedRun {
+  version: number;
+  run: Omit<Run, LiveRunKey>;
+  game: Pick<Game, SavedGameKey>;
+  tools: Pick<Tools, 'stock' | 'change' | 'bag'>;
+  cat: Cat;
+  spins: number; // T-spin за партию, для достижения
+  elapsedMs: number;
+  checkpoint: Checkpoint;
+}
+// живёт только внутри комнаты или восстанавливается само
+export type LiveRunKey =
+  | 'active'
+  | 'phase'
+  | 'type'
+  | 'goal'
+  | 'reward'
+  | 'shelf'
+  | 'history'
+  | 'rules'
+  | 'startedAt'
+  | 'checkpoint';
+export type SavedGameKey =
+  'score' | 'lines' | 'pieces' | 'piece' | 'queue' | 'bag' | 'held' | 'rainbowDry' | 'combo' | 'dryMoves';
 
 export interface Cat {
   x: number;
@@ -608,6 +685,7 @@ export interface Progress {
   done: Partial<Record<AchievementId, boolean>>;
   count: Partial<Record<AchievementId, number>>;
   phases: BossKey[]; // чью вторую фазу уже видел: объяснение только в первый раз
+  fusions: FusionId[]; // какие сплавы уже собирал: рецепт виден в обучении
 }
 
 export interface Climb {
@@ -643,5 +721,6 @@ export interface Settings {
   quizTopic: TopicChoice; // тема «Вопросов»
   quizLevel: DifficultyKey; // сложность «Вопросов»
   bossLevel: DifficultyKey; // сложность битв
+  runLevel: DifficultyKey; // сложность рогалика
   bossWins: Partial<Record<BossKey, number>>; // побеждённые по отдельности: ключ → номер сложности
 }

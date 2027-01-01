@@ -105,7 +105,6 @@ export const LISTENERS: Listeners = {
   choiceOpened: () => {
     notifyUi();
     speaker.play('click');
-    if (game.mode === 'rogue') showModeGuideOnce('rogue'); // своего экрана у рогалика нет, первым открывается выбор
   },
   choiceChanged: () => {
     notifyUi();
@@ -142,6 +141,10 @@ export const LISTENERS: Listeners = {
   legendOpened: () => {
     clearMessages();
     openScreen('legend');
+    dropFocus();
+  },
+  legendClosed: () => {
+    openScreen('game');
     dropFocus();
   },
   climbOpened: () => {

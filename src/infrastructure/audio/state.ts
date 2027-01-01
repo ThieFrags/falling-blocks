@@ -7,6 +7,7 @@ export interface AudioState {
   musicBus: GainNode;
   filter: BiquadFilterNode;
   sfxBus: GainNode;
+  mix: GainNode; // музыка и звуки вместе, до ограничителя
   noise: AudioBuffer;
   track: TrackKey;
   step: number;
@@ -16,10 +17,11 @@ export interface AudioState {
 // звук
 export const audio: AudioState = {
   ctx: null,
-  // эти четыре создаёт initAudio вместе с ctx
+  // эти пять создаёт initAudio вместе с ctx
   musicBus: null as unknown as GainNode,
   filter: null as unknown as BiquadFilterNode,
   sfxBus: null as unknown as GainNode,
+  mix: null as unknown as GainNode,
   noise: null as unknown as AudioBuffer,
   track: 'jungle',
   step: 0,

@@ -1,7 +1,7 @@
 /** здоровье по частям: у каждой своё, лишний урон другой не достаётся, общая полоска показывает сумму */
 import type { Point } from '../../types';
 import { keys } from '../../common/utils';
-import { type AnyBattle, hit } from '../battle';
+import { type AnyBattle, boosted, deal } from '../battle';
 
 export interface HealthPart {
   hp: number;
@@ -33,9 +33,9 @@ export function woundPart(
   source: string,
   at: Point | null = null,
 ) {
-  const dealt = Math.min(part.hp, Math.round(points));
+  const dealt = Math.min(part.hp, Math.round(boosted(battle, points, source)));
   if (battle.status !== 'play' || dealt <= 0) return false;
   part.hp -= dealt;
-  hit(battle, dealt, source, at);
+  deal(battle, dealt, source, at);
   return !part.hp;
 }

@@ -1,7 +1,7 @@
 /** плашки сбоку от поля */
 import { useLayoutEffect, useRef } from 'react';
-import { squareText } from '../../../domain/common/utils';
-import { PICKAXE_REACH_CELLS } from '../../../domain/config/shared/tool-effects';
+import { areaText } from '../../../domain/common/utils';
+import { pickaxeReach } from '../../../domain/rules/perks';
 import { BOSSES, describeTrick } from '../../../domain/content/bosses';
 import { PRANKS } from '../../../domain/content/pranks';
 import { boss, game, prank, progress, quiz } from '../../../domain/state/state';
@@ -162,7 +162,7 @@ function AimHint() {
   return (
     isAiming && (
       <div id="aim">
-        Кирка: выбери квадрат {squareText(PICKAXE_REACH_CELLS)}. Стрелки и Enter или клик, Esc отмена
+        Кирка: выбери область {areaText(pickaxeReach())}. Стрелки и Enter или клик, Esc отмена
       </div>
     )
   );

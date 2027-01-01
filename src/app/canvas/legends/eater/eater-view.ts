@@ -58,6 +58,7 @@ const FEET = 65; // строка ступней в спрайте
 
 export const eaterView: LegendView<EaterBattle> = {
   size: SIZE,
+  board: { x: SIDE, y: TOP, cell: CELL },
   accent: ACCENT,
   moves: EATER_MOVES,
   createScene() {

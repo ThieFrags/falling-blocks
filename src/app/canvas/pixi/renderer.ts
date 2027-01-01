@@ -14,6 +14,9 @@ interface Layer {
   size: { width: number; height: number };
 }
 
+const COPIES_TRIED = 5;
+const COPIES_TOO_LONG_MS = 50; // уже ясно, что медленно: дальше не меряем
+
 export type Painter = (c: PageBrush) => void;
 
 export interface PixiPainter {
@@ -21,6 +24,7 @@ export interface PixiPainter {
   record: (canvas: HTMLCanvasElement, draw: Painter) => () => void;
   forget: (canvas: HTMLCanvasElement) => void; // холст стёрли мимо PixiJS
   isLost: () => boolean;
+  copyMs: () => number; // сколько стоит показать на странице один кадр во всё окно
   destroy: () => void;
 }
 
@@ -76,6 +80,29 @@ export async function createPixiPainter(): Promise<PixiPainter> {
     return layer;
   }
 
+  // В Firefox копия может идти через память процессора, и тогда она дороже самого рисунка.
+  // Браузер ждёт её на месте, поэтому время видно обычными часами.
+  function copyMs() {
+    const canvas = Object.assign(el('canvas'), { width: innerWidth, height: innerHeight }),
+      c = canvas.getContext('2d')!,
+      layer = createLayer();
+    layer.size = { width: canvas.width, height: canvas.height };
+    let [spent, copies] = [0, 0];
+    // первая копия не в счёт: браузер только готовится
+    for (let i = 0; i <= COPIES_TRIED && spent < COPIES_TOO_LONG_MS; i++) {
+      layer.brush.reset();
+      layer.brush.fillRect(i, 0, canvas.width, canvas.height); // каждый раз новый кадр, иначе браузер отдаст прошлый
+      render(layer);
+      const start = performance.now();
+      copyTo(c, layer.size);
+      if (!i) continue;
+      spent += performance.now() - start;
+      copies++;
+    }
+    layer.stage.destroy({ children: true });
+    return spent / copies;
+  }
+
   const shown = new WeakMap<HTMLCanvasElement, string>();
 
   // Эффект по ходу рисования может изменить игру, а та сразу перерисует окно: у вложенного рисунка своя кисть
@@ -106,6 +133,7 @@ export async function createPixiPainter(): Promise<PixiPainter> {
     },
     forget: canvas => void shown.delete(canvas),
     isLost: () => renderer.context.isLost,
+    copyMs,
     destroy() {
       document.fonts.removeEventListener('loadingdone', textures.forgetTexts);
       for (const { stage } of layers) stage.destroy({ children: true });

@@ -95,9 +95,7 @@ test('в забеге цена меняется сразу, бонус вход�
   await level('powder', 2);
   const dynamite = page.locator('#tool-tnt');
   const cost = TOOLS.tnt.cost.Y!;
-  await expect(dynamite).toHaveAccessibleName(
-    `Динамит: порох ${cost - 2 * UPGRADES_POWER.powder.cheaperByGunpowder}`,
-  );
+  await expect(dynamite).toHaveAccessibleName(`Динамит: порох ${cost - 2 * UPGRADES_POWER.powder.cheaperBy}`);
   await click('+10 каждого ресурса');
   await dynamite.click();
   await page.keyboard.press('Space');
@@ -131,7 +129,7 @@ test('лавка учитывает скидку, босс — ступень и
   await click('← В каталог');
   await scene('boss');
   await page.getByLabel('Режим и сложность').selectOption('10');
-  await page.getByRole('combobox', { name: 'Этаж', exact: true }).selectOption('6');
+  await page.getByRole('combobox', { name: 'Этаж', exact: true }).selectOption('7');
   await click('Запустить тест');
   await expect(page.locator('#bossName')).toHaveText('Король Черепан');
   await expect(page.locator('#runPanel')).toHaveAttribute('title', 'Подъём, ступень 10');

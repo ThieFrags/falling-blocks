@@ -1,5 +1,6 @@
 /** Близнецы: легендарный босс с двумя глазами и двумя половинами поля */
 import { TWINS } from '../../../config/modes/legend-twins';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { plural, seconds } from '../../../common/utils';
 import { after, emit } from '../../../arena/battle';
 import { fits } from '../../../arena/flight';
@@ -18,6 +19,7 @@ import {
   survivorOf,
 } from './twins-battle';
 import { control, send, settlePartner } from './twins-control';
+import { TWINS_SOUVENIRS } from './twins-souvenirs';
 import { TWINS_SCENES, TWINS_TRICKS, showTwins } from './twins-scenes';
 
 const fallPause = ({ wait, isPair, phase }: TwinsBattle) =>
@@ -29,9 +31,12 @@ const fallPause = ({ wait, isPair, phase }: TwinsBattle) =>
         ? TWINS.rageFallMs
         : TWINS.sentFallMs;
 
+// верхняя из пары летит по своим часам, а причмочки действуют на обеих
+const pairFallMs = ({ perks }: TwinsBattle) => TWINS.pairFallMs * (perks?.fallShare() ?? 1);
+
 export const twins: Legend<TwinsBattle> = {
   key: 'twins',
-  name: 'Близнецы',
+  name: LEGEND_NAMES.twins,
   line: 'Эта фигура моя! Нет, моя! А ты что скажешь?',
   hp: TWINS.hp,
   size: TWINS.field,
@@ -40,13 +45,13 @@ export const twins: Legend<TwinsBattle> = {
       name: 'Кому достанется?',
       from: 1,
       rule: `Фигура ждёт в центре, а ты решаешь, какому глазу её отдать. Глаз, которого обходили ${plural(TWINS.ignoredMoves, 'ход', 'хода', 'ходов')} подряд, толкает свою постройку к середине.`,
-      help: `Ряд наверху ранит верхний глаз, внизу нижний. Следи за веками, их считают и значки рядом: чем шире открыт глаз, тем ближе толчок. Через ${seconds(TWINS.waitMs)} фигура улетит сама.`,
+      help: `Ряд наверху ранит верхний глаз, внизу нижний. Следи за веками, их считают и значки рядом: чем шире открыт глаз, тем ближе толчок. Через ${seconds(TWINS.waitMs[TWINS_PHASE.choice])} фигура улетит сама.`,
     },
     {
       name: 'В один голос',
       from: TWINS.unisonHealthShare,
       rule: `Глаза моргают вместе, и ${plural(TWINS.pairMoves, 'ход', 'хода', 'ходов')} подряд фигура раздваивается: одна летит вверх, другая вниз. Потом ${plural(TWINS.singleMoves, 'обычный ход', 'обычных хода', 'обычных ходов')}, и всё сначала.`,
-      help: 'Пара двигается вместе, и помеха одной держит обеих. Посади первую стрелкой в её сторону, и вторая освободится.',
+      help: `Пара двигается вместе, и помеха одной держит обеих. Посади первую стрелкой в её сторону, и вторая освободится. Одиночная ждёт в центре меньше: ${seconds(TWINS.waitMs[TWINS_PHASE.unison])}.`,
     },
     {
       name: 'Ярость',
@@ -63,6 +68,10 @@ export const twins: Legend<TwinsBattle> = {
     drop: 'сброс: до отправки к глазу, на которого показывает стрелка у центра, у пары сразу обе',
   },
   extra: TWINS_EXTRA,
+  setup({ eyes, hp }) {
+    for (const side of SIDES) eyes[side].maxHp = Math.ceil(hp / SIDES.length);
+    shareHealth(eyes, hp, SIDES);
+  },
 
   // в ярости выбирать нечего, поэтому сторона известна уже в «Дальше»
   dress(battle, piece) {
@@ -86,7 +95,10 @@ export const twins: Legend<TwinsBattle> = {
       return down;
     }
     const survivor = survivorOf(battle);
-    if (!survivor) battle.wait = { left: TWINS.waitMs, limit: TWINS.waitMs };
+    if (!survivor) {
+      const limit = TWINS.waitMs[battle.phase];
+      battle.wait = { left: limit, limit };
+    }
     return launchAtCenter(battle.field, piece, survivor ?? 'down');
   },
 
@@ -104,7 +116,10 @@ export const twins: Legend<TwinsBattle> = {
 
   tick(battle, dt) {
     if (battle.wait && holdAtCenter(battle, battle.wait, dt)) send(battle, favouriteOf(battle));
-    if (battle.partner && fallPartner(battle.field, battle.partner, dt, TWINS.pairFallMs))
+    if (
+      battle.partner &&
+      fallPartner(battle.field, battle.partner, dt, pairFallMs(battle), battle.perks?.landingMs())
+    )
       settlePartner(battle);
   },
 
@@ -141,6 +156,7 @@ export const twins: Legend<TwinsBattle> = {
     }
   },
 
+  souvenirs: TWINS_SOUVENIRS,
   showcase: showTwins,
   tricks: TWINS_TRICKS,
   scenes: TWINS_SCENES,

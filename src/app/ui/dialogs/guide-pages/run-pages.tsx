@@ -1,6 +1,6 @@
 /** правила забега: рогалик и «Подъём» */
 import { decimal, keys, percent, plural, seconds } from '../../../../domain/common/utils';
-import { RUN_FLOORS } from '../../../../domain/config/modes/rogue-floors';
+import { LEGEND_FLOORS, RANDOM_LEGENDS } from '../../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../../domain/config/modes/rogue-fury';
 import { RELIC_LIMIT, REWARD_CHOICE } from '../../../../domain/config/modes/rogue-rewards';
 import { SHOP_PRICES } from '../../../../domain/config/modes/rogue-shop-prices';
@@ -13,12 +13,18 @@ import {
   FLOOR_CURSES,
   RELICS,
   ROOMS,
+  SOUVENIRS,
   UPGRADES,
   runIncome,
 } from '../../../../domain/content/cards';
+import { FUSIONS } from '../../../../domain/content/fusions';
+import { LEGEND_NAMES } from '../../../../domain/content/legends';
 import { CLIMB_STEPS } from '../../../../domain/content/climb';
+import { CLIMB_FLOORS, ROGUE_FLOORS } from '../../../../domain/rules/run-floors';
 import { PRANKS } from '../../../../domain/content/pranks';
 import { RISKS } from '../../../../domain/content/risks';
+import { progress } from '../../../../domain/state/state';
+import type { FusionId } from '../../../../domain/types';
 import { icon } from '../../../canvas/sprites/icons';
 import { keysOf } from '../../key-names';
 import { ToolHelp } from '../tool-help';
@@ -45,6 +51,15 @@ function BuildRow({ build }: { build: string }) {
   );
 }
 
+function FusionRow({ id }: { id: FusionId }) {
+  const { name, text, parts } = FUSIONS[id];
+  if (!progress.fusions.includes(id))
+    return <Row of={{ icon: 'lock' }} name="???" text="Этот сплав ты ещё не собирал" />;
+  return (
+    <Row of={FUSIONS[id]} name={name} text={`${parts.map(part => RELICS[part].name).join(' + ')}. ${text}`} />
+  );
+}
+
 export const RUN_PAGES: GuidePage[] = [
   {
     title: 'Забег',
@@ -61,12 +76,14 @@ export const RUN_PAGES: GuidePage[] = [
       });
     },
     text: () => [
-      `${RUN_FLOORS} этажей, на каждом две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
+      `В рогалике ${plural(ROGUE_FLOORS, 'этаж', 'этажа', 'этажей')}, в «Подъёме» ${CLIMB_FLOORS}. До Короля Черепана на каждом две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
       'За первую комнату выбираешь причмочку, потом одну из двух дверей.',
       `За комнатой ждёт награда: ${Object.values(DOOR_REWARDS)
         .map(r => `${r.name} (${r.text.toLowerCase()})`)
         .join(' или ')}. За второй дверью бывают лавка, сундук или UPGRADER, там боя нет.`,
       'Завалило: теряешь сердце, и верх поля сгорает. Сердца кончились, и забег окончен.',
+      `После Короля ждут легенды, комнат с боем там нет. В рогалике их ${LEGEND_FLOORS}: ${plural(RANDOM_LEGENDS, 'случайная', 'случайные', 'случайных')} и ${LEGEND_NAMES.singularity}. В «Подъёме» все, ${LEGEND_NAMES.singularity} тоже последняя. Потерял сердце: поле очищается целиком, а здоровье босса остаётся. Как там работают сувениры, написано на странице «Сборка на легендах».`,
+      'Забег сохраняется в начале каждого этажа. Вышел посреди этажа: «Продолжить» вернёт к его началу.',
     ],
   },
   {
@@ -88,12 +105,47 @@ export const RUN_PAGES: GuidePage[] = [
     rows: () => BUILDS.map(build => build && <BuildRow key={build} build={build} />),
   },
   {
+    title: 'Крафт причмочек',
+    text: () => [
+      'Некоторые редкие причмочки сливаются в одну. Есть одна часть: на карточке второй написано «Сольётся с…», и попадается она чаще.',
+      'Обе части у тебя: за босса среди редких лежит карточка «Сплав». Возьмёшь её, и новой редкой в этот раз не будет.',
+      'Обе причмочки работают внутри как раньше, сплав добавляет своё и занимает одно место вместо двух.',
+      'Разобрать сплав или поставить его в UPGRADER нельзя. Рецепт открывается здесь, когда соберёшь его в первый раз.',
+    ],
+    rows: () => keys(FUSIONS).map(id => <FusionRow key={id} id={id} />),
+  },
+  {
     title: 'Сувениры',
     text: () => [
       `Предметы крафта и кот в забеге это сувениры. На старте выбираешь один из ${REWARD_CHOICE.souvenirs}, потом ещё по одному за каждого второго босса.`,
       `Ресурсов меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}. Трать с умом.`,
     ],
     rows: () => keys(TOOLS).map(tool => <ToolHelp key={tool} tool={tool} />),
+  },
+  {
+    title: 'Прокачка сувениров',
+    text: () => [
+      'У каждого сувенира три своих причмочки: дешевле, сильнее и больше. Выпадают, только когда он у тебя есть.',
+      'Одна карточка на выбор всегда про твой сувенир. А сувенир с босса сразу приходит с одной причмочкой.',
+      'Проиграл сувенир в UPGRADER, и его причмочки спят, пока он не вернётся.',
+    ],
+    rows: () =>
+      keys(SOUVENIRS).map(id => {
+        const about = [...Object.values(UPGRADES), ...Object.values(RELICS)].filter(c => c.souvenir === id);
+        const text = about.map(c => c.name).join(', ');
+        return <Row key={id} of={SOUVENIRS[id]} name={SOUVENIRS[id].name} text={text} />;
+      }),
+  },
+  {
+    title: 'Сборка на легендах',
+    text: () => [
+      'Сувениры и причмочки идут в бой с легендой вместе с тобой. Ход на сувенир не тратится.',
+      'Блоки на поле двигают и ломают только сувениры. Цветной взрыв и радуга бьют босса, а сами блоки остаются и тускнеют: второй раз они не ударят.',
+      `Ярость считает фигуры, а не время: ${plural(FURY.blasts, 'следующая фигура бьёт', 'следующие фигуры бьют', 'следующих фигур бьют')} вдвое сильнее.`,
+      'Комбо это ходы подряд, в которые боссу досталось.',
+      'Кирка бьёт сразу в ближайший блок на пути фигуры, целиться не нужно. Часы отматывают и поле, и здоровье босса, но не дальше начала фазы.',
+      'Если босс сам занял клавишу ярости или кота, они переезжают, новая клавиша написана на кнопке. За победу над легендой один из сувениров прокачаешь даром.',
+    ],
   },
   {
     title: 'Кот, ярость и живые фигуры',
@@ -137,9 +189,10 @@ export const RUN_PAGES: GuidePage[] = [
 export const CLIMB_PAGE: GuidePage = {
   title: 'Подъём',
   text: () => [
-    'Тот же рогалик, но сложнее, и между забегами копятся осколки. Их дают комнаты, боссы и победа, при проигрыше они остаются.',
+    `Тот же рогалик, но сложнее и длиннее: ${plural(CLIMB_FLOORS, 'этаж', 'этажа', 'этажей')}, на них все обычные боссы и все легенды.`,
+    'Между забегами копятся осколки. Их дают комнаты, боссы и победа, при проигрыше они остаются.',
     'В мастерской осколки меняются на покупки навсегда.',
-    `Победа открывает следующую из ${CLIMB_STEPS.length} ступеней. Усложнения складываются: на пятой действуют все первые пять.`,
+    `Победа открывает следующую из ${CLIMB_STEPS.length} ступеней. Усложнения складываются: на пятой действуют все первые пять. На легендах из боевых усложнений работают только «Толстые шкуры».`,
     'Дальше правила забега, они те же, что в рогалике.',
   ],
   rows: () =>
