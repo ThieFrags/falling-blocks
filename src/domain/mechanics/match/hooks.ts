@@ -109,6 +109,7 @@ export const mechanics: EngineHooks = {
     growAcorn();
     if (run.active && hasCat()) catchFish();
     run.isRewound = false;
+    run.quietPieces++;
   },
 
   beforeHold: () => openBox(true),

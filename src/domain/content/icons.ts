@@ -112,6 +112,7 @@ export const ICONS = {
   sign: '........ tttttttt tNNtNNNt tttttttt tNNNtNNt tttttttt ...nn... ...nn...',
   bowl: '........ ........ ........ n......n nNNNNNNn .nttttn. ..nnnn.. ........',
   rail: '.l....l. .lnnnnl. .l....l. .lnnnnl. .l....l. .lnnnnl. .l....l. .lnnnnl.',
+  hand: '..t.t... .ttttt.. .ttttt.t .ttttttt .tttttt. ..ttttt. ..bbbb.. ..bbbb..',
   claws: 'w..w..w. ww.ww.ww .w..w..w .ww.ww.w ..w..w.w ..w..w.. ...w..w. ........',
   fridge: '.llllll. .lwwwgl. .lwwwgl. .llllll. .lwwwgl. .lwwwgl. .lwwwll. .d....d.',
   tap: '..rrr... ...o.... .oooooo. oooooooo oo....oo ......oo ........ ......b.',

@@ -50,6 +50,9 @@ export function resetRun(prepareRun?: () => void) {
     umbrellaUsed: false,
     loopUsed: false,
     isRewound: false,
+    hasHit: false,
+    quietPieces: 0,
+    calmLeft: 0,
     shelf: [],
     shopDry: 0,
     heartsBought: 0,
@@ -115,6 +118,7 @@ export function beginRun() {
 
 export function tickRun(dt: number) {
   tickFury(dt);
+  run.calmLeft = Math.max(0, run.calmLeft - dt);
   const { rising } = difficulty().run;
   if (
     rising &&

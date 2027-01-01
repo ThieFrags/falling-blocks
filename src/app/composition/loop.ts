@@ -90,6 +90,7 @@ export function fallDelay() {
     (fx.shows.length ? FALL_PAUSE_UNDER_EFFECT : 1) * // за анимацией хуже видно, поэтому чуть медленнее
     (hasCurse('mic') ? BOSS_ITEMS.mic.fallPause : 1) *
     (1 + UPGRADES_POWER.feather.fallPauseShare * perk('feather')) *
+    (run.calmLeft > 0 ? UPGRADES_POWER.breather.fallPause : 1) *
     (floorCurse('haste') ? 1 - HASTE_CURSE_SHARE : 1);
   if (game.state !== 'quiz') return quiz.hasteLeft ? normal / SKIP_PENALTY.haste : normal;
   return Math.max(normal, questionPace().fallPauseMs);

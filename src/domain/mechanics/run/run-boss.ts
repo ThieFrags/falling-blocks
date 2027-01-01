@@ -31,6 +31,8 @@ export function startRunBoss() {
   run.umbrellaUsed = false;
   run.loopUsed = false;
   run.isRewound = false;
+  run.hasHit = false;
+  run.quietPieces = 0;
   const legend = floorLegend();
   if (legend) {
     game.state = 'idle'; // бой идёт на своей арене, обычное поле ждёт
