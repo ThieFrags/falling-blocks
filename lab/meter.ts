@@ -1,25 +1,24 @@
-/** индикатор уровня: что уходит в колонки и нет ли перегрузки */
+/** индикатор уровня: насколько громко складываются звуки */
 import { audio } from '../src/infrastructure/audio/state';
 
 const WINDOW = 8192; // отсчётов: с запасом на долгий кадр, чтобы не пропустить короткий пик
 
 export const meter = {
   level: 0, // пик за последние мгновения
-  peak: 0, // самый громкий с последнего сброса; 1 это 0 дБ, выше звук хрипит
+  peak: 0, // самый громкий с последнего сброса; 1 это 0 дБ, выше работает ограничитель
   peakAt: '', // где он был
 };
 
 export const wave = new Float32Array(WINDOW);
 let analyser: AnalyserNode | null = null;
 
-// Слушаем там же, где игра отдаёт звук: музыка после фильтра и все эффекты вместе.
+// Слушаем до ограничителя, музыку после фильтра и все эффекты вместе: после него перегрузку уже не увидеть.
 export function connectMeter() {
   const { ctx } = audio;
   if (!ctx || analyser) return;
   analyser = ctx.createAnalyser();
   analyser.fftSize = WINDOW;
-  audio.filter.connect(analyser);
-  audio.sfxBus.connect(analyser);
+  audio.mix.connect(analyser);
 }
 
 export function readMeter(place: () => string) {
