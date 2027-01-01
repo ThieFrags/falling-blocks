@@ -125,8 +125,7 @@ describe('«Подъём»', () => {
       expect([legend.key, legend.battle!.maxHp]).toEqual([key, LEGENDS[key].hp * CLIMB_RULES.boss.hp]);
       const before = climb.shards;
       beat();
-      const paid = SHARDS.boss + SHARDS.bossPerFloor * (8 + i);
-      expect(climb.shards - before).toBe(key === 'singularity' ? paid + SHARDS.win : paid);
+      expect(climb.shards - before).toBe(SHARDS.legend + (key === 'singularity' ? SHARDS.win : 0));
       if (key !== 'singularity') skipChoice();
     }
     expect([game.state, run.floor]).toEqual(['over', 13]);

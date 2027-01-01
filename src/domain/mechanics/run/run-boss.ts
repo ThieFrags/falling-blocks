@@ -51,13 +51,11 @@ export function startRunBoss() {
   boss.springReady = hasTrophy('clown');
 }
 
-const payForBoss = () => earnShards('boss', run.floor * SHARDS.bossPerFloor);
-
 export function finishRunBoss() {
   const key = boss.key!;
   leaveBoss();
   if (run.lives === 1) achieve('brink');
-  payForBoss();
+  earnShards('boss', run.floor * SHARDS.bossPerFloor);
   game.grid = game.grid.map(r => r.map(() => null));
   run.trophies.push(key);
   run.curse = null;
@@ -90,7 +88,7 @@ export function finishRunBoss() {
 export function finishRunLegend(isWon: boolean) {
   run.phase = 'done';
   if (isWon && run.lives === 1) achieve('brink');
-  if (isWon) payForBoss();
+  if (isWon) earnShards('legend');
   if (!isWon || run.floor === runFloors()) finishRun(isWon);
   else keepOffer('loot', () => offerRelics('Добыча с босса', nextFloor));
 }

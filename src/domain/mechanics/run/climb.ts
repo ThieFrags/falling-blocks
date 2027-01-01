@@ -25,7 +25,7 @@ export function selectClimbStep(step: number) {
   saveClimb();
 }
 
-export function earnShards(kind: 'room' | 'boss' | 'win', extra = 0) {
+export function earnShards(kind: 'room' | 'boss' | 'legend' | 'win', extra = 0) {
   if (!run.climb) return;
   const n = Math.round((SHARDS[kind] + extra) * (1 + SHARDS.stepShare * (run.step - 1)));
   run.shards += n;

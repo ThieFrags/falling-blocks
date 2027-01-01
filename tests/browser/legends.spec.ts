@@ -224,9 +224,9 @@ test('«Подъём»: 13-й этаж, победа над Сингулярно
   });
   await expect(page.locator('#over')).toContainText('Забег пройден!', { timeout: 20_000 });
   await expect(page.locator('#result')).toContainText('13 из 13');
-  await expect(page.locator('#result')).toContainText('+38');
+  await expect(page.locator('#result')).toContainText('+24');
   await page.locator('#start').click();
-  await expect(page.locator('#climbShards')).toHaveText('38');
+  await expect(page.locator('#climbShards')).toHaveText('24');
   await expect(page.locator('#climbContinue')).toHaveCount(0);
   await expect(page.locator('.climb-step').nth(1)).toBeEnabled();
   expect(errors).toEqual([]);
