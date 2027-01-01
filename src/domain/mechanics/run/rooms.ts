@@ -65,6 +65,8 @@ export function startRoom(type: RoomType, reward: RewardKind | null = null) {
     linesAt: game.lines,
     smashed: 0,
     umbrellaUsed: false,
+    loopUsed: false,
+    isRewound: false,
     siege: SURVIVE_ROOM.firstRowMs,
   });
   const { floors, garbage } = difficulty().run;

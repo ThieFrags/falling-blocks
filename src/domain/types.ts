@@ -206,6 +206,7 @@ export interface Upgrade {
   icon: IconKey;
   max: number;
   rare?: boolean;
+  souvenir?: SouvenirId; // про этот сувенир: без него не выпадает, а взятая спит
   text(level: number): string;
 }
 export interface Relic {
@@ -213,6 +214,7 @@ export interface Relic {
   build?: string;
   icon: IconKey;
   text: string;
+  souvenir?: SouvenirId;
   legendary?: boolean; // дороже и попадается реже остальных редких
 }
 export interface Good {
@@ -559,6 +561,8 @@ export interface Run {
   crafted: number; // сколько предметов потрачено, для кузни
   made: number; // сколько фигур выдано, для заначки палок
   umbrellaUsed: boolean;
+  loopUsed: boolean; // «Петля» уже отмотала в этой комнате
+  isRewound: boolean; // фигура после отмотки ещё не легла, для «Дежавю»
   shelf: ShelfItem[]; // товары в открытой лавке
   shopDry: number; // этажей подряд без лавки
   heartsBought: number;

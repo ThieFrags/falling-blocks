@@ -51,7 +51,7 @@ export function offerStartSouvenirs(next: () => void) {
 // за босса: один на выбор; всё уже собрано, идём дальше
 export function offerSouvenirs(
   title: string,
-  next: () => void,
+  next: (taken?: SouvenirId) => void,
   pool: readonly SouvenirId[] = keys(SOUVENIRS),
 ) {
   const options = missing(pool).slice(0, REWARD_CHOICE.souvenirs);
@@ -68,7 +68,7 @@ export function offerSouvenirs(
       rare: true,
       pick() {
         takeSouvenir(id);
-        next();
+        next(id);
       },
     })),
   });

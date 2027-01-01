@@ -95,9 +95,7 @@ test('в забеге цена меняется сразу, бонус вход�
   await level('powder', 2);
   const dynamite = page.locator('#tool-tnt');
   const cost = TOOLS.tnt.cost.Y!;
-  await expect(dynamite).toHaveAccessibleName(
-    `Динамит: порох ${cost - 2 * UPGRADES_POWER.powder.cheaperByGunpowder}`,
-  );
+  await expect(dynamite).toHaveAccessibleName(`Динамит: порох ${cost - 2 * UPGRADES_POWER.powder.cheaperBy}`);
   await click('+10 каждого ресурса');
   await dynamite.click();
   await page.keyboard.press('Space');
