@@ -546,7 +546,7 @@ export const TROPHIES: Record<BossKey, Trophy> = {
     spin: 'vinyl',
     text: `Каждые ${plural(TROPHIES_POWER.robot.every, 'фигуру', 'фигуры', 'фигур')} одна падает динамитом`,
   },
-  king: { name: 'Корона Черепана', spin: 'lock', text: 'Забег пройден' },
+  king: { name: 'Корона Черепана', spin: 'lock', text: 'Король повержен' },
 };
 
 // комнаты: goal ставит цель, text её описывает

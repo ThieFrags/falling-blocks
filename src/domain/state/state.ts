@@ -107,6 +107,7 @@ export const legend: LegendMatch = {
   stage: 'over',
   left: 0,
   isPaused: false,
+  isRun: false,
 };
 
 // битва с боссом; key: кто сейчас дерётся (null вне боя), mode: 'campaign' или ключ босса
@@ -174,6 +175,7 @@ export const run: Run = {
   reward: null,
   lives: 0,
   bosses: [],
+  legends: [],
   cards: {}, // причмочка → уровень
   souvenirs: [],
   relics: [],
@@ -208,6 +210,8 @@ export const run: Run = {
   junkRaised: 0, // мусорных рядов поднято, для «Моли»
   hardJunkRaised: 0, // то же для «Крепкого мусора»
   startedAt: 0,
+  workshop: null,
+  checkpoint: null, // см. mechanics/run/run-save
 };
 
 // что сейчас на выбор: карточки, двери, товары; null, если выбора нет

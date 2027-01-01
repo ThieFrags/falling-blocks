@@ -71,6 +71,7 @@ export interface GameEvents {
   setupOpened: void;
   battleOpened: void;
   legendOpened: void;
+  legendClosed: void; // бой в забеге кончился, дальше карточки или итоги
   climbOpened: void;
   themeChanged: void;
 }

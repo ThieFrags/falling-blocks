@@ -106,6 +106,17 @@
   color: var(--accent);
   font: 600 0.9rem var(--display);
 }
+#legendRun {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--accent);
+  font: 600 0.9rem var(--display);
+}
+#legendRun p {
+  margin: 0;
+}
 .cutscene {
   position: fixed;
   inset: 0;

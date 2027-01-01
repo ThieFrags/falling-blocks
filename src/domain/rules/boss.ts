@@ -5,6 +5,7 @@ import { BOARD_COLUMNS } from '../config/shared/board-size';
 import { PIECE } from '../config/shared/piece-shapes';
 import { BOSS_JUNK, BOSS_RAGE } from '../config/modes/boss-fight';
 import { SURPRISE_BOX } from '../config/modes/boss-phases';
+import { RUN_LEGEND_HP_SHARE } from '../config/modes/rogue-floors';
 import { BOSSES, BOSS_ORDER } from '../content/bosses';
 import { boss, run } from '../state/state';
 import { difficulty } from './difficulty';
@@ -15,6 +16,11 @@ export const isHardBoss = () => boss.mode in BOSSES;
 
 // выбран отдельно, а не в БОСС РАШ или забеге
 export const bossLevel = () => difficulty().boss;
+
+// множитель здоровья боссов забега от сложности
+export const runBossHealth = () => difficulty().run.bossHp ?? bossLevel().hp;
+
+export const runLegendHpShare = () => RUN_LEGEND_HP_SHARE * runBossHealth();
 
 // злится сам: мало здоровья или такая ступень «Подъёма»
 export const isWounded = (hp = boss.hp) => hp <= boss.maxHp * BOSS_RAGE.healthShare || !!difficulty().rage;

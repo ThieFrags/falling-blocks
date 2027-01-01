@@ -3,7 +3,6 @@ import type { ChoiceOption, RelicId, RewardKind, SouvenirId, UpgradeId } from '.
 import { dice, shuffle } from '../../common/random';
 import { keys, resources } from '../../common/utils';
 import { WORKSHOP_POWER } from '../../config/modes/climb-workshop';
-import { RUN_FLOORS } from '../../config/modes/rogue-floors';
 import {
   HEAL_ROWS,
   LEGENDARY_CHANCE,
@@ -17,6 +16,7 @@ import { emit } from '../../events/events';
 import { run } from '../../state/state';
 import { workshop } from '../../rules/climb';
 import { isUseful, relicLimit } from '../../rules/perks';
+import { runFloors } from '../../rules/run-floors';
 import { isUnlocked } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
@@ -91,7 +91,7 @@ export function offerCards(title: string, next: () => void) {
   };
   openChoice({
     title,
-    text: 'Этаж ' + run.floor + ' из ' + RUN_FLOORS,
+    text: 'Этаж ' + run.floor + ' из ' + runFloors(),
     options: roll(),
     reroll: roll,
     skip: next,

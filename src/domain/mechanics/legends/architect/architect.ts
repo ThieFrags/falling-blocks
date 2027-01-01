@@ -6,6 +6,7 @@ import {
   REBUILD_MS,
   SECTION,
 } from '../../../config/modes/legend-architect';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { plural } from '../../../common/utils';
 import { after } from '../../../arena/battle';
 import type { Legend } from '../../../arena/legend';
@@ -16,7 +17,7 @@ import { type ArchitectBattle, draftWorks, performWorks, settleTurn } from './ar
 
 export const architect: Legend<ArchitectBattle> = {
   key: 'architect',
-  name: 'Архитектор',
+  name: LEGEND_NAMES.architect,
   line: 'Кто вам это так построил? Сейчас переделаем.',
   hp: ARCHITECT.hp,
   size: ARCHITECT.field,

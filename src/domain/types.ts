@@ -302,6 +302,7 @@ export interface Machine {
   risk: RiskKey;
   triesLeft: number;
   attempt: Attempt | null;
+  leave: () => void; // куда идём из машины
 }
 
 // голос босса
@@ -442,6 +443,7 @@ export interface LegendMatch {
   stage: 'intro' | 'fight' | 'outro' | 'over';
   left: number; // мс до конца заставки или концовки
   isPaused: boolean;
+  isRun: boolean; // бой на этаже рогалика: есть сердца, после боя забег идёт дальше
 }
 
 export interface BossFight {
@@ -554,6 +556,7 @@ export interface Run {
   reward: RewardKind | null;
   lives: number;
   bosses: BossKey[];
+  legends: LegendKey[]; // этажи после Короля; пусто, пока до них не дошли
   cards: Partial<Record<UpgradeId, number>>; // причмочка → уровень
   souvenirs: SouvenirId[]; // предметы крафта и кот
   relics: RelicId[];
@@ -589,7 +592,42 @@ export interface Run {
   junkRaised: number; // мусорных рядов поднято, для «Моли»
   hardJunkRaised: number; // то же для «Крепкого мусора»
   startedAt: number;
+  workshop: Climb['levels'] | null; // мастерская на начало забега: купленное потом ждёт следующего
+  checkpoint: Checkpoint | null; // null, пока забег ни разу не сохранён
 }
+
+// что уже случилось на этом этаже и не должно повториться после загрузки
+export interface Checkpoint {
+  paid: number; // до какого run.shards осколки уже выданы
+  claimed: string[]; // что уже засчитано в достижения
+  rolls: Record<string, number[]>; // какие случайные числа выпали наградам
+}
+
+// забег на начало этажа, см. mechanics/run/run-save
+export interface SavedRun {
+  version: number;
+  run: Omit<Run, LiveRunKey>;
+  game: Pick<Game, SavedGameKey>;
+  tools: Pick<Tools, 'stock' | 'change' | 'bag'>;
+  cat: Cat;
+  spins: number; // T-spin за партию, для достижения
+  elapsedMs: number;
+  checkpoint: Checkpoint;
+}
+// живёт только внутри комнаты или восстанавливается само
+export type LiveRunKey =
+  | 'active'
+  | 'phase'
+  | 'type'
+  | 'goal'
+  | 'reward'
+  | 'shelf'
+  | 'history'
+  | 'rules'
+  | 'startedAt'
+  | 'checkpoint';
+export type SavedGameKey =
+  'score' | 'lines' | 'pieces' | 'piece' | 'queue' | 'bag' | 'held' | 'rainbowDry' | 'combo' | 'dryMoves';
 
 export interface Cat {
   x: number;

@@ -1,5 +1,6 @@
 /** Хранитель времени: записывает ходы игрока и возвращает их на поле */
 import { KEEPER } from '../../../config/modes/legend-keeper';
+import { LEGEND_NAMES } from '../../../content/legends';
 import { after, emit } from '../../../arena/battle';
 import type { Legend } from '../../../arena/legend';
 import { clearRows } from '../../../arena/mechanics/clear-rows';
@@ -10,7 +11,7 @@ import { KEEPER_CASES, KEEPER_TRICKS, showKeeper } from './keeper-scenes';
 
 export const keeper: Legend<KeeperBattle> = {
   key: 'keeper',
-  name: 'Хранитель времени',
+  name: LEGEND_NAMES.keeper,
   line: 'Угу. Этот ход я уже видел. Повторим?',
   hp: KEEPER.hp,
   size: KEEPER.field,

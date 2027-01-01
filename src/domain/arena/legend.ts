@@ -85,14 +85,16 @@ export interface LegendScene<B extends AnyBattle = AnyBattle> {
   set: (battle: B) => void;
 }
 
-export function createBattle<B extends AnyBattle>(legend: Legend<B>): B {
+// hpShare: во сколько раз здоровья больше обычного
+export function createBattle<B extends AnyBattle>(legend: Legend<B>, hpShare = 1): B {
+  const hp = Math.round(legend.hp * hpShare);
   const base: Battle = {
     field: createField(legend.size.width, legend.size.height),
     flyer: null,
     queue: createQueue(),
     stage: 'resolve',
-    hp: legend.hp,
-    maxHp: legend.hp,
+    hp,
+    maxHp: hp,
     phase: 0,
     status: 'play',
     moves: 0,
@@ -102,6 +104,7 @@ export function createBattle<B extends AnyBattle>(legend: Legend<B>): B {
     landTime: 0,
     landMoves: 0,
     isImmortal: false,
+    spendHeart: null,
   };
   const battle = { ...base, ...legend.extra() } as B;
   legend.setup?.(battle);
@@ -132,7 +135,7 @@ export function lose(battle: AnyBattle) {
   if (battle.status !== 'play') return;
   const blocks = blocksWhere(battle.field, () => true);
   battle.flyer = null;
-  if (battle.isImmortal) {
+  if (battle.isImmortal || battle.spendHeart?.()) {
     takeBlocks(
       battle.field,
       blocks.map(({ x, y }): Point => [x, y]),
