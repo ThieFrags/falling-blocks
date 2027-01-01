@@ -24,7 +24,7 @@ test('меню: режим запоминается, рекорды видны �
   await expect(page.locator('#menuBest')).toHaveText(/^Рекорд: 12\s345$/);
   await expect(page.locator('#modes .scene-card')).toHaveCount(6);
   await expect(page.locator('#menuScreen .primary')).toHaveCount(0);
-  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 6');
+  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('лучший этаж: 4 из 9');
   await expect(page.locator('[data-mode=climb] .scene-info')).toHaveText('ступень 4, осколков: 60');
   await page.click('[data-mode=classic]');
   await expect(page.locator('.setup-about')).toContainText('Рекорд: 678');
@@ -426,8 +426,9 @@ async function openMachine(page: Page, roll: number) {
       const { setRandomSource } = await import(random);
       const { closeChoice } = await import(rewards + 'choice.ts');
       const { openUpgrader } = await import(rewards + 'upgrader.ts');
+      const { startRunBoss } = await import(rewards + '../run/run-boss.ts');
       closeChoice();
-      openUpgrader();
+      openUpgrader(startRunBoss);
       setRandomSource(() => value);
     },
     [roll, '/src/domain/common/random.ts', '/src/domain/mechanics/rewards/'] as const,
@@ -517,5 +518,94 @@ test('UPGRADER с клавиатуры: стрелку можно не ждат�
   await page.keyboard.press('Escape');
   await expect(page.locator('#upgrader')).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.state.run.phase)).toBe('boss');
+  expect(errors).toEqual([]);
+});
+
+// забег, который дошёл до этажа floor и оборвался вместе с вкладкой
+async function breakOffRun(page: Page, mode: 'rogue' | 'climb', floor = 2) {
+  await launch(page, mode);
+  while ((await stateOf(page)) === 'choice') await page.keyboard.press('Digit1');
+  await page.evaluate(async to => {
+    const path = '/src/domain/mechanics/run/run-boss.ts';
+    const { game, run } = window.__game.state;
+    game.score = 1234;
+    const { nextFloor } = await import(path);
+    while (run.floor < to) nextFloor();
+  }, floor);
+  await page.reload();
+  await page.waitForFunction(() => window.__game);
+}
+const runOf = (page: Page) =>
+  page.evaluate(() => {
+    const { run, game } = window.__game.state;
+    return { floor: run.floor, score: game.score, souvenirs: run.souvenirs.length };
+  });
+
+test('рогалик: после перезагрузки забег продолжается с начала этажа', async ({ page }) => {
+  const errors = await openGame(page);
+  await breakOffRun(page, 'rogue');
+  await expect(page.locator('[data-mode=rogue] .scene-info')).toHaveText('продолжить: этаж 2 из 9');
+  await page.click('[data-mode=rogue]');
+  await expect(page.locator('#savedRun')).toContainText('этаж 2 из 9');
+  await page.click('#setupPlay');
+  await expect(page.locator('#gameScreen')).toBeVisible();
+  expect(await runOf(page)).toEqual({ floor: 2, score: 1234, souvenirs: 1 });
+  // «Новый забег» начинает сначала, со сложностью, выбранной на этом же экране
+  await page.reload();
+  await page.click('[data-mode=rogue]');
+  await page.click('label:has(#level-hard)');
+  await page.click('#newRun');
+  await expect(page.locator('#choiceTitle')).toHaveText('Выбери стартовый сувенир');
+  expect(await page.evaluate(() => window.__game.state.run.level)).toBe('hard');
+  expect(errors).toEqual([]);
+});
+
+test('рогалик: забег продолжается и с этажа легенды', async ({ page }) => {
+  const errors = await openGame(page);
+  await breakOffRun(page, 'rogue', 7);
+  await page.click('[data-mode=rogue]');
+  await expect(page.locator('#savedRun')).toContainText('этаж 7 из 9');
+  await page.click('#setupPlay');
+  await expect(page.locator('#choiceTitle')).toHaveText('Выбери причмочку');
+  expect(await runOf(page)).toMatchObject({ floor: 7, score: 1234 });
+  expect(errors).toEqual([]);
+});
+
+test('«Подъём»: «Продолжить» есть, только пока есть сохранённый забег', async ({ page }) => {
+  const errors = await openGame(page);
+  await openLaunch(page, 'climb');
+  await expect(page.locator('#climbContinue')).toHaveCount(0);
+  await page.click('#climbBack');
+  await breakOffRun(page, 'climb');
+  await openLaunch(page, 'climb');
+  await page.click('#climbContinue');
+  await expect(page.locator('#gameScreen')).toBeVisible();
+  expect(await runOf(page)).toMatchObject({ floor: 2, score: 1234 });
+  expect(errors).toEqual([]);
+});
+
+test('крафт: карточка «Сплав» рядом с редкими, в сборке одна вещь, рецепт открыт в обучении', async ({
+  page,
+}) => {
+  const errors = await openGame(page);
+  await page.click('[data-mode=rogue]');
+  await page.click('#setupPlay');
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(async () => {
+    const { run } = window.__game.state;
+    Object.assign(run, { souvenirs: ['tnt'], relics: ['shrapnel', 'spread', 'palette'], fusions: [] });
+    const { offerRelics } = await import('/src/domain/mechanics/rewards/rewards.ts' as string);
+    const loot = () => offerRelics('Добыча с босса', loot, undefined, true);
+    loot();
+  });
+  const fusion = page.locator('.card.fusion');
+  await expect(fusion).toContainText('Краскобомба');
+  await expect(fusion).toContainText('Внутри: Мегазаряд и Цепная реакция');
+  await expect(page.locator('#choiceBuild .build-item')).toHaveCount(3);
+  await page.keyboard.press('Digit4');
+  await expect(fusion).toHaveCount(0);
+  await expect(page.locator('#choiceBuild .build-item')).toHaveCount(2);
+  await expect(page.locator('#choiceBuild .build-item.fusion')).toHaveAttribute('title', /Краскобомба/);
+  expect(await readSaved(page, 'fusions')).toBe('["paintBomb"]');
   expect(errors).toEqual([]);
 });

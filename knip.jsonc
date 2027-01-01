@@ -1,12 +1,13 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  // страницы для разработки: sound.html, perks.html и bosses.html; render-sound зовут проверки громкости
+  // страницы для разработки: sound.html, perks.html и bosses.html; render-sound и record зовут проверки громкости
   "entry": [
     "src/main.ts",
     "lab/main.tsx",
     "lab/perks/perk-lab.tsx",
     "lab/bosses/boss-lab.tsx",
     "lab/bosses/render-sound.ts",
+    "lab/record.ts",
   ],
   "ignoreExportsUsedInFile": true,
   // подключены в app/styles/fonts.css, а стили knip не читает

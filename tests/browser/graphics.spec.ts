@@ -159,6 +159,45 @@ test('нет WebGL: рисует холст, а настройки говоря�
   expect(errors).toEqual([]);
 });
 
+test('копия с видеокарты медленная: рисует холст, а настройки говорят почему', async ({ page }) => {
+  await page.addInitScript(() => {
+    // видеокарта будто настоящая, но каждая копия с неё занимает 10 мс, как бывает в Firefox
+    const { getContext } = HTMLCanvasElement.prototype;
+    const cards = new WeakSet<object>();
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      options?: object,
+    ) {
+      const easy = { ...options, failIfMajorPerformanceCaveat: false };
+      const context = Reflect.apply(getContext, this, [kind, kind === 'webgl2' ? easy : options]);
+      if (kind === 'webgl2' && context) cards.add(this);
+      return context;
+    } as typeof getContext;
+    const { getParameter } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getParameter = function (name: number) {
+      const value = getParameter.call(this, name);
+      return typeof value === 'string' && /swiftshader|llvmpipe/i.test(value) ? 'GeForce' : value;
+    };
+    const { drawImage } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.drawImage = function (this: unknown, ...at: unknown[]) {
+      const end = performance.now() + 10;
+      while (cards.has(at[0] as object) && performance.now() < end);
+      Reflect.apply(drawImage, this, at);
+    } as typeof drawImage;
+  });
+  const errors = await openGame(page);
+  test.skip(!(await canUseWebGL(page)), 'в этом браузере нет WebGL');
+  await expect.poll(() => page.evaluate(() => window.__game.state.graphics.isSlow)).toBe(true);
+  await startGame(page);
+  await expectGameRuns(page);
+  expect(await isOnGpu(page)).toBe(false);
+  await openPictureTab(page);
+  await expect(page.locator('#gpuSlow')).toBeVisible();
+  await expect(page.locator('#gpuFailed')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('видеокарта пропала посреди партии: дорисовывает холст', async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;

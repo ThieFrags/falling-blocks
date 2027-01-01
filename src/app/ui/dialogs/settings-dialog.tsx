@@ -176,6 +176,7 @@ function LookTab() {
   const hasFailed = useGameState(() => glow.hasFailed);
   const isOnGpu = useGameState(() => graphics.isWanted);
   const hasNoGpu = useGameState(() => graphics.hasFailed);
+  const isSlowGpu = useGameState(() => graphics.isSlow);
   return (
     <>
       <p className="note">Украшения поверх поля, на ход игры не влияют. С ними игра может идти рывками.</p>
@@ -190,6 +191,12 @@ function LookTab() {
       {isOnGpu && hasNoGpu && (
         <p className="note" id="gpuFailed">
           Видеокарта недоступна, рисует процессор. Осколков, волны и огня вокруг фигуры не будет.
+        </p>
+      )}
+      {isOnGpu && isSlowGpu && (
+        <p className="note" id="gpuSlow">
+          В этом браузере с видеокартой игра тормозит, поэтому рисует процессор. Осколков, волны и огня вокруг
+          фигуры не будет.
         </p>
       )}
     </>

@@ -11,9 +11,12 @@ for (const boss of BOSSES)
   test(`${boss}: музыка фаз и звуки слышны и не хрипят`, async ({ page }) => {
     await page.goto(`/bosses.html#${boss}/look`);
     const { music, cues, intro } = await page.evaluate(async key => {
-      const { phasesOf, cueIds, renderMusic, renderCue, renderIntro, peakOf } = (await import(
+      const { phasesOf, cueIds, renderMusic, renderCue, renderIntro } = (await import(
         /* @vite-ignore */ '/lab/bosses/render-sound.ts' as string
       )) as typeof import('../../lab/bosses/render-sound');
+      const { peakOf } = (await import(
+        /* @vite-ignore */ '/lab/record.ts' as string
+      )) as typeof import('../../lab/record');
       const phases = Array.from({ length: phasesOf(key) }, (_, i) => i);
       const music = await Promise.all(
         phases.flatMap(p => [0, 1].map(async tension => peakOf(await renderMusic(key, p, tension)))),

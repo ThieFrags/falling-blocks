@@ -1,6 +1,7 @@
-/** перед партией: тема и сложность в «Вопросах», режим ритма в «Ритмике», сложность в рогалике */
-import { keys, plural } from '../../../domain/common/utils';
-import { RUN_FLOORS } from '../../../domain/config/modes/rogue-floors';
+/** перед партией: тема и сложность в «Вопросах», режим ритма в «Ритмике», сложность и сохранённый забег в рогалике */
+import { useState } from 'react';
+import { keys } from '../../../domain/common/utils';
+import { LEGEND_FLOORS } from '../../../domain/config/modes/rogue-floors';
 import { RHYTHM_MODES } from '../../../domain/config/modes/rhythm-timing';
 import { DIFFICULTIES } from '../../../domain/config/shared/difficulty-levels';
 import { MODES } from '../../../domain/content/modes';
@@ -9,29 +10,44 @@ import type { TopicChoice } from '../../../domain/types';
 import { game, settings } from '../../../domain/state/state';
 import { describeSpeed } from '../../../domain/rules/difficulty';
 import { bestScore } from '../../../domain/rules/mode';
-import { openMenu, startGame } from '../../../domain/mechanics/match/match';
+import { ROGUE_FLOORS } from '../../../domain/rules/run-floors';
+import { savedRun } from '../../../domain/mechanics/run/run-save';
+import { continueRun, openMenu, startGame } from '../../../domain/mechanics/match/match';
 import { chooseTopic } from '../../../domain/mechanics/match/modes';
 import { drawScene } from '../../canvas/scenery/scene';
 import { el } from '../../common/dom';
 import { Chips } from '../common/chips';
 import { DifficultyPicker, RunDifficultyCards } from '../common/difficulty-picker';
+import { SavedRunInfo } from '../common/saved-run';
 import { SceneCard } from '../common/scene-card';
 import { useGameState } from '../hooks/use-game-state';
 import { setQuizLevel, setRhythmMode, setRunLevel } from '../settings';
 
 export function SetupScreen() {
   const mode = useGameState(() => game.mode);
+  const [saved] = useState(() => savedRun(mode));
   return (
     <section className="menu" id="setupScreen" data-shake>
       <h2 className="screen-title">{MODES[mode].name}</h2>
       {mode === 'classic' && <ClassicSetup />}
       {mode === 'quiz' && <QuizSetup />}
       {mode === 'rhythm' && <RhythmSetup />}
-      {mode === 'rogue' && <RunSetup />}
+      {saved && <SavedRunInfo saved={saved} />}
+      {mode === 'rogue' && <RunSetup hasSaved={saved !== null} />}
       <div className="menu-actions">
-        <button className="btn primary big" id="setupPlay" type="button" onClick={startGame}>
-          Играть
+        <button
+          className="btn primary big"
+          id="setupPlay"
+          type="button"
+          onClick={saved ? continueRun : startGame}
+        >
+          {saved ? 'Продолжить' : 'Играть'}
         </button>
+        {saved && (
+          <button className="btn" id="newRun" type="button" onClick={startGame}>
+            Новый забег
+          </button>
+        )}
         <button className="btn" id="setupBack" type="button" onClick={openMenu}>
           Назад
         </button>
@@ -52,13 +68,15 @@ function ClassicSetup() {
   );
 }
 
-function RunSetup() {
+// сложность выбирают только новому забегу: у сохранённого она своя
+function RunSetup({ hasSaved }: { hasSaved: boolean }) {
   const level = useGameState(() => settings.runLevel);
   return (
     <>
       <p className="screen-note">
-        {plural(RUN_FLOORS, 'этаж', 'этажа', 'этажей')}, на каждом босс. Поле переносится из комнаты в
-        комнату.
+        {hasSaved
+          ? 'Сложность для нового забега:'
+          : `${ROGUE_FLOORS} этажей, на каждом босс, последние ${LEGEND_FLOORS} легендарные. Поле переносится из комнаты в комнату.`}
       </p>
       <RunDifficultyCards current={level} onPick={setRunLevel} />
     </>

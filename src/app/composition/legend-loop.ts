@@ -3,7 +3,7 @@ import type { AnyBattle } from '../../domain/arena/battle';
 import { drainEvents } from '../../domain/arena/battle';
 import { legend } from '../../domain/state/state';
 import { pressLegend } from '../../domain/mechanics/legends/legend-control';
-import { tickLegend } from '../../domain/mechanics/legends/legend-match';
+import { openRunLegend, tickLegend } from '../../domain/mechanics/legends/legend-match';
 import {
   closeLegendBus,
   openFilter,
@@ -14,7 +14,7 @@ import {
 } from '../../infrastructure/audio/legends/legend-player';
 import { LEGEND_SOUNDS } from '../../infrastructure/audio/legends/legend-sounds';
 import { playIntro, stopIntro } from '../../infrastructure/audio/legends/intro-sounds';
-import { arenaScene, tickArenaScene } from '../effects/legends/arena-scene';
+import { arenaScene, reactArenaScene, tickArenaScene } from '../effects/legends/arena-scene';
 import { releaseArenaKeys, tickArenaKeys } from '../input/arena-keys';
 
 const REAL_TIME = 1; // замедляет бой только стенд
@@ -36,6 +36,7 @@ function followStage() {
 }
 
 export function tickLegends(dt: number) {
+  openRunLegend();
   followStage();
   const { key, battle, isPaused } = legend;
   // Только когда пауза сменилась: на ней открывают настройки, и «Настроить на слух» будит звук само.
@@ -49,7 +50,7 @@ export function tickLegends(dt: number) {
     scene = arenaScene();
   if (!scene || scene.battle !== battle) return; // начался следующий бой: он со следующего кадра
   for (const event of drainEvents(battle)) {
-    scene.scenery.react(battle, event);
+    reactArenaScene(event);
     reactLegendSound(sound, battle, event, REAL_TIME);
   }
   if (legend.stage === 'fight') tickLegendMusic(sound, battle, REAL_TIME);

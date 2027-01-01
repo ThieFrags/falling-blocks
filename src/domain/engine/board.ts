@@ -73,11 +73,13 @@ export const cellsWhere = (test: (c: Cell, x: number, y: number) => unknown) =>
     r.map((c, x): Point | null => (test(c, x, y) ? [x, y] : null)).filter(cell => cell !== null),
   );
 
-export function commonColor(skip: number[]) {
+// цвета от самого частого к самому редкому; skip: какие ряды не считать
+export function colorsByCount(skip: number[] = []) {
   const count = (c: string) =>
     game.grid.reduce((s, r, y) => s + (skip.includes(y) ? 0 : r.filter(v => v === c).length), 0);
-  return COLORS.reduce((best_, c) => (count(c) > count(best_) ? c : best_), COLORS[0]);
+  return [...COLORS].sort((a, b) => count(b) - count(a));
 }
+export const commonColor = (skip: number[]) => colorsByCount(skip)[0];
 
 // клетки вместе со всеми занятыми соседями
 export function withNeighbours(list: Point[]) {

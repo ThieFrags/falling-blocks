@@ -1,3 +1,4 @@
+import { PLAIN_SOUVENIRS } from '../src/domain/arena/mechanics/plain-souvenirs';
 import { describe, expect, it } from 'vitest';
 import { drainEvents } from '../src/domain/arena/battle';
 import { fillField } from '../src/domain/arena/field';
@@ -16,6 +17,7 @@ const training: Legend = {
   phases: [{ name: '', from: 1, rule: '', help: '' }],
   extra: () => ({}),
   resolve: () => {},
+  souvenirs: PLAIN_SOUVENIRS,
   showcase: () => {},
   tricks: [],
   scenes: [],

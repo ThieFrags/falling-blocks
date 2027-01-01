@@ -8,14 +8,18 @@ import {
   type Flyer,
   advance,
   canAdvance,
+  carry,
   fits,
   landingOf,
   launch,
   place,
+  queuedOf,
   rotate,
   rotateHalf,
   shift,
 } from './flight';
+import type { Plot } from './mechanics/plots';
+import type { BattlePerks } from './perks';
 import { type QueuedPiece, createQueue, fillQueue } from './piece-queue';
 
 // клавиши стенда; что значит стрелка, зависит от направления полёта, см. steerFlyer
@@ -38,6 +42,28 @@ export interface LegendPhase {
   from: number; // начинается, когда осталась такая доля здоровья; у первой 1
   rule: string; // что делает босс
   help: string; // как ответить
+}
+
+// Как босс отвечает на сувениры забега. Ход на них не тратится: счётчики босса стоят
+export interface LegendSouvenirs<B extends AnyBattle = AnyBattle> {
+  plots: (battle: B) => Plot[]; // куда где тянет блоки
+  focus: (battle: B) => Plot; // где работают вагонетка и магнит
+  // Поле изменилось: собрать ряды и раздать урон без хода босса. filled: где появились блоки
+  settle: (battle: B, filled: Point[], done: () => void) => void;
+  isFloating?: boolean; // над убранным ничего не падает само
+  isCartAtEntry?: boolean; // вагонетка сносит слои со стороны входа, а не у стены
+  hasOwnPickaxe?: boolean; // кирка уже есть в правилах боя, вторая кнопка не нужна
+  canFlood?: (battle: B, cell: Point) => boolean; // false: сюда вода не течёт
+  takeHit?: (battle: B, points: number, source: string, at?: Point) => void; // если здоровье не одно на всех
+  feedTnt?: (battle: B, at: Point) => boolean; // true: динамит попал боссу, взрывать поле не надо
+  knock?: (battle: B) => boolean; // true: кирка попала не в блок
+  refusesTnt?: (battle: B) => string | null; // почему динамит сейчас не взять
+  flying?: (battle: B) => Flyer[]; // если в полёте бывает не одна фигура
+  harvest?: (event: B['events'][number]) => Harvest | null; // что здесь вместо рядов
+}
+export interface Harvest {
+  lines: number;
+  blocks: { look: string }[];
 }
 
 // B: состояние боя вместе со своими полями босса
@@ -63,6 +89,7 @@ export interface Legend<B extends AnyBattle = AnyBattle> {
   beforeSpawn?: (battle: B) => void; // всё улеглось, фаза верная, следующей фигуры ещё нет
   duePhase?: (battle: B) => number; // если фаза зависит не только от здоровья
   enterPhase?: (battle: B) => void; // battle.phase уже новая
+  souvenirs: LegendSouvenirs<B>;
   showcase: (battle: B) => void; // вкладка «Облик»: красивое поле для текущей фазы, ходов на ней нет
   tricks: LegendTrick<B>[];
   scenes: LegendScene<B>[];
@@ -85,14 +112,20 @@ export interface LegendScene<B extends AnyBattle = AnyBattle> {
   set: (battle: B) => void;
 }
 
-export function createBattle<B extends AnyBattle>(legend: Legend<B>): B {
+// hpShare: во сколько раз здоровья больше обычного; perks: сборка забега
+export function createBattle<B extends AnyBattle>(
+  legend: Legend<B>,
+  hpShare = 1,
+  perks: BattlePerks | null = null,
+): B {
+  const hp = Math.round(legend.hp * hpShare);
   const base: Battle = {
     field: createField(legend.size.width, legend.size.height),
     flyer: null,
     queue: createQueue(),
     stage: 'resolve',
-    hp: legend.hp,
-    maxHp: legend.hp,
+    hp,
+    maxHp: hp,
     phase: 0,
     status: 'play',
     moves: 0,
@@ -102,6 +135,11 @@ export function createBattle<B extends AnyBattle>(legend: Legend<B>): B {
     landTime: 0,
     landMoves: 0,
     isImmortal: false,
+    perks,
+    countedMoves: 0,
+    holds: 0,
+    isSpun: false,
+    isFree: false,
   };
   const battle = { ...base, ...legend.extra() } as B;
   legend.setup?.(battle);
@@ -110,7 +148,10 @@ export function createBattle<B extends AnyBattle>(legend: Legend<B>): B {
 }
 
 const refill = <B extends AnyBattle>(legend: Legend<B>, battle: B) =>
-  fillQueue(battle.queue, piece => legend.dress?.(battle, piece));
+  fillQueue(battle.queue, piece => {
+    legend.dress?.(battle, piece);
+    battle.perks?.dress(piece, battle.queue);
+  });
 
 // последняя фаза, порог которой уже пройден
 export const phaseByHealth = (phases: LegendPhase[], battle: AnyBattle) =>
@@ -132,7 +173,7 @@ export function lose(battle: AnyBattle) {
   if (battle.status !== 'play') return;
   const blocks = blocksWhere(battle.field, () => true);
   battle.flyer = null;
-  if (battle.isImmortal) {
+  if (battle.isImmortal || battle.perks?.spendHeart()) {
     takeBlocks(
       battle.field,
       blocks.map(({ x, y }): Point => [x, y]),
@@ -154,6 +195,12 @@ export function tickBattle<B extends AnyBattle>(legend: Legend<B>, battle: B, dt
     return;
   }
   if (battle.stage === 'resolve') {
+    // итог хода может ударить босса, поэтому фазу смотрим после него
+    if (battle.countedMoves !== battle.moves) {
+      battle.countedMoves = battle.moves;
+      battle.perks?.moveFinished(battle);
+      if (battle.status !== 'play' || battle.steps.length) return;
+    }
     const due = legend.duePhase?.(battle) ?? phaseByHealth(legend.phases, battle);
     if (due > battle.phase) {
       startPhase(legend, battle, battle.phase + 1);
@@ -175,13 +222,25 @@ export function spawnNext<B extends AnyBattle>(legend: Legend<B>, battle: B) {
   const piece = battle.queue.next.shift()!;
   refill(legend, battle);
   battle.queue.canHold = true;
+  battle.holds = 0;
+  battle.isFree = false;
   release(legend, battle, piece);
+  if (battle.stage === 'flight' && battle.flyer) battle.perks?.moveStarted(battle);
 }
 
 function release<B extends AnyBattle>(legend: Legend<B>, battle: B, piece: QueuedPiece) {
-  const flyer =
-    legend.launch?.(battle, piece) ?? launch(battle.field, piece.t, piece.look, piece.id, piece.dir);
-  Object.assign(battle, { flyer, stage: 'flight', fallTime: 0, landTime: 0, landMoves: 0 });
+  const flyer = carry(
+    legend.launch?.(battle, piece) ?? launch(battle.field, piece.t, piece.look, piece.id, piece.dir),
+    piece,
+  );
+  Object.assign(battle, {
+    flyer,
+    stage: 'flight',
+    fallTime: 0,
+    landTime: 0,
+    landMoves: 0,
+    isSpun: false,
+  });
   emit(battle, { kind: 'spawned', flyer: { ...flyer } });
   if (fits(battle.field, flyer)) legend.spawned?.(battle);
   else lose(battle);
@@ -193,29 +252,38 @@ function fall<B extends AnyBattle>(legend: Legend<B>, battle: B, dt: number) {
   if (!canAdvance(field, flyer!)) {
     battle.fallTime = 0;
     battle.landTime += dt;
-    if (battle.landTime >= LANDING_TIME_MS) lockFlyer(legend, battle);
+    if (battle.landTime >= (battle.perks?.landingMs() ?? LANDING_TIME_MS)) lockFlyer(legend, battle);
     return;
   }
   battle.landTime = 0;
   battle.fallTime += dt;
-  if (battle.fallTime < (legend.fallMs?.(battle) ?? FALL_PAUSE.firstLevelMs)) return;
+  const pause = legend.fallMs?.(battle) ?? FALL_PAUSE.firstLevelMs;
+  if (battle.fallTime < pause * (battle.perks?.fallShare() ?? 1)) return;
   battle.fallTime = 0;
   advance(field, flyer!);
   battle.landMoves = 0;
+  battle.isSpun = false;
 }
 
 export function lockFlyer<B extends AnyBattle>(legend: Legend<B>, battle: B) {
   const flyer = battle.flyer!;
+  if (flyer.isTnt) {
+    Object.assign(battle, { flyer: null, stage: 'resolve', isFree: true });
+    battle.perks?.tntLanded(battle, flyer);
+    return;
+  }
   const { placed, outside } = place(battle.field, flyer);
   Object.assign(battle, { flyer: null, stage: 'resolve', moves: battle.moves + 1 });
   emit(battle, { kind: 'locked', cells: placed, look: flyer.look });
-  legend.resolve(battle, placed, flyer);
+  const settled = battle.perks?.landed(battle, placed, flyer) ?? placed;
+  if (battle.status === 'play') legend.resolve(battle, settled, flyer);
   if (outside) lose(battle);
 }
 
 export function slam<B extends AnyBattle>(legend: Legend<B>, battle: B) {
   const from = { ...battle.flyer! };
   Object.assign(battle.flyer!, landingOf(battle.field, battle.flyer!));
+  if (from.x !== battle.flyer!.x || from.y !== battle.flyer!.y) battle.isSpun = false;
   emit(battle, { kind: 'slammed', from, to: { ...battle.flyer! } });
   lockFlyer(legend, battle);
 }
@@ -223,9 +291,9 @@ export function slam<B extends AnyBattle>(legend: Legend<B>, battle: B) {
 function swapHeld<B extends AnyBattle>(legend: Legend<B>, battle: B) {
   const { queue, flyer } = battle;
   if (!queue.canHold || !flyer) return;
-  const { id, t, look, dir } = flyer,
+  const { dir } = flyer,
     held = queue.held;
-  queue.held = { id, t, look, dir };
+  queue.held = queuedOf(flyer);
   if (held)
     release(legend, battle, { ...held, dir }); // сторона входа у хода, а не у фигуры
   else {
@@ -233,7 +301,7 @@ function swapHeld<B extends AnyBattle>(legend: Legend<B>, battle: B) {
     refill(legend, battle);
     release(legend, battle, { ...next, dir });
   }
-  queue.canHold = false;
+  queue.canHold = ++battle.holds < (battle.perks?.holdsPerPiece() ?? 1);
 }
 
 // сдвиг или поворот на опоре даёт время заново, но не бесконечно
@@ -250,6 +318,18 @@ export function act<B extends AnyBattle>(
   isRepeat = false,
 ) {
   if (battle.status !== 'play' || battle.steps.length || battle.stage !== 'flight') return;
+  if (battle.flyer?.isTnt && TNT_IGNORES.includes(action)) return;
+  const { flyer } = battle,
+    before = flyer && { ...flyer };
+  perform(legend, battle, action, isRepeat);
+  if (!flyer || battle.flyer !== flyer) return;
+  if (flyer.turns !== before!.turns) battle.isSpun = true;
+  else if (flyer.x !== before!.x || flyer.y !== before!.y) battle.isSpun = false;
+}
+
+const TNT_IGNORES: ArenaAction[] = ['hold', 'power', 'powerLeft', 'powerRight'];
+
+function perform<B extends AnyBattle>(legend: Legend<B>, battle: B, action: ArenaAction, isRepeat: boolean) {
   if (legend.act?.(battle, action, isRepeat)) return;
   if (!battle.flyer) return;
   if (action === 'hold') {

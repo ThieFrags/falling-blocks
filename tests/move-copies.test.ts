@@ -1,4 +1,5 @@
 /** Запись ходов, эхо, круг призрака и прогноз: общие приёмы без босса. */
+import { PLAIN_SOUVENIRS } from '../src/domain/arena/mechanics/plain-souvenirs';
 import { describe, expect, it } from 'vitest';
 import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
 import { type AnyBattle, drainEvents } from '../src/domain/arena/battle';
@@ -106,6 +107,7 @@ describe('копия хода', () => {
     phases: [{ name: '', from: 1, rule: '', help: '' }],
     extra: () => ({}),
     resolve: battle => clearRows(battle),
+    souvenirs: PLAIN_SOUVENIRS,
     showcase: () => {},
     tricks: [],
     scenes: [],

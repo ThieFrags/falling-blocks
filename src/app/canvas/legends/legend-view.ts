@@ -6,6 +6,7 @@ import type { Brush } from '../pixi/brush';
 // Рисуем на холсте size логических точек; стенд растягивает его под экран
 export interface LegendView<B extends AnyBattle = AnyBattle> {
   size: { width: number; height: number };
+  board: { x: number; y: number; cell: number }; // где на холсте угол поля и какая клетка
   accent: string; // цвет вкладки и цифр урона
   // своя анимация босса; из этого списка стенд делает кнопки на вкладке «Облик»
   moves: LegendMove[];

@@ -94,7 +94,7 @@ export function eat(
   });
 }
 
-function enjoy(battle: EaterBattle) {
+export function enjoy(battle: EaterBattle) {
   const cells = shedGrowths(battle.field, battle.body);
   battle.bud = null;
   if (cells.length) emit(battle, { kind: 'shed', cells });
@@ -169,7 +169,7 @@ export function missOrder(battle: EaterBattle) {
 
 // ---------- прыжок и ловушка ----------
 // в объявленное место; если его успели занять, ищет другое
-function hop(battle: EaterBattle) {
+export function hop(battle: EaterBattle) {
   if (!isSpotFree(battle)) battle.nextSpot = findSpot(battle);
   jump(battle, battle.nextSpot);
 }

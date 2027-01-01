@@ -143,6 +143,10 @@ export const LISTENERS: Listeners = {
     openScreen('legend');
     dropFocus();
   },
+  legendClosed: () => {
+    openScreen('game');
+    dropFocus();
+  },
   climbOpened: () => {
     openScreen('climb');
     showModeGuideOnce('climb');

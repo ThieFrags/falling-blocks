@@ -3,9 +3,10 @@ import { useRef } from 'react';
 import { FURY } from '../../../domain/config/modes/rogue-fury';
 import { FLOOR_CURSES } from '../../../domain/content/cards';
 import { clamp, plural } from '../../../domain/common/utils';
-import { run, settings } from '../../../domain/state/state';
+import { legend, run } from '../../../domain/state/state';
 import { difficulty } from '../../../domain/rules/difficulty';
 import { cellsWhere } from '../../../domain/engine/board';
+import { startLegendFury } from '../../../domain/mechanics/legends/souvenirs';
 import { startFury } from '../../../domain/mechanics/tools/fury';
 import { goalProgress, goalRows } from '../../../domain/mechanics/run/rooms';
 import { dropFocus, reducedMotion } from '../../common/dom';
@@ -16,11 +17,10 @@ import { PixelIcon } from '../common/picture';
 import { useGameState } from '../hooks/use-game-state';
 import { paintCanvas } from '../../canvas/pixi/page-canvas';
 import { useFrame } from '../hooks/use-paint';
-import { keyName } from '../key-names';
+import { capOf } from '../legends/arena-codes';
 
 export function RunPanel() {
   const floor = useGameState(() => run.floor);
-  const lives = useGameState(() => run.lives);
   const shards = useGameState(() => (run.climb ? run.shards : null));
   const curse = useGameState(() => run.curse);
   const isBoss = useGameState(() => run.phase === 'boss');
@@ -30,11 +30,7 @@ export function RunPanel() {
   return (
     <div className="panel" id="runPanel" title={about}>
       <h2 id="runFloor">Этаж {floor}</h2>
-      <div id="runLives" role="img" aria-label={`Жизней: ${lives}`}>
-        {Array.from({ length: lives }, (_, i) => (
-          <PixelIcon key={i} name="heart" />
-        ))}
-      </div>
+      <Hearts id="runLives" />
       {shards !== null && (
         <div id="runShards" title="Осколки за этот забег">
           <PixelIcon name="shard" />
@@ -43,6 +39,17 @@ export function RunPanel() {
       )}
       {!isBoss && <Goal />}
       <p id="runCurse">{curse && FLOOR_CURSES[curse]}</p>
+    </div>
+  );
+}
+
+export function Hearts({ id }: { id: string }) {
+  const lives = useGameState(() => run.lives);
+  return (
+    <div className="hearts" id={id} role="img" aria-label={`Жизней: ${lives}`}>
+      {Array.from({ length: lives }, (_, i) => (
+        <PixelIcon key={i} name="heart" />
+      ))}
     </div>
   );
 }
@@ -82,7 +89,7 @@ export function FuryPanel() {
       id="furyPanel"
       type="button"
       onClick={() => {
-        startFury();
+        (legend.battle ? startLegendFury : startFury)();
         dropFocus();
       }}
     >
@@ -126,9 +133,10 @@ function FuryFire() {
 }
 
 function furyText() {
+  if (legend.battle && run.furyLeft > 0) return plural(run.furyBlasts, 'фигура', 'фигуры', 'фигур');
   if (run.furyLeft > 0)
     return `${plural(run.furyBlasts, 'взрыв', 'взрыва', 'взрывов')} · ${Math.ceil(run.furyLeft / 1000)} с`;
-  if (run.fury >= FURY.full) return keyName(settings.binds.fury[0] ?? '') || 'В бой!';
+  if (run.fury >= FURY.full) return capOf('fury') || 'В бой!';
   return Math.round((run.fury / FURY.full) * 100) + '%';
 }
 

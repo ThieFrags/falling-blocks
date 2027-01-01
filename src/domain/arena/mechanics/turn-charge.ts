@@ -1,7 +1,7 @@
 /** заряд поворота: копится по меткам и выпускает фигуру с соседнего края */
 import { type Direction, turnDirection } from '../direction';
 import type { ArenaField } from '../field';
-import { type Flyer, fits, launch } from '../flight';
+import { type Flyer, carry, fits, launch } from '../flight';
 import type { QueuedPiece } from '../piece-queue';
 
 export interface Charge {
@@ -23,7 +23,7 @@ const enter = (field: ArenaField, { t, look, id }: QueuedPiece | Flyer, dir: Dir
 
 // Та же фигура с соседнего края: quarter 1 край по часовой, −1 против. null: там занято
 export function turnEntry(field: ArenaField, flyer: Flyer, quarter: 1 | -1) {
-  const turned = enter(field, flyer, turnDirection(flyer.dir, quarter));
+  const turned = carry(enter(field, flyer, turnDirection(flyer.dir, quarter)), flyer);
   return fits(field, turned) ? turned : null;
 }
 

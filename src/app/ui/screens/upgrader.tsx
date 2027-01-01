@@ -23,10 +23,10 @@ import {
   maxPortions,
   pickRisk,
   pickTarget,
-  startUpgrade,
   stopSpin,
   toggleStake,
 } from '../../../domain/mechanics/rewards/upgrader';
+import { pullLever } from '../../../domain/mechanics/run/doors';
 import { reducedMotion } from '../../common/dom';
 import { CRUMBLE_MS, crumbsCanvas, crumbsOf, drawCrumbs } from '../../canvas/sprites/crumble';
 import { WHEEL_SIZE, drawWheel, lightStep, restTurn } from '../../canvas/sprites/wheel';
@@ -101,7 +101,7 @@ function OpenMachine({ machine }: { machine: Machine }) {
                 id="upgraderStart"
                 type="button"
                 disabled={!canUpgrade()}
-                onClick={startUpgrade}
+                onClick={pullLever}
               >
                 {attempt?.stage === 'spin' ? 'Крутится…' : isOver ? 'Машина остывает' : 'Дёрнуть рычаг'}
               </button>

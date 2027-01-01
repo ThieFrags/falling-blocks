@@ -1,4 +1,5 @@
 /** «Подъём»: ступени и мастерская */
+import { useState } from 'react';
 import type { ClimbStep, WorkshopId } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { CLIMB_STEPS, WORKSHOP } from '../../../domain/content/climb';
@@ -7,16 +8,19 @@ import { climbRules, workshopPrice } from '../../../domain/rules/climb';
 import { describeSpeed } from '../../../domain/rules/difficulty';
 import { climb } from '../../../domain/state/state';
 import { buyWorkshop, selectClimbStep } from '../../../domain/mechanics/run/climb';
-import { openMenu, startGame } from '../../../domain/mechanics/match/match';
+import { savedRun } from '../../../domain/mechanics/run/run-save';
+import { continueRun, openMenu, startGame } from '../../../domain/mechanics/match/match';
 import { speaker } from '../../common/speaker';
 import { InfoRow } from '../common/info-row';
 import { LevelPips } from '../common/level-pips';
 import { Picture, PixelIcon } from '../common/picture';
+import { SavedRunInfo } from '../common/saved-run';
 import { useGameState } from '../hooks/use-game-state';
 
 export function ClimbScreen() {
   const shards = useGameState(() => climb.shards);
   const speed = useGameState(() => describeSpeed(climbRules(climb.step)));
+  const [saved] = useState(() => savedRun('climb')); // экран открывается заново после каждого забега
   return (
     <section className="menu" id="climbScreen" data-shake>
       <h2 className="screen-title">Подъём</h2>
@@ -44,9 +48,20 @@ export function ClimbScreen() {
           <p>Осколки дают комнаты и боссы. При проигрыше они остаются.</p>
         </div>
       </div>
+      {saved && <SavedRunInfo saved={saved} />}
       <div className="menu-actions">
-        <button className="btn primary big" id="climbPlay" type="button" onClick={startGame}>
-          В забег
+        {saved && (
+          <button className="btn primary big" id="climbContinue" type="button" onClick={continueRun}>
+            Продолжить
+          </button>
+        )}
+        <button
+          className={saved ? 'btn' : 'btn primary big'}
+          id="climbPlay"
+          type="button"
+          onClick={startGame}
+        >
+          {saved ? 'Новый забег' : 'В забег'}
         </button>
         <button className="btn" id="climbBack" type="button" onClick={openMenu}>
           Назад

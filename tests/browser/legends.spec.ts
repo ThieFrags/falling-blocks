@@ -97,3 +97,197 @@ test('пауза останавливает звук, а выход с неё в
   await expect.poll(sound).toBe('running');
   await expect(page.locator('[data-legend="magnitude"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+// шестой этаж пройден, добычу пропустили: плашка седьмого этажа
+async function reachLegends(page: Page) {
+  const errors = await openGame(page);
+  await page.locator('#modes [data-mode="rogue"]').click();
+  await page.locator('#setupPlay').click();
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(async () => {
+    const { run, game } = window.__game.state;
+    Object.assign(run, { floor: 6, lives: 2, legends: ['magnitude', 'twins', 'singularity'] });
+    game.state = 'play';
+    const { nextFloor } = await import('/src/domain/mechanics/run/run-boss.ts' as string);
+    nextFloor();
+  });
+  return errors;
+}
+
+test('рогалик: причмочка, лавка, легенда с сердцами, пауза, добыча и поражение', async ({ page }) => {
+  const errors = await reachLegends(page);
+  const title = page.locator('#choiceTitle');
+  await expect(title).toHaveText('Выбери причмочку', { timeout: 10_000 });
+  await expect(page.locator('#choiceText')).toHaveText('Этаж 7 из 9');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#choiceText')).toContainText('Магнитуда');
+  await page.keyboard.press('Digit1');
+  await expect(title).toHaveText('Лавка');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await expect(page.locator('#legendRun')).toContainText('Этаж 7 из 9');
+  await expect(page.locator('#legendLives .px')).toHaveCount(2);
+
+  // складываем башню, пока не кончится первое сердце
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('Space');
+        return page.locator('#legendLives .px').count();
+      },
+      { timeout: 30_000, intervals: [50] },
+    )
+    .toBe(1);
+  expect(await page.evaluate(() => window.__game.state.legend.battle!.status)).toBe('play');
+
+  await page.keyboard.press('KeyP');
+  await expect(page.locator('#legendLeave')).toHaveText('В меню');
+  await page.locator('#legendNext').click();
+  await page.evaluate(() => {
+    const { battle } = window.__game.state.legend;
+    Object.assign(battle!, { hp: 0, steps: [], flyer: null, status: 'won' });
+    battle!.events.push({ kind: 'won' });
+  });
+  await expect(title).toHaveText('Добыча с босса', { timeout: 15_000 });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'game');
+  await page.locator('#choiceSkip').click();
+  await expect(title).toHaveText('Выбери причмочку', { timeout: 10_000 });
+  await page.locator('#choiceSkip').click();
+  await page.keyboard.press('Digit1');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await page.evaluate(() => {
+    const { battle } = window.__game.state.legend;
+    window.__game.state.run.lives = 0;
+    Object.assign(battle!, { steps: [], flyer: null, status: 'lost' });
+    battle!.events.push({ kind: 'lost', blocks: [] });
+  });
+  await expect(page.locator('#over')).toContainText('Забег окончен', { timeout: 15_000 });
+  await expect(page.locator('#result')).toContainText('8 из 9');
+  await page.locator('#menu').click();
+  await expect(page.locator('#modes [data-mode="rogue"]')).toContainText('лучший этаж: 8 из 9');
+  expect(errors).toEqual([]);
+});
+
+test('рогалик: сувениры, кот и ярость работают на Магнитуде с клавиш и мышью', async ({ page }) => {
+  const errors = await reachLegends(page);
+  await page.evaluate(() => {
+    const { run, tools, cat } = window.__game.state;
+    Object.assign(run, { souvenirs: ['tnt', 'cart', 'cat'], fury: 100 });
+    Object.assign(tools.stock, { S: 30, I: 30, Y: 30 });
+    cat.fish = 2;
+  });
+  await page.locator('#choiceSkip').click({ timeout: 10_000 });
+  await page.keyboard.press('Digit2');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await expect(page.locator('.hotbar')).toHaveCount(1);
+
+  const hp = () => page.evaluate(() => window.__game.state.legend.battle!.hp);
+  const drop = async () => {
+    const before = await moves(page);
+    await expect
+      .poll(async () => {
+        await page.keyboard.press('Space');
+        return moves(page);
+      })
+      .toBeGreaterThan(before);
+  };
+  await drop();
+  await drop();
+
+  // F у Магнитуды занята киркой, ярость переехала на R
+  await expect(page.locator('#furyPanel')).toContainText('R');
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('KeyR'); // пока фигура не вылетела, нажатие пропадает
+      return page.locator('#furyPanel').textContent();
+    })
+    .toContain('3 фигуры');
+
+  const full = await hp();
+  await expect
+    .poll(async () => {
+      await page.locator('#tool-cart').click();
+      return hp();
+    })
+    .toBeLessThan(full);
+
+  await drop();
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('KeyE');
+      return page.evaluate(() => window.__game.state.cat.fish);
+    })
+    .toBeLessThan(2);
+
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('Digit1');
+      return page.evaluate(() => !!window.__game.state.legend.battle!.flyer?.isTnt);
+    })
+    .toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('рогалик: выход в меню с паузы заканчивает забег', async ({ page }) => {
+  const errors = await reachLegends(page);
+  await page.locator('#choiceSkip').click({ timeout: 10_000 });
+  await page.keyboard.press('Digit2');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await page.keyboard.press('KeyP');
+  await page.locator('#legendLeave').click();
+  await expect(page.locator('#menuScreen')).toBeVisible();
+  expect(await page.evaluate(() => window.__game.state.run.active)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('«Подъём»: 13-й этаж, победа над Сингулярностью, осколки и новая ступень', async ({ page }) => {
+  const errors = await openGame(page);
+  await page.locator('#modes [data-mode="climb"]').click();
+  await page.locator('#climbPlay').click();
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(async legends => {
+    const { run, game } = window.__game.state;
+    Object.assign(run, { floor: 12, legends });
+    game.state = 'play';
+    const { nextFloor } = await import('/src/domain/mechanics/run/run-boss.ts' as string);
+    nextFloor();
+  }, BOSSES);
+  await expect(page.locator('#choiceText')).toHaveText('Этаж 13 из 13', { timeout: 10_000 });
+  // вкладку закрыли перед последним боссом
+  await page.reload();
+  await expect(page.locator('#modes [data-mode="climb"]')).toContainText('этаж 13 из 13');
+  await page.locator('#modes [data-mode="climb"]').click();
+  await expect(page.locator('#savedRun')).toContainText('Впереди: Сингулярность');
+  await page.locator('#climbContinue').click();
+  await page.locator('#choiceSkip').click({ timeout: 10_000 });
+  await page.keyboard.press('Digit1');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await expect(page.locator('#legendRun')).toContainText('Этаж 13 из 13');
+  await page.evaluate(() => {
+    const { battle } = window.__game.state.legend;
+    Object.assign(battle!, { hp: 0, steps: [], flyer: null, status: 'won' });
+    battle!.events.push({ kind: 'won' });
+  });
+  await expect(page.locator('#over')).toContainText('Забег пройден!', { timeout: 20_000 });
+  await expect(page.locator('#result')).toContainText('13 из 13');
+  await expect(page.locator('#result')).toContainText('+24');
+  await page.locator('#start').click();
+  await expect(page.locator('#climbShards')).toHaveText('24');
+  await expect(page.locator('#climbContinue')).toHaveCount(0);
+  await expect(page.locator('.climb-step').nth(1)).toBeEnabled();
+  expect(errors).toEqual([]);
+});
