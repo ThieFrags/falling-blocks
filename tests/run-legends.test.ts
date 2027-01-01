@@ -5,7 +5,7 @@ import { keys } from '../src/domain/common/utils';
 import { CLIMB_RULES } from '../src/domain/config/modes/climb-steps';
 import { SHARDS } from '../src/domain/config/modes/climb-workshop';
 import { LEGEND_INTRO_MS } from '../src/domain/config/modes/legend-match';
-import { RUN_BOSS_HP, RUN_SPEED } from '../src/domain/config/modes/rogue-floors';
+import { RUN_BOSS_HP, RUN_LEGEND_HP_SHARE, RUN_SPEED } from '../src/domain/config/modes/rogue-floors';
 import { SHOP_PRICES } from '../src/domain/config/modes/rogue-shop-prices';
 import { BOSS_ORDER } from '../src/domain/content/bosses';
 import { hit } from '../src/domain/arena/battle';
@@ -136,7 +136,8 @@ describe('«Подъём»', () => {
       expect(run.floor).toBe(8 + i);
       expect(savedRun('climb')?.run).toMatchObject({ floor: 8 + i, legends: run.legends });
       enterFight();
-      expect([legend.key, legend.battle!.maxHp]).toEqual([key, LEGENDS[key].hp * CLIMB_RULES.boss.hp]);
+      const hp = Math.round(LEGENDS[key].hp * (RUN_LEGEND_HP_SHARE.climb * CLIMB_RULES.boss.hp));
+      expect([legend.key, legend.battle!.maxHp]).toEqual([key, hp]);
       const before = climb.shards;
       beat();
       expect(climb.shards - before).toBe(SHARDS.legend + (key === 'singularity' ? SHARDS.win : 0));
@@ -215,10 +216,11 @@ describe('здоровье', () => {
 
   it.each(keys(LEGEND_INTRO_MS))('%s: умножается на сложность, вместе с частями', key => {
     run.level = 'normal';
-    expect(fight(key).maxHp).toBe(LEGENDS[key].hp);
+    const hp = LEGENDS[key].hp * RUN_LEGEND_HP_SHARE.rogue;
+    expect(fight(key).maxHp).toBe(Math.round(hp));
     run.level = 'hard';
     const battle = fight(key);
-    expect([battle.hp, battle.maxHp]).toEqual([LEGENDS[key].hp * 1.5, LEGENDS[key].hp * 1.5]);
+    expect([battle.hp, battle.maxHp]).toEqual([Math.round(hp * 1.5), Math.round(hp * 1.5)]);
     if ('eyes' in battle) {
       const eyes = Object.values(battle.eyes as Record<string, { hp: number }>);
       expect(eyes.reduce((sum, eye) => sum + eye.hp, 0)).toBe(battle.hp);

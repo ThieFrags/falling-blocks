@@ -20,7 +20,7 @@ export const bossLevel = () => difficulty().boss;
 // множитель здоровья боссов забега от сложности
 export const runBossHealth = () => difficulty().run.bossHp ?? bossLevel().hp;
 
-export const runLegendHpShare = () => RUN_LEGEND_HP_SHARE * runBossHealth();
+export const runLegendHpShare = () => RUN_LEGEND_HP_SHARE[run.climb ? 'climb' : 'rogue'] * runBossHealth();
 
 // злится сам: мало здоровья или такая ступень «Подъёма»
 export const isWounded = (hp = boss.hp) => hp <= boss.maxHp * BOSS_RAGE.healthShare || !!difficulty().rage;

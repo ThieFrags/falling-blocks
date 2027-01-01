@@ -1,11 +1,12 @@
 // Сувениры и причмочки забега в боях с легендарными боссами.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LegendKey, Point, RelicId, SouvenirId, UpgradeId } from '../src/domain/types';
+import type { FusionId, LegendKey, Point, RelicId, SouvenirId, UpgradeId } from '../src/domain/types';
 import { dice, randomInt, seededRandom, setRandomSource } from '../src/domain/common/random';
 import { keys } from '../src/domain/common/utils';
 import { TOOLS } from '../src/domain/config/shared/tool-prices';
-import { PIECE } from '../src/domain/config/shared/piece-shapes';
+import { COLORS, PIECE } from '../src/domain/config/shared/piece-shapes';
 import { RELICS, SOUVENIRS, UPGRADES } from '../src/domain/content/cards';
+import { FUSIONS } from '../src/domain/content/fusions';
 import { type AnyBattle, drainEvents, hit } from '../src/domain/arena/battle';
 import { blockAt, blocksWhere, fillField, isBody, isInside } from '../src/domain/arena/field';
 import { type Flyer, flyerCells, launch } from '../src/domain/arena/flight';
@@ -55,6 +56,7 @@ interface Build {
   souvenirs?: SouvenirId[];
   cards?: Partial<Record<UpgradeId, number>>;
   relics?: RelicId[];
+  fusions?: FusionId[];
   phase?: number;
   seed?: number;
 }
@@ -62,13 +64,14 @@ interface Build {
 // бой, в котором первая фигура уже летит; ресурсов хватает на всё
 function enter<K extends LegendKey>(
   key: K,
-  { souvenirs = keys(SOUVENIRS), cards = {}, relics = [], phase = 0, seed = 1 }: Build = {},
+  { souvenirs = keys(SOUVENIRS), cards = {}, relics = [], fusions = [], phase = 0, seed = 1 }: Build = {},
 ) {
   setRandomSource(seededRandom(seed));
   Object.assign(run, {
     souvenirs: [...souvenirs],
     cards,
     relics,
+    fusions,
     furyLeft: 0,
     fury: 0,
     hasHit: false,
@@ -124,7 +127,7 @@ describe('любой босс переживает любую сборку', () 
   it.each(LEGEND_ORDER.flatMap(key => [1, 2, 3].map(seed => [key, seed] as const)))(
     '%s, партия %i',
     (key, seed) => {
-      const battle = enter(key, { cards: allCards, relics: keys(RELICS), seed });
+      const battle = enter(key, { cards: allCards, relics: keys(RELICS), fusions: keys(FUSIONS), seed });
       run.lives = 99;
       for (let move = 0; move < 120 && battle.status === 'play'; move++) {
         Object.assign(tools.stock, { S: 99, I: 99, Y: 99 });
@@ -213,6 +216,36 @@ describe('причмочки', () => {
       damages.push(before - battle.hp);
     }
     expect(damages).toEqual([10, 14, 16]);
+  });
+
+  it('«Палочный экспресс»: каждая палка даёт к комбо ещё один ход', () => {
+    const battle = enter('keeper', { relics: ['stick', 'runup'], fusions: ['express'] });
+    const damages: number[] = [];
+    for (let i = 0; i < 2; i++) {
+      const before = battle.hp;
+      fillField(battle.field, ['#########.'], LOOKS);
+      put(battle, PIECE.I, 8, battle.field.height - 4, UPRIGHT);
+      damages.push(before - battle.hp);
+    }
+    // комбо ×2, потом ×4, а с него работает и «Разгон»
+    expect(damages).toEqual([14, 28]);
+  });
+
+  it('«Краскобомба»: динамит достаёт и дальние блоки того же цвета, они остаются', () => {
+    const battle = enter('keeper', {
+      souvenirs: ['tnt'],
+      relics: ['shrapnel', 'spread'],
+      fusions: ['paintBomb'],
+    });
+    const [red, blue] = COLORS;
+    fillField(battle.field, ['r.....r.br'], { r: red, b: blue });
+    applyLegendTool('tnt');
+    Object.assign(battle.flyer!, { x: 0, y: 5 });
+    press(battle, 'drop');
+    finish(battle);
+    expect(battle.maxHp - battle.hp).toBe(Math.round(2.5 + 2 * 0.8));
+    expect(drawnField(battle.field).at(-1)).not.toMatch(/^[^.]/);
+    expect(blocksWhere(battle.field, () => true)).toHaveLength(3);
   });
 
   it('ярость держится три фигуры, время её не жжёт', () => {

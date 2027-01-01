@@ -198,6 +198,9 @@ body:is(.run, .boss) .need b {
 .build-item.relic b {
   color: #ffd23f;
 }
+.build-item.fusion b {
+  color: #ffe680;
+}
 .build-item.trophy b {
   color: #ff9ad0;
 }
@@ -321,6 +324,18 @@ body:is(.run, .boss) .need b {
 .card.legendary {
   --edge: #d07bff;
   background: color-mix(in srgb, #d07bff 17%, var(--panel));
+}
+/* две редкие в одной: самая золотая на столе */
+.card.fusion {
+  --edge: #ffe680;
+  background: color-mix(in srgb, #ffb52e 34%, var(--panel));
+}
+.card.fusion .card-note {
+  color: #ffe9b0;
+}
+.card.fusion .card-badge {
+  background: #ffe680;
+  color: #3a2400;
 }
 .card-badge {
   position: absolute;

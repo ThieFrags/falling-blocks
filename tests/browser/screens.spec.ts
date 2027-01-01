@@ -505,3 +505,29 @@ test('«Подъём»: «Продолжить» есть, только пока
   expect(await runOf(page)).toMatchObject({ floor: 2, score: 1234 });
   expect(errors).toEqual([]);
 });
+
+test('крафт: карточка «Сплав» рядом с редкими, в сборке одна вещь, рецепт открыт в обучении', async ({
+  page,
+}) => {
+  const errors = await openGame(page);
+  await page.click('[data-mode=rogue]');
+  await page.click('#play');
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(async () => {
+    const { run } = window.__game.state;
+    Object.assign(run, { souvenirs: ['tnt'], relics: ['shrapnel', 'spread', 'palette'], fusions: [] });
+    const { offerRelics } = await import('/src/domain/mechanics/rewards/rewards.ts' as string);
+    const loot = () => offerRelics('Добыча с босса', loot, undefined, true);
+    loot();
+  });
+  const fusion = page.locator('.card.fusion');
+  await expect(fusion).toContainText('Краскобомба');
+  await expect(fusion).toContainText('Внутри: Мегазаряд и Цепная реакция');
+  await expect(page.locator('#choiceBuild .build-item')).toHaveCount(3);
+  await page.keyboard.press('Digit4');
+  await expect(fusion).toHaveCount(0);
+  await expect(page.locator('#choiceBuild .build-item')).toHaveCount(2);
+  await expect(page.locator('#choiceBuild .build-item.fusion')).toHaveAttribute('title', /Краскобомба/);
+  expect(await readSaved(page, 'fusions')).toBe('["paintBomb"]');
+  expect(errors).toEqual([]);
+});

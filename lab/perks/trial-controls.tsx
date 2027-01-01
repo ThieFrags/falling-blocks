@@ -6,6 +6,7 @@ import { SOUVENIRS } from '../../src/domain/content/cards';
 import { CLIMB_STEPS } from '../../src/domain/content/climb';
 import { game, run } from '../../src/domain/state/state';
 import { isFrozen } from '../../src/domain/rules/frozen';
+import { takenSlots } from '../../src/domain/rules/fusions';
 import { newBossFloors } from '../../src/domain/rules/run-floors';
 import { relicLimit } from '../../src/domain/rules/perks';
 import { stockTotal } from '../../src/domain/mechanics/tools/stock';
@@ -159,7 +160,7 @@ export function TrialControls() {
       <p>
         Ресурсы <b>{total}</b> · Крафт <b>{crafted}</b> · Редкие{' '}
         <b>
-          {run.relics.length}/{relicLimit()}
+          {takenSlots()}/{relicLimit()}
         </b>
       </p>
       <Souvenirs />

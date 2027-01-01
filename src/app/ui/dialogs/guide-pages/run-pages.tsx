@@ -17,11 +17,14 @@ import {
   UPGRADES,
   runIncome,
 } from '../../../../domain/content/cards';
+import { FUSIONS } from '../../../../domain/content/fusions';
 import { LEGEND_NAMES } from '../../../../domain/content/legends';
 import { CLIMB_STEPS } from '../../../../domain/content/climb';
 import { CLIMB_FLOORS, ROGUE_FLOORS } from '../../../../domain/rules/run-floors';
 import { PRANKS } from '../../../../domain/content/pranks';
 import { RISKS } from '../../../../domain/content/risks';
+import { progress } from '../../../../domain/state/state';
+import type { FusionId } from '../../../../domain/types';
 import { icon } from '../../../canvas/sprites/icons';
 import { keysOf } from '../../key-names';
 import { ToolHelp } from '../tool-help';
@@ -45,6 +48,15 @@ function BuildRow({ build }: { build: string }) {
       name={build}
       text={(upgrades && `Обычные: ${upgrades}. `) + `Редкие: ${names(RELICS)}.`}
     />
+  );
+}
+
+function FusionRow({ id }: { id: FusionId }) {
+  const { name, text, parts } = FUSIONS[id];
+  if (!progress.fusions.includes(id))
+    return <Row of={{ icon: 'lock' }} name="???" text="Этот сплав ты ещё не собирал" />;
+  return (
+    <Row of={FUSIONS[id]} name={name} text={`${parts.map(part => RELICS[part].name).join(' + ')}. ${text}`} />
   );
 }
 
@@ -91,6 +103,16 @@ export const RUN_PAGES: GuidePage[] = [
       'Лучше всего работают причмочки одной сборки:',
     ],
     rows: () => BUILDS.map(build => build && <BuildRow key={build} build={build} />),
+  },
+  {
+    title: 'Крафт причмочек',
+    text: () => [
+      'Некоторые редкие причмочки сливаются в одну. Есть одна часть: на карточке второй написано «Сольётся с…», и попадается она чаще.',
+      'Обе части у тебя: за босса среди редких лежит карточка «Сплав». Возьмёшь её, и новой редкой в этот раз не будет.',
+      'Обе причмочки работают внутри как раньше, сплав добавляет своё и занимает одно место вместо двух.',
+      'Разобрать сплав или поставить его в UPGRADER нельзя. Рецепт открывается здесь, когда соберёшь его в первый раз.',
+    ],
+    rows: () => keys(FUSIONS).map(id => <FusionRow key={id} id={id} />),
   },
   {
     title: 'Сувениры',

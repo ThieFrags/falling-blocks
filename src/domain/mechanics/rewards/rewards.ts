@@ -7,6 +7,7 @@ import {
   HEAL_ROWS,
   LEGENDARY_CHANCE,
   RARE_CARD_CHANCE,
+  PARTNER_CHANCE,
   REWARD_CHOICE,
   SUPPLIES,
 } from '../../config/modes/rogue-rewards';
@@ -15,10 +16,12 @@ import { isLegendary, kindOf, RELICS, SOUVENIRS, UPGRADES } from '../../content/
 import { emit } from '../../events/events';
 import { run } from '../../state/state';
 import { workshop } from '../../rules/climb';
+import { fusionWith, partnerOf, takenSlots } from '../../rules/fusions';
 import { isUseful, relicLimit } from '../../rules/perks';
 import { runFloors } from '../../rules/run-floors';
 import { isUnlocked } from '../match/achievements';
 import { openChoice } from './choice';
+import { dropFusion, fusionCard, fusionOptions, partnerNote } from './fusions';
 import { burnBottomRows } from '../field/garbage';
 import { gainResources } from '../tools/stock';
 
@@ -101,6 +104,7 @@ export function offerCards(title: string, next: () => void) {
 const relicOption = (id: RelicId, next: () => void): ChoiceOption => ({
   ...RELICS[id],
   kind: kindOf(RELICS[id]),
+  note: partnerNote(id),
   rare: true,
   pick: () => takeRelic(id, next),
 });
@@ -146,15 +150,25 @@ export function offerSouvenirUpgrade(souvenir: SouvenirId, next: () => void) {
   });
 }
 
+// Редкие на выбор. Есть одна часть сплава: вторая иногда выходит вперёд
+function relicsOnChoice() {
+  const free = freeRelics(),
+    partner = free.find(partnerOf);
+  const list = partner && dice() < PARTNER_CHANCE ? [partner, ...free.filter(id => id !== partner)] : free;
+  return list.slice(0, REWARD_CHOICE.relics);
+}
+
+// withFusion: рядом с редкими карточка сплава, если обе части уже на руках
 export function offerRelics(
   title: string,
   next: () => void,
   text = 'Редкие причмочки меняют правила до конца забега',
+  withFusion = false,
 ) {
-  const roll = () =>
-    freeRelics()
-      .slice(0, REWARD_CHOICE.relics)
-      .map(id => relicOption(id, next));
+  const roll = () => [
+    ...relicsOnChoice().map(id => relicOption(id, next)),
+    ...(withFusion ? fusionOptions(next) : []),
+  ];
   const options = roll();
   if (!options.length) {
     offerCards('Выбери причмочку', next);
@@ -164,7 +178,7 @@ export function offerRelics(
 }
 
 export function takeRelic(id: RelicId, next: () => void) {
-  if (run.relics.length < relicLimit() + (id === 'sack' ? RELICS_POWER.sack.slots : 0)) {
+  if (takenSlots() < relicLimit() + (id === 'sack' ? RELICS_POWER.sack.slots : 0)) {
     run.relics.push(id);
     next();
     return;
@@ -173,13 +187,24 @@ export function takeRelic(id: RelicId, next: () => void) {
   openChoice({
     title: 'Мест нет. Что выбросить?',
     text: `С собой не больше ${relicLimit()} редких причмочек`,
-    options: [...run.relics, id].map(old => ({
-      ...RELICS[old],
-      kind: old === id ? 'новая' : kindOf(RELICS[old]),
-      pick() {
-        run.relics = [...run.relics, id].filter(r => r !== old);
-        next();
-      },
-    })),
+    options: [
+      ...[...run.relics.filter(old => !fusionWith(old)), id].map(old => ({
+        ...RELICS[old],
+        kind: old === id ? 'новая' : kindOf(RELICS[old]),
+        note: partnerNote(old),
+        pick() {
+          run.relics = [...run.relics, id].filter(r => r !== old);
+          next();
+        },
+      })),
+      ...run.fusions.map(old => ({
+        ...fusionCard(old),
+        pick() {
+          dropFusion(old);
+          run.relics.push(id);
+          next();
+        },
+      })),
+    ],
   });
 }

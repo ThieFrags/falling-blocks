@@ -28,6 +28,13 @@ export function gainFury(points: number) {
   if (before < FURY.full && run.fury === FURY.full) emit('furyReady');
 }
 
+// шкала сразу полная, даже посреди ярости
+export function fillFury() {
+  resetFury();
+  run.fury = FURY.full;
+  emit('furyReady');
+}
+
 export function startFury() {
   if (game.state !== 'play' || isFrozen() || run.fury < FURY.full || run.furyLeft > 0) return;
   run.furyLeft = furyLength();

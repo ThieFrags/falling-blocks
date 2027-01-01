@@ -3,6 +3,7 @@ import type { AchievementId, AchievementScope, Progress, RelicId, UpgradeId } fr
 import { keys } from '../../common/utils';
 import { ACHIEVEMENTS } from '../../content/achievements';
 import { isBossKey } from '../../content/bosses';
+import { FUSIONS } from '../../content/fusions';
 import { emit } from '../../events/events';
 import { loadJson, save } from '../../ports/saves';
 import { progress } from '../../state/state';
@@ -12,6 +13,8 @@ export function loadProgress() {
   progress.done = (loadJson('achievements') as Progress['done'] | null) ?? {};
   const phases = loadJson('boss-phases');
   progress.phases = Array.isArray(phases) ? phases.filter(isBossKey) : [];
+  const fusions = loadJson('fusions');
+  progress.fusions = Array.isArray(fusions) ? keys(FUSIONS).filter(id => fusions.includes(id)) : [];
   progress.count = { ...(loadJson('achievement-count') as Progress['count'] | null) };
 }
 

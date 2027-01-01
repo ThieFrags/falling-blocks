@@ -6,6 +6,7 @@ import { DIFFICULTIES } from '../../config/shared/difficulty-levels';
 import { SHAPES } from '../../config/shared/piece-shapes';
 import { BOSSES } from '../../content/bosses';
 import { FLOOR_CURSES, RELICS, SOUVENIRS, UPGRADES } from '../../content/cards';
+import { FUSIONS } from '../../content/fusions';
 import { CLIMB_STEPS } from '../../content/climb';
 import { LEGEND_NAMES } from '../../content/legends';
 import { clock } from '../../ports/ports';
@@ -188,6 +189,8 @@ const RUN_CHECKS: Partial<Record<keyof Run, Check>> = {
   cards: v => isTable(v) && Object.entries(v).every(([id, level]) => isKeyOf(UPGRADES)(id) && isCount(level)),
   souvenirs: isListOf(isKeyOf(SOUVENIRS)),
   relics: isListOf(isKeyOf(RELICS)),
+  // в забегах до сплавов этого поля нет, их продолжаем без сплавов
+  fusions: v => v === undefined || isListOf(isKeyOf(FUSIONS))(v),
   legends: isListOf(isKeyOf(LEGEND_NAMES)),
   trophies: isListOf(isKeyOf(BOSSES)),
   curse: v => v === null || isKeyOf(FLOOR_CURSES)(v),

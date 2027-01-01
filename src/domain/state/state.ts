@@ -108,7 +108,7 @@ export const legend: LegendMatch = {
   left: 0,
   isPaused: false,
   isRun: false,
-  move: { hasHit: false, lines: 0, rainbows: [], isTwist: false, isSaved: false },
+  move: { hasHit: false, lines: 0, rainbows: [], isTwist: false, isStick: false, isSaved: false },
   clock: { now: null, past: [] },
 };
 
@@ -181,6 +181,7 @@ export const run: Run = {
   cards: {}, // причмочка → уровень
   souvenirs: [],
   relics: [],
+  fusions: [],
   trophies: [],
   curse: null,
   crafted: 0, // сколько предметов потрачено, для кузни
@@ -237,7 +238,7 @@ export const cat: Cat = {
 export const prank: PrankState = { next: null, warn: 0, kind: null, left: 0, wait: 0, sway: 0, steps: 0 };
 
 // достижения: done навсегда, count счётчики
-export const progress: Progress = { done: {}, count: {}, phases: [] };
+export const progress: Progress = { done: {}, count: {}, phases: [], fusions: [] };
 
 // «Подъём»: осколки, открытые ступени и покупки в мастерской
 export const climb: Climb = { shards: 0, open: 1, step: 1, best: 0, levels: {} };

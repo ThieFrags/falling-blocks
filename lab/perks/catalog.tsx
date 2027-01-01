@@ -1,7 +1,9 @@
 /** Поиск по игровым карточкам, просмотр уровней и смена сборки. */
 import { useState } from 'react';
 import { cardOf, isLegendary, RELICS, UPGRADES } from '../../src/domain/content/cards';
+import { FUSIONS } from '../../src/domain/content/fusions';
 import { run } from '../../src/domain/state/state';
+import { readyFusions, takenSlots } from '../../src/domain/rules/fusions';
 import { relicLimit } from '../../src/domain/rules/perks';
 import { Picture, PixelIcon } from '../../src/app/ui/common/picture';
 import { Tabs } from '../../src/app/ui/common/tabs';
@@ -18,6 +20,7 @@ import {
   levelOf,
   PERKS,
   setPerk,
+  toggleFusion,
   unlock,
 } from './loadout';
 
@@ -168,8 +171,13 @@ export function Build() {
         </button>
       </header>
       <small>
-        Редкие · {run.relics.length} из {relicLimit()}
+        Редкие · {takenSlots()} из {relicLimit()}
       </small>
+      {[...run.fusions, ...readyFusions()].map(id => (
+        <button type="button" key={id} title={FUSIONS[id].text} onClick={() => toggleFusion(id)}>
+          {run.fusions.includes(id) ? 'Разобрать' : 'Сплавить'}: {FUSIONS[id].name}
+        </button>
+      ))}
       {current.length ? (
         <div className="perk-slots">
           {current.map(id => {

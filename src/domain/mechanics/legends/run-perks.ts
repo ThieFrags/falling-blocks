@@ -24,6 +24,7 @@ import { sinkBlocks } from '../../arena/mechanics/sink-blocks';
 import type { BattlePerks } from '../../arena/perks';
 import { emit } from '../../events/events';
 import { game, legend, run } from '../../state/state';
+import { rainbowDamage, stickCombo } from '../../rules/fusions';
 import {
   clusterSize,
   colorOf,
@@ -95,7 +96,7 @@ function burnRainbows(battle: AnyBattle) {
     dimBlocks(battle.field, cells);
     tell(battle, { kind: 'dimmed', cells });
     emit('bonus', 'Радуга! Ударило блоков: ' + cells.length);
-    strike(battle, cells.length * BOSS_DAMAGE.rainbowPerCell, 'color', middleOf(cells));
+    strike(battle, cells.length * rainbowDamage(), 'color', middleOf(cells));
   }
 }
 
@@ -116,8 +117,10 @@ function harvest({ lines, blocks }: Harvest) {
 
 // комбо здесь это ходы подряд, в которые боссу досталось
 function countCombo(battle: AnyBattle) {
+  const bonusCombo = stickCombo(legend.move.isStick);
+  game.combo += bonusCombo;
   if (!legend.move.hasHit) {
-    if (++game.dryMoves > UPGRADES_POWER.rhythm.emptyPieces * perk('rhythm')) game.combo = 0;
+    if (!bonusCombo && ++game.dryMoves > UPGRADES_POWER.rhythm.emptyPieces * perk('rhythm')) game.combo = 0;
     return;
   }
   game.dryMoves = 0;
@@ -189,6 +192,7 @@ export function createRunPerks(logic: Legend): BattlePerks {
 
     landed(battle, placed, flyer) {
       legend.move.isTwist ||= battle.isSpun && isTwisted(battle.field, flyer);
+      legend.move.isStick ||= flyer.t === PIECE.I;
       const places = flyer.isJelly ? melt(battle, placed, flyer) : placed;
       if (!flyingPieces(battle).length) burnColors(battle);
       return places;

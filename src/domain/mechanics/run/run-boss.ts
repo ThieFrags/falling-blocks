@@ -75,6 +75,7 @@ export function finishRunBoss() {
         run.floor === bossFloors()
           ? 'Король повержен, но забег не кончился: дальше легенды'
           : `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
+        true,
       ),
     );
   if (run.floor % SOUVENIR_EVERY_BOSSES === 0)
@@ -94,7 +95,12 @@ export function finishRunLegend(isWon: boolean) {
   if (!isWon || run.floor === runFloors()) finishRun(isWon);
   else
     keepOffer('loot', () =>
-      offerRelics('Добыча с босса', () => keepOffer('training', () => offerAnyUpgrade(nextFloor))),
+      offerRelics(
+        'Добыча с босса',
+        () => keepOffer('training', () => offerAnyUpgrade(nextFloor)),
+        undefined,
+        true,
+      ),
     );
 }
 

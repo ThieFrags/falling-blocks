@@ -15,6 +15,7 @@ import { achieve, resetAchievements } from '../match/achievements';
 import { openChoice } from './choice';
 import { burnBottomRows } from '../field/garbage';
 import { cardOption, freeRelics, openUpgrades, takeRelic } from './rewards';
+import { partnerNote } from './fusions';
 import { payAny, stockTotal } from '../tools/stock';
 
 // Лавка: комната без боя, где ресурсы меняются на карточки, реликвию, сердце и мелочи.
@@ -74,6 +75,7 @@ function shopOption(item: ShelfItem, leave: () => void): ChoiceOption {
   if (item.kind === 'relic')
     return {
       ...RELICS[item.id],
+      note: partnerNote(item.id),
       kind: isLegendary(item.id) ? 'причмочка' : 'редкая причмочка',
       rare: true,
       ...buy(() => takeRelic(item.id, back)),
