@@ -38,7 +38,7 @@ import {
   runBossHealth,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
-import { hasRelic, perk, perkPower } from '../../rules/perks';
+import { damageShare, hasRelic, perk, perkPower } from '../../rules/perks';
 import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
@@ -46,6 +46,7 @@ import { landItem } from './boss-effects';
 import { clearMarks, freshPhase, hurtTentacle, tickPhase } from './boss-phases';
 import { freshTricks, passNotches, stolenTrick, tickTricks } from './boss-tricks';
 import { gainFury } from '../tools/fury';
+import { gainResources } from '../tools/stock';
 import { raiseGarbage, umbrellaBlocks } from '../field/garbage';
 
 // Битва с боссом: ход боя, броски, урон. Что делает каждый предмет, см. boss-effects.
@@ -134,7 +135,10 @@ export function enterBoss(key: BossKey, onDefeat: () => void) {
 export function tickBoss(dt: number) {
   for (const kind of keys(boss.curses)) if ((boss.curses[kind]! -= dt) <= 0) delete boss.curses[kind];
   moveBoss(dt);
+  const wasFirstPhase = !boss.isSecondPhase;
   tickPhase(dt);
+  if (wasFirstPhase && boss.isSecondPhase)
+    gainResources(0, perkPower('snack', UPGRADES_POWER.snack.resources));
   tickTricks(dt);
   tickJunk(dt);
   // бонго: фигура приплясывает
@@ -271,7 +275,9 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
-  if (run.isRewound) points *= 1 + perkPower('dejavu', UPGRADES_POWER.dejavu.damageShare);
+  points *= 1 + damageShare(boss);
+  run.hasHit = true;
+  run.quietPieces = -1;
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });

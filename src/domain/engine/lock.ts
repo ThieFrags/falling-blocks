@@ -6,7 +6,7 @@ import { TROPHIES_POWER } from '../config/modes/rogue-upgrades';
 import { emit } from '../events/events';
 import { game, input, landing, quiz, rhythm } from '../state/state';
 import { hasCurse, isHoldStolen, isShorted } from '../rules/boss';
-import { floorCurse } from '../rules/perks';
+import { floorCurse, holdsPerPiece } from '../rules/perks';
 import { questionPace } from '../rules/quiz';
 import { isRhythm } from '../rules/rhythm';
 import { topRow } from './board';
@@ -72,6 +72,7 @@ export function spawnPiece() {
   hooks.beforeSpawn();
   game.pieces++;
   game.canHold = true;
+  game.holds = 0;
   cutDas();
   if (isRhythm()) {
     // в ритме удержание на новую фигуру не переходит
@@ -125,7 +126,8 @@ export function holdPiece() {
   )
     return;
   hooks.beforeHold();
-  const h = game.held;
+  const h = game.held,
+    holds = game.holds + 1; // новая фигура вместо пустого Hold обнулит счёт
   game.held = {
     t: game.piece.t,
     mark: game.piece.mark,
@@ -139,6 +141,7 @@ export function holdPiece() {
     game.piece = remakePiece(h);
     if (collides(game.piece.m, game.piece.x, game.piece.y)) hooks.toppedOut();
   }
-  game.canHold = false;
+  game.holds = holds;
+  game.canHold = holds < holdsPerPiece();
   hooks.pieceHeld();
 }

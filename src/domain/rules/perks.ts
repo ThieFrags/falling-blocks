@@ -1,7 +1,8 @@
 /** что даёт сборка в забеге */
 import type { BossKey, Cost, FloorCurse, RelicId, Resource, SouvenirId, ToolKey, UpgradeId } from '../types';
+import { dice, randomInt } from '../common/random';
 import { keys } from '../common/utils';
-import { COLOR_BLAST } from '../config/shared/color-blasts';
+import { COLOR_BLAST, RAINBOW_CHANCE_STEP } from '../config/shared/color-blasts';
 import { COLORS, PIECE } from '../config/shared/piece-shapes';
 import {
   BUCKET_HOLES,
@@ -14,9 +15,11 @@ import { WORKSHOP_POWER } from '../config/modes/climb-workshop';
 import { RELIC_LIMIT } from '../config/modes/rogue-rewards';
 import { RELICS_POWER, UPGRADES_POWER } from '../config/modes/rogue-upgrades';
 import { cardOf } from '../content/cards';
-import { run, tools } from '../state/state';
+import { game, run, tools } from '../state/state';
 import { workshop } from './climb';
 import { isBossRush, isPure, usesResources } from './mode';
+
+const CELLS_IN_PIECE = 4;
 
 // От причмочки про сувенир без него нет толку: пока его нет, её не предлагаем, а взятая спит
 export function isUseful(id: UpgradeId | RelicId, souvenirs: readonly SouvenirId[] = run.souvenirs) {
@@ -81,6 +84,31 @@ export function toolCost(k: ToolKey): Cost {
 
 export const colorOf = (t: number) => COLORS[t === PIECE.L && hasRelic('palette') ? PIECE.J : t];
 
+// сколько прибавляет к удару по боссу сборка забега
+export function damageShare({ hp, maxHp }: { hp: number; maxHp: number }) {
+  const { dejavu, kick, finish, grudge } = UPGRADES_POWER;
+  const isWeak = hp < maxHp * finish.healthShare;
+  return (
+    (run.isRewound ? perkPower('dejavu', dejavu.damageShare) : 0) +
+    (run.hasHit ? 0 : perkPower('kick', kick.damageShare)) +
+    (isWeak ? perkPower('finish', finish.damageShare) : 0) +
+    Math.min(grudge.maxShare, Math.max(0, run.quietPieces) * perkPower('grudge', grudge.sharePerPiece))
+  );
+}
+
+// во сколько раз дольше падает фигура с причмочками
+export const fallShare = () =>
+  (1 + UPGRADES_POWER.feather.fallPauseShare * perk('feather')) *
+  (run.calmLeft > 0 ? UPGRADES_POWER.breather.fallPause : 1);
+
+// Какая клетка новой фигуры радужная, −1: никакая. Звать один раз на фигуру: шанс растёт с каждой без неё
+export function rollRainbow() {
+  const chance = RAINBOW_CHANCE_STEP * (1 + perkPower('star', UPGRADES_POWER.star.chanceShare));
+  if (++game.rainbowDry * chance <= dice()) return -1;
+  game.rainbowDry = 0;
+  return randomInt(0, CELLS_IN_PIECE - 1);
+}
+
 // взрыв динамита в обе стороны от центра, в клетках
 export const dynamiteReach = () =>
   hasRelic('shrapnel') ? RELICS_POWER.shrapnel.reachCells : DYNAMITE_REACH_CELLS;
@@ -95,3 +123,6 @@ export const cartRows = () => CART_ROWS + (hasRelic('train') ? RELICS_POWER.trai
 
 // сколько самых частых цветов стягивает магнит
 export const magnetColors = () => (hasRelic('poles') ? RELICS_POWER.poles.colors : 1);
+
+// сколько раз одну фигуру можно обменять через Hold
+export const holdsPerPiece = () => 1 + (hasRelic('secondHand') ? RELICS_POWER.secondHand.moreHolds : 0);

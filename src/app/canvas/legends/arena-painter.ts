@@ -2,7 +2,7 @@
 import type { Point } from '../../../domain/types';
 import type { AnyBattle } from '../../../domain/arena/battle';
 import type { ArenaField } from '../../../domain/arena/field';
-import { type Flyer, flyerCells, landingOf } from '../../../domain/arena/flight';
+import { type Flyer, RAINBOW_CELL, RAINBOW_LOOK, flyerCells, landingOf } from '../../../domain/arena/flight';
 import { drawBlock } from '../field/block';
 import type { Brush } from '../pixi/brush';
 
@@ -54,8 +54,16 @@ export function drawBlocks(c: Canvas, field: ArenaField, cell: number, poseOf?: 
   );
 }
 
+// цвет радужная клетка получит, когда ляжет
+export const cellLook = (look: string, isRainbow: boolean) => (isRainbow ? RAINBOW_LOOK : look);
+
 export function drawFlyer(c: Canvas, flyer: Flyer, cell: number, poseOf?: PoseOf) {
-  for (const [x, y] of flyerCells(flyer)) drawPosedBlock(c, x, y, flyer.look, cell, poseOf?.(x, y) ?? {});
+  for (const [x, y] of flyerCells(flyer)) {
+    const look = flyer.isTnt
+      ? 'tnt'
+      : cellLook(flyer.look, flyer.m[y - flyer.y][x - flyer.x] === RAINBOW_CELL);
+    drawPosedBlock(c, x, y, look, cell, poseOf?.(x, y) ?? {});
+  }
 }
 
 // контур клеток: место посадки, прицел, разметка

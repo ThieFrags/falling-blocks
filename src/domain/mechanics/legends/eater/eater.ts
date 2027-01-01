@@ -5,6 +5,7 @@ import { plural } from '../../../common/utils';
 import type { Legend } from '../../../arena/legend';
 import { standBody } from '../../../arena/mechanics/body-in-field';
 import { eaterScenes, eaterShowcase } from './eater-scenes';
+import { EATER_SOUVENIRS } from './eater-souvenirs';
 import { type EaterBattle, freshEater } from './eater-state';
 import { eaterTricks } from './eater-tricks';
 import { enterEaterPhase, orderIfHungry, resolveEater } from './eater-turn';
@@ -44,6 +45,7 @@ export const eater: Legend<EaterBattle> = {
   beforeSpawn: orderIfHungry,
   resolve: resolveEater,
   enterPhase: enterEaterPhase,
+  souvenirs: EATER_SOUVENIRS,
   showcase: eaterShowcase,
   tricks: eaterTricks,
   scenes: eaterScenes,

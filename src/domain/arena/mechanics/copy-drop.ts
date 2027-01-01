@@ -33,7 +33,8 @@ const isOutside = (field: ArenaField, flyer: Flyer) =>
 
 // только расчёт: поле не меняется
 export function aimCopy(field: ArenaField, record: MoveRecord, look = record.look, id = 0): CopyAim {
-  const { t, m, turns, dir, x, y } = record,
+  const { t, turns, dir, x, y } = record,
+    m = record.m.map(row => row.map(Number).map(v => Math.min(v, 1))), // радугу прошлое не повторяет
     [dx, dy] = vectorOf(dir);
   const from: Flyer = { id, t, m, turns, dir, look, x, y };
   // сначала целиком за краем входа: так копия не окажется под навесом, куда фигуру задвинули сбоку

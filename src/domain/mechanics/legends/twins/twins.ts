@@ -19,6 +19,7 @@ import {
   survivorOf,
 } from './twins-battle';
 import { control, send, settlePartner } from './twins-control';
+import { TWINS_SOUVENIRS } from './twins-souvenirs';
 import { TWINS_SCENES, TWINS_TRICKS, showTwins } from './twins-scenes';
 
 const fallPause = ({ wait, isPair, phase }: TwinsBattle) =>
@@ -29,6 +30,9 @@ const fallPause = ({ wait, isPair, phase }: TwinsBattle) =>
       : phase === TWINS_PHASE.rage
         ? TWINS.rageFallMs
         : TWINS.sentFallMs;
+
+// верхняя из пары летит по своим часам, а причмочки действуют на обеих
+const pairFallMs = ({ perks }: TwinsBattle) => TWINS.pairFallMs * (perks?.fallShare() ?? 1);
 
 export const twins: Legend<TwinsBattle> = {
   key: 'twins',
@@ -109,7 +113,10 @@ export const twins: Legend<TwinsBattle> = {
 
   tick(battle, dt) {
     if (battle.wait && holdAtCenter(battle, battle.wait, dt)) send(battle, favouriteOf(battle));
-    if (battle.partner && fallPartner(battle.field, battle.partner, dt, TWINS.pairFallMs))
+    if (
+      battle.partner &&
+      fallPartner(battle.field, battle.partner, dt, pairFallMs(battle), battle.perks?.landingMs())
+    )
       settlePartner(battle);
   },
 
@@ -146,6 +153,7 @@ export const twins: Legend<TwinsBattle> = {
     }
   },
 
+  souvenirs: TWINS_SOUVENIRS,
   showcase: showTwins,
   tricks: TWINS_TRICKS,
   scenes: TWINS_SCENES,

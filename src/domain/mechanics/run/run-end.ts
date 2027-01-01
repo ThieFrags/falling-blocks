@@ -1,10 +1,11 @@
 /** жизни и конец забега */
 import { BOARD_ROWS } from '../../config/shared/board-size';
 import { HEART_LOSS_BURN } from '../../config/modes/rogue-floors';
+import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { boss, game, run } from '../../state/state';
 import { difficulty } from '../../rules/difficulty';
-import { hasRelic } from '../../rules/perks';
+import { hasRelic, perk } from '../../rules/perks';
 import { cellsWhere, topRow } from '../../engine/board';
 import { achieve } from '../match/achievements';
 import { winClimb } from './climb';
@@ -22,6 +23,11 @@ function takeHeart() {
   return run.lives > 0;
 }
 
+// «Отдышаться»
+function startBreather() {
+  if (perk('breather')) run.calmLeft = UPGRADES_POWER.breather.ms;
+}
+
 export function spendLife() {
   if (!run.active || !takeHeart()) return false;
   const top = topRow(),
@@ -29,6 +35,7 @@ export function spendLife() {
     burnt = cellsWhere((c, x, y) => c && y < cut);
   emit('sparks', burnt);
   burnt.forEach(([x, y]) => (game.grid[y][x] = null));
+  startBreather();
   emit('heartLost');
   emit('bonus', 'Минус сердце! Верх поля сгорел');
   game.state = 'play';
@@ -38,6 +45,7 @@ export function spendLife() {
 // у легенды поле своё, его очищает сама арена
 export function spendLegendHeart() {
   if (!takeHeart()) return false;
+  startBreather();
   emit('heartLost');
   return true;
 }

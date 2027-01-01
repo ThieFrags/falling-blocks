@@ -13,24 +13,31 @@ import { useGameState } from '../hooks/use-game-state';
 import { useFrame } from '../hooks/use-paint';
 import { arenaKeyNames } from '../legends/arena-codes';
 import { ArenaCanvas, Health, Queue } from '../legends/arena';
-import { Hearts } from '../panels/run';
+import { Hotbar } from '../panels/hotbar';
+import { Messages } from '../panels/messages';
+import { FuryPanel, Hearts } from '../panels/run';
 import { PowerHelp } from '../legends/power-help';
 
 const arena = () => arenaScene()!;
 
 export function LegendScreen() {
   const isOpen = useGameState(() => legend.battle !== null);
+  const isRun = useGameState(() => legend.isRun);
   if (!isOpen) return null;
   return (
-    <section className="legend-screen" id="legendScreen">
+    <section className={isRun ? 'legend-screen run' : 'legend-screen'} id="legendScreen">
       <div className="legend-main">
         <Health of={arena} />
+        {isRun && <Messages />}
         <div className="boss-stage">
           <ArenaCanvas of={arena} />
           <Queue of={arena} />
         </div>
       </div>
-      <Rules />
+      <div className="legend-aside">
+        <Rules />
+      </div>
+      {isRun && <Hotbar />}
       <PhaseCard />
       <Cutscene />
       <LegendOverlay />
@@ -57,6 +64,11 @@ function Rules() {
             Этаж {run.floor} из {runFloors()}
           </p>
           <Hearts id="legendLives" />
+        </div>
+      )}
+      {legend.isRun && (
+        <div id="legendFury">
+          <FuryPanel />
         </div>
       )}
       <h2>Что происходит</h2>

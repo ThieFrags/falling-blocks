@@ -174,6 +174,69 @@ test('рогалик: причмочка, лавка, легенда с серд
   expect(errors).toEqual([]);
 });
 
+test('рогалик: сувениры, кот и ярость работают на Магнитуде с клавиш и мышью', async ({ page }) => {
+  const errors = await reachLegends(page);
+  await page.evaluate(() => {
+    const { run, tools, cat } = window.__game.state;
+    Object.assign(run, { souvenirs: ['tnt', 'cart', 'cat'], fury: 100 });
+    Object.assign(tools.stock, { S: 30, I: 30, Y: 30 });
+    cat.fish = 2;
+  });
+  await page.locator('#choiceSkip').click({ timeout: 10_000 });
+  await page.keyboard.press('Digit2');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await expect(page.locator('.hotbar')).toHaveCount(1);
+
+  const hp = () => page.evaluate(() => window.__game.state.legend.battle!.hp);
+  const drop = async () => {
+    const before = await moves(page);
+    await expect
+      .poll(async () => {
+        await page.keyboard.press('Space');
+        return moves(page);
+      })
+      .toBeGreaterThan(before);
+  };
+  await drop();
+  await drop();
+
+  // F у Магнитуды занята киркой, ярость переехала на R
+  await expect(page.locator('#furyPanel')).toContainText('R');
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('KeyR'); // пока фигура не вылетела, нажатие пропадает
+      return page.locator('#furyPanel').textContent();
+    })
+    .toContain('3 фигуры');
+
+  const full = await hp();
+  await expect
+    .poll(async () => {
+      await page.locator('#tool-cart').click();
+      return hp();
+    })
+    .toBeLessThan(full);
+
+  await drop();
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('KeyE');
+      return page.evaluate(() => window.__game.state.cat.fish);
+    })
+    .toBeLessThan(2);
+
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('Digit1');
+      return page.evaluate(() => !!window.__game.state.legend.battle!.flyer?.isTnt);
+    })
+    .toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('рогалик: выход в меню с паузы заканчивает забег', async ({ page }) => {
   const errors = await reachLegends(page);
   await page.locator('#choiceSkip').click({ timeout: 10_000 });

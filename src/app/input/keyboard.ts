@@ -1,7 +1,7 @@
 /** клавиатура */
 import type { Action, Point } from '../../domain/types';
 import { keys } from '../../domain/common/utils';
-import { isToolKey } from '../../domain/config/shared/tool-prices';
+import { TOOLS, isToolKey } from '../../domain/config/shared/tool-prices';
 import { RISKS } from '../../domain/content/risks';
 import { game, input, legend, quiz, upgrader } from '../../domain/state/state';
 import { reply, submitCraft } from '../../domain/mechanics/questions/answers';
@@ -15,6 +15,7 @@ import { startFury } from '../../domain/mechanics/tools/fury';
 import { togglePause } from '../../domain/mechanics/match/match';
 import { bindKey } from '../../domain/mechanics/match/settings';
 import { pressLegend, skipLegendIntro } from '../../domain/mechanics/legends/legend-control';
+import { applyLegendTool, feedLegendCat, startLegendFury } from '../../domain/mechanics/legends/souvenirs';
 import { cancelAim, confirmAim, moveAim, applyTool } from '../../domain/mechanics/tools/tools';
 import { actionOf } from '../ui/key-names';
 import { arenaCodes } from '../ui/legends/arena-codes';
@@ -108,6 +109,7 @@ function upgraderKey(e: KeyboardEvent) {
   e.preventDefault();
 }
 
+const SOUVENIR_ACTIONS = [...keys(TOOLS), 'fish', 'fury'] as const;
 const INTRO_KEYS = ['Space', 'Enter', 'NumpadEnter', 'Escape'];
 
 // бой с легендарным боссом: заставку пропускаем, остальное решает арена
@@ -121,7 +123,20 @@ function legendKey(e: KeyboardEvent) {
   } else if (isKeyOf('music') || isKeyOf('pause')) {
     e.preventDefault();
     if (!e.repeat) (isKeyOf('pause') ? togglePause : toggleMusic)();
-  } else if (stage === 'fight' && !isPaused) pressArenaKey(e, logic, pressLegend);
+  } else if (stage === 'fight' && !isPaused && legend.isRun && pressSouvenir(e, isKeyOf)) return;
+  else if (stage === 'fight' && !isPaused) pressArenaKey(e, logic, pressLegend);
+}
+
+// сувениры, рыба и ярость; true: клавиша была их
+function pressSouvenir(e: KeyboardEvent, isKeyOf: (action: Action) => boolean) {
+  const action = SOUVENIR_ACTIONS.find(isKeyOf);
+  if (!action) return false;
+  e.preventDefault();
+  if (e.repeat) return true;
+  if (action === 'fish') feedLegendCat();
+  else if (action === 'fury') startLegendFury();
+  else applyLegendTool(action);
+  return true;
 }
 
 export function gameKey(e: KeyboardEvent) {

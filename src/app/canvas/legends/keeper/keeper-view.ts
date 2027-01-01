@@ -763,6 +763,7 @@ function createScene(): LegendScenery<KeeperBattle> {
 
 export const keeperView: LegendView<KeeperBattle> = {
   size: SIZE,
+  board: { ...FIELD, cell: CELL },
   accent: GLOW,
   moves: [
     { id: 'tick', name: 'Тиканье' },

@@ -19,6 +19,12 @@ export const UPGRADES_POWER = {
   discount: { priceShare: 0.2 },
   holey: { eatFromLevel: 2, eatEvery: 3 }, // «третий» в content/cards поправить вместе с числом
   echo: { damageShare: 1 },
+  // прибавки к урону боссу складываются, а не умножаются
+  kick: { damageShare: [1, 2] },
+  finish: { damageShare: [0.2, 0.4], healthShare: 0.3 },
+  grudge: { sharePerPiece: [0.05, 0.08], maxShare: 0.5 },
+  snack: { resources: [2, 3] },
+  breather: { ms: 5000, fallPause: 2 }, // «вдвое» в content/cards поправить вместе с числом
   // Про сувениры. cheaperBy: на сколько меньше того ресурса, который записан в DISCOUNTS в rules/perks;
   // урон за клетку добавляется сувенирам, у которых своего урона нет
   powder: { cheaperBy: 1 },
@@ -49,6 +55,7 @@ export const RELICS_POWER = {
   friend: { every: 14 },
   sack: { slots: 2 },
   runup: { fromCombo: 4 },
+  secondHand: { moreHolds: 1 }, // «дважды» в content/cards поправить вместе с числом
   drill: { reachCells: { x: 1, y: 2 } }, // в каждую сторону от центра: 3 в ширину и 5 в высоту
   train: { moreRows: 1 },
   poles: { colors: 2 }, // «два» в content/cards поправить вместе с числом
