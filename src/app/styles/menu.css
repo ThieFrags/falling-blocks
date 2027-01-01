@@ -134,23 +134,12 @@
 #modes :is(.scene-info, .scene-music) {
   font-size: clamp(0.8rem, 1.9vh, 1rem);
 }
-/* что за режим, когда выбирать почти нечего; высота не зависит от текста */
+/* коротко о режиме: «Классика» и рогалик */
 .setup-about {
   display: grid;
   gap: 12px;
   width: min(100%, 700px);
   padding: 14px 16px;
-}
-.setup-about .px {
-  flex: none;
-  width: 48px;
-  height: 48px;
-}
-.setup-about .info-row {
-  min-height: 56px;
-}
-.setup-about .info-row span {
-  font-size: 0.88rem;
 }
 /* настройки партии: ширина не зависит от текста, иначе при выборе всё сдвигалось бы */
 .options {
@@ -179,4 +168,60 @@
 .options p {
   margin-top: 8px;
   font-size: 0.88rem;
+}
+/* сложность: четыре одинаковые плитки с картинкой, выбранная в рамке, чтобы картинка не терялась на ярком */
+#levelList {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 3px;
+}
+#levelList label {
+  --edge: var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 8px 10px;
+  box-shadow:
+    0 -3px 0 var(--edge),
+    0 3px 0 var(--edge),
+    -3px 0 0 var(--edge),
+    3px 0 0 var(--edge);
+  transition:
+    scale 0.14s ease-out,
+    background-color 0.14s;
+}
+#levelList .px {
+  width: 48px;
+  height: 48px;
+}
+#levelList label:hover {
+  --edge: var(--accent);
+  scale: 1.05;
+}
+#levelList label:has(:checked) {
+  --edge: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--well));
+  color: var(--accent);
+}
+/* в битве и в низком окне места мало: картинка слева от слова */
+#bossScreen #levelList label {
+  flex-direction: row;
+  padding: 5px 8px;
+}
+#bossScreen #levelList .px {
+  width: 28px;
+  height: 28px;
+}
+@media (max-height: 780px) {
+  #levelList label {
+    flex-direction: row;
+    padding: 5px 8px;
+  }
+  #levelList .px {
+    width: 28px;
+    height: 28px;
+  }
 }

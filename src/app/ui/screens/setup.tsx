@@ -15,8 +15,6 @@ import { drawScene } from '../../canvas/scenery/scene';
 import { el } from '../../common/dom';
 import { Chips } from '../common/chips';
 import { DifficultyPicker } from '../common/difficulty-picker';
-import { InfoRow } from '../common/info-row';
-import { Picture } from '../common/picture';
 import { SceneCard } from '../common/scene-card';
 import { useGameState } from '../hooks/use-game-state';
 import { setQuizLevel, setRhythmMode, setRunLevel } from '../settings';
@@ -56,7 +54,6 @@ function ClassicSetup() {
 
 function RunSetup() {
   const level = useGameState(() => settings.runLevel);
-  const rules = DIFFICULTIES[level];
   return (
     <>
       <div className="panel setup-about">
@@ -64,10 +61,9 @@ function RunSetup() {
           {plural(RUN_FLOORS, 'этаж', 'этажа', 'этажей')}, на каждом босс. Поле переносится из комнаты в
           комнату.
         </p>
-        <InfoRow picture={<Picture of={rules} />} name={rules.name} text={describeRun(rules)} />
       </div>
       <div className="options">
-        <DifficultyPicker current={level} onPick={setRunLevel} />
+        <DifficultyPicker current={level} onPick={setRunLevel} note={describeRun(DIFFICULTIES[level])} />
       </div>
     </>
   );

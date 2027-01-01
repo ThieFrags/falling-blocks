@@ -133,7 +133,8 @@ test('рогалик: сложность выбирают до старта, о�
     await page.click(`label:has(#level-${level})`);
     expect(await placesOf(page, `.setup-about, .chip-row label, ${START_BUTTONS}`)).toEqual(places);
   }
-  await expect(page.locator('.setup-about')).toContainText('1 сердце');
+  await expect(page.locator('#levelList canvas')).toHaveCount(4); // у каждой сложности своя картинка
+  await expect(page.locator('#levelNote')).toContainText('1 сердце');
   expect(await readSaved(page, 'run-level')).toBe('nightmare');
   await page.reload();
   await page.click('[data-mode=rogue]');
