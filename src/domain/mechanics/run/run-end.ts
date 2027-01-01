@@ -1,11 +1,12 @@
 /** жизни и конец забега */
 import { BOARD_ROWS } from '../../config/shared/board-size';
 import { HEART_LOSS_BURN, RUN_FLOORS } from '../../config/modes/rogue-floors';
+import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { loadNumber, save } from '../../ports/saves';
 import { boss, game, run } from '../../state/state';
 import { difficulty } from '../../rules/difficulty';
-import { hasRelic } from '../../rules/perks';
+import { hasRelic, perk } from '../../rules/perks';
 import { cellsWhere, topRow } from '../../engine/board';
 import { achieve } from '../match/achievements';
 import { winClimb } from './climb';
@@ -25,6 +26,7 @@ export function spendLife() {
     burnt = cellsWhere((c, x, y) => c && y < cut);
   emit('sparks', burnt);
   burnt.forEach(([x, y]) => (game.grid[y][x] = null));
+  if (perk('breather')) run.calmLeft = UPGRADES_POWER.breather.ms;
   emit('heartLost');
   emit('bonus', 'Минус сердце! Верх поля сгорел');
   game.state = 'play';

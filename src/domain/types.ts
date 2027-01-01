@@ -328,6 +328,7 @@ export interface Game {
   bag: number[];
   held: HeldPiece | null;
   canHold: boolean;
+  holds: number; // сколько раз уже обменяли эту фигуру
   pieces: number;
   rainbowDry: number;
   fallTime: number;
@@ -563,6 +564,9 @@ export interface Run {
   umbrellaUsed: boolean;
   loopUsed: boolean; // «Петля» уже отмотала в этой комнате
   isRewound: boolean; // фигура после отмотки ещё не легла, для «Дежавю»
+  hasHit: boolean; // босса в этом бою уже били, для «С ноги»
+  quietPieces: number; // фигур подряд без урона, для «Злопамятности»; −1: урон был, а фигура ещё не легла
+  calmLeft: number; // «Отдышаться»: сколько мс ещё падать медленнее
   shelf: ShelfItem[]; // товары в открытой лавке
   shopDry: number; // этажей подряд без лавки
   heartsBought: number;

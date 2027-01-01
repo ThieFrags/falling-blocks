@@ -23,6 +23,8 @@ export function startRunBoss() {
   run.umbrellaUsed = false;
   run.loopUsed = false;
   run.isRewound = false;
+  run.hasHit = false;
+  run.quietPieces = 0;
   boss.mode = 'run';
   recallPiece();
   if (game.state === 'over') return;

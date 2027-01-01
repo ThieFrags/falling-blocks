@@ -95,3 +95,6 @@ export const cartRows = () => CART_ROWS + (hasRelic('train') ? RELICS_POWER.trai
 
 // сколько самых частых цветов стягивает магнит
 export const magnetColors = () => (hasRelic('poles') ? RELICS_POWER.poles.colors : 1);
+
+// сколько раз одну фигуру можно обменять через Hold
+export const holdsPerPiece = () => 1 + (hasRelic('secondHand') ? RELICS_POWER.secondHand.moreHolds : 0);

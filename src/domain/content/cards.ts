@@ -195,6 +195,43 @@ const upgrades = {
     rare: true,
     text: () => 'Плюс одна жизнь прямо сейчас',
   },
+  kick: {
+    name: 'С ноги',
+    build: 'Боец',
+    icon: 'boots',
+    max: 2,
+    text: n => `Первый удар в бою с боссом: урон ×${1 + UPGRADES_POWER.kick.damageShare[n - 1]}`,
+  },
+  finish: {
+    name: 'Добивание',
+    build: 'Боец',
+    icon: 'sword',
+    max: 2,
+    text: n =>
+      `Урон +${percent(UPGRADES_POWER.finish.damageShare[n - 1])}%, когда у босса меньше ${percent(UPGRADES_POWER.finish.healthShare)}% здоровья`,
+  },
+  grudge: {
+    name: 'Злопамятность',
+    build: 'Боец',
+    icon: 'book',
+    max: 2,
+    text: n =>
+      `Каждая фигура без урона усиливает следующий удар на ${percent(UPGRADES_POWER.grudge.sharePerPiece[n - 1])}%, не больше ${percent(UPGRADES_POWER.grudge.maxShare)}%`,
+  },
+  snack: {
+    name: 'Перекус',
+    build: 'Крафтер',
+    icon: 'bread',
+    max: 2,
+    text: n => `У босса началась вторая фаза: ${resources(UPGRADES_POWER.snack.resources[n - 1])}`,
+  },
+  breather: {
+    name: 'Отдышаться',
+    build: 'Защита',
+    icon: 'bed',
+    max: 1,
+    text: () => `Потерял сердце: ${seconds(UPGRADES_POWER.breather.ms)} фигуры падают вдвое медленнее`,
+  },
   // Про сувениры: попадают в колоду вместе со своим сувениром, у каждого дешевле, сильнее и больше.
   // Чего здесь не хватает, то среди редких
   powder: {
@@ -441,6 +478,12 @@ const relics = {
     get text() {
       return `В ярости ${plural(FURY.relicBlasts, 'взрыв', 'взрыва', 'взрывов')} за ${seconds(FURY.relicDurationMs)}, а не ${FURY.blasts} за ${seconds(FURY.durationMs)}`;
     },
+  },
+  secondHand: {
+    name: 'Вторая рука',
+    build: 'Боец',
+    icon: 'hand',
+    text: 'Hold можно нажать дважды за фигуру',
   },
   // про сувениры
   drill: {

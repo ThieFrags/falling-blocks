@@ -38,6 +38,7 @@ export const game: Game = {
   bag: [],
   held: null,
   canHold: true,
+  holds: 0,
   pieces: 0,
   rainbowDry: 0,
   fallTime: 0,
@@ -183,6 +184,9 @@ export const run: Run = {
   umbrellaUsed: false,
   loopUsed: false, // «Петля» уже отмотала в этой комнате
   isRewound: false, // фигура после отмотки ещё не легла, для «Дежавю»
+  hasHit: false, // босса в этом бою уже били, для «С ноги»
+  quietPieces: 0, // фигур подряд без урона, для «Злопамятности»
+  calmLeft: 0, // «Отдышаться»: сколько мс ещё падать медленнее
   shelf: [], // товары в открытой лавке
   shopDry: 0, // этажей подряд без лавки
   heartsBought: 0,
