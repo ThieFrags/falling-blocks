@@ -6,9 +6,11 @@ export const graphics = {
   isWanted: true, // выключает сам игрок в настройках
   isOnGpu: false, // рисует видеокарта; пока PixiJS грузится, рисует сам холст
   hasFailed: false, // видеокарты нет или она отказала: об этом пишут настройки
+  isSlow: false, // видеокарта есть, но браузер долго забирает с неё картинку: холст быстрее
 };
 
 const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+const SLOW_COPY_MS = 2; // в кадре таких копий несколько, а весь кадр 16 мс
 const LARGE_CANVAS_POINTS = 1_000_000; // поле меньше, эффекты на всю страницу больше
 
 // У маленьких холстов и холстов во всю страницу своя PixiJS: иначе поле платило бы за площадь всей страницы
@@ -46,13 +48,15 @@ function hasRealGpu() {
 // Библиотека большая и грузится отдельно. Игра её не ждёт: первые кадры рисует холст, картинка та же
 async function start() {
   if (!graphics.isWanted || painters || isLoading) return;
+  graphics.isSlow = false;
   graphics.hasFailed = !takesAnyGpu && !hasRealGpu();
   if (graphics.hasFailed) return;
   isLoading = true;
   try {
     const { createPixiPainter } = await import('./renderer');
     painters = { small: await createPixiPainter(), large: await createPixiPainter() };
-    if (graphics.isWanted) graphics.isOnGpu = true;
+    graphics.isSlow = !takesAnyGpu && painters.large.copyMs() > SLOW_COPY_MS;
+    if (graphics.isWanted && !graphics.isSlow) graphics.isOnGpu = true;
     else stop();
   } catch (error) {
     fail(error);
