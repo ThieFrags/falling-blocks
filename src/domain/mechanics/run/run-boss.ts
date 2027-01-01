@@ -15,7 +15,7 @@ import { enterBoss, leaveBoss } from '../bosses/boss';
 import { callRunLegend } from '../legends/legend-control';
 import { closeChoice, openChoice } from '../rewards/choice';
 import { earnShards } from './climb';
-import { offerCards, offerRelics } from '../rewards/rewards';
+import { offerCards, offerRelics, offerSouvenirUpgrade } from '../rewards/rewards';
 import { openShop } from '../rewards/shop';
 import { offerSouvenirs } from '../rewards/souvenirs';
 import { openUpgrader } from '../rewards/upgrader';
@@ -28,6 +28,8 @@ export function startRunBoss() {
   run.phase = 'boss';
   run.goal = null;
   run.umbrellaUsed = false;
+  run.loopUsed = false;
+  run.isRewound = false;
   const legend = floorLegend();
   if (legend) {
     game.state = 'idle'; // бой идёт на своей арене, обычное поле ждёт
@@ -64,7 +66,10 @@ export function finishRunBoss() {
         ? 'Король повержен, но забег не кончился: дальше легенды'
         : `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
     );
-  if (run.floor % SOUVENIR_EVERY_BOSSES === 0) offerSouvenirs('Сувенир с босса', offerRare);
+  if (run.floor % SOUVENIR_EVERY_BOSSES === 0)
+    offerSouvenirs('Сувенир с босса', taken =>
+      taken ? offerSouvenirUpgrade(taken, offerRare) : offerRare(),
+    );
   else offerRare();
 }
 

@@ -6,7 +6,7 @@ import { RESOURCE_BAG_COPIES } from '../../config/shared/resource-income';
 import { RUN_INCOME_SHARE } from '../../config/modes/rogue-resource-income';
 import { run, tools } from '../../state/state';
 import { isBossRush, usesResources } from '../../rules/mode';
-import { chargeCount, toolCost, toolKeys } from '../../rules/perks';
+import { chargeCount, isFreeRewind, toolCost, toolKeys } from '../../rules/perks';
 import { shortCircuit } from '../bosses/boss-phases';
 
 const costOf = (k: ToolKey) => Object.entries(toolCost(k)) as [Resource, number][];
@@ -19,6 +19,8 @@ export function canAfford(k: ToolKey) {
 export function payFor(k: ToolKey) {
   if (isBossRush()) {
     tools.charges[k] = chargeCount(k) - 1;
+  } else if (isFreeRewind(k)) {
+    run.loopUsed = true; // очередь «Золотой кузни» на это не тратится
   } else {
     for (const [r, n] of costOf(k)) tools.stock[r] -= n;
     run.crafted++;

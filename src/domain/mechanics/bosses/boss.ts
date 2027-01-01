@@ -38,7 +38,7 @@ import {
   runBossHealth,
 } from '../../rules/boss';
 import { difficulty, setSpeedBase } from '../../rules/difficulty';
-import { hasRelic, perk } from '../../rules/perks';
+import { hasRelic, perk, perkPower } from '../../rules/perks';
 import { cellsWhere, topOf } from '../../engine/board';
 import { movePiece } from '../../engine/movement';
 import { achieve, resetAchievements } from '../match/achievements';
@@ -271,6 +271,7 @@ export const touchesPiece = (item: BossItem) =>
 
 export function damageBoss(points: number) {
   if (!isBossFight() || boss.dying || points <= 0) return;
+  if (run.isRewound) points *= 1 + perkPower('dejavu', UPGRADES_POWER.dejavu.damageShare);
   boss.hp = Math.max(0, boss.hp - Math.round(points));
   emit('bossMood', 'hurt');
   emit('bossNumber', { text: '−' + Math.round(points), color: '#ffd23f' });

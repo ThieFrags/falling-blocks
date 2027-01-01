@@ -13,6 +13,7 @@ import {
   FLOOR_CURSES,
   RELICS,
   ROOMS,
+  SOUVENIRS,
   UPGRADES,
   runIncome,
 } from '../../../../domain/content/cards';
@@ -96,6 +97,20 @@ export const RUN_PAGES: GuidePage[] = [
       `Ресурсов меньше, чем в других режимах: ряд даёт ${decimal(runIncome(RESOURCE_INCOME.perRow))}. Трать с умом.`,
     ],
     rows: () => keys(TOOLS).map(tool => <ToolHelp key={tool} tool={tool} />),
+  },
+  {
+    title: 'Прокачка сувениров',
+    text: () => [
+      'У каждого сувенира три своих причмочки: дешевле, сильнее и больше. Выпадают, только когда он у тебя есть.',
+      'Одна карточка на выбор всегда про твой сувенир. А сувенир с босса сразу приходит с одной причмочкой.',
+      'Проиграл сувенир в UPGRADER, и его причмочки спят, пока он не вернётся.',
+    ],
+    rows: () =>
+      keys(SOUVENIRS).map(id => {
+        const about = [...Object.values(UPGRADES), ...Object.values(RELICS)].filter(c => c.souvenir === id);
+        const text = about.map(c => c.name).join(', ');
+        return <Row key={id} of={SOUVENIRS[id]} name={SOUVENIRS[id].name} text={text} />;
+      }),
   },
   {
     title: 'Кот, ярость и живые фигуры',

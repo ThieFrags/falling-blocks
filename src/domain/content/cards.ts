@@ -14,7 +14,9 @@ import type {
   UpgradeId,
 } from '../types';
 import {
+  areaText,
   bottomRows,
+  decimal,
   percent,
   plural,
   resources,
@@ -72,13 +74,6 @@ export const livingRoomRows = (f: number) => LIVING_ROOM.first + f;
 
 // причмочки (в коде upgrades): копятся до max уровней
 const upgrades = {
-  powder: {
-    name: 'Дешёвый порох',
-    build: 'Взрывник',
-    icon: 'gunpowder',
-    max: 2,
-    text: n => `Динамит дешевле: порох −${n * UPGRADES_POWER.powder.cheaperByGunpowder}`,
-  },
   fuse: {
     name: 'Трофеи взрыва',
     build: 'Взрывник',
@@ -145,13 +140,6 @@ const upgrades = {
     max: 3,
     text: n => `Радужная клетка выпадает чаще на ${percent(UPGRADES_POWER.star.chanceShare[n - 1])}%`,
   },
-  fishing: {
-    name: 'Рыбалка',
-    build: 'Кошатник',
-    icon: 'fish',
-    max: 3,
-    text: n => `Рыба за каждые ${fishEvery(n)} ряда`,
-  },
   feather: {
     name: 'Лёгкое перо',
     build: 'Защита',
@@ -207,6 +195,131 @@ const upgrades = {
     rare: true,
     text: () => 'Плюс одна жизнь прямо сейчас',
   },
+  // Про сувениры: попадают в колоду вместе со своим сувениром, у каждого дешевле, сильнее и больше.
+  // Чего здесь не хватает, то среди редких
+  powder: {
+    name: 'Дешёвый порох',
+    build: 'Взрывник',
+    icon: 'gunpowder',
+    max: 2,
+    souvenir: 'tnt',
+    text: n => `Динамит дешевле: порох −${n * UPGRADES_POWER.powder.cheaperBy}`,
+  },
+  wick: {
+    name: 'Злой фитиль',
+    build: 'Взрывник',
+    icon: 'torch',
+    max: 2,
+    souvenir: 'tnt',
+    text: n => `Динамит бьёт босса сильнее на ${percent(UPGRADES_POWER.wick.damageShare[n - 1])}%`,
+  },
+  handle: {
+    name: 'Лёгкая ручка',
+    build: 'Шахтёр',
+    icon: 'stick',
+    max: 2,
+    souvenir: 'pick',
+    text: n => `Кирка дешевле: железо −${n * UPGRADES_POWER.handle.cheaperBy}`,
+  },
+  sharp: {
+    name: 'Заточка',
+    build: 'Шахтёр',
+    icon: 'flint',
+    max: 2,
+    souvenir: 'pick',
+    text: n =>
+      `Кирка бьёт и босса: ${decimal(UPGRADES_POWER.sharp.damagePerCell[n - 1])} урона за сломанный блок`,
+  },
+  tap: {
+    name: 'Ржавый кран',
+    build: 'Крафтер',
+    icon: 'tap',
+    max: 2,
+    souvenir: 'bucket',
+    text: n => `Ведро дешевле: железо −${n * UPGRADES_POWER.tap.cheaperBy}`,
+  },
+  boil: {
+    name: 'Кипяток',
+    build: 'Крафтер',
+    icon: 'campfire',
+    max: 2,
+    souvenir: 'bucket',
+    text: n => `Ведро бьёт и босса: ${UPGRADES_POWER.boil.damagePerHole[n - 1]} урона за залитую пустоту`,
+  },
+  bottom: {
+    name: 'Второе дно',
+    build: 'Крафтер',
+    icon: 'waterbucket',
+    max: 2,
+    souvenir: 'bucket',
+    text: n =>
+      `Ведро заливает до ${plural(BUCKET_HOLES + n * UPGRADES_POWER.bottom.moreHoles, 'пустоты', 'пустот', 'пустот')}`,
+  },
+  fishing: {
+    name: 'Рыбалка',
+    build: 'Кошатник',
+    icon: 'fish',
+    max: 3,
+    souvenir: 'cat',
+    text: n => `Рыба за каждые ${fishEvery(n)} ряда`,
+  },
+  claws: {
+    name: 'Когти',
+    build: 'Кошатник',
+    icon: 'claws',
+    max: 2,
+    souvenir: 'cat',
+    text: n => `Кот бьёт и босса: ${UPGRADES_POWER.claws.damagePerBlock[n - 1]} урона за съеденный блок`,
+  },
+  grease: {
+    name: 'Смазка',
+    build: 'Шахтёр',
+    icon: 'oil',
+    max: 2,
+    souvenir: 'cart',
+    text: n => `Вагонетка дешевле: железо −${n * UPGRADES_POWER.grease.cheaperBy}`,
+  },
+  cargo: {
+    name: 'Полный вагон',
+    build: 'Шахтёр',
+    icon: 'coal',
+    max: 2,
+    souvenir: 'cart',
+    text: n => `Вагонетка бьёт босса сильнее на ${percent(UPGRADES_POWER.cargo.damageShare[n - 1])}%`,
+  },
+  fridge: {
+    name: 'Старый холодильник',
+    build: 'Крафтер',
+    icon: 'fridge',
+    max: 2,
+    souvenir: 'magnet',
+    text: n => `Магнит дешевле: железо −${n * UPGRADES_POWER.fridge.cheaperBy}`,
+  },
+  spark: {
+    name: 'Статика',
+    build: 'Крафтер',
+    icon: 'redstone',
+    max: 2,
+    souvenir: 'magnet',
+    text: n => `Магнит бьёт и босса: ${UPGRADES_POWER.spark.damagePerBlock[n - 1]} урона за притянутый блок`,
+  },
+  spring: {
+    name: 'Запасная пружина',
+    build: 'Крафтер',
+    icon: 'spring',
+    max: 2,
+    souvenir: 'rewind',
+    text: n => `Часы дешевле: палки −${n * UPGRADES_POWER.spring.cheaperBy}`,
+  },
+  dejavu: {
+    name: 'Дежавю',
+    build: 'Крафтер',
+    icon: 'repeater',
+    max: 2,
+    souvenir: 'rewind',
+    text: n =>
+      `Фигура после отмотки бьёт босса сильнее на ${percent(UPGRADES_POWER.dejavu.damageShare[n - 1])}%`,
+  },
 } satisfies Record<string, Upgrade>;
 export const UPGRADES: Record<keyof typeof upgrades, Upgrade> = upgrades;
 
@@ -236,6 +349,7 @@ const relics = {
     name: 'Мегазаряд',
     build: 'Взрывник',
     icon: 'dynamite',
+    souvenir: 'tnt',
     text: `Динамит взрывает ${squareText(RELICS_POWER.shrapnel.reachCells)}`,
   },
   palette: {
@@ -273,6 +387,7 @@ const relics = {
     name: 'Кошачья мята',
     build: 'Кошатник',
     icon: 'cat',
+    souvenir: 'cat',
     text: 'Кот не скидывает блоки, а за рыбу съедает сразу три',
   },
   umbrella: {
@@ -327,6 +442,35 @@ const relics = {
       return `В ярости ${plural(FURY.relicBlasts, 'взрыв', 'взрыва', 'взрывов')} за ${seconds(FURY.relicDurationMs)}, а не ${FURY.blasts} за ${seconds(FURY.durationMs)}`;
     },
   },
+  // про сувениры
+  drill: {
+    name: 'Отбойник',
+    build: 'Шахтёр',
+    icon: 'pickaxe',
+    souvenir: 'pick',
+    text: `Кирка ломает ${areaText(RELICS_POWER.drill.reachCells)}: выше и глубже`,
+  },
+  train: {
+    name: 'Длинный состав',
+    build: 'Шахтёр',
+    icon: 'rail',
+    souvenir: 'cart',
+    text: `Вагонетка сносит ${bottomRows(CART_ROWS + RELICS_POWER.train.moreRows)}`,
+  },
+  poles: {
+    name: 'Два полюса',
+    build: 'Крафтер',
+    icon: 'magnet',
+    souvenir: 'magnet',
+    text: 'Магнит стягивает сразу два самых частых цвета',
+  },
+  loop: {
+    name: 'Петля',
+    build: 'Крафтер',
+    icon: 'clock',
+    souvenir: 'rewind',
+    text: 'Первая отмотка в каждой комнате и у босса бесплатная',
+  },
 } satisfies Record<string, Relic>;
 export const RELICS: Record<keyof typeof relics, Relic> = relics;
 
@@ -335,6 +479,9 @@ export const isLegendary = (id: UpgradeId | RelicId) => id in RELICS && !!RELICS
 // карточка по названию: обычная причмочка или реликвия
 export const cardOf = (id: UpgradeId | RelicId): Upgrade | Relic =>
   id in UPGRADES ? UPGRADES[id as UpgradeId] : RELICS[id as RelicId];
+
+// что написать на карточке мелко: про какой она сувенир, а если общая, то из какой сборки
+export const kindOf = (card: Upgrade | Relic) => (card.souvenir ? SOUVENIRS[card.souvenir].name : card.build);
 
 // трофеи боссов: действуют до конца забега
 export const TROPHIES: Record<BossKey, Trophy> = {

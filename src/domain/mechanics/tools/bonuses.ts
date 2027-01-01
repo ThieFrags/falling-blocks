@@ -42,7 +42,9 @@ export function explodeTnt() {
   });
   removeCells(broken);
   game.score += broken.length * SCORE_POINTS.dynamitePerCell * game.level;
-  damageBoss(broken.length * BOSS_DAMAGE.dynamitePerCell);
+  damageBoss(
+    broken.length * BOSS_DAMAGE.dynamitePerCell * (1 + perkPower('wick', UPGRADES_POWER.wick.damageShare)),
+  );
   gainFury(broken.length * FURY_GAIN.perDynamiteCell);
   noteSmash(broken.length);
   gainResources(0, blastReward(broken.length));

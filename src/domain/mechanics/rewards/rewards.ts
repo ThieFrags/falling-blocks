@@ -1,5 +1,5 @@
 /** карточки и редкие причмочки на выбор */
-import type { ChoiceOption, RelicId, RewardKind, UpgradeId } from '../../types';
+import type { ChoiceOption, RelicId, RewardKind, SouvenirId, UpgradeId } from '../../types';
 import { dice, shuffle } from '../../common/random';
 import { keys, resources } from '../../common/utils';
 import { WORKSHOP_POWER } from '../../config/modes/climb-workshop';
@@ -11,7 +11,7 @@ import {
   SUPPLIES,
 } from '../../config/modes/rogue-rewards';
 import { RELICS_POWER } from '../../config/modes/rogue-upgrades';
-import { isLegendary, RELICS, UPGRADES } from '../../content/cards';
+import { isLegendary, kindOf, RELICS, SOUVENIRS, UPGRADES } from '../../content/cards';
 import { emit } from '../../events/events';
 import { run } from '../../state/state';
 import { workshop } from '../../rules/climb';
@@ -38,7 +38,7 @@ export function cardOption(id: UpgradeId, next: () => void): ChoiceOption {
   return {
     icon: c.icon,
     name: c.name,
-    kind: c.build,
+    kind: kindOf(c),
     text: c.text(level),
     level,
     max: c.max,
@@ -83,7 +83,11 @@ export function offerCards(title: string, next: () => void) {
     const upgrades = openUpgrades();
     // то, что уже есть, попадается чаще: так складывается сборка
     upgrades.sort((a, b) => (run.cards[b] ? 1 : 0) * dice() - (run.cards[a] ? 1 : 0) * dice());
-    return shuffle(upgrades.slice(0, amount).map(id => cardOption(id, next)));
+    // одна всегда про свой сувенир, остальные общие; общих не хватило, тогда ещё про сувениры
+    const own = upgrades.filter(id => UPGRADES[id].souvenir),
+      common = upgrades.filter(id => !UPGRADES[id].souvenir),
+      cards = [...own.slice(0, 1), ...common, ...own.slice(1)];
+    return shuffle(cards.slice(0, amount).map(id => cardOption(id, next)));
   };
   openChoice({
     title,
@@ -91,6 +95,34 @@ export function offerCards(title: string, next: () => void) {
     options: roll(),
     reroll: roll,
     skip: next,
+  });
+}
+
+const relicOption = (id: RelicId, next: () => void): ChoiceOption => ({
+  ...RELICS[id],
+  kind: kindOf(RELICS[id]),
+  rare: true,
+  pick: () => takeRelic(id, next),
+});
+
+// сувенир с босса приходит сразу с одним уровнем: иначе с последнего его не успеть прокачать
+export function offerSouvenirUpgrade(souvenir: SouvenirId, next: () => void) {
+  const options = [
+    ...keys(UPGRADES)
+      .filter(id => UPGRADES[id].souvenir === souvenir && (run.cards[id] || 0) < UPGRADES[id].max)
+      .map(id => cardOption(id, next)),
+    ...keys(RELICS)
+      .filter(id => RELICS[id].souvenir === souvenir && !run.relics.includes(id))
+      .map(id => relicOption(id, next)),
+  ];
+  if (!options.length) {
+    next();
+    return;
+  }
+  openChoice({
+    title: 'Что прокачать сразу?',
+    text: `${SOUVENIRS[souvenir].name} уже с тобой. Один уровень в подарок`,
+    options,
   });
 }
 
@@ -102,12 +134,7 @@ export function offerRelics(
   const roll = () =>
     freeRelics()
       .slice(0, REWARD_CHOICE.relics)
-      .map(id => ({
-        ...RELICS[id],
-        kind: RELICS[id].build,
-        rare: true,
-        pick: () => takeRelic(id, next),
-      }));
+      .map(id => relicOption(id, next));
   const options = roll();
   if (!options.length) {
     offerCards('Выбери причмочку', next);
@@ -128,7 +155,7 @@ export function takeRelic(id: RelicId, next: () => void) {
     text: `С собой не больше ${relicLimit()} редких причмочек`,
     options: [...run.relics, id].map(old => ({
       ...RELICS[old],
-      kind: old === id ? 'новая' : RELICS[old].build,
+      kind: old === id ? 'новая' : kindOf(RELICS[old]),
       pick() {
         run.relics = [...run.relics, id].filter(r => r !== old);
         next();

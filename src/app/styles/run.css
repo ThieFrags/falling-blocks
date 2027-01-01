@@ -201,6 +201,9 @@ body:is(.run, .boss) .need b {
 .build-item.trophy b {
   color: #ff9ad0;
 }
+.build-item.asleep {
+  opacity: 0.5;
+}
 .build-item i {
   position: absolute;
   left: 17px;
