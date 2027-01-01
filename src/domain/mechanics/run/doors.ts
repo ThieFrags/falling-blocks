@@ -40,8 +40,8 @@ export function openChest() {
 
 export const PEACEFUL: Partial<Record<RoomType, () => void>> = {
   chest: openChest,
-  shop: openShop,
-  upgrader: openUpgrader,
+  shop: () => openShop(startRunBoss),
+  upgrader: () => openUpgrader(startRunBoss),
 };
 
 export function openDoors() {

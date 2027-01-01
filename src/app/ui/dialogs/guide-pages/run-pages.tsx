@@ -1,6 +1,6 @@
 /** правила забега: рогалик и «Подъём» */
 import { decimal, keys, percent, plural, seconds } from '../../../../domain/common/utils';
-import { RUN_FLOORS } from '../../../../domain/config/modes/rogue-floors';
+import { LEGEND_FLOORS, RANDOM_LEGENDS, RUN_FLOORS } from '../../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../../domain/config/modes/rogue-fury';
 import { RELIC_LIMIT, REWARD_CHOICE } from '../../../../domain/config/modes/rogue-rewards';
 import { SHOP_PRICES } from '../../../../domain/config/modes/rogue-shop-prices';
@@ -16,6 +16,7 @@ import {
   UPGRADES,
   runIncome,
 } from '../../../../domain/content/cards';
+import { LEGEND_NAMES } from '../../../../domain/content/legends';
 import { CLIMB_STEPS } from '../../../../domain/content/climb';
 import { PRANKS } from '../../../../domain/content/pranks';
 import { RISKS } from '../../../../domain/content/risks';
@@ -61,12 +62,13 @@ export const RUN_PAGES: GuidePage[] = [
       });
     },
     text: () => [
-      `${RUN_FLOORS} этажей, на каждом две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
+      `На каждом из ${RUN_FLOORS} этажей две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
       'За первую комнату выбираешь причмочку, потом одну из двух дверей.',
       `За комнатой ждёт награда: ${Object.values(DOOR_REWARDS)
         .map(r => `${r.name} (${r.text.toLowerCase()})`)
         .join(' или ')}. За второй дверью бывают лавка, сундук или UPGRADER, там боя нет.`,
       'Завалило: теряешь сердце, и верх поля сгорает. Сердца кончились, и забег окончен.',
+      `В рогалике после Короля Черепана ещё ${plural(LEGEND_FLOORS, 'этаж', 'этажа', 'этажей')} без комнат: ${plural(RANDOM_LEGENDS, 'случайная легенда', 'случайные легенды', 'случайных легенд')}, в конце ${LEGEND_NAMES.singularity}. Потерял сердце: поле очищается целиком, а здоровье босса остаётся. Причмочки и сувениры там пока не действуют.`,
     ],
   },
   {

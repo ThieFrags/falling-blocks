@@ -300,6 +300,7 @@ export interface Machine {
   risk: RiskKey;
   triesLeft: number;
   attempt: Attempt | null;
+  leave: () => void; // куда идём из машины
 }
 
 // голос босса
@@ -439,6 +440,7 @@ export interface LegendMatch {
   stage: 'intro' | 'fight' | 'outro' | 'over';
   left: number; // мс до конца заставки или концовки
   isPaused: boolean;
+  isRun: boolean; // бой на этаже рогалика: есть сердца, после боя забег идёт дальше
 }
 
 export interface BossFight {
@@ -551,6 +553,7 @@ export interface Run {
   reward: RewardKind | null;
   lives: number;
   bosses: BossKey[];
+  legends: LegendKey[]; // этажи после Короля; пусто, пока до них не дошли
   cards: Partial<Record<UpgradeId, number>>; // причмочка → уровень
   souvenirs: SouvenirId[]; // предметы крафта и кот
   relics: RelicId[];

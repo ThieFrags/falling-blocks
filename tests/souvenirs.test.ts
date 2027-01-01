@@ -168,10 +168,10 @@ describe('сувениры', () => {
   });
 
   it('рыба в лавке только для кота', () => {
-    openShop();
+    openShop(() => {});
     expect(names()).not.toContain('Связка рыбы');
     takeSouvenir('cat');
-    openShop();
+    openShop(() => {});
     expect(names()).toContain('Связка рыбы');
   });
 

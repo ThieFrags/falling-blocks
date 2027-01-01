@@ -20,7 +20,6 @@ import { keyName } from '../key-names';
 
 export function RunPanel() {
   const floor = useGameState(() => run.floor);
-  const lives = useGameState(() => run.lives);
   const shards = useGameState(() => (run.climb ? run.shards : null));
   const curse = useGameState(() => run.curse);
   const isBoss = useGameState(() => run.phase === 'boss');
@@ -30,11 +29,7 @@ export function RunPanel() {
   return (
     <div className="panel" id="runPanel" title={about}>
       <h2 id="runFloor">Этаж {floor}</h2>
-      <div id="runLives" role="img" aria-label={`Жизней: ${lives}`}>
-        {Array.from({ length: lives }, (_, i) => (
-          <PixelIcon key={i} name="heart" />
-        ))}
-      </div>
+      <Hearts id="runLives" />
       {shards !== null && (
         <div id="runShards" title="Осколки за этот забег">
           <PixelIcon name="shard" />
@@ -43,6 +38,17 @@ export function RunPanel() {
       )}
       {!isBoss && <Goal />}
       <p id="runCurse">{curse && FLOOR_CURSES[curse]}</p>
+    </div>
+  );
+}
+
+export function Hearts({ id }: { id: string }) {
+  const lives = useGameState(() => run.lives);
+  return (
+    <div className="hearts" id={id} role="img" aria-label={`Жизней: ${lives}`}>
+      {Array.from({ length: lives }, (_, i) => (
+        <PixelIcon key={i} name="heart" />
+      ))}
     </div>
   );
 }
