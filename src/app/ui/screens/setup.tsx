@@ -7,14 +7,14 @@ import { MODES } from '../../../domain/content/modes';
 import { RANDOM_TOPIC, TOPICS, TOPIC_KEYS } from '../../../domain/content/topics';
 import type { TopicChoice } from '../../../domain/types';
 import { game, settings } from '../../../domain/state/state';
-import { describeRun, describeSpeed } from '../../../domain/rules/difficulty';
+import { describeSpeed } from '../../../domain/rules/difficulty';
 import { bestScore } from '../../../domain/rules/mode';
 import { openMenu, startGame } from '../../../domain/mechanics/match/match';
 import { chooseTopic } from '../../../domain/mechanics/match/modes';
 import { drawScene } from '../../canvas/scenery/scene';
 import { el } from '../../common/dom';
 import { Chips } from '../common/chips';
-import { DifficultyPicker } from '../common/difficulty-picker';
+import { DifficultyPicker, RunDifficultyCards } from '../common/difficulty-picker';
 import { SceneCard } from '../common/scene-card';
 import { useGameState } from '../hooks/use-game-state';
 import { setQuizLevel, setRhythmMode, setRunLevel } from '../settings';
@@ -56,15 +56,11 @@ function RunSetup() {
   const level = useGameState(() => settings.runLevel);
   return (
     <>
-      <div className="panel setup-about">
-        <p>
-          {plural(RUN_FLOORS, 'этаж', 'этажа', 'этажей')}, на каждом босс. Поле переносится из комнаты в
-          комнату.
-        </p>
-      </div>
-      <div className="options">
-        <DifficultyPicker current={level} onPick={setRunLevel} note={describeRun(DIFFICULTIES[level])} />
-      </div>
+      <p className="screen-note">
+        {plural(RUN_FLOORS, 'этаж', 'этажа', 'этажей')}, на каждом босс. Поле переносится из комнаты в
+        комнату.
+      </p>
+      <RunDifficultyCards current={level} onPick={setRunLevel} />
     </>
   );
 }

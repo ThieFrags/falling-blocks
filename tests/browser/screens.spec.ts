@@ -128,13 +128,13 @@ test('рогалик: сложность выбирают до старта, о�
   const errors = await openGame(page);
   await page.click('[data-mode=rogue]');
   await expect(page.locator('#level-normal')).toBeChecked();
-  const places = await placesOf(page, `.setup-about, .chip-row label, ${START_BUTTONS}`);
+  const places = await placesOf(page, `.screen-note, .chip-row label, ${START_BUTTONS}`);
   for (const level of ['easy', 'hard', 'nightmare']) {
     await page.click(`label:has(#level-${level})`);
-    expect(await placesOf(page, `.setup-about, .chip-row label, ${START_BUTTONS}`)).toEqual(places);
+    expect(await placesOf(page, `.screen-note, .chip-row label, ${START_BUTTONS}`)).toEqual(places);
   }
-  await expect(page.locator('#levelList canvas')).toHaveCount(4); // у каждой сложности своя картинка
-  await expect(page.locator('#levelNote')).toContainText('1 сердце');
+  await expect(page.locator('#levelCards canvas')).toHaveCount(4); // у каждой сложности своя картинка
+  await expect(page.locator('label:has(#level-nightmare)')).toContainText('1 сердце');
   expect(await readSaved(page, 'run-level')).toBe('nightmare');
   await page.reload();
   await page.click('[data-mode=rogue]');
@@ -184,7 +184,7 @@ for (const [mode, { start, state }] of Object.entries(MODE_SCREENS))
 
 test('меню: лишние клики по карточке ничего не нажимают на открывшемся экране', async ({ page }) => {
   await openGame(page);
-  // карточка ложится точно под мышь там, где потом окажутся «Играть», тема и сложность
+  // карточка закрывает собой место, где потом окажутся «Играть», тема и сложность
   for (const [mode, target] of [
     ['classic', '#setupPlay'],
     ['quiz', '[data-topic=hard]'],
@@ -193,13 +193,18 @@ test('меню: лишние клики по карточке ничего не 
     await page.click(`[data-mode=${mode}]`);
     const { x, y, width, height } = (await page.locator(target).boundingBox())!;
     await page.click('#setupBack');
-    await page
-      .locator(`[data-mode=${mode}]`)
-      .evaluate(
-        (card, [left, top]) =>
-          Object.assign(card.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, zIndex: 9 }),
-        [x, y],
-      );
+    await page.locator(`[data-mode=${mode}]`).evaluate(
+      (card, [left, top, w, h]) =>
+        Object.assign(card.style, {
+          position: 'fixed',
+          left: `${left}px`,
+          top: `${top}px`,
+          width: `${w}px`,
+          height: `${h}px`,
+          zIndex: 9,
+        }),
+      [x, y, width, height],
+    );
     await page.mouse.click(x + width / 2, y + height / 2, { clickCount: 4, delay: 20 });
     await expect(page.locator('#setupScreen')).toBeVisible();
     await page.waitForTimeout(300);
