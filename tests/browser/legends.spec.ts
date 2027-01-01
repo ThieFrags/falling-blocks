@@ -251,3 +251,46 @@ test('рогалик: выход в меню с паузы заканчивае�
   expect(await page.evaluate(() => window.__game.state.run.active)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('«Подъём»: 13-й этаж, победа над Сингулярностью, осколки и новая ступень', async ({ page }) => {
+  const errors = await openGame(page);
+  await page.locator('#modes [data-mode="climb"]').click();
+  await page.locator('#play').click();
+  await page.locator('#climbPlay').click();
+  await page.locator('#choiceCards .card').first().waitFor();
+  await page.evaluate(async legends => {
+    const { run, game } = window.__game.state;
+    Object.assign(run, { floor: 12, legends });
+    game.state = 'play';
+    const { nextFloor } = await import('/src/domain/mechanics/run/run-boss.ts' as string);
+    nextFloor();
+  }, BOSSES);
+  await expect(page.locator('#choiceText')).toHaveText('Этаж 13 из 13', { timeout: 10_000 });
+  // вкладку закрыли перед последним боссом
+  await page.reload();
+  await expect(page.locator('#modes [data-mode="climb"]')).toContainText('этаж 13 из 13');
+  await page.locator('#modes [data-mode="climb"]').click();
+  await page.locator('#play').click();
+  await expect(page.locator('#savedRun')).toContainText('Впереди: Сингулярность');
+  await page.locator('#climbContinue').click();
+  await page.locator('#choiceSkip').click({ timeout: 10_000 });
+  await page.keyboard.press('Digit1');
+  await page.locator('#choiceSkip').click();
+  await expect(page.locator('#cutscene')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect.poll(() => stage(page)).toBe('fight');
+  await expect(page.locator('#legendRun')).toContainText('Этаж 13 из 13');
+  await page.evaluate(() => {
+    const { battle } = window.__game.state.legend;
+    Object.assign(battle!, { hp: 0, steps: [], flyer: null, status: 'won' });
+    battle!.events.push({ kind: 'won' });
+  });
+  await expect(page.locator('#over')).toContainText('Забег пройден!', { timeout: 20_000 });
+  await expect(page.locator('#result')).toContainText('13 из 13');
+  await expect(page.locator('#result')).toContainText('+24');
+  await page.locator('#start').click();
+  await expect(page.locator('#climbShards')).toHaveText('24');
+  await expect(page.locator('#climbContinue')).toHaveCount(0);
+  await expect(page.locator('.climb-step').nth(1)).toBeEnabled();
+  expect(errors).toEqual([]);
+});

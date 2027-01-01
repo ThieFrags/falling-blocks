@@ -2,7 +2,7 @@
 import { shuffle } from '../../common/random';
 import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../config/shared/difficulty-levels';
 import { SCORE_POINTS } from '../../config/shared/score-points';
-import { FIRST_RISING_MS, LEGEND_FLOORS, RUN_FLOORS } from '../../config/modes/rogue-floors';
+import { FIRST_RISING_MS, LEGEND_FLOORS } from '../../config/modes/rogue-floors';
 import { SURVIVE_ROOM } from '../../config/modes/rogue-rooms';
 import { BOSS_ORDER } from '../../content/bosses';
 import { ROOMS } from '../../content/cards';
@@ -11,7 +11,7 @@ import { clock } from '../../ports/ports';
 import { climb, game, run } from '../../state/state';
 import { climbRules } from '../../rules/climb';
 import { describeRun, describeSpeed, difficulty } from '../../rules/difficulty';
-import { ROGUE_FLOORS } from '../../rules/run-floors';
+import { ROGUE_FLOORS, newBossFloors } from '../../rules/run-floors';
 import { achieve } from '../match/achievements';
 import { resetCat } from '../field/cat';
 import { openChoice } from '../rewards/choice';
@@ -25,7 +25,7 @@ import { banner, goalProgress, setFloorLook, startFirstRoom } from './rooms';
 import { startRunBoss } from './run-boss';
 import { claimOnce, keepOffer, saveRun } from './run-save';
 
-// Забег: RUN_FLOORS этажей, в рогалике за ними ещё легенды (см. run-boss). На каждом обычном: комната → карточка → дверь → комната → награда → босс.
+// Забег: этажи с обычными боссами, за ними легенды (см. run-boss). На каждом обычном: комната → карточка → дверь → комната → награда → босс.
 // Поле переносится из комнаты в комнату, очищается только после босса.
 export function resetRun(prepareRun?: () => void) {
   const active = game.mode === 'rogue' || game.mode === 'climb';
@@ -74,8 +74,8 @@ export function resetRun(prepareRun?: () => void) {
   resetFury();
   resetCat();
   if (!active) return;
-  // случайные боссы по возрастанию силы, последний всегда Король
-  const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, RUN_FLOORS - 1);
+  // боссы по возрастанию силы, последний всегда Король; в рогалике случайные, в «Подъёме» все
+  const others = shuffle(BOSS_ORDER.slice(0, -1)).slice(0, newBossFloors(run.climb) - 1);
   run.bosses = [...BOSS_ORDER.filter(k => others.includes(k)), BOSS_ORDER[BOSS_ORDER.length - 1]];
   run.linesAt = 0;
   // Стартовый этаж и сборка влияют уже на фон и первую очередь фигур.

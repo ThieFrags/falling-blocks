@@ -129,7 +129,7 @@ test('лавка учитывает скидку, босс — ступень и
   await click('← В каталог');
   await scene('boss');
   await page.getByLabel('Режим и сложность').selectOption('10');
-  await page.getByRole('combobox', { name: 'Этаж', exact: true }).selectOption('6');
+  await page.getByRole('combobox', { name: 'Этаж', exact: true }).selectOption('7');
   await click('Запустить тест');
   await expect(page.locator('#bossName')).toHaveText('Король Черепан');
   await expect(page.locator('#runPanel')).toHaveAttribute('title', 'Подъём, ступень 10');

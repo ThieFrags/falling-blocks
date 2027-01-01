@@ -1,13 +1,13 @@
 /** Настройки прогона и быстрые действия во время проверки. */
 import { keys } from '../../src/domain/common/utils';
 import { ELEMENT_PIECES } from '../../src/domain/config/modes/rogue-elements';
-import { RUN_FLOORS } from '../../src/domain/config/modes/rogue-floors';
 import { DIFFICULTIES, DIFFICULTY_KEYS } from '../../src/domain/config/shared/difficulty-levels';
 import { SOUVENIRS } from '../../src/domain/content/cards';
 import { CLIMB_STEPS } from '../../src/domain/content/climb';
 import { game, run } from '../../src/domain/state/state';
 import { isFrozen } from '../../src/domain/rules/frozen';
 import { takenSlots } from '../../src/domain/rules/fusions';
+import { newBossFloors } from '../../src/domain/rules/run-floors';
 import { relicLimit } from '../../src/domain/rules/perks';
 import { stockTotal } from '../../src/domain/mechanics/tools/stock';
 import { Picture, PixelIcon } from '../../src/app/ui/common/picture';
@@ -17,7 +17,8 @@ import { aidNames, applyAid, modeName, RESOURCE_PACK, SCENES, showCatalog, start
 
 const scenes = keys(SCENES);
 const levels = [...DIFFICULTY_KEYS, ...CLIMB_STEPS.map((_, i) => i + 1)];
-const floors = Array.from({ length: RUN_FLOORS }, (_, i) => i + 1);
+// этажи с обычными боссами: в «Подъёме» их больше
+const floorCount = () => newBossFloors(typeof trial.level === 'number');
 const MAX_SEED = 2147483646; // период seededRandom
 
 function Souvenirs() {
@@ -45,6 +46,7 @@ function Souvenirs() {
 export function TrialSetup() {
   const living = useGameState(() => trial.scene === 'living');
   const floor = useGameState(() => trial.floor);
+  const floors = Array.from({ length: useGameState(floorCount) }, (_, i) => i + 1);
   return (
     <form
       className="perk-setup"
@@ -56,7 +58,13 @@ export function TrialSetup() {
       <h2>Тестовый забег</h2>
       <label className="perk-wide">
         Режим и сложность
-        <select defaultValue={trial.level} onChange={e => (trial.level = levels[e.target.selectedIndex])}>
+        <select
+          defaultValue={trial.level}
+          onChange={e => {
+            trial.level = levels[e.target.selectedIndex];
+            trial.floor = Math.min(trial.floor, floorCount());
+          }}
+        >
           <optgroup label="Рогалик">
             {DIFFICULTY_KEYS.map(id => (
               <option key={id} value={id}>

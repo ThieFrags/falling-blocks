@@ -2,13 +2,19 @@
 import { SHARDS } from '../../config/modes/climb-workshop';
 import { shuffle } from '../../common/random';
 import { keys, resources } from '../../common/utils';
-import { RANDOM_LEGENDS, RUN_FLOORS } from '../../config/modes/rogue-floors';
 import { LEGEND_INTRO_MS } from '../../config/modes/legend-match';
 import { SOUVENIR_EVERY_BOSSES } from '../../config/modes/rogue-rewards';
 import { TROPHIES, ROOMS } from '../../content/cards';
 import { boss, game, run } from '../../state/state';
 import { hasTrophy } from '../../rules/perks';
-import { floorBossName, floorLegend, isLegendFloor, runFloors } from '../../rules/run-floors';
+import {
+  bossFloors,
+  floorBossName,
+  floorLegend,
+  isLegendFloor,
+  legendFloors,
+  runFloors,
+} from '../../rules/run-floors';
 import { spawnPiece } from '../../engine/lock';
 import { achieve } from '../match/achievements';
 import { enterBoss, leaveBoss } from '../bosses/boss';
@@ -66,7 +72,7 @@ export function finishRunBoss() {
       offerRelics(
         'Добыча с босса',
         nextFloor,
-        run.floor === RUN_FLOORS
+        run.floor === bossFloors()
           ? 'Король повержен, но забег не кончился: дальше легенды'
           : `Трофей «${TROPHIES[key].name}»: ${TROPHIES[key].text.toLowerCase()}`,
         true,
@@ -85,6 +91,7 @@ export function finishRunBoss() {
 export function finishRunLegend(isWon: boolean) {
   run.phase = 'done';
   if (isWon && run.lives === 1) achieve('brink');
+  if (isWon) earnShards('legend');
   if (!isWon || run.floor === runFloors()) finishRun(isWon);
   else
     keepOffer('loot', () =>
@@ -102,7 +109,7 @@ const FINAL_LEGEND = 'singularity';
 // Кого встретим после Короля. Бросаем кости только здесь: до этих этажей забег идёт как раньше
 function drawLegends() {
   const others = keys(LEGEND_INTRO_MS).filter(key => key !== FINAL_LEGEND);
-  run.legends = [...shuffle(others).slice(0, RANDOM_LEGENDS), FINAL_LEGEND];
+  run.legends = [...shuffle(others).slice(0, legendFloors() - 1), FINAL_LEGEND];
 }
 
 // Перед легендой боя в комнатах нет: причмочка, потом лавка или машина
@@ -136,7 +143,7 @@ export function nextFloor() {
   closeChoice();
   run.floor++;
   run.room = 0;
-  if (run.floor > RUN_FLOORS && !run.legends.length) drawLegends();
+  if (run.floor > bossFloors() && !run.legends.length) drawLegends();
   setFloorLook();
   saveRun();
   enterFloor();
