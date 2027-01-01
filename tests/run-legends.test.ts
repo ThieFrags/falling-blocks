@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LegendKey } from '../src/domain/types';
 import { keys } from '../src/domain/common/utils';
 import { LEGEND_INTRO_MS } from '../src/domain/config/modes/legend-match';
+import { RUN_LEGEND_HP_SHARE } from '../src/domain/config/modes/rogue-floors';
 import { SHOP_PRICES } from '../src/domain/config/modes/rogue-shop-prices';
 import { hit } from '../src/domain/arena/battle';
 import { createBattle, lose, slam } from '../src/domain/arena/legend';
@@ -167,10 +168,11 @@ describe('здоровье', () => {
 
   it.each(keys(LEGEND_INTRO_MS))('%s: умножается на сложность, вместе с частями', key => {
     run.level = 'normal';
-    expect(fight(key).maxHp).toBe(LEGENDS[key].hp);
+    const hp = LEGENDS[key].hp * RUN_LEGEND_HP_SHARE;
+    expect(fight(key).maxHp).toBe(Math.round(hp));
     run.level = 'hard';
     const battle = fight(key);
-    expect([battle.hp, battle.maxHp]).toEqual([LEGENDS[key].hp * 1.5, LEGENDS[key].hp * 1.5]);
+    expect([battle.hp, battle.maxHp]).toEqual([Math.round(hp * 1.5), Math.round(hp * 1.5)]);
     if ('eyes' in battle) {
       const eyes = Object.values(battle.eyes as Record<string, { hp: number }>);
       expect(eyes.reduce((sum, eye) => sum + eye.hp, 0)).toBe(battle.hp);
