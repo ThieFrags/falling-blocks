@@ -1,13 +1,18 @@
-// Легендарные боссы в рогалике: этажи 7–9 после Короля.
+// Легендарные боссы в забеге: этажи после Короля в рогалике и «Подъёме».
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LegendKey } from '../src/domain/types';
 import { keys } from '../src/domain/common/utils';
+import { CLIMB_RULES } from '../src/domain/config/modes/climb-steps';
+import { SHARDS } from '../src/domain/config/modes/climb-workshop';
 import { LEGEND_INTRO_MS } from '../src/domain/config/modes/legend-match';
+import { RUN_BOSS_HP, RUN_SPEED } from '../src/domain/config/modes/rogue-floors';
 import { SHOP_PRICES } from '../src/domain/config/modes/rogue-shop-prices';
+import { BOSS_ORDER } from '../src/domain/content/bosses';
 import { hit } from '../src/domain/arena/battle';
 import { createBattle, lose, slam } from '../src/domain/arena/legend';
 import { stage, storage } from '../src/domain/ports/ports';
-import { boss, choice, game, legend, run, tools, upgrader } from '../src/domain/state/state';
+import { boss, choice, climb, game, legend, run, tools, upgrader } from '../src/domain/state/state';
+import { priceFloor, runFloors } from '../src/domain/rules/run-floors';
 import { skipLegendIntro } from '../src/domain/mechanics/legends/legend-control';
 import { LEGENDS, LEGEND_ORDER } from '../src/domain/mechanics/legends/legend-list';
 import { openRunLegend, tickLegend } from '../src/domain/mechanics/legends/legend-match';
@@ -17,6 +22,7 @@ import { leaveUpgrader } from '../src/domain/mechanics/rewards/upgrader';
 import { runBest } from '../src/domain/mechanics/run/run-best';
 import { finishRunBoss } from '../src/domain/mechanics/run/run-boss';
 import { finishRun } from '../src/domain/mechanics/run/run-end';
+import { savedRun } from '../src/domain/mechanics/run/run-save';
 import { settle } from './arena-helpers';
 import { startMatch } from './helpers';
 
@@ -39,7 +45,7 @@ const names = () => choice.open?.options.map(o => o.name);
 
 // Король повержен, добычу пропустили
 function beatKing() {
-  Object.assign(run, { floor: 6 });
+  Object.assign(run, { floor: run.bosses.length });
   Object.assign(boss, { key: 'king' });
   finishRunBoss();
   while (choice.open?.title !== undefined) skipOrPick();
@@ -83,14 +89,6 @@ describe('этажи после Короля', () => {
     expect(saved['legend-wins']).toBeUndefined();
   });
 
-  it('в «Подъёме» Король по-прежнему последний', () => {
-    startMatch('climb');
-    Object.assign(run, { floor: 6, lives: 1 });
-    Object.assign(boss, { key: 'king' });
-    finishRunBoss();
-    expect([game.state, run.legends]).toEqual(['over', []]);
-  });
-
   it('цены остаются как на шестом этаже, огнива нет', () => {
     beatKing();
     closeBanner();
@@ -101,6 +99,57 @@ describe('этажи после Короля', () => {
     tools.stock = { S: 99, I: 0, Y: 0 };
     pickChoice(names()!.indexOf('Сердце'));
     expect([run.lives, choice.open?.title, upgrader.open]).toEqual([3, 'Лавка', null]);
+  });
+});
+
+describe('«Подъём»', () => {
+  beforeEach(() => {
+    Object.assign(climb, { shards: 0, open: 1, step: 1, best: 0, levels: {} });
+    startMatch('climb');
+  });
+
+  it('этажи обычных боссов: все по возрастанию силы, последний Король, у каждого свои числа', () => {
+    expect([run.bosses, runFloors()]).toEqual([BOSS_ORDER, 13]);
+    expect([RUN_BOSS_HP.gentle.length, RUN_SPEED.length]).toEqual([BOSS_ORDER.length, BOSS_ORDER.length]);
+  });
+
+  it('после Короля все легенды по разу, Сингулярность последняя, победа открывает ступень', () => {
+    beatKing();
+    expect(run.floor).toBe(8);
+    expect([...run.legends].sort()).toEqual([...LEGEND_ORDER].sort());
+    expect(run.legends.at(-1)).toBe('singularity');
+    for (const [i, key] of run.legends.entries()) {
+      expect(run.floor).toBe(8 + i);
+      expect(savedRun('climb')?.run).toMatchObject({ floor: 8 + i, legends: run.legends });
+      enterFight();
+      expect([legend.key, legend.battle!.maxHp]).toEqual([key, LEGENDS[key].hp * CLIMB_RULES.boss.hp]);
+      const before = climb.shards;
+      beat();
+      const paid = SHARDS.boss + SHARDS.bossPerFloor * (8 + i);
+      expect(climb.shards - before).toBe(key === 'singularity' ? paid + SHARDS.win : paid);
+      if (key !== 'singularity') skipChoice();
+    }
+    expect([game.state, run.floor]).toEqual(['over', 13]);
+    expect(climb).toMatchObject({ open: 2, best: 1 });
+    expect(savedRun('climb')).toBeNull();
+  });
+
+  it('поражение от легенды: осколков за неё нет, ступень закрыта', () => {
+    beatKing();
+    enterFight();
+    const before = climb.shards;
+    run.lives = 1;
+    waitFor(() => legend.battle!.stage === 'flight');
+    lose(legend.battle!);
+    waitFor(() => legend.key === null);
+    expect([game.state, climb.shards, climb.open]).toEqual(['over', before, 1]);
+  });
+
+  it('цены растут до Короля, дальше стоят', () => {
+    run.floor = 7;
+    expect(priceFloor()).toBe(7);
+    run.floor = 13;
+    expect(priceFloor()).toBe(7);
   });
 });
 

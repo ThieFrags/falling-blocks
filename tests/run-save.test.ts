@@ -4,7 +4,7 @@ import type { ModeKey } from '../src/domain/types';
 import { seededRandom, setRandomSource } from '../src/domain/common/random';
 import { RUN_FLOORS } from '../src/domain/config/modes/rogue-floors';
 import { stage, storage } from '../src/domain/ports/ports';
-import { ROGUE_FLOORS } from '../src/domain/rules/run-floors';
+import { CLIMB_FLOORS, ROGUE_FLOORS, runFloors } from '../src/domain/rules/run-floors';
 import {
   boss,
   cat,
@@ -118,15 +118,58 @@ describe.each(['rogue', 'climb'] as const)('сохранение забега: %
   });
 });
 
-it('победа стирает сохранение: в рогалике на девятом этаже, в «Подъёме» на шестом', () => {
+// так «Подъём» сохранялся, пока в нём было шесть этажей
+function beginShortClimb(floor: number) {
   begin('climb');
-  while (run.floor < RUN_FLOORS) nextFloor();
-  expect(savedRun('climb')).not.toBeNull();
+  while (run.floor < floor) nextFloor();
+  const old = JSON.parse(disk.get('run-climb')!);
+  old.run.bosses.splice(2, 1);
+  disk.set('run-climb', JSON.stringify(old));
+}
+
+it('старый «Подъём» на шесть этажей доигрывается до Короля, и победа засчитана', () => {
+  beginShortClimb(RUN_FLOORS);
+  expect(runFloors(savedRun('climb')!.run)).toBe(RUN_FLOORS);
+  reload();
+  expect([run.floor, run.bosses.at(-1), runFloors()]).toEqual([6, 'king', 6]);
   startRunBoss();
   finishRunBoss();
-  expect(game.state).toBe('over');
-  expect(savedRun('climb')).toBeNull();
+  expect([game.state, run.legends, savedRun('climb')]).toEqual(['over', [], null]);
+  expect(climb).toMatchObject({ best: 2, open: 3 });
 
+  begin('climb');
+  expect(runFloors()).toBe(CLIMB_FLOORS);
+});
+
+it('старый «Подъём» с чужим этажом сломан', () => {
+  beginShortClimb(RUN_FLOORS + 1);
+  expect(savedRun('climb')).toBeNull();
+});
+
+it.each(['rogue', 'climb'] as const)('%s: сохраняется и продолжается каждый этаж', mode => {
+  begin(mode);
+  const last = mode === 'climb' ? CLIMB_FLOORS : ROGUE_FLOORS;
+  for (let floor = 2; floor <= last; floor++) {
+    nextFloor();
+    const { bosses, legends } = structuredClone({ bosses: run.bosses, legends: run.legends });
+    expect(savedRun(mode)?.run.floor).toBe(floor);
+    reload();
+    expect(run).toMatchObject({ floor, bosses, legends });
+  }
+});
+
+it('осколки за легенду после загрузки второй раз не платят', () => {
+  begin('climb');
+  while (run.floor < CLIMB_FLOORS - 1) nextFloor();
+  finishRunLegend(true);
+  const paid = climb.shards;
+  reload();
+  expect(run.floor).toBe(CLIMB_FLOORS - 1);
+  finishRunLegend(true);
+  expect(climb.shards).toBe(paid);
+});
+
+it('победа над Сингулярностью стирает сохранение', () => {
   begin('rogue');
   while (run.floor < ROGUE_FLOORS) nextFloor();
   expect(savedRun('rogue')?.run.floor).toBe(ROGUE_FLOORS);

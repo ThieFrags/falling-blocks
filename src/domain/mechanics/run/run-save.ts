@@ -4,7 +4,6 @@ import { withRandom } from '../../common/random';
 import { keys } from '../../common/utils';
 import { DIFFICULTIES } from '../../config/shared/difficulty-levels';
 import { SHAPES } from '../../config/shared/piece-shapes';
-import { LEGEND_FLOORS, RUN_FLOORS } from '../../config/modes/rogue-floors';
 import { BOSSES } from '../../content/bosses';
 import { FLOOR_CURSES, RELICS, SOUVENIRS, UPGRADES } from '../../content/cards';
 import { CLIMB_STEPS } from '../../content/climb';
@@ -13,7 +12,7 @@ import { clock } from '../../ports/ports';
 import { loadJson, save } from '../../ports/saves';
 import { cat, choice, climb, game, progress, run, tools } from '../../state/state';
 import { climbRules } from '../../rules/climb';
-import { runFloors } from '../../rules/run-floors';
+import { bossFloors, isShortClimb, legendFloors, newBossFloors, runFloors } from '../../rules/run-floors';
 
 // Формат поменялся так, что старый забег не продолжить: прибавить единицу, и старые сохранения пропадут тихо.
 const SAVE_VERSION = 1;
@@ -182,10 +181,10 @@ const isLike = (v: unknown, sample: object): v is Record<string, unknown> =>
   isTable(v) && Object.entries(sample).every(([key, value]) => typeof v[key] === typeof value);
 
 const RUN_CHECKS: Partial<Record<keyof Run, Check>> = {
-  floor: isWithin(1, Infinity), // верхняя граница своя у каждого режима, см. hasFloor
+  floor: isWithin(1, Infinity), // верхняя граница своя у каждого режима, см. hasRoute
   level: isKeyOf(DIFFICULTIES),
   lives: isWithin(1, Infinity),
-  bosses: v => isListOf(isKeyOf(BOSSES))(v) && (v as unknown[]).length === RUN_FLOORS,
+  bosses: isListOf(isKeyOf(BOSSES)), // сколько их, проверяет hasRoute
   cards: v => isTable(v) && Object.entries(v).every(([id, level]) => isKeyOf(UPGRADES)(id) && isCount(level)),
   souvenirs: isListOf(isKeyOf(SOUVENIRS)),
   relics: isListOf(isKeyOf(RELICS)),
@@ -210,9 +209,12 @@ const GAME_CHECKS: Record<SavedGameKey, Check> = {
   dryMoves: isCount,
 };
 
-// на этаже есть кому ждать: после Короля это легенды, их выбирают при входе на седьмой
-const hasFloor = ({ climb: isClimb, floor, legends }: SavedRun['run']) =>
-  floor <= runFloors({ climb: isClimb }) && (floor <= RUN_FLOORS || legends.length === LEGEND_FLOORS);
+// Боссов столько, сколько бывает в этом режиме, и на этаже есть кому ждать.
+// Легенд выбирают при входе на первый этаж после Короля
+const hasRoute = (saved: SavedRun['run']) =>
+  (bossFloors(saved) === newBossFloors(saved.climb) || isShortClimb(saved)) &&
+  saved.floor <= runFloors(saved) &&
+  (saved.floor <= bossFloors(saved) || saved.legends.length === legendFloors(saved));
 
 function isSavedRun(v: unknown): v is SavedRun {
   if (!isTable(v) || v.version !== SAVE_VERSION) return false;
@@ -221,7 +223,7 @@ function isSavedRun(v: unknown): v is SavedRun {
     isTable(savedRunPart) &&
     // поля, которых в сохранении нет, появились позже: забег из старой версии
     lastingKeys().every(key => RUN_CHECKS[key]?.(savedRunPart[key]) ?? key in savedRunPart) &&
-    hasFloor(savedRunPart as unknown as SavedRun['run']) &&
+    hasRoute(savedRunPart as unknown as SavedRun['run']) &&
     isTable(savedGame) &&
     GAME_KEYS.every(key => GAME_CHECKS[key](savedGame[key])) &&
     isLike(v.tools, { stock: {}, change: 0, bag: [] }) &&

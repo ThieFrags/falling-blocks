@@ -1,6 +1,6 @@
 /** правила забега: рогалик и «Подъём» */
 import { decimal, keys, percent, plural, seconds } from '../../../../domain/common/utils';
-import { LEGEND_FLOORS, RANDOM_LEGENDS, RUN_FLOORS } from '../../../../domain/config/modes/rogue-floors';
+import { LEGEND_FLOORS, RANDOM_LEGENDS } from '../../../../domain/config/modes/rogue-floors';
 import { FURY } from '../../../../domain/config/modes/rogue-fury';
 import { RELIC_LIMIT, REWARD_CHOICE } from '../../../../domain/config/modes/rogue-rewards';
 import { SHOP_PRICES } from '../../../../domain/config/modes/rogue-shop-prices';
@@ -19,6 +19,7 @@ import {
 } from '../../../../domain/content/cards';
 import { LEGEND_NAMES } from '../../../../domain/content/legends';
 import { CLIMB_STEPS } from '../../../../domain/content/climb';
+import { CLIMB_FLOORS, ROGUE_FLOORS } from '../../../../domain/rules/run-floors';
 import { PRANKS } from '../../../../domain/content/pranks';
 import { RISKS } from '../../../../domain/content/risks';
 import { icon } from '../../../canvas/sprites/icons';
@@ -63,13 +64,13 @@ export const RUN_PAGES: GuidePage[] = [
       });
     },
     text: () => [
-      `На каждом из ${RUN_FLOORS} этажей две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
+      `В рогалике ${plural(ROGUE_FLOORS, 'этаж', 'этажа', 'этажей')}, в «Подъёме» ${CLIMB_FLOORS}. До Короля Черепана на каждом две комнаты и босс. Поле переносится из комнаты в комнату и очищается после босса.`,
       'За первую комнату выбираешь причмочку, потом одну из двух дверей.',
       `За комнатой ждёт награда: ${Object.values(DOOR_REWARDS)
         .map(r => `${r.name} (${r.text.toLowerCase()})`)
         .join(' или ')}. За второй дверью бывают лавка, сундук или UPGRADER, там боя нет.`,
       'Завалило: теряешь сердце, и верх поля сгорает. Сердца кончились, и забег окончен.',
-      `В рогалике после Короля Черепана ещё ${plural(LEGEND_FLOORS, 'этаж', 'этажа', 'этажей')} без комнат: ${plural(RANDOM_LEGENDS, 'случайная легенда', 'случайные легенды', 'случайных легенд')}, в конце ${LEGEND_NAMES.singularity}. Потерял сердце: поле очищается целиком, а здоровье босса остаётся. Причмочки и сувениры там пока не действуют.`,
+      `После Короля ждут легенды, комнат с боем там нет. В рогалике их ${LEGEND_FLOORS}: ${plural(RANDOM_LEGENDS, 'случайная', 'случайные', 'случайных')} и ${LEGEND_NAMES.singularity}. В «Подъёме» все, ${LEGEND_NAMES.singularity} тоже последняя. Потерял сердце: поле очищается целиком, а здоровье босса остаётся. Причмочки и сувениры там пока не действуют.`,
       'Забег сохраняется в начале каждого этажа. Вышел посреди этажа: «Продолжить» вернёт к его началу.',
     ],
   },
@@ -155,9 +156,10 @@ export const RUN_PAGES: GuidePage[] = [
 export const CLIMB_PAGE: GuidePage = {
   title: 'Подъём',
   text: () => [
-    'Тот же рогалик, но сложнее, и между забегами копятся осколки. Их дают комнаты, боссы и победа, при проигрыше они остаются.',
+    `Тот же рогалик, но сложнее и длиннее: ${plural(CLIMB_FLOORS, 'этаж', 'этажа', 'этажей')}, на них все обычные боссы и все легенды.`,
+    'Между забегами копятся осколки. Их дают комнаты, боссы и победа, при проигрыше они остаются.',
     'В мастерской осколки меняются на покупки навсегда.',
-    `Победа открывает следующую из ${CLIMB_STEPS.length} ступеней. Усложнения складываются: на пятой действуют все первые пять.`,
+    `Победа открывает следующую из ${CLIMB_STEPS.length} ступеней. Усложнения складываются: на пятой действуют все первые пять. На легендах из боевых усложнений работают только «Толстые шкуры».`,
     'Дальше правила забега, они те же, что в рогалике.',
   ],
   rows: () =>
