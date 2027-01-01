@@ -7,7 +7,7 @@ export const RANDOM_LEGENDS = 2;
 export const LEGEND_FLOORS = RANDOM_LEGENDS + 1;
 
 // Здоровье легенд в забеге: доля от их здоровья в «Битве», ещё умножается на сложность, как у обычных боссов
-export const RUN_LEGEND_HP_SHARE = 1;
+export const RUN_LEGEND_HP_SHARE = 1.1;
 
 // Дальше по одному числу на этаж.
 // Здоровье боссов и цели комнат (ROOM_GOALS в rogue-rooms) растут по одному из двух наборов.
