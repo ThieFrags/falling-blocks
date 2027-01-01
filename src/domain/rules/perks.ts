@@ -73,9 +73,12 @@ const DISCOUNTS = {
 // «Петля»: первая отмотка в комнате даром
 export const isFreeRewind = (k: ToolKey) => k === 'rewind' && hasRelic('loop') && !run.loopUsed;
 
+// «Золотая кузня»: этот предмет даром
+export const isForgeFree = () =>
+  hasRelic('forge') && run.crafted % RELICS_POWER.forge.every === RELICS_POWER.forge.every - 1;
+
 export function toolCost(k: ToolKey): Cost {
-  const { every } = RELICS_POWER.forge;
-  if (isFreeRewind(k) || (hasRelic('forge') && run.crafted % every === every - 1)) return {};
+  if (isFreeRewind(k) || isForgeFree()) return {};
   const { perk: id, resource } = DISCOUNTS[k],
     cost: Cost = { ...TOOLS[k].cost };
   cost[resource] = (cost[resource] ?? 0) - UPGRADES_POWER[id].cheaperBy * perk(id);

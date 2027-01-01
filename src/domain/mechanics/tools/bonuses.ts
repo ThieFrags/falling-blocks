@@ -1,16 +1,18 @@
 /** взрывы: динамит, лазер, ярость */
 import type { Point } from '../../types';
 import { BOARD_COLUMNS, BOARD_ROWS, LAST_ROW } from '../../config/shared/board-size';
+import { isColor } from '../../config/shared/piece-shapes';
 import { RESOURCE_INCOME } from '../../config/shared/resource-income';
 import { SCORE_POINTS } from '../../config/shared/score-points';
 import { BOSS_DAMAGE } from '../../config/modes/boss-fight';
 import { FURY, FURY_GAIN } from '../../config/modes/rogue-fury';
 import { BLAST_REWARD_CELLS } from '../../config/modes/rogue-resource-income';
-import { UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
+import { FUSIONS_POWER, UPGRADES_POWER } from '../../config/modes/rogue-upgrades';
 import { emit } from '../../events/events';
 import { stage } from '../../ports/ports';
 import { game, run } from '../../state/state';
 import { updateLevel } from '../../rules/difficulty';
+import { hasFusion } from '../../rules/fusions';
 import { dynamiteReach, perkPower } from '../../rules/perks';
 import { cellsWhere, removeCells } from '../../engine/board';
 import { unstick } from '../../engine/movement';
@@ -26,6 +28,12 @@ const isOnBoard = (x: number, y: number) => x >= 0 && x < BOARD_COLUMNS && y >= 
 export const blastReward = (cells: number) =>
   cells >= BLAST_REWARD_CELLS ? perkPower('fuse', UPGRADES_POWER.fuse.resources) : 0;
 
+// gone: сколько блоков сломал динамит, painted: сколько ещё на поле блоков тех же цветов, для «Краскобомбы»
+export const tntDamage = (gone: number, painted: number) =>
+  (gone * BOSS_DAMAGE.dynamitePerCell +
+    (hasFusion('paintBomb') ? painted * FUSIONS_POWER.paintBomb.damagePerBlock : 0)) *
+  (1 + perkPower('wick', UPGRADES_POWER.wick.damageShare));
+
 // динамит: взрыв вокруг блока, на который он упал
 export function explodeTnt() {
   const area: Point[] = [],
@@ -40,11 +48,10 @@ export function explodeTnt() {
     y: cy,
     colors: broken.map(([x, y]) => game.grid[y][x]),
   });
+  const colors = new Set(broken.map(([x, y]) => game.grid[y][x]).filter(isColor));
   removeCells(broken);
   game.score += broken.length * SCORE_POINTS.dynamitePerCell * game.level;
-  damageBoss(
-    broken.length * BOSS_DAMAGE.dynamitePerCell * (1 + perkPower('wick', UPGRADES_POWER.wick.damageShare)),
-  );
+  damageBoss(tntDamage(broken.length, cellsWhere(c => isColor(c) && colors.has(c)).length));
   gainFury(broken.length * FURY_GAIN.perDynamiteCell);
   noteSmash(broken.length);
   gainResources(0, blastReward(broken.length));

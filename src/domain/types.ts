@@ -13,6 +13,7 @@ import type { TOOLS } from './config/shared/tool-prices';
 import type { ACHIEVEMENTS } from './content/achievements';
 import type { BOSSES, THROWABLES } from './content/bosses';
 import type { DOOR_REWARDS, FLOOR_CURSES, RELICS, ROOMS, UPGRADES } from './content/cards';
+import type { FUSIONS } from './content/fusions';
 import type { WORKSHOP } from './content/climb';
 import type { ICONS } from './content/icons';
 import type { MODES } from './content/modes';
@@ -49,6 +50,7 @@ export type ThrowKind = keyof typeof THROWABLES;
 export type TrickKind = ThrowKind | 'swap'; // приём на засечке: те же пакости, что в предметах, и подмена Гада
 export type UpgradeId = keyof typeof UPGRADES;
 export type RelicId = keyof typeof RELICS;
+export type FusionId = keyof typeof FUSIONS;
 export type SouvenirId = ToolKey | 'cat';
 export type RoomType = keyof typeof ROOMS;
 export type RewardKind = keyof typeof DOOR_REWARDS;
@@ -218,6 +220,13 @@ export interface Relic {
   souvenir?: SouvenirId;
   legendary?: boolean; // дороже и попадается реже остальных редких
 }
+// две редкие в одной, см. content/fusions
+export interface Fusion {
+  name: string;
+  icon: IconKey;
+  parts: [RelicId, RelicId];
+  text: string;
+}
 export interface Good {
   name: string;
   icon: IconKey;
@@ -262,6 +271,7 @@ export interface ChoiceOption {
   note?: string;
   rare?: boolean;
   legendary?: boolean;
+  isFusion?: boolean;
   level?: number;
   max?: number;
   price?: number;
@@ -455,6 +465,7 @@ export interface LegendMove {
   lines: number; // сколько рядов собрано последней очисткой
   rainbows: string[]; // радужные клетки из собранных рядов: какой цвет унесут, пусто: самый частый
   isTwist: boolean; // T-spin
+  isStick: boolean; // легла палка
   isSaved: boolean; // снимок этого хода уже в прошлом
 }
 
@@ -579,6 +590,7 @@ export interface Run {
   cards: Partial<Record<UpgradeId, number>>; // причмочка → уровень
   souvenirs: SouvenirId[]; // предметы крафта и кот
   relics: RelicId[];
+  fusions: FusionId[]; // какие пары из relics сплавлены
   trophies: BossKey[];
   curse: FloorCurse | null;
   crafted: number; // сколько предметов потрачено, для кузни
@@ -673,6 +685,7 @@ export interface Progress {
   done: Partial<Record<AchievementId, boolean>>;
   count: Partial<Record<AchievementId, number>>;
   phases: BossKey[]; // чью вторую фазу уже видел: объяснение только в первый раз
+  fusions: FusionId[]; // какие сплавы уже собирал: рецепт виден в обучении
 }
 
 export interface Climb {

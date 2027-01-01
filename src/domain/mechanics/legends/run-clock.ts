@@ -11,6 +11,7 @@ export const freshMove = (): LegendMove => ({
   lines: 0,
   rainbows: [],
   isTwist: false,
+  isStick: false,
   isSaved: false,
 });
 

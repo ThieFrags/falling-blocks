@@ -4,6 +4,7 @@ import { keys } from '../common/utils';
 import { UPGRADER, UPGRADER_PORTION, UPGRADER_RISK, UPGRADER_VALUES } from '../config/modes/rogue-upgrader';
 import { isLegendary, UPGRADES } from '../content/cards';
 import { run, upgrader } from '../state/state';
+import { fusionWith } from './fusions';
 import { isUseful, relicLimit } from './perks';
 import { priceFloor } from './run-floors';
 
@@ -13,19 +14,25 @@ const isStaked = (item: Stake) => !!upgrader.open?.stakes.some(s => isSame(s, it
 // сколько ресурсов в одной порции
 export const portionSize = () => UPGRADER_PORTION * priceFloor();
 
-// Что лежит у игрока. «Запасного сердца» здесь нет: жизнь уже выдана. Потраченное «Второе дыхание» тоже ни к чему
+// Что лежит у игрока. Сплавы не ставим: их пришлось бы разбирать. «Запасного сердца» здесь нет: жизнь уже выдана. Потраченное «Второе дыхание» тоже ни к чему
 export const stakeable = (): Stake[] => [
   ...keys(run.cards)
     .filter(id => id !== 'heart')
     .map((id): Stake => ({ kind: 'card', id })),
-  ...run.relics.filter(id => id !== 'breath' || !run.breathUsed).map((id): Stake => ({ kind: 'relic', id })),
+  ...run.relics
+    .filter(id => !fusionWith(id) && (id !== 'breath' || !run.breathUsed))
+    .map((id): Stake => ({ kind: 'relic', id })),
   ...run.souvenirs.map((id): Stake => ({ kind: 'souvenir', id })),
 ];
 
 // без «Бездонного мешка» остальные редкие должны помещаться
 export function isSackNeeded(stakes: Stake[]) {
   const left = run.relics.filter(id => !stakes.some(s => s.kind === 'relic' && s.id === id));
-  return !left.includes('sack') && run.relics.includes('sack') && left.length > relicLimit(false);
+  return (
+    !left.includes('sack') &&
+    run.relics.includes('sack') &&
+    left.length - run.fusions.length > relicLimit(false)
+  );
 }
 
 export const canStake = (item: Stake) =>

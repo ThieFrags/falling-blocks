@@ -61,6 +61,15 @@ export const RELICS_POWER = {
   poles: { colors: 2 }, // «два» в content/cards поправить вместе с числом
 };
 
+// Сплавы: добавка к двум редким внутри. Рецепты: content/fusions, «прибавляет 1» там поправить вместе с comboMoves.
+// perBlock: урон за каждый оставшийся блок задетого цвета; damage: множитель урона радуги
+export const FUSIONS_POWER = {
+  paintBomb: { damagePerBlock: 0.8 },
+  express: { comboMoves: 1 },
+  neon: { damage: 1.5 },
+  smith: { fish: 1 },
+};
+
 // трофеи боссов; «втрое» у барабана поправить в content/cards
 export const TROPHIES_POWER = {
   tree: { everyRows: 8, resources: 4 },

@@ -1,6 +1,7 @@
 /** сувениры в бою с легендой: динамит, кирка, ведро, вагонетка, магнит, кот, часы и ярость */
 // Ход на них не тратится, счётчики босса стоят. Что где падает и кому достаётся удар, знает сам босс: Legend.souvenirs
 import type { Point, ToolKey } from '../../types';
+import { isColor } from '../../config/shared/piece-shapes';
 import { MAGNET } from '../../config/shared/tool-effects';
 import { BOSS_DAMAGE } from '../../config/modes/boss-fight';
 import { SOUVENIR_MS as MS } from '../../config/modes/legend-souvenirs';
@@ -11,7 +12,7 @@ import { type AnyBattle, after, emit as tell } from '../../arena/battle';
 import { vectorOf } from '../../arena/direction';
 import { type PlacedBlock, isInside, rectCells, takeBlocks } from '../../arena/field';
 import { type Flyer, makeRoom, queuedOf, tntFrom } from '../../arena/flight';
-import { commonColors } from '../../arena/mechanics/color-groups';
+import { cellsOfLook, commonColors } from '../../arena/mechanics/color-groups';
 import { swingPickaxe } from '../../arena/mechanics/pickaxe';
 import {
   closeLanes,
@@ -34,7 +35,7 @@ import {
   pickaxeReach,
   toolKeys,
 } from '../../rules/perks';
-import { blastReward } from '../tools/bonuses';
+import { blastReward, tntDamage } from '../tools/bonuses';
 import { furyBlasts, gainFury } from '../tools/fury';
 import { canAfford, gainResources, payFor } from '../tools/stock';
 import { fillHoles, flyingPieces, middleOf, strike } from './legend-field';
@@ -129,12 +130,10 @@ export function explode(battle: AnyBattle, { x, y, dir }: Flyer) {
   emit('bonus', 'Сломано блоков: ' + gone.length);
   gainFury(gone.length * FURY_GAIN.perDynamiteCell);
   gainResources(0, blastReward(gone.length));
-  strike(
-    battle,
-    gone.length * BOSS_DAMAGE.dynamitePerCell * (1 + perkPower('wick', UPGRADES_POWER.wick.damageShare)),
-    'tnt',
-    [centerX, centerY],
-  );
+  const painted = [...new Set(gone.map(({ look }) => look))]
+    .filter(isColor)
+    .flatMap(color => cellsOfLook(field, color));
+  strike(battle, tntDamage(gone.length, painted.length), 'tnt', [centerX, centerY]);
   if (battle.status !== 'play') return;
   after(battle, MS.blast, () => dropOver(battle, gone));
   finish(battle, 0);

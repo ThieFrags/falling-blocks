@@ -39,6 +39,7 @@ export function resetRun(prepareRun?: () => void) {
     cards: {},
     souvenirs: [],
     relics: [],
+    fusions: [],
     trophies: [],
     legends: [],
     crafted: 0,

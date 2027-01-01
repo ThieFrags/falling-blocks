@@ -1,8 +1,10 @@
-/** всё, что собрано за забег: реликвии и трофеи первыми */
-import type { RelicId, UpgradeId } from '../../../domain/types';
+/** всё, что собрано за забег: сплавы, редкие причмочки и трофеи первыми */
+import type { FusionId, RelicId, UpgradeId } from '../../../domain/types';
 import { keys } from '../../../domain/common/utils';
 import { cardOf, RELICS, SOUVENIRS, TROPHIES, UPGRADES } from '../../../domain/content/cards';
+import { FUSIONS } from '../../../domain/content/fusions';
 import { run } from '../../../domain/state/state';
+import { fusionWith } from '../../../domain/rules/fusions';
 import { isUseful } from '../../../domain/rules/perks';
 import { useGameState } from '../hooks/use-game-state';
 import { InfoRow } from './info-row';
@@ -15,13 +17,25 @@ function asleepText(id: UpgradeId | RelicId) {
   return souvenir && !isUseful(id) ? `Спит без сувенира «${SOUVENIRS[souvenir].name}»` : '';
 }
 
+// добавка и всё, что делают части: сами они из списка ушли. Уснувшая об этом скажет
+const fusionText = (id: FusionId) =>
+  [
+    FUSIONS[id].text,
+    ...FUSIONS[id].parts.map(part => `${RELICS[part].name}: ${asleepText(part) || RELICS[part].text}`),
+  ].join('. ');
+
 export function BuildList() {
-  useGameState(() => JSON.stringify([run.relics, run.trophies, run.cards, run.souvenirs])); // списки меняются на месте
+  useGameState(() => JSON.stringify([run.relics, run.fusions, run.trophies, run.cards, run.souvenirs])); // списки меняются на месте
   return (
     <>
-      {run.relics.map(id => (
-        <BuildItem key={id} item={RELICS[id]} kind="relic" text={RELICS[id].text} asleep={asleepText(id)} />
+      {run.fusions.map(id => (
+        <BuildItem key={id} item={FUSIONS[id]} kind="fusion" text={fusionText(id)} />
       ))}
+      {run.relics
+        .filter(id => !fusionWith(id))
+        .map(id => (
+          <BuildItem key={id} item={RELICS[id]} kind="relic" text={RELICS[id].text} asleep={asleepText(id)} />
+        ))}
       {run.trophies.map(id => (
         <BuildItem key={id} item={TROPHIES[id]} kind="trophy" text={TROPHIES[id].text} />
       ))}
@@ -43,7 +57,7 @@ export function BuildList() {
 
 interface BuildItemProps {
   item: Pictured & { name: string };
-  kind?: 'relic' | 'trophy';
+  kind?: 'fusion' | 'relic' | 'trophy';
   text: string;
   asleep?: string;
   level?: number;

@@ -4,9 +4,12 @@ import { shuffle } from '../../common/random';
 import { keys } from '../../common/utils';
 import { RESOURCE_BAG_COPIES } from '../../config/shared/resource-income';
 import { RUN_INCOME_SHARE } from '../../config/modes/rogue-resource-income';
-import { run, tools } from '../../state/state';
+import { FUSIONS_POWER } from '../../config/modes/rogue-upgrades';
+import { emit } from '../../events/events';
+import { cat, run, tools } from '../../state/state';
 import { isBossRush, usesResources } from '../../rules/mode';
-import { chargeCount, isFreeRewind, toolCost, toolKeys } from '../../rules/perks';
+import { hasFusion } from '../../rules/fusions';
+import { chargeCount, isForgeFree, isFreeRewind, toolCost, toolKeys } from '../../rules/perks';
 import { shortCircuit } from '../bosses/boss-phases';
 
 const costOf = (k: ToolKey) => Object.entries(toolCost(k)) as [Resource, number][];
@@ -22,6 +25,10 @@ export function payFor(k: ToolKey) {
   } else if (isFreeRewind(k)) {
     run.loopUsed = true; // очередь «Золотой кузни» на это не тратится
   } else {
+    if (isForgeFree() && hasFusion('smith')) {
+      cat.fish += FUSIONS_POWER.smith.fish;
+      emit('bonus', 'Кот-кузнец выковал рыбу');
+    }
     for (const [r, n] of costOf(k)) tools.stock[r] -= n;
     run.crafted++;
   }
