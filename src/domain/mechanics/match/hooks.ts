@@ -61,7 +61,10 @@ export const mechanics: EngineHooks = {
   },
 
   pieceSlammed: smashJunk,
-  tntLanded: explodeTnt,
+  tntLanded() {
+    explodeTnt();
+    run.isRewound = false;
+  },
   beforeLock() {
     rememberMove();
     openBox(); // уронили закрытой
@@ -105,6 +108,7 @@ export const mechanics: EngineHooks = {
     scoreMove(spin, game.cleared);
     growAcorn();
     if (run.active && hasCat()) catchFish();
+    run.isRewound = false;
   },
 
   beforeHold: () => openBox(true),

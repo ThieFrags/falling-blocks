@@ -2,10 +2,9 @@
 import type { Piece, Point } from '../../../domain/types';
 import { COLOR_BLAST } from '../../../domain/config/shared/color-blasts';
 import { LAST_COLUMN, LAST_ROW } from '../../../domain/config/shared/board-size';
-import { PICKAXE_REACH_CELLS } from '../../../domain/config/shared/tool-effects';
 import { boss, game, landing, tools } from '../../../domain/state/state';
 import { isBossFight } from '../../../domain/rules/boss';
-import { clusterSize, dynamiteReach, hasCat } from '../../../domain/rules/perks';
+import { clusterSize, dynamiteReach, hasCat, pickaxeReach } from '../../../domain/rules/perks';
 import { clusters } from '../../../domain/engine/board';
 import { lockDelay } from '../../../domain/engine/landing';
 import { collides } from '../../../domain/engine/pieces';
@@ -120,10 +119,11 @@ export function drawActivePiece(c: Brush) {
 
 export function drawAim(c: Brush) {
   const { x, y } = tools.aim!;
-  const left = Math.max(0, x - PICKAXE_REACH_CELLS);
-  const top = Math.max(0, y - PICKAXE_REACH_CELLS);
-  const width = Math.min(LAST_COLUMN, x + PICKAXE_REACH_CELLS) - left + 1;
-  const height = Math.min(LAST_ROW, y + PICKAXE_REACH_CELLS) - top + 1;
+  const reach = pickaxeReach();
+  const left = Math.max(0, x - reach.x);
+  const top = Math.max(0, y - reach.y);
+  const width = Math.min(LAST_COLUMN, x + reach.x) - left + 1;
+  const height = Math.min(LAST_ROW, y + reach.y) - top + 1;
   c.fillStyle = '#ffffff22';
   c.fillRect(left * CELL, top * CELL, width * CELL, height * CELL);
   c.strokeStyle = '#fff';

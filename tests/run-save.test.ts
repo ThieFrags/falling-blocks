@@ -5,6 +5,9 @@ import { seededRandom, setRandomSource } from '../src/domain/common/random';
 import { RUN_FLOORS } from '../src/domain/config/modes/rogue-floors';
 import { stage, storage } from '../src/domain/ports/ports';
 import { boss, cat, choice, climb, game, progress, run, tools, upgrader } from '../src/domain/state/state';
+import { keys } from '../src/domain/common/utils';
+import { RELICS, UPGRADES } from '../src/domain/content/cards';
+import { hasRelic, perk, toolCost } from '../src/domain/rules/perks';
 import { workshop } from '../src/domain/rules/climb';
 import { continueRun, gameOver, openMenu, startGame } from '../src/domain/mechanics/match/match';
 import { pickChoice, rerollChoice } from '../src/domain/mechanics/rewards/choice';
@@ -179,15 +182,36 @@ it('причмочки, «Сменить» и двери после загруз
   }
 });
 
+it('прокачка сувениров переживает загрузку: уровни, цены и «Петля» снова свежая', () => {
+  begin();
+  run.souvenirs = ['tnt', 'pick', 'bucket', 'cart', 'magnet', 'rewind', 'cat'];
+  const own = keys(UPGRADES).filter(id => UPGRADES[id].souvenir);
+  run.cards = Object.fromEntries(own.map(id => [id, UPGRADES[id].max]));
+  run.relics = keys(RELICS).filter(id => RELICS[id].souvenir);
+  expect(own.length).toBeGreaterThan(5);
+  expect(run.relics).toContain('loop');
+  run.loopUsed = true; // потратил в бою перед самым сохранением
+  nextFloor();
+  const look = () => [own.map(perk), run.relics.map(hasRelic), toolCost('tnt'), toolCost('rewind')];
+  const before = look();
+  reload();
+  expect(look()).toEqual(before);
+  expect(own.map(perk)).toEqual(own.map(id => UPGRADES[id].max));
+  expect(run).toMatchObject({ loopUsed: false, isRewound: false });
+});
+
 it('добыча с босса и сувенир после загрузки те же', () => {
   begin();
   nextFloor(); // на втором этаже босс даёт и сувенир
   const look = () => {
     startRunBoss();
     finishRunBoss();
-    const souvenirs = names();
-    pickChoice(0);
-    return [souvenirs, names()];
+    const seen = [names()]; // сувенир, его прокачка, редкая
+    while (seen.length < 3) {
+      pickChoice(0);
+      seen.push(names());
+    }
+    return seen;
   };
   const seen = look();
   reload();

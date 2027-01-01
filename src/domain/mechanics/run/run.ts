@@ -46,6 +46,8 @@ export function resetRun(prepareRun?: () => void) {
     curse: null,
     goal: null,
     umbrellaUsed: false,
+    loopUsed: false,
+    isRewound: false,
     shelf: [],
     shopDry: 0,
     heartsBought: 0,

@@ -5,7 +5,7 @@ import { ACHIEVEMENTS } from '../../src/domain/content/achievements';
 import { PATCHES } from '../../src/domain/content/patches';
 import { openGame, readSaved } from './open-game';
 
-const GUIDE_PAGES = 7; // у рогалика, самого длинного раздела
+const GUIDE_PAGES = 8; // у рогалика, самого длинного раздела
 const TOTAL = Object.keys(ACHIEVEMENTS).length;
 
 // Esc закрывает окно сам браузер, а фокус с кнопки игра снимает чуть позже
